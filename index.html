@@ -4,20 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Umair's Second Brain</title>
-<meta name="theme-color" content="#1f7a5c">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,650&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f5f7f6;--side:#eef2f0;--text:#1d2b27;--muted:#5f6d68;--faint:#97a39e;--line:#e1e7e4;
-  --hover:rgba(29,43,39,.055);--active:rgba(31,122,92,.11);--card:#ffffff;--accent:#1f7a5c;--on-accent:#ffffff;--gold:#b8892b;--ink:#1d2b27;
+  --bg:#f5f5f4;--side:#ececea;--text:#171717;--muted:#5c5c5a;--faint:#9a9a97;--line:#e2e2df;
+  --hover:rgba(23,23,23,.055);--active:rgba(23,23,23,.08);--card:#ffffff;--accent:#1c1c1c;--on-accent:#fafafa;--gold:#b8892b;--ink:#171717;
   --c-gray:#e3e2e0;--t-gray:#5a5955;--c-blue:#d3e5ef;--t-blue:#28456c;--c-green:#dbeddb;--t-green:#2b593f;
   --c-orange:#fadec9;--t-orange:#73410f;--c-red:#ffe2dd;--t-red:#7d2a24;--c-purple:#e8deee;--t-purple:#492f64;
   --c-yellow:#fdecc8;--t-yellow:#6b4d10;--red:#d44c47;--green:#448361;--shadow:0 8px 28px rgba(15,15,15,.12),0 0 0 1px rgba(15,15,15,.05);
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#121816;--side:#161e1b;--text:#e3eae6;--muted:#9aa8a2;--faint:#66736e;--line:#25302c;
-  --hover:rgba(227,234,230,.06);--active:rgba(77,187,143,.16);--card:#1a2420;--accent:#4dbb8f;--on-accent:#0d1814;--gold:#d9ad55;--ink:#e3eae6;
+  --bg:#0b0b0b;--side:#111111;--text:#ececec;--muted:#a3a3a3;--faint:#6b6b6b;--line:#242424;
+  --hover:rgba(255,255,255,.06);--active:rgba(255,255,255,.09);--card:#161616;--accent:#e8e8e8;--on-accent:#0b0b0b;--gold:#d9ad55;--ink:#ececec;
   --c-gray:#373737;--t-gray:#d3d3d3;--c-blue:#1f3a50;--t-blue:#b7d6ee;--c-green:#233a2c;--t-green:#b9dec5;
   --c-orange:#4b3220;--t-orange:#f4c59c;--c-red:#4a2523;--t-red:#f6b8b2;--c-purple:#3a2c47;--t-purple:#dccbec;
   --c-yellow:#4a3c1c;--t-yellow:#f3d99a;--red:#e86c66;--green:#6fb88d;--shadow:0 8px 28px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.06);
@@ -241,7 +242,8 @@ h1,.title-input{font-weight:650;letter-spacing:-.025em}
 .ph-emoji{font-size:30px;margin-bottom:6px}
 .emoji-input{font-size:34px;width:60px}
 .sub{font-size:14.5px}
-.ws .logo{background:var(--accent);color:#fff;border-radius:7px}
+.ws .logo{background:#0b0b0b;border-radius:7px;width:28px;height:28px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.ws .logo img{width:22px;height:22px;display:block}
 .sbtn.on{background:var(--active);color:var(--text);box-shadow:inset 3px 0 0 var(--accent)}
 .sbtn.on .ic{filter:none}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
@@ -541,7 +543,7 @@ function myDayTasks(d){const t=today();return live('task').filter(x=>x.myDay===d
 function renderSidebar(){
   const r=state.route;const t=today();
   const counts={inbox:live('inbox').length,myday:myDayTasks(t).filter(x=>x.status!=='done').length};
-  $('#sidebar').innerHTML=`<div class="ws"><span class="logo">🧠</span><span>Umair’s Second Brain</span><button class="collapse" data-action="sbtoggle" title="Hide sidebar (Ctrl+\\)" aria-label="Hide sidebar">«</button></div>
+  $('#sidebar').innerHTML=`<div class="ws"><span class="logo"><img src="logo.svg" alt=""></span><span>Umair’s Second Brain</span><button class="collapse" data-action="sbtoggle" title="Hide sidebar (Ctrl+\\)" aria-label="Hide sidebar">«</button></div>
   <button class="sbtn" data-action="search"><span class="ic">⌕</span>Search<kbd>Ctrl K</kbd></button>
   <button class="sbtn" data-action="capture"><span class="ic">＋</span>Quick capture</button>
   <div class="slabel tog ${sbOpen('ws')?'':'closed'}" data-action="sbsec" data-k="ws"><span class="chev">▾</span>Workspace</div>
