@@ -430,10 +430,107 @@ a.lnk:hover{text-decoration:none;background-size:100% 1px}
   .seg button{min-height:34px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ===== My Claude ===== */
+.page.ai{padding-bottom:0;display:flex;flex-direction:column;min-height:calc(100vh - 47px)}
+.ai-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.ai-id{display:flex;align-items:center;gap:14px;min-width:0}
+.ai-id h1{font-size:24px;margin:0;line-height:1.15}
+.ai-id p{margin:2px 0 0;color:var(--muted);font-size:13.5px}
+.ai-av{width:44px;height:44px;border-radius:12px;background:#0b0b0b;display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.ai-av img{width:34px;height:34px;display:block}
+.ai-av.sm{width:30px;height:30px;border-radius:9px}
+.ai-av.sm img{width:23px;height:23px}
+.ai-tools{display:flex;gap:8px;align-items:center}
+.ai-switch{display:inline-flex;padding:3px;border-radius:var(--r);background:var(--hover);gap:2px}
+.ai-switch button{display:inline-flex;align-items:center;gap:6px;padding:0 12px;min-height:30px;border-radius:7px;color:var(--muted);font-weight:500;font-size:13px;transition:background-color .15s,color .15s,box-shadow .15s}
+.ai-switch button:hover{color:var(--text)}
+.ai-switch button.on{background:var(--card);color:var(--text);box-shadow:0 0 0 1px var(--line),0 1px 3px rgba(0,0,0,.08)}
+.ai-switch .i,.ai-tools .btn .i{width:15px;height:15px}
+.ai-lead{color:var(--muted);margin:4px 0 0;font-size:15px}
+.n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--text);color:var(--bg);font-size:12px;font-weight:600;flex:none;font-family:var(--mono)}
+/* empty state */
+.ai-empty{padding:34px 0 10px}
+.ai-greet{font-size:30px;font-weight:600;letter-spacing:-.035em;margin:0;display:block}
+.ai-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:24px 0 0}
+.ai-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px 14px 15px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);transition:transform .22s var(--ease),border-color .22s,box-shadow .22s}
+.ai-card:hover{transform:translateY(-2px);border-color:var(--line-2);box-shadow:var(--lift)}
+.ai-card:active{transform:scale(.98)}
+.ai-card b{font-weight:600;font-size:14px;margin-top:6px}
+.ai-card span:last-child{font-size:12.5px;color:var(--muted);line-height:1.45}
+.ai-ci{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--hover);color:var(--text)}
+.ai-how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:26px 0 0;padding:16px 0 0;border-top:1px solid var(--line)}
+.ai-how>div{display:flex;gap:10px;align-items:flex-start}
+.ai-how p{margin:0;display:flex;flex-direction:column;gap:2px}
+.ai-how b{line-height:22px}
+.ai-acts input[type=checkbox]{accent-color:var(--text);width:15px;height:15px}
+.ai-steps a.lnk{font-size:inherit;font-weight:500;color:var(--text);background-size:100% 1px}
+.ai-how b{font-size:13.5px;font-weight:600}
+.ai-how p span{font-size:12.5px;color:var(--muted)}
+.ai-sees{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--faint);margin:20px 0 0}
+.ai-sees .i{width:14px;height:14px;margin-top:2px}
+/* setup */
+.ai-setup{padding:30px 0}
+.ai-setup h2{font-size:22px;font-weight:600;letter-spacing:-.03em;margin:0}
+.ai-steps{list-style:none;padding:0;margin:22px 0 18px;display:flex;flex-direction:column;gap:12px}
+.ai-steps li{display:flex;gap:14px;align-items:flex-start;padding:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);line-height:1.55}
+.ai-steps li>div{flex:1;min-width:0}
+.ai-steps .crow input{flex:1;min-width:200px;text-align:left}
+.ai-steps code,.ai-text code{font-family:var(--mono);font-size:12.5px;background:var(--hover);padding:1px 5px;border-radius:4px}
+/* thread */
+.ai-thread{display:flex;flex-direction:column;gap:22px;padding:22px 0 18px;flex:1}
+.ai-msg{display:flex;gap:12px;align-items:flex-start}
+.ai-msg.me{justify-content:flex-end}
+.ai-bubble{max-width:78%;background:var(--card);border:1px solid var(--line);padding:10px 14px;border-radius:16px 16px 4px 16px;white-space:pre-wrap;word-wrap:break-word;line-height:1.55}
+.ai-body{flex:1;min-width:0;padding-top:4px}
+.ai-text{line-height:1.65;font-size:14.5px;word-wrap:break-word}
+.ai-text p{margin:0 0 10px}
+.ai-text ul,.ai-text ol{margin:0 0 10px;padding-left:20px}
+.ai-text li{margin:3px 0}
+.ai-text>:last-child{margin-bottom:0}
+.ai-meta{display:flex;gap:6px;margin-top:8px;opacity:0;transition:opacity .15s}
+.ai-msg:hover .ai-meta,.ai-meta:focus-within{opacity:1}
+.ai-acts{margin-top:12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);overflow:hidden}
+.ai-acts-h{display:flex;align-items:center;gap:7px;padding:10px 12px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line)}
+.ai-acts-h .i{width:14px;height:14px}
+.ai-acts .act{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:10px 12px;cursor:pointer}
+.ai-acts .act:last-of-type{border-bottom:0}
+.ai-acts .act:hover{background:var(--hover)}
+.ai-acts .act>.i{color:var(--green)}
+.ai-acts-f{display:flex;align-items:center;gap:12px;padding:10px 12px;border-top:1px solid var(--line);background:var(--side)}
+.ai-acts-f .hint{margin:0}
+.ai-dots{display:flex;gap:5px;padding:12px 0}
+.ai-dots i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:aidot 1.2s ease-in-out infinite}
+.ai-dots i:nth-child(2){animation-delay:.15s}.ai-dots i:nth-child(3){animation-delay:.3s}
+@keyframes aidot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+.ai-err{margin:0}
+/* composer */
+.ai-composer{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 18px);padding:18px 0 16px;margin-top:auto}
+.ai-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+.ai-chips .fchip{white-space:nowrap;flex:none}
+.ai-chips .i{width:14px;height:14px}
+.ai-box{display:flex;align-items:flex-end;gap:8px;border:1px solid var(--line-2);border-radius:16px;background:var(--card);padding:8px 8px 8px 16px;transition:border-color .15s,box-shadow .15s;box-shadow:0 8px 24px -18px rgba(0,0,0,.5)}
+.ai-box:focus-within{border-color:var(--muted);box-shadow:0 0 0 4px var(--hover)}
+.ai-box textarea{flex:1;border:0;outline:none;background:transparent;resize:none;padding:7px 0;line-height:1.5;font-size:15px;max-height:220px;min-height:24px}
+.ai-send{width:36px;height:36px;border-radius:10px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;flex:none;transition:transform .16s var(--ease),opacity .15s}
+.ai-send:hover{transform:translateY(-1px)}
+.ai-send:active{transform:scale(.94)}
+.ai-send.stop{background:var(--hover);color:var(--text)}
+.ai-send .i{width:18px;height:18px;stroke-width:2}
+.ai-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--faint);padding:8px 4px 0}
+.ai-model{display:inline-flex;gap:6px;align-items:center}
+.ai-model select{border:0;background:transparent;color:var(--muted);font-size:11.5px;cursor:pointer;padding:0}
+.ai-meeting{padding-top:16px;padding-bottom:80px}
+@media (max-width:900px){
+  .ai-cards{grid-template-columns:1fr 1fr}
+  .ai-how{grid-template-columns:1fr;gap:12px}
+  .ai-bubble{max-width:88%}
+  .ai-meta{opacity:1}
+}
+@media (max-width:560px){.ai-cards{grid-template-columns:1fr}.ai-tools{width:100%}.ai-foot span:first-child{display:none}}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></symbol><symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3c0 5 1.5 7.5 7 9-5.5 1.5-7 4-7 9 0-5-1.5-7.5-7-9 5.5-1.5 7-4 7-9z"/></symbol><symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z"/><path d="M2 21c0-3 1.9-5.4 5.1-6C9.5 14.5 12 13 13 12"/></symbol><symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></symbol><symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></symbol><symbol id="i-check-square" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol><symbol id="i-building" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 21v-4h6v4M8.5 7.5h.01M12 7.5h.01M15.5 7.5h.01M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></symbol><symbol id="i-library" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></symbol><symbol id="i-note" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></symbol><symbol id="i-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8M7 21v-7h10v7"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/></symbol><symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/></symbol><symbol id="i-notebook" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 2v20M12 7h4M12 11h4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol><symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol><symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></symbol><symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol><symbol id="i-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4"/><path d="M3.3 19a9 9 0 1 1 17.4 0"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15v2M11 11v6M15 7v10M19 12v5"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 0 0 0 20c1 0 1.6-.8 1.6-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.8-1.7 1.7-1.7H16a6 6 0 0 0 6-6C22 6 17.5 2 12 2z"/></symbol><symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol><symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M6 2h12M6 22h12M7 2v4a5 5 0 0 0 10 0V2M7 22v-4a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 2v20l2-1.5L9 22l2-1.5 2 1.5 2-1.5 2 1.5 2-1.5V2l-2 1.5L15 2l-2 1.5L11 2 9 3.5 7 2z"/><path d="M9 8h6M9 12h6M9 16h4"/></symbol><symbol id="i-shape" viewBox="0 0 24 24"><path d="M12 2.5 21.5 12 12 21.5 2.5 12z"/></symbol><symbol id="i-status" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9h9"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4M4 4h13l-2 4 2 4H4"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r="1"/></symbol><symbol id="i-mosque" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M6 21v-7h12v7"/><path d="M6 14a6 6 0 0 1 12 0"/><path d="M12 8V4.5"/><path d="M10 21v-3a2 2 0 0 1 4 0v3"/></symbol><symbol id="i-book-open" viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.8 7-7 0-3.5-2-6.2-4-8 0 2.5-1.5 4.2-3 4.6C12.4 8.2 11 5 8 2.5 8 6.5 5 9 5 14.5 5 19 8 22 12 22z"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M15 8l2 2"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></symbol><symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3c0 5 1.5 7.5 7 9-5.5 1.5-7 4-7 9 0-5-1.5-7.5-7-9 5.5-1.5 7-4 7-9z"/></symbol><symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z"/><path d="M2 21c0-3 1.9-5.4 5.1-6C9.5 14.5 12 13 13 12"/></symbol><symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></symbol><symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></symbol><symbol id="i-check-square" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol><symbol id="i-building" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 21v-4h6v4M8.5 7.5h.01M12 7.5h.01M15.5 7.5h.01M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></symbol><symbol id="i-library" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></symbol><symbol id="i-note" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></symbol><symbol id="i-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8M7 21v-7h10v7"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/></symbol><symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/></symbol><symbol id="i-notebook" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 2v20M12 7h4M12 11h4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol><symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol><symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></symbol><symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol><symbol id="i-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4"/><path d="M3.3 19a9 9 0 1 1 17.4 0"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15v2M11 11v6M15 7v10M19 12v5"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 0 0 0 20c1 0 1.6-.8 1.6-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.8-1.7 1.7-1.7H16a6 6 0 0 0 6-6C22 6 17.5 2 12 2z"/></symbol><symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol><symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M6 2h12M6 22h12M7 2v4a5 5 0 0 0 10 0V2M7 22v-4a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 2v20l2-1.5L9 22l2-1.5 2 1.5 2-1.5 2 1.5 2-1.5V2l-2 1.5L15 2l-2 1.5L11 2 9 3.5 7 2z"/><path d="M9 8h6M9 12h6M9 16h4"/></symbol><symbol id="i-shape" viewBox="0 0 24 24"><path d="M12 2.5 21.5 12 12 21.5 2.5 12z"/></symbol><symbol id="i-status" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9h9"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4M4 4h13l-2 4 2 4H4"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r="1"/></symbol><symbol id="i-mosque" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M6 21v-7h12v7"/><path d="M6 14a6 6 0 0 1 12 0"/><path d="M12 8V4.5"/><path d="M10 21v-3a2 2 0 0 1 4 0v3"/></symbol><symbol id="i-book-open" viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.8 7-7 0-3.5-2-6.2-4-8 0 2.5-1.5 4.2-3 4.6C12.4 8.2 11 5 8 2.5 8 6.5 5 9 5 14.5 5 19 8 22 12 22z"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M15 8l2 2"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol><symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol></defs></svg>
 <div class="app">
   <nav id="sidebar" aria-label="Workspace"></nav>
   <main id="main">
@@ -460,7 +557,7 @@ const RCOLORS={Doc:'green',Sheet:'blue',Report:'purple',Audit:'red',Tool:'orange
 const CCOL={blue:'#2f80ed',purple:'#8e5cc8',red:'#d44c47',orange:'#e07b2a',green:'#2e9d5b',teal:'#1f9e9e',pink:'#d1569b',yellow:'#c9971c',gray:'#8a8984'};
 const KLABEL={task:'Task',project:'Project',area:'Company',resource:'Resource',note:'Note',inbox:'Inbox',habit:'Habit'};
 const KICON={task:'<svg class=i aria-hidden=true><use href=#i-check-square></use></svg>',project:'<svg class=i aria-hidden=true><use href=#i-globe></use></svg>',area:'<svg class=i aria-hidden=true><use href=#i-building></use></svg>',resource:'<svg class=i aria-hidden=true><use href=#i-library></use></svg>',note:'<svg class=i aria-hidden=true><use href=#i-note></use></svg>',inbox:'<svg class=i aria-hidden=true><use href=#i-inbox></use></svg>',habit:'<svg class=i aria-hidden=true><use href=#i-check-circle></use></svg>'};
-const NAV=[['home','<svg class=i aria-hidden=true><use href=#i-home></use></svg>','Home'],['myday','<svg class=i aria-hidden=true><use href=#i-sun></use></svg>','My Day'],['claude','<svg class=i aria-hidden=true><use href=#i-sparkle></use></svg>','Ask Claude'],['habits','<svg class=i aria-hidden=true><use href=#i-leaf></use></svg>','Habits'],['gym','<svg class=i aria-hidden=true><use href=#i-dumbbell></use></svg>','Gym'],['inbox','<svg class=i aria-hidden=true><use href=#i-inbox></use></svg>','Inbox'],['tasks','<svg class=i aria-hidden=true><use href=#i-check-square></use></svg>','Tasks'],['projects','<svg class=i aria-hidden=true><use href=#i-globe></use></svg>','Projects'],['companies','<svg class=i aria-hidden=true><use href=#i-building></use></svg>','Companies'],['resources','<svg class=i aria-hidden=true><use href=#i-library></use></svg>','Resources'],['notes','<svg class=i aria-hidden=true><use href=#i-note></use></svg>','Notes'],['archive','<svg class=i aria-hidden=true><use href=#i-archive></use></svg>','Archive']];
+const NAV=[['home','<svg class=i aria-hidden=true><use href=#i-home></use></svg>','Home'],['myday','<svg class=i aria-hidden=true><use href=#i-sun></use></svg>','My Day'],['claude','<svg class=i aria-hidden=true><use href=#i-sparkle></use></svg>','My Claude'],['habits','<svg class=i aria-hidden=true><use href=#i-leaf></use></svg>','Habits'],['gym','<svg class=i aria-hidden=true><use href=#i-dumbbell></use></svg>','Gym'],['inbox','<svg class=i aria-hidden=true><use href=#i-inbox></use></svg>','Inbox'],['tasks','<svg class=i aria-hidden=true><use href=#i-check-square></use></svg>','Tasks'],['projects','<svg class=i aria-hidden=true><use href=#i-globe></use></svg>','Projects'],['companies','<svg class=i aria-hidden=true><use href=#i-building></use></svg>','Companies'],['resources','<svg class=i aria-hidden=true><use href=#i-library></use></svg>','Resources'],['notes','<svg class=i aria-hidden=true><use href=#i-note></use></svg>','Notes'],['archive','<svg class=i aria-hidden=true><use href=#i-archive></use></svg>','Archive']];
 
 /* ---------- state ---------- */
 const state={items:new Map(),ready:false,route:'home',taskTab:'today',coFilter:'all',noteFilter:'All',resFilter:'All',jdate:null,drawer:null,palSel:0,delArm:null};
@@ -1267,14 +1364,16 @@ const ACTION_SPEC=`Allowed actions (use only ids that appear in the data):
 {"type":"add_log","date":"YYYY-MM-DD","what":"...","companyId":"...","projectId":"..."?,"hours":number}
 {"type":"add_note","title":"...","body":"...","companyId":"..."?,"projectId":"..."?,"ntype":"Note|Meeting|Client call|Idea|Audit finding|Reference"?}
 {"type":"set_shutdown","date":"YYYY-MM-DD","wins":"..."?,"blockers":"..."?,"tomorrow":"..."?}`;
-function chatRules(){return `You are Umair's planning assistant inside his "Second Brain" app. He handles SEO for several companies; each company has projects (websites/engagements), tasks, a daily plan of time blocks, and a work log of hours.
+function chatRules(){return `You are Claude, Umair's personal AI assistant, built into his "Second Brain" app. He is a technical SEO specialist who works for several companies; each company has projects (websites/engagements), tasks, a daily plan of time blocks, and a work log of hours. He also tracks his prayers, Quran reading, habits and gym here.
+Help him with anything he asks: planning his day and week, his tasks and clients, SEO questions, writing emails, reports and messages, and thinking problems through.
 Here is his current data as JSON:
 ${brainContext()}
 
 How to answer:
-- Be concise and practical. Plain text, short lines or "- " bullets, no markdown headings or tables. Refer to tasks, projects and companies by name, never by id.
+- Talk like a sharp, friendly colleague who knows his work. Be concise and practical. Use short paragraphs, "- " bullets or "1. " steps, and **bold** for the key words. No headings or tables. Refer to tasks, projects and companies by name, never by id.
 - When he asks you to plan, schedule, add, change, complete or log something, propose it as actions. He reviews every action before it is applied, so propose freely but only what he asked for. For a day plan: time blocks that respect each company's daily hours target where set, never overlap his jamaat times (keep about 25 minutes free around each, more for Jumu'ah on Friday), start from the current time if planning today, and mark chosen tasks with update_task myDay.
-- Never invent facts about clients, deadlines or meetings. If something is missing, say so or ask one question.
+- For questions, advice or writing (SEO, emails, ideas), just answer well; no actions needed.
+- Never invent facts about his clients, deadlines or meetings. If something is missing, say so or ask one question.
 Reply with ONLY a JSON object: {"reply":"text shown to him","actions":[...]} ("actions" may be empty).
 ${ACTION_SPEC}`}
 const ACT={
@@ -1323,26 +1422,64 @@ function applyChatActions(mi){
 }
 const ICO=n=>`<svg class=i aria-hidden=true><use href=#i-${n}></use></svg>`;
 const QUICK_I=['sun','target','calendar','filter','moon'];
-const QUICK=[['Plan my day','Plan my day: propose time blocks per company from now on and pick the tasks I should do today.'],['What now?','Given my plan and tasks, what should I work on right now, and why? Keep it short.'],['Plan my week','Plan my week: spread my open tasks across the next 7 days with due dates and My Day picks, respecting priorities and each company’s hours.'],['Triage inbox','Go through my inbox items and propose how to file each one (task or note, with company and project).'],['Shutdown','Draft my shutdown notes for today from my log and tasks: wins, blockers and tomorrow’s first move.']];
+const QUICK=[['Plan my day','Plan my day: propose time blocks per company from now on and pick the tasks I should do today.','Time blocks for each company, planned around your jamaat times.'],['What should I do now?','Given my plan and tasks, what should I work on right now, and why? Keep it short.','One clear next task, and why it comes first.'],['Plan my week','Plan my week: spread my open tasks across the next 7 days with due dates and My Day picks, respecting priorities and each company’s hours.','Spread open tasks over 7 days with due dates.'],['Triage my inbox','Go through my inbox items and propose how to file each one (task or note, with company and project).','File every inbox item as a task or note.'],['Shut down my day','Draft my shutdown notes for today from my log and tasks: wins, blockers and tomorrow’s first move.','Wins, blockers and tomorrow’s first move.']];
+const modelName=()=>((MODELS.find(m=>m[0]===getModel())||MODELS[0])[1]).replace(/\s*\(.*\)$/,'').replace(/^Claude /,'');
+const avatar=(cls='')=>`<span class="ai-av ${cls}"><img src="logo.svg" alt=""></span>`;
+function mdLite(s){
+  const inl=t=>esc(t).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>');
+  const out=[];let list=null;
+  const close=()=>{if(list){out.push(`<${list.t}>${list.items.map(x=>`<li>${x}</li>`).join('')}</${list.t}>`);list=null}};
+  String(s||'').split('\n').forEach(line=>{const l=line.trim();let m;
+    if((m=/^[-•*]\s+(.*)$/.exec(l))){if(!list||list.t!=='ul'){close();list={t:'ul',items:[]}}list.items.push(inl(m[1]))}
+    else if((m=/^\d+[.)]\s+(.*)$/.exec(l))){if(!list||list.t!=='ol'){close();list={t:'ol',items:[]}}list.items.push(inl(m[1]))}
+    else if(!l){close()}
+    else{close();out.push(`<p>${inl(l)}</p>`)}});
+  close();return out.join('');
+}
 V.claude=()=>{
   const tab=state.claudeTab;
   const unavailable=!aiReady()&&sampleFn!==undefined;
-  const tabs=`<div class="tabs"><button class="tab ${tab==='chat'?'on':''}" data-action="ctab" data-k="chat"><svg class=i aria-hidden=true><use href=#i-chat></use></svg> Chat</button><button class="tab ${tab==='meeting'?'on':''}" data-action="ctab" data-k="meeting"><svg class=i aria-hidden=true><use href=#i-mic></use></svg> Meeting → action points</button></div>`;
-  const head=`<div class="ph-emoji"><svg class=i aria-hidden=true><use href=#i-sparkle></use></svg></div><h1>Ask Claude</h1><p class="sub">Claude sees your companies, projects, tasks and today’s plan. It proposes changes, and you choose what to apply. ${sampleFn?'Uses the Claude account you’re signed into.':'Uses your Claude API key ('+esc((MODELS.find(m=>m[0]===getModel())||MODELS[0])[1])+').'}</p>`;
-  if(unavailable)return `<div class="page narrow">${head}<div class="callout"><span class="ci"><svg class=i aria-hidden=true><use href=#i-key></use></svg></span><span>To use Claude here, add your own Claude API key. It works no matter which Claude account you’re signed into. <button class="btn primary" data-action="backup" style="margin-left:6px">Open Settings</button></span></div></div>`;
-  return `<div class="page narrow">${head}${tabs}${tab==='chat'?chatView():meetingView()}</div>`;
+  const sw=`<div class="ai-switch" role="tablist"><button class="${tab==='chat'?'on':''}" data-action="ctab" data-k="chat" role="tab" aria-selected="${tab==='chat'}">${ICO('chat')}Chat</button><button class="${tab==='meeting'?'on':''}" data-action="ctab" data-k="meeting" role="tab" aria-selected="${tab==='meeting'}">${ICO('mic')}Meeting notes</button></div>`;
+  const hasTurns=(chatDoc().turns||[]).length>0;
+  const head=`<header class="ai-head"><div class="ai-id">${avatar()}<div><h1>My Claude</h1><p>Your personal AI. Knows your companies, projects, tasks and today’s plan.</p></div></div>
+    ${unavailable?'':`<div class="ai-tools">${sw}${tab==='chat'&&hasTurns?`<button class="btn" data-action="asknew">${ICO('plus')}New chat</button>`:''}</div>`}</header>`;
+  if(unavailable)return `<div class="page narrow ai">${head}${setupView()}</div>`;
+  return `<div class="page narrow ai">${head}${tab==='chat'?chatView():`<div class="ai-meeting">${meetingView()}</div>`}</div>`;
 };
+function setupView(){
+  return `<section class="ai-setup"><h2>Connect Claude in about two minutes</h2><p class="ai-lead">My Claude runs on your own Claude API key. You only do this once on each computer.</p>
+  <ol class="ai-steps">
+   <li><span class="n">1</span><div><b>Create a key.</b> Open <a class="lnk" href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com → API Keys</a>, click <b>Create Key</b>, and copy it. It starts with <code>sk-ant-</code>.</div></li>
+   <li><span class="n">2</span><div><b>Paste it here and save.</b>
+     <div class="crow"><input id="ai-key" type="password" class="btn" placeholder="sk-ant-…" autocomplete="off" aria-label="Claude API key"><select id="ai-key-model" class="btn" aria-label="Model">${opts(MODELS,getModel())}</select><button class="btn primary" data-action="aikeysave">Save key</button></div></div></li>
+   <li><span class="n">3</span><div><b>Start asking.</b> Try “Plan my day” or ask any SEO question.</div></li>
+  </ol>
+  <p class="hint">Your key is stored only in this browser, never in your data file or backups. Usage is billed to your Anthropic Console account, separately from a Claude subscription.</p></section>`;
+}
+function emptyView(){
+  const h=new Date().getHours();const greet=h<5?'Working late':h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  const nc=companies().length,np=projects().filter(p=>p.status!=='done').length,nt=openTasks().length;
+  const cards=QUICK.map(([l,,d],i)=>`<button class="ai-card" data-action="askquick" data-i="${i}"><span class="ai-ci">${ICO(QUICK_I[i])}</span><b>${esc(l)}</b><span>${esc(d)}</span></button>`).join('')
+    +`<button class="ai-card" data-action="ctab" data-k="meeting"><span class="ai-ci">${ICO('mic')}</span><b>Turn a meeting into tasks</b><span>Drop a transcript and get your action points.</span></button>`;
+  return `<section class="ai-empty"><h2 class="ai-greet">${greet}, Umair.</h2><p class="ai-lead">What can I take off your plate? Pick a shortcut or type anything below.</p>
+   <div class="ai-cards">${cards}</div>
+   <div class="ai-how"><div><span class="n">1</span><p><b>Ask in plain words</b><span>Plans, tasks, SEO questions, emails.</span></p></div><div><span class="n">2</span><p><b>Claude suggests changes</b><span>New tasks, time blocks or log entries.</span></p></div><div><span class="n">3</span><p><b>You approve</b><span>Nothing changes until you tick it and apply.</span></p></div></div>
+   <p class="ai-sees">${ICO('globe')}Claude can see ${nc} compan${nc===1?'y':'ies'}, ${np} active project${np===1?'':'s'}, ${nt} open task${nt===1?'':'s'}, today’s plan, your inbox, habits and jamaat times.</p></section>`;
+}
 function chatView(){
   const cd=chatDoc();const turns=cd.turns||[];
-  const msgs=turns.map((m,mi)=>{if(m.role==='user')return `<div class="msg u">${esc(m.content)}</div>`;
-    const acts=(m.actions||[]);const applied=new Set(m.applied||[]);const pending=acts.some((a,i)=>!applied.has(i));
-    return `<div class="msg a">${esc(m.content)}${acts.length?`<div class="acts-box">${acts.map((a,i)=>{const done=applied.has(i);const on=state.ask.sel[mi+'-'+i]!==false;return `<label class="act ${done?'applied':''}">${done?'<span>✓</span>':`<input type="checkbox" data-actsel="${mi}-${i}" ${on?'checked':''}>`}<span class="ad">${validAction(a)?ACT[a.type].d(a):'—'}</span>${done?chip('Applied','green'):''}</label>`}).join('')}
-      ${pending?`<div><button class="btn primary" data-action="actapply" data-m="${mi}">Apply selected</button></div>`:''}</div>`:''}</div>`}).join('');
-  return `${turns.length?'':`<div class="callout"><span class="ci"><svg class=i aria-hidden=true><use href=#i-bulb></use></svg></span><span>Try: “Plan my day, I have 3 hours for Bitwaves and 2 for Lavish Cars”, “Add a task to send the NB report Friday”, or “I spent 2h on the EnlightenMD audit, log it”.</span></div>`}
-  <div class="chat" id="chat">${msgs}${state.ask.busy?'<div class="msg a thinking">Thinking…</div>':''}${state.ask.err?`<div class="msg a err">${esc(state.ask.err)}</div>`:''}</div>
-  <div class="composer"><div class="filters" style="margin:0 0 8px">${QUICK.map(([l,q],i)=>`<button class="fchip" data-action="askquick" data-i="${i}">${ICO(QUICK_I[i])}${esc(l)}</button>`).join('')}</div>
-   <textarea id="ask-input" placeholder="Tell Claude what to do… (Enter to send, Shift+Enter for a new line)"></textarea>
-   <div class="crow"><button class="btn primary" data-action="asksend" ${state.ask.busy?'disabled':''}>Send</button>${state.ask.busy?'<button class="btn" data-action="askstop">Stop</button>':''}<button class="btn ghost" data-action="asknew" style="margin-left:auto">New chat</button></div></div>`;
+  const msgs=turns.map((m,mi)=>{if(m.role==='user')return `<div class="ai-msg me"><div class="ai-bubble">${esc(m.content)}</div></div>`;
+    const acts=(m.actions||[]);const applied=new Set(m.applied||[]);const pending=acts.filter((a,i)=>!applied.has(i)).length;
+    const box=acts.length?`<div class="ai-acts"><div class="ai-acts-h">${ICO('sparkle')}${pending?`Suggested change${acts.length>1?'s':''}`:'Applied'} <span class="count">${acts.length}</span></div>${acts.map((a,i)=>{const done=applied.has(i);const on=state.ask.sel[mi+'-'+i]!==false;return `<label class="act ${done?'applied':''}">${done?ICO('check-circle'):`<input type="checkbox" data-actsel="${mi}-${i}" ${on?'checked':''}>`}<span class="ad">${validAction(a)?ACT[a.type].d(a):'—'}</span>${done?chip('Applied','green'):''}</label>`}).join('')}
+      ${pending?`<div class="ai-acts-f"><button class="btn primary" data-action="actapply" data-m="${mi}">${ICO('check-circle')}Apply selected</button><span class="hint">Untick anything you don’t want.</span></div>`:''}</div>`:'';
+    return `<div class="ai-msg bot">${avatar('sm')}<div class="ai-body"><div class="ai-text">${mdLite(m.content)}</div>${box}<div class="ai-meta"><button class="mini" data-action="askcopy" data-m="${mi}">Copy</button></div></div></div>`}).join('');
+  const busy=state.ask.busy;
+  const chips=turns.length?`<div class="ai-chips">${QUICK.map(([l],i)=>`<button class="fchip" data-action="askquick" data-i="${i}">${ICO(QUICK_I[i])}${esc(l)}</button>`).join('')}</div>`:'';
+  return `${turns.length?'':emptyView()}
+  <div class="ai-thread" id="chat">${msgs}${busy?`<div class="ai-msg bot">${avatar('sm')}<div class="ai-body"><div class="ai-dots" aria-label="Claude is thinking"><i></i><i></i><i></i></div></div></div>`:''}${state.ask.err?`<div class="callout ai-err"><span class="ci">${ICO('alert')}</span><span>${esc(state.ask.err)}</span></div>`:''}</div>
+  <div class="ai-composer">${chips}
+   <div class="ai-box"><textarea id="ask-input" rows="1" placeholder="Message Claude…" aria-label="Message Claude"></textarea>${busy?`<button class="ai-send stop" data-action="askstop" aria-label="Stop">${ICO('x')}</button>`:`<button class="ai-send" data-action="asksend" aria-label="Send">${ICO('arrow-up')}</button>`}</div>
+   <div class="ai-foot"><span>Enter to send · Shift+Enter for a new line · nothing changes without your OK</span><label class="ai-model">${sampleFn?'Your Claude account':`Model <select id="ai-model" aria-label="Model">${opts(MODELS.map(([v,l])=>[v,l.replace(/\s*\(.*\)$/,'').replace(/^Claude /,'')]),getModel())}</select>`}</label></div></div>`;
 }
 function meetingView(){
   const m=state.mt;const r=m.res;
@@ -1419,6 +1556,8 @@ document.addEventListener('click',e=>{
   else if(act==='askquick'){sendChat(QUICK[+a.dataset.i][1])}
   else if(act==='asksend'){const t=$('#ask-input');const v=t.value;t.value='';sendChat(v)}
   else if(act==='askstop'){state.ask.ctl?.abort()}
+  else if(act==='askcopy'){const t=chatDoc().turns[+a.dataset.m];if(t&&navigator.clipboard)navigator.clipboard.writeText(String(t.content||'')).then(()=>toast('Copied'),()=>toast('Couldn’t copy'))}
+  else if(act==='aikeysave'){const v=($('#ai-key')?.value||'').trim();if(!v){toast('Paste your key first');return}try{localStorage.setItem(AK,v);localStorage.setItem(AM,$('#ai-key-model').value)}catch(e){}toast('Key saved. Claude is ready.');render()}
   else if(act==='asknew'){const cd=chatDoc();cd.turns=[];state.ask.sel={};state.ask.err='';touch(cd,false);render()}
   else if(act==='actapply'){applyChatActions(+a.dataset.m)}
   else if(act==='mtrun'){runMeeting()}
@@ -1430,11 +1569,12 @@ document.addEventListener('change',e=>{const el=e.target;
   if(el.dataset.actsel){state.ask.sel[el.dataset.actsel]=el.checked}
   else if(el.dataset.mtsel){state.mt.sel[el.dataset.mtsel]=el.checked}
   else if(el.id==='mt-save'){state.mt.saveNote=el.checked}
+  else if(el.id==='ai-model'){try{localStorage.setItem(AM,el.value)}catch(e){}toast('Now using '+modelName())}
   else if(el.id==='mt-co'){state.mt.co=el.value;if(state.mt.proj&&get(state.mt.proj)?.area!==el.value)state.mt.proj='';render()}
   else if(el.id==='mt-proj'){state.mt.proj=el.value;const pa=get(el.value)?.area;if(pa)state.mt.co=pa;render()}
   else if(el.id==='mt-file'){takeFile(el.files&&el.files[0]);el.value=''}
 });
-document.addEventListener('input',e=>{if(e.target.id==='mt-text')state.mt.text=e.target.value});
+document.addEventListener('input',e=>{if(e.target.id==='mt-text')state.mt.text=e.target.value;if(e.target.id==='ask-input'){const t=e.target;t.style.height='auto';t.style.height=Math.min(t.scrollHeight,220)+'px'}});
 document.addEventListener('keydown',e=>{if(e.target.id==='ask-input'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();const v=e.target.value;e.target.value='';sendChat(v)}});
 document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.closest('#mt-drop');if(d){e.preventDefault();d.classList.add('over')}});
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#mt-drop');if(d)d.classList.remove('over')});
@@ -1449,7 +1589,7 @@ function openBackup(){const m=$('#modal');const n=[...state.items.values()].filt
   const dataSec=STANDALONE?`<b><svg class=i aria-hidden=true><use href=#i-save></use></svg> Data file</b><p class="hint" style="font-size:13px">Everything auto-saves to one file on your PC. Put it in a Google Drive or OneDrive folder and it syncs to your other PCs too.</p>
    <div class="callout" style="margin:6px 0 10px">${fileState==='ok'?'<svg class=i aria-hidden=true><use href=#i-check-circle></use></svg> Auto-saving to <b>'+esc(fileName)+'</b>':fileState==='needs'?'<svg class=i aria-hidden=true><use href=#i-alert></use></svg> <b>'+esc(fileName)+'</b> needs permission again':'Not linked yet, so data is only in this browser.'}</div>
    <div class="crow">${fileState==='needs'?'<button class="btn primary" data-action="fhreconnect">Reconnect</button>':''}<button class="btn ${fileState==='none'?'primary':''}" data-action="fhcreate">Create new data file</button><button class="btn" data-action="fhopen">Open existing data file</button></div><hr class="sep">`:'';
-  const aiSec=STANDALONE||!sampleFn?`<b><svg class=i aria-hidden=true><use href=#i-sparkle></use></svg> Claude API key</b><p class="hint" style="font-size:13px">Lets “Ask Claude” work from this PC no matter which Claude account you’re signed into. Get a key at console.anthropic.com → API Keys. Billed per use on that Console account, separately from Claude subscriptions. The key is stored only in this browser on this PC, never in your data file or backups.</p>
+  const aiSec=STANDALONE||!sampleFn?`<b><svg class=i aria-hidden=true><use href=#i-sparkle></use></svg> Claude API key</b><p class="hint" style="font-size:13px">Lets “My Claude” work from this PC no matter which Claude account you’re signed into. Get a key at console.anthropic.com → API Keys. Billed per use on that Console account, separately from Claude subscriptions. The key is stored only in this browser on this PC, never in your data file or backups.</p>
    <div class="crow"><input id="api-key" type="password" class="btn" style="flex:1;min-width:220px;text-align:left" placeholder="${key?'•••• saved (paste to replace)':'sk-ant-…'}" autocomplete="off"><select id="api-model" class="btn">${opts(MODELS,getModel())}</select></div>
    <div class="crow"><button class="btn primary" data-action="keysave">Save key</button>${key?'<button class="btn" data-action="keytest">Test</button><button class="btn danger" data-action="keydel">Remove key</button>':''}<span id="key-status" class="hint" style="margin:0"></span></div><hr class="sep">`:'';
   const instSec=installEvt?`<b><svg class=i aria-hidden=true><use href=#i-download></use></svg> Install as an app</b><p class="hint" style="font-size:13px">Gives Second Brain its own window and taskbar icon. It updates automatically when the GitHub version changes.</p><div class="crow"><button class="btn primary" data-action="install">Install Second Brain</button></div><hr class="sep">`:'';
