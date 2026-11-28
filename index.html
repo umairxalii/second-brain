@@ -7,7 +7,8 @@
 <meta name="theme-color" content="#0b0b0b">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,650&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f5f5f4;--side:#ececea;--text:#171717;--muted:#5c5c5a;--faint:#9a9a97;--line:#e2e2df;
@@ -354,13 +355,89 @@ h1,.title-input{font-weight:650;letter-spacing:-.025em}
   .row .acts{display:flex}
   .hide-m{display:none}
 }
+/* ===== taste layer: one system ===== */
+:root{--r-sm:6px;--r:10px;--r-lg:14px;--ease:cubic-bezier(.2,.8,.2,1);--line-2:#cfcfcb;--lift:0 12px 24px -16px rgba(0,0,0,.3);--mono:"Geist Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root{--line-2:#3a3a3a;--lift:0 14px 28px -16px rgba(0,0,0,.9)}}
+body{font-family:"Geist","Instrument Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.005em}
+h1,.title-input,.dr-title,.ws span:not(.logo),.cos .cn,.hcard h3{font-family:"Geist","Instrument Sans",sans-serif}
+h1,.title-input{font-weight:600;letter-spacing:-.035em}
+.hero h1{font-size:32px}
+h2{font-size:14px;font-weight:600;letter-spacing:-.01em;margin:34px 0 10px}
+.sbtn kbd,.ticks,.rticks,.week7 .wh{font-family:var(--mono);letter-spacing:-.02em}
+.stat .n,.statline b,.totals b,.streaks b,.cos .nums b,.sbtn .ct,h2 .count,.hs,.pct{font-variant-numeric:tabular-nums}
+table.db td,.jt,input[type=time],input[type=number]{font-variant-numeric:tabular-nums}
+/* icons */
+.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+.sbtn .ic{display:grid;place-items:center;color:var(--faint);transition:color .15s}
+.sbtn:hover .ic,.sbtn.on .ic{color:var(--text)}
+h2>.i,h3>.i,.pk>.i,.callout .ci,.proj-row .pe>.i,.row>span:first-child>.i,.addrow>span>.i,.capture>span>.i{color:var(--muted)}
+.ph-emoji{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);margin-bottom:16px;font-size:0;color:var(--text)}
+.ph-emoji .i{width:22px;height:22px;stroke-width:1.6}
+.callout .ci .i,.proj-row .pe .i{width:18px;height:18px}
+.wc .i{width:12px;height:12px;stroke-width:2.2}
+/* sidebar */
+#sidebar{padding:12px 10px 24px}
+.ws{padding:4px 6px 14px}
+.sbtn{border-radius:var(--r-sm);min-height:32px;transition:background-color .15s,color .15s,box-shadow .15s}
+.sbtn.on{background:var(--card);box-shadow:0 0 0 1px var(--line);color:var(--text)}
+.slabel{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;padding:18px 8px 6px}
+/* buttons: one family, step on hover, press on click */
+.btn{min-height:32px;padding:0 12px;border-radius:var(--r);transition:transform .16s var(--ease),background-color .16s,border-color .16s,box-shadow .16s,color .16s}
+.btn:hover{background:var(--card);border-color:var(--line-2);transform:translateY(-1px);box-shadow:0 3px 8px -5px rgba(0,0,0,.3)}
+.btn:active{transform:translateY(0) scale(.97);box-shadow:none}
+.btn.ghost:hover{background:var(--hover);border-color:transparent;box-shadow:none}
+.btn.primary:hover{filter:none;background:color-mix(in srgb,var(--accent) 85%,var(--bg));border-color:color-mix(in srgb,var(--accent) 85%,var(--bg))}
+.mini,.seg button,.fchip{transition:transform .16s var(--ease),background-color .16s,border-color .16s,color .16s}
+.mini{border-radius:var(--r-sm);padding:3px 9px}
+.mini:hover,.seg button:hover,.fchip:hover{transform:translateY(-1px);border-color:var(--line-2);color:var(--text)}
+.mini:active,.seg button:active,.fchip:active{transform:scale(.96)}
+.seg button{border-radius:var(--r-sm);display:inline-flex;align-items:center;gap:5px}
+.seg button .i{width:14px;height:14px}
+.fchip{min-height:30px;padding:0 12px}
+.check{border-radius:5px;transition:background-color .15s,border-color .15s,transform .12s}
+.check:active{transform:scale(.86)}
+.tab{transition:color .15s,border-color .15s}
+/* cards: one family, linked ones lift 2px */
+.card,.stat,.cos,.mt-sec,.act{border-radius:var(--r)}
+.hero,.hcard,.capture,.pal{border-radius:var(--r-lg)}
+.card,.stat{transition:transform .22s var(--ease),border-color .22s,box-shadow .22s}
+.card:hover,.stat:hover{transform:translateY(-2px);border-color:var(--line-2);box-shadow:var(--lift);background:var(--card)}
+.row,.proj-row,.review .ri,.pal .pi{border-radius:var(--r-sm);transition:background-color .12s}
+.capture{transition:border-color .15s,box-shadow .15s}
+.capture:focus-within{border-color:var(--line-2);box-shadow:0 0 0 4px var(--hover)}
+.composer textarea:focus,.refl textarea:focus,.numin:focus,.mt-text:focus{box-shadow:0 0 0 3px var(--hover)}
+/* home hero: a quiet dot ground */
+.hero{position:relative;overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(color-mix(in srgb,var(--text) 16%,transparent) 1px,transparent 1.3px);background-size:18px 18px;-webkit-mask-image:linear-gradient(110deg,transparent 40%,#000);mask-image:linear-gradient(110deg,transparent 40%,#000)}
+/* links draw their underline */
+a.lnk{background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .25s var(--ease)}
+a.lnk:hover{text-decoration:none;background-size:100% 1px}
+/* floating + overlays */
+.fab{display:inline-flex;align-items:center;gap:8px;transition:transform .18s var(--ease),box-shadow .18s}
+.fab:hover{filter:none;transform:translateY(-2px)}
+.fab:active{transform:scale(.97)}
+#toast{border-radius:var(--r);font-weight:500}
+#drawer{transition:transform .28s var(--ease)}
+#topbar .btn{min-height:30px}
+/* page entrance: once per page, never on scroll */
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.enter>*{animation:rise .45s var(--ease) both}
+.enter>:nth-child(2){animation-delay:.04s}.enter>:nth-child(3){animation-delay:.08s}.enter>:nth-child(4){animation-delay:.12s}.enter>:nth-child(5){animation-delay:.16s}.enter>:nth-child(n+6){animation-delay:.2s}
+@media (max-width:900px){
+  .btn,.fchip{min-height:40px}
+  .sbtn{min-height:42px}
+  .mini{min-height:32px}
+  .seg button{min-height:34px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></symbol><symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3c0 5 1.5 7.5 7 9-5.5 1.5-7 4-7 9 0-5-1.5-7.5-7-9 5.5-1.5 7-4 7-9z"/></symbol><symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z"/><path d="M2 21c0-3 1.9-5.4 5.1-6C9.5 14.5 12 13 13 12"/></symbol><symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></symbol><symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></symbol><symbol id="i-check-square" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol><symbol id="i-building" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 21v-4h6v4M8.5 7.5h.01M12 7.5h.01M15.5 7.5h.01M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></symbol><symbol id="i-library" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></symbol><symbol id="i-note" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></symbol><symbol id="i-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8M7 21v-7h10v7"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/></symbol><symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/></symbol><symbol id="i-notebook" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 2v20M12 7h4M12 11h4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol><symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol><symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></symbol><symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol><symbol id="i-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4"/><path d="M3.3 19a9 9 0 1 1 17.4 0"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15v2M11 11v6M15 7v10M19 12v5"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 0 0 0 20c1 0 1.6-.8 1.6-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.8-1.7 1.7-1.7H16a6 6 0 0 0 6-6C22 6 17.5 2 12 2z"/></symbol><symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol><symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M6 2h12M6 22h12M7 2v4a5 5 0 0 0 10 0V2M7 22v-4a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 2v20l2-1.5L9 22l2-1.5 2 1.5 2-1.5 2 1.5 2-1.5V2l-2 1.5L15 2l-2 1.5L11 2 9 3.5 7 2z"/><path d="M9 8h6M9 12h6M9 16h4"/></symbol><symbol id="i-shape" viewBox="0 0 24 24"><path d="M12 2.5 21.5 12 12 21.5 2.5 12z"/></symbol><symbol id="i-status" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9h9"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4M4 4h13l-2 4 2 4H4"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r="1"/></symbol><symbol id="i-mosque" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M6 21v-7h12v7"/><path d="M6 14a6 6 0 0 1 12 0"/><path d="M12 8V4.5"/><path d="M10 21v-3a2 2 0 0 1 4 0v3"/></symbol><symbol id="i-book-open" viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.8 7-7 0-3.5-2-6.2-4-8 0 2.5-1.5 4.2-3 4.6C12.4 8.2 11 5 8 2.5 8 6.5 5 9 5 14.5 5 19 8 22 12 22z"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M15 8l2 2"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol></defs></svg>
 <div class="app">
   <nav id="sidebar" aria-label="Workspace"></nav>
   <main id="main">
-    <header id="topbar"><button class="btn ghost tb-menu" data-action="menu" aria-label="Show sidebar" title="Show sidebar (Ctrl+\\)">☰</button><a class="btn ghost tb-home" href="#home" aria-label="Go to Home">🏠 Home</a><span class="crumb" id="crumb"></span><button class="btn ghost" style="margin-left:auto" data-action="search" aria-label="Search">⌕ Search</button></header>
+    <header id="topbar"><button class="btn ghost tb-menu" data-action="menu" aria-label="Show sidebar" title="Show sidebar (Ctrl+\\)"><svg class=i aria-hidden=true><use href=#i-menu></use></svg></button><a class="btn ghost tb-home" href="#home" aria-label="Go to Home"><svg class=i aria-hidden=true><use href=#i-home></use></svg> Home</a><span class="crumb" id="crumb"></span><button class="btn ghost" style="margin-left:auto" data-action="search" aria-label="Search"><svg class=i aria-hidden=true><use href=#i-search></use></svg> Search</button></header>
     <div id="banner"></div>
     <div id="view"><div class="loading">Loading your second brain…</div></div>
   </main>
@@ -369,7 +446,7 @@ h1,.title-input{font-weight:650;letter-spacing:-.025em}
 <aside id="drawer" aria-label="Item"></aside>
 <div id="modal"></div>
 <div id="toast"></div>
-<a class="fab" id="fab" href="#claude">✦ Ask Claude</a>
+<a class="fab" id="fab" href="#claude"><svg class=i aria-hidden=true><use href=#i-sparkle></use></svg> Ask Claude</a>
 
 <script>
 /* ---------- constants ---------- */
@@ -382,8 +459,8 @@ const NCOLORS={Note:'gray',Meeting:'orange','Client call':'purple',Idea:'yellow'
 const RCOLORS={Doc:'green',Sheet:'blue',Report:'purple',Audit:'red',Tool:'orange',Competitor:'yellow',Link:'gray'};
 const CCOL={blue:'#2f80ed',purple:'#8e5cc8',red:'#d44c47',orange:'#e07b2a',green:'#2e9d5b',teal:'#1f9e9e',pink:'#d1569b',yellow:'#c9971c',gray:'#8a8984'};
 const KLABEL={task:'Task',project:'Project',area:'Company',resource:'Resource',note:'Note',inbox:'Inbox',habit:'Habit'};
-const KICON={task:'☑️',project:'🌐',area:'🏢',resource:'📚',note:'📝',inbox:'📥',habit:'✅'};
-const NAV=[['home','🏠','Home'],['myday','☀️','My Day'],['claude','✦','Ask Claude'],['habits','🌿','Habits'],['gym','🏋️','Gym'],['inbox','📥','Inbox'],['tasks','☑️','Tasks'],['projects','🌐','Projects'],['companies','🏢','Companies'],['resources','📚','Resources'],['notes','📝','Notes'],['archive','🗄️','Archive']];
+const KICON={task:'<svg class=i aria-hidden=true><use href=#i-check-square></use></svg>',project:'<svg class=i aria-hidden=true><use href=#i-globe></use></svg>',area:'<svg class=i aria-hidden=true><use href=#i-building></use></svg>',resource:'<svg class=i aria-hidden=true><use href=#i-library></use></svg>',note:'<svg class=i aria-hidden=true><use href=#i-note></use></svg>',inbox:'<svg class=i aria-hidden=true><use href=#i-inbox></use></svg>',habit:'<svg class=i aria-hidden=true><use href=#i-check-circle></use></svg>'};
+const NAV=[['home','<svg class=i aria-hidden=true><use href=#i-home></use></svg>','Home'],['myday','<svg class=i aria-hidden=true><use href=#i-sun></use></svg>','My Day'],['claude','<svg class=i aria-hidden=true><use href=#i-sparkle></use></svg>','Ask Claude'],['habits','<svg class=i aria-hidden=true><use href=#i-leaf></use></svg>','Habits'],['gym','<svg class=i aria-hidden=true><use href=#i-dumbbell></use></svg>','Gym'],['inbox','<svg class=i aria-hidden=true><use href=#i-inbox></use></svg>','Inbox'],['tasks','<svg class=i aria-hidden=true><use href=#i-check-square></use></svg>','Tasks'],['projects','<svg class=i aria-hidden=true><use href=#i-globe></use></svg>','Projects'],['companies','<svg class=i aria-hidden=true><use href=#i-building></use></svg>','Companies'],['resources','<svg class=i aria-hidden=true><use href=#i-library></use></svg>','Resources'],['notes','<svg class=i aria-hidden=true><use href=#i-note></use></svg>','Notes'],['archive','<svg class=i aria-hidden=true><use href=#i-archive></use></svg>','Archive']];
 
 /* ---------- state ---------- */
 const state={items:new Map(),ready:false,route:'home',taskTab:'today',coFilter:'all',noteFilter:'All',resFilter:'All',jdate:null,drawer:null,palSel:0,delArm:null};
@@ -463,7 +540,7 @@ const snapshotData=()=>({app:'umair-second-brain',version:2,savedAt:new Date().t
 function scheduleDump(){clearTimeout(dumpT);dumpT=setTimeout(dumpNow,400)}
 async function dumpNow(){
   try{localStorage.setItem(LK,JSON.stringify([...state.items.values()]));localStorage.setItem(TK,JSON.stringify(tomb))}catch(e){}
-  if(fileHandle&&fileState==='ok'){try{const w=await fileHandle.createWritable();await w.write(JSON.stringify(snapshotData()));await w.close();const f=await fileHandle.getFile();lastFileMod=f.lastModified;lastSaved=Date.now();renderSidebar()}catch(e){fileState='needs';renderSidebar();setBanner('Couldn’t write to your data file — open ⚙ Settings to reconnect it. Changes are kept in this browser meanwhile.')}}
+  if(fileHandle&&fileState==='ok'){try{const w=await fileHandle.createWritable();await w.write(JSON.stringify(snapshotData()));await w.close();const f=await fileHandle.getFile();lastFileMod=f.lastModified;lastSaved=Date.now();renderSidebar()}catch(e){fileState='needs';renderSidebar();setBanner('Couldn’t write to your data file — open Settings to reconnect it. Changes are kept in this browser meanwhile.')}}
   else lastSaved=Date.now();
 }
 async function readFileIn(){if(!fileHandle)return false;const f=await fileHandle.getFile();lastFileMod=f.lastModified;fileName=f.name;const t=await f.text();if(!t.trim())return false;const j=JSON.parse(t);return mergeIn(j.items,j.deleted)}
@@ -498,7 +575,7 @@ function localMode(){
 
 /* ---------- bits ---------- */
 const chip=(t,c='')=>`<span class="chip ${c}">${esc(t)}</span>`;
-function dueChip(t){if(!t.due)return'';const od=t.status!=='done'&&t.due<today();return `<span class="chip ${od?'overdue':'plain'}">${od?'⚠ ':''}${esc(fmtDate(t.due))}</span>`}
+function dueChip(t){if(!t.due)return'';const od=t.status!=='done'&&t.due<today();return `<span class="chip ${od?'overdue':'plain'}">${od?'<svg class=i aria-hidden=true><use href=#i-alert></use></svg> ':''}${esc(fmtDate(t.due))}</span>`}
 function coChip(id){const c=get(id);return c?`<span class="chip co">${coDot(id)}${esc(c.title||'Untitled')}</span>`:''}
 function projChip(id){const p=get(id);return p?chip((p.emoji||'🌐')+' '+(p.title||'Untitled')):''}
 function ctxChip(it){return it.project&&get(it.project)?`<span class="chip co">${coDot(coIdOf(it))}${esc(get(it.project).title||'Untitled')}</span>`:coChip(coIdOf(it))}
@@ -514,12 +591,12 @@ function taskRow(t,opt={}){
     <button class="check ${done?'on':t.status==='doing'?'doing':''}" data-action="toggle" data-id="${esc(t.id)}" aria-label="${done?'Mark not done':'Mark done'}">✓</button>
     ${t.priority?`<span class="prio ${esc(t.priority)}" title="${esc(PRIO[t.priority]?.[0]||'')} priority"></span>`:''}
     <span class="t">${esc(t.title||'Untitled')}</span>
-    ${opt.myday||done?'':`<span class="acts"><button class="mini ${md?'on':''}" data-action="myday" data-id="${esc(t.id)}">${md?'☀ In My Day':'☀ My Day'}</button></span>`}
+    ${opt.myday||done?'':`<span class="acts"><button class="mini ${md?'on':''}" data-action="myday" data-id="${esc(t.id)}">${md?'<svg class=i aria-hidden=true><use href=#i-sun></use></svg> In My Day':'<svg class=i aria-hidden=true><use href=#i-sun></use></svg> My Day'}</button></span>`}
     <span class="meta">${t.est?chip(fmtH(+t.est)+' h','plain'):''}${t.status==='doing'?chip('In progress','blue'):''}${opt.noCtx?'':`<span class="hide-m">${ctxChip(t)}</span>`}${dueChip(t)}</span></div>`;
 }
 function addTaskRow(ctx,p='',co='',ph='Add a task…',extra=''){
   const sel=!p&&!co?`<select id="addco-${esc(ctx)}" aria-label="Company">${coOpts(state.coFilter!=='all'?state.coFilter:'','Company…')}</select>`:'';
-  return `<div class="addrow"><span>＋</span><input id="add-${esc(ctx)}" data-enter="task" data-ctx="${esc(ctx)}" data-project="${esc(p)}" data-co="${esc(co)}" data-extra="${esc(extra)}" placeholder="${esc(ph)}">${sel}</div>`}
+  return `<div class="addrow"><span><svg class=i aria-hidden=true><use href=#i-plus></use></svg></span><input id="add-${esc(ctx)}" data-enter="task" data-ctx="${esc(ctx)}" data-project="${esc(p)}" data-co="${esc(co)}" data-extra="${esc(extra)}" placeholder="${esc(ph)}">${sel}</div>`}
 function sortTasks(a,b){const po={high:0,med:1,low:2};return (a.status==='doing'?0:1)-(b.status==='doing'?0:1)||(a.due||'9999').localeCompare(b.due||'9999')||(po[a.priority]??3)-(po[b.priority]??3)||(a.created||0)-(b.created||0)}
 function groupByCo(list,render,opt={}){
   const g={};list.forEach(x=>{const c=coIdOf(x);(g[c]=g[c]||[]).push(x)});
@@ -544,14 +621,14 @@ function renderSidebar(){
   const r=state.route;const t=today();
   const counts={inbox:live('inbox').length,myday:myDayTasks(t).filter(x=>x.status!=='done').length};
   $('#sidebar').innerHTML=`<div class="ws"><span class="logo"><img src="logo.svg" alt=""></span><span>Umair’s Second Brain</span><button class="collapse" data-action="sbtoggle" title="Hide sidebar (Ctrl+\\)" aria-label="Hide sidebar">«</button></div>
-  <button class="sbtn" data-action="search"><span class="ic">⌕</span>Search<kbd>Ctrl K</kbd></button>
-  <button class="sbtn" data-action="capture"><span class="ic">＋</span>Quick capture</button>
+  <button class="sbtn" data-action="search"><span class="ic"><svg class=i aria-hidden=true><use href=#i-search></use></svg></span>Search<kbd>Ctrl K</kbd></button>
+  <button class="sbtn" data-action="capture"><span class="ic"><svg class=i aria-hidden=true><use href=#i-plus></use></svg></span>Quick capture</button>
   <div class="slabel tog ${sbOpen('ws')?'':'closed'}" data-action="sbsec" data-k="ws"><span class="chev">▾</span>Workspace</div>
   ${!sbOpen('ws')?'':NAV.map(([k,ic,l])=>`<a class="sbtn ${r===k?'on':''}" href="#${k}"><span class="ic">${ic}</span>${l}${counts[k]?`<span class="ct">${counts[k]}</span>`:''}</a>`).join('')}
-  <div class="slabel tog ${sbOpen('cos')?'':'closed'}" data-action="sbsec" data-k="cos"><span class="chev">▾</span>Companies<button data-action="newco" title="Add company" aria-label="Add company">＋</button></div>
+  <div class="slabel tog ${sbOpen('cos')?'':'closed'}" data-action="sbsec" data-k="cos"><span class="chev">▾</span>Companies<button data-action="newco" title="Add company" aria-label="Add company"><svg class=i aria-hidden=true><use href=#i-plus></use></svg></button></div>
   ${!sbOpen('cos')?'':companies().map(c=>{const ps=projects().filter(p=>p.area===c.id&&p.status!=='done');const op=sbOpen('co-'+c.id);return `<a class="sbtn ${r==='item-'+c.id?'on':''}" href="#item-${esc(c.id)}">${ps.length?`<span class="cochev ${op?'':'closed'}" data-action="sbsec" data-k="co-${esc(c.id)}" title="${op?'Collapse':'Expand'} projects">▾</span>`:'<span class="cochev"></span>'}<span class="ic" style="width:12px">${coDot(c.id)}</span><span class="tx">${esc(c.title||'Untitled')}</span><span class="ct">${openTasks().filter(x=>coIdOf(x)===c.id).length||''}</span></a>
    ${!op?'':projects().filter(p=>p.area===c.id&&p.status!=='done').sort(byTitle).map(p=>`<a class="sbtn sbsub ${r==='item-'+p.id?'on':''}" href="#item-${esc(p.id)}"><span class="tx">${esc(p.emoji||'🌐')} ${esc(p.title||'Untitled')}</span></a>`).join('')}`}).join('')||'<div class="empty" style="padding-left:8px">Add your first company</div>'}
-  <button class="sbtn" data-action="backup" style="margin-top:10px"><span class="ic">⚙</span>Settings &amp; data</button>${STANDALONE?`<div class="hint" style="padding:0 8px">${fileState==='ok'?'💾 Auto-saving to '+esc(fileName):fileState==='needs'?'⚠ Data file needs reconnecting':'💾 Saved in this browser only, so link a data file in Settings'}</div>`:''}<div class="sfoot">Companies → Projects → Tasks<br>Plan in My Day · log hours per company</div>`;
+  <button class="sbtn" data-action="backup" style="margin-top:10px"><span class="ic"><svg class=i aria-hidden=true><use href=#i-settings></use></svg></span>Settings &amp; data</button>${STANDALONE?`<div class="hint" style="padding:0 8px">${fileState==='ok'?'<svg class=i aria-hidden=true><use href=#i-save></use></svg> Auto-saving to '+esc(fileName):fileState==='needs'?'<svg class=i aria-hidden=true><use href=#i-alert></use></svg> Data file needs reconnecting':'<svg class=i aria-hidden=true><use href=#i-save></use></svg> Saved in this browser only, so link a data file in Settings'}</div>`:''}<div class="sfoot">Companies → Projects → Tasks<br>Plan in My Day · log hours per company</div>`;
 }
 
 /* ---------- views ---------- */
@@ -589,7 +666,7 @@ V.home=()=>{
   return `<div class="page">
   <section class="hero" aria-label="Today">
    <div class="hero-top"><div><h1>${greet}, Umair</h1><p class="now-line">${esc(longDate(t))}. ${nowBits.join(' ')}</p></div>
-    <div style="display:flex;gap:6px"><a class="btn" href="#myday">Open My Day</a>${aiReady()?'<button class="btn primary" data-action="askq" data-q="Plan my day: propose time blocks per company from now on, around my jamaat times, and pick the tasks I should do today.">✦ Plan my day</button>':''}</div></div>
+    <div style="display:flex;gap:6px"><a class="btn" href="#myday">Open My Day</a>${aiReady()?'<button class="btn primary" data-action="askq" data-q="Plan my day: propose time blocks per company from now on, around my jamaat times, and pick the tasks I should do today."><svg class=i aria-hidden=true><use href=#i-sparkle></use></svg> Plan my day</button>':''}</div></div>
    ${ribbon(t,blocks)}
    ${jm.length?'':'<p class="hint" style="margin:6px 0 0">Add your masjid’s jamaat times on the <a class="lnk" href="#habits">Habits</a> page to see them on this timeline.</p>'}
    <div class="statline">
@@ -603,22 +680,22 @@ V.home=()=>{
   ${captureBox('cap-home')}
   <div class="grid2">
    <div>
-    <h2>☀️ My Day <span class="count">${mdOpen.length} open</span><a class="btn ghost h-act" href="#myday">Plan →</a></h2>
-    <div class="list">${groupByCo(md,x=>taskRow(x,{noCtx:0,myday:1}))||'<div class="empty">Nothing planned. Add tasks with “☀ My Day” on any task, or open My Day.</div>'}</div>
-    ${pinned.length?`<h2>📌 Pinned notes</h2><div class="list">${pinned.map(n=>`<div class="row" data-open="${esc(n.id)}"><span>📝</span><span class="t">${esc(n.title||'Untitled')}</span><span class="meta">${chip(n.ntype||'Note',NCOLORS[n.ntype]||'gray')}</span></div>`).join('')}</div>`:''}
+    <h2><svg class=i aria-hidden=true><use href=#i-sun></use></svg> My Day <span class="count">${mdOpen.length} open</span><a class="btn ghost h-act" href="#myday">Plan →</a></h2>
+    <div class="list">${groupByCo(md,x=>taskRow(x,{noCtx:0,myday:1}))||'<div class="empty">Nothing planned. Add tasks with “<svg class=i aria-hidden=true><use href=#i-sun></use></svg> My Day” on any task, or open My Day.</div>'}</div>
+    ${pinned.length?`<h2><svg class=i aria-hidden=true><use href=#i-pin></use></svg> Pinned notes</h2><div class="list">${pinned.map(n=>`<div class="row" data-open="${esc(n.id)}"><span><svg class=i aria-hidden=true><use href=#i-note></use></svg></span><span class="t">${esc(n.title||'Untitled')}</span><span class="meta">${chip(n.ntype||'Note',NCOLORS[n.ntype]||'gray')}</span></div>`).join('')}</div>`:''}
    </div>
    <div>
-    <h2>🏢 Companies today</h2>
+    <h2><svg class=i aria-hidden=true><use href=#i-building></use></svg> Companies today</h2>
     <div>${companies().map(c=>{const s=st[c.id]||{plan:0,log:0};const tgt=+c.dailyHours||0;const o=open.filter(x=>coIdOf(x)===c.id).length;return `<a class="proj-row" href="#item-${esc(c.id)}"><span class="pe">${coDot(c.id)}</span><span class="pn"><b>${esc(c.title||'Untitled')}</b><span class="pct" style="margin:0">${o} open tasks · planned ${fmtH(s.plan)} h · logged ${fmtH(s.log)}${tgt?' / '+fmtH(tgt):''} h</span>${tgt?`<div class="bar"><i style="width:${Math.min(100,Math.round(s.log/tgt*100))}%;background:${coColor(c.id)}"></i></div>`:''}</span></a>`}).join('')}</div>
     ${homeHabitsCard()}
-    <h2>🔁 Weekly review <span class="count">${rDone}/${items.length} · ${esc(wk)}</span></h2>
+    <h2><svg class=i aria-hidden=true><use href=#i-repeat></use></svg> Weekly review <span class="count">${rDone}/${items.length} · ${esc(wk)}</span></h2>
     <div class="review">${items.map(([k,l,co])=>`<div class="ri ${rv.checks?.[k]?'on':''}" data-action="review" data-k="${esc(k)}"><span class="check ${rv.checks?.[k]?'on':''}">✓</span>${co?coDot(co):''}<span>${esc(l)}</span></div>`).join('')}</div>
    </div>
   </div></div>`;
 };
 function reviewItems(){return [['inbox','Process the inbox to zero'],...companies().map(c=>['co-'+c.id,`${c.title||'Untitled'}: review projects, set next actions, check hours`,c.id]),['archive','Archive finished projects and stale notes'],['next','Pick the 3 most important outcomes for next week']]}
 function projRow(p){const pr=progress(p.id);return `<a class="proj-row" href="#item-${esc(p.id)}"><span class="pe">${esc(p.emoji||'🌐')}</span><span class="pn"><b>${esc(p.title||'Untitled')}</b><div class="bar"><i style="width:${pr.pct}%;background:${coColor(p.area)}"></i></div></span><span class="chip plain">${pr.done}/${pr.total}</span></a>`}
-const captureBox=id=>`<div class="capture"><span style="color:var(--faint)">📥</span><input id="${id}" data-enter="capture" placeholder="Capture anything — an idea, a task, a link…" autocomplete="off"><button class="btn primary" data-action="capbtn" data-for="${id}">Capture</button></div>
+const captureBox=id=>`<div class="capture"><span style="color:var(--faint)"><svg class=i aria-hidden=true><use href=#i-inbox></use></svg></span><input id="${id}" data-enter="capture" placeholder="Capture anything — an idea, a task, a link…" autocomplete="off"><button class="btn primary" data-action="capbtn" data-for="${id}">Capture</button></div>
   <div class="hint">Lands in the Inbox. <code>t:</code> task · <code>n:</code> note · <code>r:</code> resource · <code>p:</code> project · add <code>@company</code> to file it (e.g. <code>t: fix schema @lavish</code>)</div>`;
 
 /* My Day */
@@ -639,12 +716,12 @@ V.myday=()=>{
   const past=[...state.items.values()].filter(i=>i.kind==='journal'&&i.date!==d&&((i.log||[]).length||(i.blocks||[]).length||i.wins)).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10);
   const lastBlockEnd=blocks.length?blocks[blocks.length-1].end:'';
   return `<div class="page">
-  <div class="ph-emoji">☀️</div><h1>My Day</h1><p class="sub">Plan your hours across companies, pick today’s tasks, log as you go, then shut down.</p>
-  <div style="display:flex;gap:6px;flex-wrap:wrap;margin:-10px 0 16px"><button class="btn primary" data-action="askq" data-q="Plan my day for ${esc(longDate(d))}: propose time blocks per company and pick the tasks I should do, based on priorities, due dates and each company’s hours target.">✦ Plan this day with Claude</button><button class="btn" data-action="askq" data-q="Look at my work log and tasks for ${esc(longDate(d))} and draft my shutdown notes: wins, blockers and tomorrow’s first move.">✦ Draft my shutdown</button></div>
+  <div class="ph-emoji"><svg class=i aria-hidden=true><use href=#i-sun></use></svg></div><h1>My Day</h1><p class="sub">Plan your hours across companies, pick today’s tasks, log as you go, then shut down.</p>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin:-10px 0 16px"><button class="btn primary" data-action="askq" data-q="Plan my day for ${esc(longDate(d))}: propose time blocks per company and pick the tasks I should do, based on priorities, due dates and each company’s hours target."><svg class=i aria-hidden=true><use href=#i-sparkle></use></svg> Plan this day with Claude</button><button class="btn" data-action="askq" data-q="Look at my work log and tasks for ${esc(longDate(d))} and draft my shutdown notes: wins, blockers and tomorrow’s first move."><svg class=i aria-hidden=true><use href=#i-sparkle></use></svg> Draft my shutdown</button></div>
   <div class="jnav"><button class="btn" data-action="jday" data-n="-1" aria-label="Previous day">←</button><button class="btn" data-action="jday" data-n="0">Today</button><button class="btn" data-action="jday" data-n="1" aria-label="Next day">→</button>
    <input type="date" class="btn" id="jdate" value="${esc(d)}"><b style="margin-left:6px">${esc(longDate(d))}</b>${isToday?'':chip(d<today()?'Past day':'Planning ahead','yellow')}</div>
 
-  <h2>🏢 Hours by company</h2>
+  <h2><svg class=i aria-hidden=true><use href=#i-building></use></svg> Hours by company</h2>
   <div class="costrip">${cos.map(c=>{const s=st[c.id]||{plan:0,log:0};const tgt=+c.dailyHours||0;const ref=tgt||s.plan;return `<div class="cos" style="border-left-color:${coColor(c.id)}"><div class="cn">${esc(c.title||'Untitled')}</div>
    <div class="nums"><span>Planned <b>${fmtH(s.plan)}</b>h</span><span>Logged <b>${fmtH(s.log)}</b>h</span>${tgt?`<span>Target <b>${fmtH(tgt)}</b>h</span>`:''}</div>
    <div class="bar"><i style="width:${ref?Math.min(100,Math.round(s.log/ref*100)):0}%;background:${coColor(c.id)}"></i></div></div>`}).join('')}</div>
@@ -652,13 +729,13 @@ V.myday=()=>{
 
   <div class="grid2" style="margin-top:6px">
    <div>
-    <h2>✅ Today’s tasks <span class="count">${tasks.filter(x=>x.status!=='done').length} open · ${fmtH(tasks.filter(x=>x.status!=='done').reduce((s,x)=>s+(+x.est||0),0))} h est.</span></h2>
+    <h2><svg class=i aria-hidden=true><use href=#i-check-circle></use></svg> Today’s tasks <span class="count">${tasks.filter(x=>x.status!=='done').length} open · ${fmtH(tasks.filter(x=>x.status!=='done').reduce((s,x)=>s+(+x.est||0),0))} h est.</span></h2>
     <div class="list">${groupByCo(tasks,x=>taskRow(x,{myday:1}).replace('<span class="meta">',`<span class="acts"><button class="mini" data-action="unmyday" data-id="${esc(x.id)}" title="Remove from My Day">✕</button></span><span class="meta">`))||'<div class="empty">No tasks picked yet. Add from suggestions below or type one.</div>'}
     ${addTaskRow('myday','','','Add a task for this day…','myday')}</div>
-    ${sugg.length?`<h2>💡 Suggested <span class="count">high priority or due soon</span></h2><div class="list">${sugg.map(x=>`<div class="row" data-open="${esc(x.id)}"><button class="mini" data-action="myday" data-id="${esc(x.id)}">＋ Add</button>${x.priority?`<span class="prio ${esc(x.priority)}"></span>`:''}<span class="t">${esc(x.title||'Untitled')}</span><span class="meta"><span class="hide-m">${ctxChip(x)}</span>${dueChip(x)}</span></div>`).join('')}</div>`:''}
+    ${sugg.length?`<h2><svg class=i aria-hidden=true><use href=#i-bulb></use></svg> Suggested <span class="count">high priority or due soon</span></h2><div class="list">${sugg.map(x=>`<div class="row" data-open="${esc(x.id)}"><button class="mini" data-action="myday" data-id="${esc(x.id)}"><svg class=i aria-hidden=true><use href=#i-plus></use></svg> Add</button>${x.priority?`<span class="prio ${esc(x.priority)}"></span>`:''}<span class="t">${esc(x.title||'Untitled')}</span><span class="meta"><span class="hide-m">${ctxChip(x)}</span>${dueChip(x)}</span></div>`).join('')}</div>`:''}
    </div>
    <div>
-    <h2>⏱ Time blocks <span class="count">${blocks.length}</span></h2>
+    <h2><svg class=i aria-hidden=true><use href=#i-timer></use></svg> Time blocks <span class="count">${blocks.length}</span></h2>
     ${ribbon(d,blocks.map(b=>({start:b.start,end:b.end,co:b.co,focus:b.focus})))}
     <div class="blocks" style="margin-top:10px">${blocks.map(b=>`<div class="blk" style="border-left-color:${coColor(b.co)}">
       <input type="time" data-bi="${b.i}" data-bf="start" value="${esc(b.start||'')}" aria-label="Start"><input type="time" data-bi="${b.i}" data-bf="end" value="${esc(b.end||'')}" aria-label="End">
@@ -667,11 +744,11 @@ V.myday=()=>{
       <input class="bfocus" id="bf-${b.i}" data-bi="${b.i}" data-bf="focus" value="${esc(b.focus||'')}" placeholder="Focus for this block (project / task)"></div>`).join('')}</div>
     <div class="blkadd"><input type="time" id="nb-start" value="${esc(lastBlockEnd||'09:00')}" aria-label="New block start"><input type="time" id="nb-end" value="${esc(lastBlockEnd?fmt24((toMin(lastBlockEnd)||0)+120):'11:00')}" aria-label="New block end">
       <select id="nb-co" aria-label="Company">${coOpts('','Company…')}</select>
-      <input class="bfocus" id="nb-focus" data-enter="block" placeholder="Focus (optional)"><button class="btn" data-action="badd">＋ Add block</button></div>
+      <input class="bfocus" id="nb-focus" data-enter="block" placeholder="Focus (optional)"><button class="btn" data-action="badd"><svg class=i aria-hidden=true><use href=#i-plus></use></svg> Add block</button></div>
    </div>
   </div>
 
-  <h2>📒 Work log<span class="h-act" style="display:flex;gap:6px;flex-wrap:wrap">${logCos.map(c=>`<button class="btn" data-action="jcopy" data-co="${esc(c)}">${coDot(c)} Copy ${esc(get(c)?.title||'')}</button>`).join('')}${logCos.map(c=>{const u=safeUrl(get(c)?.timesheetUrl);return u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${esc(get(c)?.title||'')} timesheet ↗</a>`:''}).join('')}</span></h2>
+  <h2><svg class=i aria-hidden=true><use href=#i-notebook></use></svg> Work log<span class="h-act" style="display:flex;gap:6px;flex-wrap:wrap">${logCos.map(c=>`<button class="btn" data-action="jcopy" data-co="${esc(c)}">${coDot(c)} Copy ${esc(get(c)?.title||'')}</button>`).join('')}${logCos.map(c=>{const u=safeUrl(get(c)?.timesheetUrl);return u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${esc(get(c)?.title||'')} timesheet ↗</a>`:''}).join('')}</span></h2>
   <table class="db log"><thead><tr><th>What I did</th><th class="hide-m">Company</th><th class="hide-m">Project</th><th>Hours</th><th></th></tr></thead><tbody>
   ${(j.log||[]).map((r,i)=>`<tr><td style="border-left:3px solid ${coColor(rowCo(r))}"><input id="jw-${i}" data-jrow="${i}" data-jf="what" value="${esc(r.what)}" placeholder="Task details"></td>
    <td class="c hide-m"><select data-jrow="${i}" data-jf="co">${coOpts(rowCo(r))}</select></td>
@@ -679,25 +756,25 @@ V.myday=()=>{
    <td class="h"><input id="jh-${i}" type="number" step="0.25" min="0" data-jrow="${i}" data-jf="hours" value="${esc(r.hours)}" placeholder="0"></td>
    <td class="x"><button class="mini" data-action="jdel" data-i="${i}" aria-label="Remove row">✕</button></td></tr>`).join('')}
   </tbody></table>
-  <div class="addrow"><span>＋</span><input id="jadd" data-enter="jlog" placeholder="What did you work on? Press Enter, then set company and hours"><select id="jadd-co" aria-label="Company">${coOpts(currentBlockCo(j,d),'Company…')}</select></div>
+  <div class="addrow"><span><svg class=i aria-hidden=true><use href=#i-plus></use></svg></span><input id="jadd" data-enter="jlog" placeholder="What did you work on? Press Enter, then set company and hours"><select id="jadd-co" aria-label="Company">${coOpts(currentBlockCo(j,d),'Company…')}</select></div>
 
-  <h2>🌙 Shutdown</h2>
-  <div class="refl">${[['wins','✅ Wins'],['blockers','🧱 Blockers / waiting on'],['tomorrow','➡️ Tomorrow’s first move']].map(([k,l])=>`<div><label for="jr-${k}">${l}</label><textarea id="jr-${k}" data-jtext="${k}">${esc(j[k]||'')}</textarea></div>`).join('')}</div>
-  <h2>📚 Recent days</h2>
-  <div class="list">${past.map(p=>`<div class="row" data-action="jgo" data-d="${esc(p.date)}"><span>📓</span><span class="t">${esc(longDate(p.date))}</span><span class="meta">${Object.entries(dayStats(p)).filter(([,s])=>s.log).map(([c,s])=>`<span class="chip co">${coDot(c)}${fmtH(s.log)} h</span>`).join('')}</span></div>`).join('')||'<div class="empty">Past days will show here.</div>'}</div></div>`;
+  <h2><svg class=i aria-hidden=true><use href=#i-moon></use></svg> Shutdown</h2>
+  <div class="refl">${[['wins','<svg class=i aria-hidden=true><use href=#i-check-circle></use></svg> Wins'],['blockers','<svg class=i aria-hidden=true><use href=#i-ban></use></svg> Blockers / waiting on'],['tomorrow','<svg class=i aria-hidden=true><use href=#i-arrow-right></use></svg> Tomorrow’s first move']].map(([k,l])=>`<div><label for="jr-${k}">${l}</label><textarea id="jr-${k}" data-jtext="${k}">${esc(j[k]||'')}</textarea></div>`).join('')}</div>
+  <h2><svg class=i aria-hidden=true><use href=#i-library></use></svg> Recent days</h2>
+  <div class="list">${past.map(p=>`<div class="row" data-action="jgo" data-d="${esc(p.date)}"><span><svg class=i aria-hidden=true><use href=#i-notebook></use></svg></span><span class="t">${esc(longDate(p.date))}</span><span class="meta">${Object.entries(dayStats(p)).filter(([,s])=>s.log).map(([c,s])=>`<span class="chip co">${coDot(c)}${fmtH(s.log)} h</span>`).join('')}</span></div>`).join('')||'<div class="empty">Past days will show here.</div>'}</div></div>`;
 };
 const fmt24=m=>{m=Math.min(m,23*60+59);return pad(Math.floor(m/60))+':'+pad(m%60)};
 function currentBlockCo(j,d){if(d!==today())return'';const n=new Date().getHours()*60+new Date().getMinutes();const b=(j.blocks||[]).find(b=>toMin(b.start)<=n&&toMin(b.end)>n);return b?.co||''}
 
 V.inbox=()=>{
   const items=live('inbox').sort((a,b)=>(b.created||0)-(a.created||0));
-  return `<div class="page narrow"><div class="ph-emoji">📥</div><h1>Inbox</h1>
+  return `<div class="page narrow"><div class="ph-emoji"><svg class=i aria-hidden=true><use href=#i-inbox></use></svg></div><h1>Inbox</h1>
   <p class="sub">Capture fast, organize later. Turn each item into a task, note, resource or project — or delete it.</p>
   ${captureBox('cap-inbox')}
   <h2>To process <span class="count">${items.length}</span></h2>
   <div class="list">${items.map(i=>`<div class="row" data-open="${esc(i.id)}"><span>•</span><span class="t">${esc(i.title||'Untitled')}</span>
     <span class="acts">${['task','note','resource','project'].map(k=>`<button class="mini" data-action="convert" data-id="${esc(i.id)}" data-kind="${k}">→ ${KLABEL[k]}</button>`).join('')}<button class="mini" data-action="del" data-id="${esc(i.id)}" title="Delete">✕</button></span>
-    <span class="meta">${coChip(i.area)}${chip(fmtDate(iso(new Date(i.created||Date.now()))),'plain')}</span></div>`).join('')||'<div class="callout"><span class="ci">✨</span><span>Inbox zero. Nice work.</span></div>'}</div></div>`;
+    <span class="meta">${coChip(i.area)}${chip(fmtDate(iso(new Date(i.created||Date.now()))),'plain')}</span></div>`).join('')||'<div class="callout"><span class="ci"><svg class=i aria-hidden=true><use href=#i-sparkle></use></svg></span><span>Inbox zero. Nice work.</span></div>'}</div></div>`;
 };
 
 V.tasks=()=>{
@@ -714,7 +791,7 @@ V.tasks=()=>{
       +(g['']?`<div class="group-h">No project · ${g[''].length}</div>${g[''].sort(sortTasks).map(x=>taskRow(x)).join('')}`:'')+addTaskRow('proj');}
   else {const d=live('task').filter(x=>x.status==='done'&&coPass(x)).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));body=d.map(x=>taskRow(x)).join('')||'<div class="empty">Nothing completed yet.</div>';}
   const tabs=[['today','Today'],['upcoming','Upcoming'],['company','By company'],['projects','By project'],['done','Done']];
-  return `<div class="page narrow"><div class="ph-emoji">☑️</div><h1>Tasks</h1><p class="sub">Every next action across your companies. Hover a task and hit “☀ My Day” to plan it for today.</p>
+  return `<div class="page narrow"><div class="ph-emoji"><svg class=i aria-hidden=true><use href=#i-check-square></use></svg></div><h1>Tasks</h1><p class="sub">Every next action across your companies. Hover a task and hit “<svg class=i aria-hidden=true><use href=#i-sun></use></svg> My Day” to plan it for today.</p>
   ${coFilterBar()}
   <div class="tabs">${tabs.map(([k,l])=>`<button class="tab ${tab===k?'on':''}" data-action="ttab" data-k="${k}">${l}</button>`).join('')}</div>
   <div class="list">${body}</div></div>`;
@@ -722,15 +799,15 @@ V.tasks=()=>{
 
 V.projects=()=>{
   const cols=['planning','active','hold','done'];const ps=projects().filter(coPass);
-  return `<div class="page"><div class="ph-emoji">🌐</div><h1>Projects</h1><p class="sub">Each website or engagement you handle, under the company it belongs to.</p>
+  return `<div class="page"><div class="ph-emoji"><svg class=i aria-hidden=true><use href=#i-globe></use></svg></div><h1>Projects</h1><p class="sub">Each website or engagement you handle, under the company it belongs to.</p>
   ${coFilterBar()}
-  <div style="margin:-2px 0 18px"><button class="btn primary" data-action="newproject" data-co="${state.coFilter!=='all'?esc(state.coFilter):''}">＋ New project</button></div>
+  <div style="margin:-2px 0 18px"><button class="btn primary" data-action="newproject" data-co="${state.coFilter!=='all'?esc(state.coFilter):''}"><svg class=i aria-hidden=true><use href=#i-plus></use></svg> New project</button></div>
   <div class="board">${cols.map(c=>{const l=ps.filter(p=>(p.status||'planning')===c).sort(byTitle);return `<div><div class="col-h">${chip(PSTATUS[c][0],PSTATUS[c][1])}<span>${l.length}</span></div>
-  ${l.map(p=>{const pr=progress(p.id);const u=safeUrl(p.site);return `<a class="card" href="#item-${esc(p.id)}" style="border-top:3px solid ${coColor(p.area)}"><div class="ct"><span>${esc(p.emoji||'🌐')}</span><span>${esc(p.title||'Untitled')}</span></div>${p.goal?`<div class="goal">${esc(p.goal)}</div>`:''}<div class="cm">${coChip(p.area)}${u?chip(u.replace(/^https:\/\/(www\.)?/,'').replace(/\/$/,''),'plain'):''}${p.deadline?`<span class="chip ${p.deadline<today()&&c!=='done'?'overdue':'plain'}">⏱ ${esc(fmtDate(p.deadline))}</span>`:''}</div><div class="bar"><i style="width:${pr.pct}%;background:${coColor(p.area)}"></i></div><div class="pct">${pr.done}/${pr.total} tasks · ${pr.pct}%</div></a>`}).join('')||'<div class="empty">—</div>'}</div>`}).join('')}</div></div>`;
+  ${l.map(p=>{const pr=progress(p.id);const u=safeUrl(p.site);return `<a class="card" href="#item-${esc(p.id)}" style="border-top:3px solid ${coColor(p.area)}"><div class="ct"><span>${esc(p.emoji||'🌐')}</span><span>${esc(p.title||'Untitled')}</span></div>${p.goal?`<div class="goal">${esc(p.goal)}</div>`:''}<div class="cm">${coChip(p.area)}${u?chip(u.replace(/^https:\/\/(www\.)?/,'').replace(/\/$/,''),'plain'):''}${p.deadline?`<span class="chip ${p.deadline<today()&&c!=='done'?'overdue':'plain'}"><svg class=i aria-hidden=true><use href=#i-timer></use></svg> ${esc(fmtDate(p.deadline))}</span>`:''}</div><div class="bar"><i style="width:${pr.pct}%;background:${coColor(p.area)}"></i></div><div class="pct">${pr.done}/${pr.total} tasks · ${pr.pct}%</div></a>`}).join('')||'<div class="empty">—</div>'}</div>`}).join('')}</div></div>`;
 };
 
-V.companies=()=>`<div class="page"><div class="ph-emoji">🏢</div><h1>Companies</h1><p class="sub">Every company you work for. Each holds its own SEO projects, tasks, notes, hours target and timesheet.</p>
-  <div style="margin:-8px 0 18px"><button class="btn primary" data-action="newco">＋ Add company</button></div>
+V.companies=()=>`<div class="page"><div class="ph-emoji"><svg class=i aria-hidden=true><use href=#i-building></use></svg></div><h1>Companies</h1><p class="sub">Every company you work for. Each holds its own SEO projects, tasks, notes, hours target and timesheet.</p>
+  <div style="margin:-8px 0 18px"><button class="btn primary" data-action="newco"><svg class=i aria-hidden=true><use href=#i-plus></use></svg> Add company</button></div>
   <div class="cards">${companies().map(c=>{const ps=projects().filter(x=>x.area===c.id&&x.status!=='done');const t=openTasks().filter(x=>coIdOf(x)===c.id).length;
   const wk=weekHours(c.id);
   return `<a class="card co-card" href="#item-${esc(c.id)}" style="border-top-color:${coColor(c.id)}"><div class="ae">${esc(c.emoji||'🏢')}</div><div class="an">${esc(c.title||'Untitled')}</div><div class="as">${ps.length} active projects · ${t} open tasks · ${fmtH(wk)} h this week</div>
@@ -739,9 +816,9 @@ function weekHours(co){const d=new Date();const dow=(d.getDay()+6)%7;let s=0;for
 
 V.resources=()=>{
   const f=state.resFilter;const list=live('resource').filter(r=>(f==='All'||r.rtype===f)&&coPass(r)).sort(byTitle);
-  return `<div class="page"><div class="ph-emoji">📚</div><h1>Resources</h1><p class="sub">Sheets, reports, audits, tools and competitor links — filed by company and project.</p>
+  return `<div class="page"><div class="ph-emoji"><svg class=i aria-hidden=true><use href=#i-library></use></svg></div><h1>Resources</h1><p class="sub">Sheets, reports, audits, tools and competitor links — filed by company and project.</p>
   ${coFilterBar()}
-  <div class="filters">${['All',...RTYPES].map(x=>`<button class="fchip ${f===x?'on':''}" data-action="rfilter" data-k="${esc(x)}">${esc(x)}</button>`).join('')}<button class="btn primary" style="margin-left:auto" data-action="newres" data-co="${state.coFilter!=='all'?esc(state.coFilter):''}">＋ Add resource</button></div>
+  <div class="filters">${['All',...RTYPES].map(x=>`<button class="fchip ${f===x?'on':''}" data-action="rfilter" data-k="${esc(x)}">${esc(x)}</button>`).join('')}<button class="btn primary" style="margin-left:auto" data-action="newres" data-co="${state.coFilter!=='all'?esc(state.coFilter):''}"><svg class=i aria-hidden=true><use href=#i-plus></use></svg> Add resource</button></div>
   <table class="db"><thead><tr><th>Name</th><th>Type</th><th class="hide-m">Company / project</th><th class="hide-m">Tags</th><th>Link</th></tr></thead><tbody>
   ${list.map(r=>{const u=safeUrl(r.url);return `<tr class="click" data-open="${esc(r.id)}"><td class="tt">${esc(r.title||'Untitled')}</td><td>${r.rtype?chip(r.rtype,RCOLORS[r.rtype]||'gray'):''}</td><td class="hide-m">${ctxChip(r)}</td><td class="hide-m">${String(r.tags||'').split(',').map(s=>s.trim()).filter(Boolean).map(s=>chip(s)).join(' ')}</td><td>${u?`<a class="lnk" href="${esc(u)}" target="_blank" rel="noopener" data-stop="1">Open ↗</a>`:''}</td></tr>`}).join('')||'<tr><td colspan="5" class="empty">No resources here yet.</td></tr>'}
   </tbody></table></div>`;
@@ -749,19 +826,19 @@ V.resources=()=>{
 
 V.notes=()=>{
   const f=state.noteFilter;const list=live('note').filter(n=>(f==='All'||n.ntype===f)&&coPass(n)).sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||(b.updated||0)-(a.updated||0));
-  return `<div class="page"><div class="ph-emoji">📝</div><h1>Notes</h1><p class="sub">Client calls, meeting notes, audit findings and ideas — distill the best bits into reports and proposals.</p>
+  return `<div class="page"><div class="ph-emoji"><svg class=i aria-hidden=true><use href=#i-note></use></svg></div><h1>Notes</h1><p class="sub">Client calls, meeting notes, audit findings and ideas — distill the best bits into reports and proposals.</p>
   ${coFilterBar()}
-  <div class="filters">${['All',...NTYPES].map(x=>`<button class="fchip ${f===x?'on':''}" data-action="nfilter" data-k="${esc(x)}">${esc(x)}</button>`).join('')}<button class="btn primary" style="margin-left:auto" data-action="newnote" data-co="${state.coFilter!=='all'?esc(state.coFilter):''}">＋ New note</button></div>
-  <div class="cards">${list.map(n=>`<div class="card note-card" data-open="${esc(n.id)}" style="border-top:3px solid ${coColor(coIdOf(n))}"><div class="ct">${n.pinned?'<span>📌</span>':''}<span>${esc(n.title||'Untitled')}</span></div><div class="cm">${chip(n.ntype||'Note',NCOLORS[n.ntype]||'gray')}${ctxChip(n)}</div><div class="snip">${esc(String(n.body||'').slice(0,220))}</div><div class="pct">Edited ${esc(fmtDate(iso(new Date(n.updated||Date.now()))))}</div></div>`).join('')||'<div class="empty">No notes here yet.</div>'}</div></div>`;
+  <div class="filters">${['All',...NTYPES].map(x=>`<button class="fchip ${f===x?'on':''}" data-action="nfilter" data-k="${esc(x)}">${esc(x)}</button>`).join('')}<button class="btn primary" style="margin-left:auto" data-action="newnote" data-co="${state.coFilter!=='all'?esc(state.coFilter):''}"><svg class=i aria-hidden=true><use href=#i-plus></use></svg> New note</button></div>
+  <div class="cards">${list.map(n=>`<div class="card note-card" data-open="${esc(n.id)}" style="border-top:3px solid ${coColor(coIdOf(n))}"><div class="ct">${n.pinned?'<span><svg class=i aria-hidden=true><use href=#i-pin></use></svg></span>':''}<span>${esc(n.title||'Untitled')}</span></div><div class="cm">${chip(n.ntype||'Note',NCOLORS[n.ntype]||'gray')}${ctxChip(n)}</div><div class="snip">${esc(String(n.body||'').slice(0,220))}</div><div class="pct">Edited ${esc(fmtDate(iso(new Date(n.updated||Date.now()))))}</div></div>`).join('')||'<div class="empty">No notes here yet.</div>'}</div></div>`;
 };
 
 V.archive=()=>{
   const arch=[...state.items.values()].filter(i=>i.archived&&KLABEL[i.kind]).sort((a,b)=>(b.updated||0)-(a.updated||0));
   const doneP=projects().filter(p=>p.status==='done').sort(byTitle);
-  return `<div class="page narrow"><div class="ph-emoji">🗄️</div><h1>Archive</h1><p class="sub">Finished projects and anything inactive — including companies you’ve stopped working with. Restore any time.</p>
-  <h2>✅ Completed projects <span class="count">${doneP.length}</span></h2>
+  return `<div class="page narrow"><div class="ph-emoji"><svg class=i aria-hidden=true><use href=#i-archive></use></svg></div><h1>Archive</h1><p class="sub">Finished projects and anything inactive — including companies you’ve stopped working with. Restore any time.</p>
+  <h2><svg class=i aria-hidden=true><use href=#i-check-circle></use></svg> Completed projects <span class="count">${doneP.length}</span></h2>
   <div>${doneP.map(projRow).join('')||'<div class="empty">None yet.</div>'}</div>
-  <h2>🗄️ Archived items <span class="count">${arch.length}</span></h2>
+  <h2><svg class=i aria-hidden=true><use href=#i-archive></use></svg> Archived items <span class="count">${arch.length}</span></h2>
   <div class="list">${arch.map(i=>`<div class="row" ${i.kind==='project'||i.kind==='area'?`data-go="item-${esc(i.id)}"`:`data-open="${esc(i.id)}"`}><span>${KICON[i.kind]}</span><span class="t">${esc(i.title||'Untitled')}</span><span class="meta">${chip(KLABEL[i.kind])}<button class="mini" data-action="restore" data-id="${esc(i.id)}">Restore</button><button class="mini" data-action="del" data-id="${esc(i.id)}">Delete</button></span></div>`).join('')||'<div class="empty">Archive is empty.</div>'}</div></div>`;
 };
 
@@ -781,29 +858,29 @@ function renderItemPage(id){
    <input class="title-input" id="pt-${esc(id)}" data-field="title" value="${esc(it.title||'')}" placeholder="${isP?'Project name':'Company name'}">`;
   let props;
   if(isP){const u=safeUrl(it.site);props=`<div class="props">
-    <div class="pk">🏢 Company</div><div class="pv"><select data-field="area">${coOpts(it.area)}</select></div>
-    <div class="pk">◔ Status</div><div class="pv"><select data-field="status">${opts(Object.entries(PSTATUS).map(([k,v])=>[k,v[0]]),it.status||'planning')}</select></div>
-    <div class="pk">🔗 Website</div><div class="pv"><input id="ps-${esc(id)}" data-field="site" value="${esc(it.site||'')}" placeholder="https://…">${u?`<a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">↗</a>`:''}</div>
-    <div class="pk">⏱ Deadline</div><div class="pv"><input type="date" data-field="deadline" value="${esc(it.deadline||'')}"></div>
-    <div class="pk">🎯 Goal</div><div class="pv"><input id="pg-${esc(id)}" data-field="goal" value="${esc(it.goal||'')}" placeholder="What does done look like?"></div>
-    <div class="pk">▤ Progress</div><div class="pv" style="display:block;padding-top:6px"><div class="bar big" style="margin:0;max-width:420px"><i style="width:${pr.pct}%;background:${coColor(it.area)}"></i></div><div class="pct">${pr.done}/${pr.total} tasks · ${pr.pct}%</div></div></div>`}
+    <div class="pk"><svg class=i aria-hidden=true><use href=#i-building></use></svg> Company</div><div class="pv"><select data-field="area">${coOpts(it.area)}</select></div>
+    <div class="pk"><svg class=i aria-hidden=true><use href=#i-status></use></svg> Status</div><div class="pv"><select data-field="status">${opts(Object.entries(PSTATUS).map(([k,v])=>[k,v[0]]),it.status||'planning')}</select></div>
+    <div class="pk"><svg class=i aria-hidden=true><use href=#i-link></use></svg> Website</div><div class="pv"><input id="ps-${esc(id)}" data-field="site" value="${esc(it.site||'')}" placeholder="https://…">${u?`<a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">↗</a>`:''}</div>
+    <div class="pk"><svg class=i aria-hidden=true><use href=#i-timer></use></svg> Deadline</div><div class="pv"><input type="date" data-field="deadline" value="${esc(it.deadline||'')}"></div>
+    <div class="pk"><svg class=i aria-hidden=true><use href=#i-target></use></svg> Goal</div><div class="pv"><input id="pg-${esc(id)}" data-field="goal" value="${esc(it.goal||'')}" placeholder="What does done look like?"></div>
+    <div class="pk"><svg class=i aria-hidden=true><use href=#i-gauge></use></svg> Progress</div><div class="pv" style="display:block;padding-top:6px"><div class="bar big" style="margin:0;max-width:420px"><i style="width:${pr.pct}%;background:${coColor(it.area)}"></i></div><div class="pct">${pr.done}/${pr.total} tasks · ${pr.pct}%</div></div></div>`}
   else{const u=safeUrl(it.timesheetUrl);props=`<div class="props">
-    <div class="pk">🎨 Color</div><div class="pv"><div class="swatches">${Object.entries(CCOL).map(([k,v])=>`<button class="sw ${it.color===k?'on':''}" style="background:${v}" data-action="color" data-id="${esc(id)}" data-k="${k}" aria-label="${k}"></button>`).join('')}</div></div>
-    <div class="pk">💼 My role</div><div class="pv"><input id="pr-${esc(id)}" data-field="role" value="${esc(it.role||'')}" placeholder="e.g. SEO Specialist"></div>
-    <div class="pk">⏳ Daily hours target</div><div class="pv"><input id="ph-${esc(id)}" type="number" min="0" step="0.5" data-field="dailyHours" value="${esc(it.dailyHours||'')}" placeholder="e.g. 8" style="max-width:120px"></div>
-    <div class="pk">🧾 Timesheet link</div><div class="pv"><input id="pts-${esc(id)}" data-field="timesheetUrl" value="${esc(it.timesheetUrl||'')}" placeholder="https://…">${u?`<a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">↗</a>`:''}</div>
-    <div class="pk">📊 This week</div><div class="pv" style="padding-left:6px">${fmtH(weekHours(id))} h logged</div></div>`}
-  const projList=!isP?`<h2>🌐 Projects<button class="btn ghost h-act" data-action="newproject" data-co="${esc(id)}">＋ New project</button></h2><div>${projects().filter(p=>p.area===id).sort((a,b)=>(a.status==='done')-(b.status==='done')||byTitle(a,b)).map(p=>projRow(p)).join('')||'<div class="empty">No projects yet. Add each website or engagement you handle here.</div>'}</div>`:'';
+    <div class="pk"><svg class=i aria-hidden=true><use href=#i-palette></use></svg> Color</div><div class="pv"><div class="swatches">${Object.entries(CCOL).map(([k,v])=>`<button class="sw ${it.color===k?'on':''}" style="background:${v}" data-action="color" data-id="${esc(id)}" data-k="${k}" aria-label="${k}"></button>`).join('')}</div></div>
+    <div class="pk"><svg class=i aria-hidden=true><use href=#i-briefcase></use></svg> My role</div><div class="pv"><input id="pr-${esc(id)}" data-field="role" value="${esc(it.role||'')}" placeholder="e.g. SEO Specialist"></div>
+    <div class="pk"><svg class=i aria-hidden=true><use href=#i-hourglass></use></svg> Daily hours target</div><div class="pv"><input id="ph-${esc(id)}" type="number" min="0" step="0.5" data-field="dailyHours" value="${esc(it.dailyHours||'')}" placeholder="e.g. 8" style="max-width:120px"></div>
+    <div class="pk"><svg class=i aria-hidden=true><use href=#i-receipt></use></svg> Timesheet link</div><div class="pv"><input id="pts-${esc(id)}" data-field="timesheetUrl" value="${esc(it.timesheetUrl||'')}" placeholder="https://…">${u?`<a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">↗</a>`:''}</div>
+    <div class="pk"><svg class=i aria-hidden=true><use href=#i-chart></use></svg> This week</div><div class="pv" style="padding-left:6px">${fmtH(weekHours(id))} h logged</div></div>`}
+  const projList=!isP?`<h2><svg class=i aria-hidden=true><use href=#i-globe></use></svg> Projects<button class="btn ghost h-act" data-action="newproject" data-co="${esc(id)}"><svg class=i aria-hidden=true><use href=#i-plus></use></svg> New project</button></h2><div>${projects().filter(p=>p.area===id).sort((a,b)=>(a.status==='done')-(b.status==='done')||byTitle(a,b)).map(p=>projRow(p)).join('')||'<div class="empty">No projects yet. Add each website or engagement you handle here.</div>'}</div>`:'';
   return `<div class="page narrow">${head}${props}
    <textarea class="body-area" id="pb-${esc(id)}" data-field="body" placeholder="${isP?'Brief, plan, access details, client rules, decisions…':'Who you work with, how they like things, recurring duties…'}">${esc(it.body||'')}</textarea></div>
    ${projList}
-   <h2>☑️ Tasks <span class="count">${open.length} open</span></h2>
+   <h2><svg class=i aria-hidden=true><use href=#i-check-square></use></svg> Tasks <span class="count">${open.length} open</span></h2>
    <div class="list">${isP?open.map(t=>taskRow(t,{noCtx:1})).join(''):open.map(t=>taskRow(t)).join('')}${addTaskRow('pg-'+id,isP?id:'',isP?it.area||'':id)}</div>
    ${done.length?`<details style="margin-top:8px"><summary style="cursor:pointer;color:var(--muted);font-size:13px">Completed · ${done.length}</summary><div class="list">${done.map(t=>taskRow(t,{noCtx:isP})).join('')}</div></details>`:''}
-   <h2>📝 Notes <span class="count">${notes.length}</span><button class="btn ghost h-act" data-action="newnote" data-${isP?'project':'co'}="${esc(id)}">＋ New</button></h2>
-   <div class="list">${notes.map(n=>`<div class="row" data-open="${esc(n.id)}"><span>${n.pinned?'📌':'📝'}</span><span class="t">${esc(n.title||'Untitled')}</span><span class="meta">${chip(n.ntype||'Note',NCOLORS[n.ntype]||'gray')}</span></div>`).join('')||'<div class="empty">No notes yet.</div>'}</div>
-   <h2>📚 Resources <span class="count">${res.length}</span><button class="btn ghost h-act" data-action="newres" data-${isP?'project':'co'}="${esc(id)}">＋ New</button></h2>
-   <div class="list">${res.map(r=>{const u=safeUrl(r.url);return `<div class="row" data-open="${esc(r.id)}"><span>📚</span><span class="t">${esc(r.title||'Untitled')}</span><span class="meta">${r.rtype?chip(r.rtype,RCOLORS[r.rtype]||'gray'):''}${u?`<a class="lnk" href="${esc(u)}" target="_blank" rel="noopener" data-stop="1">Open ↗</a>`:''}</span></div>`}).join('')||'<div class="empty">No resources yet.</div>'}</div>
+   <h2><svg class=i aria-hidden=true><use href=#i-note></use></svg> Notes <span class="count">${notes.length}</span><button class="btn ghost h-act" data-action="newnote" data-${isP?'project':'co'}="${esc(id)}"><svg class=i aria-hidden=true><use href=#i-plus></use></svg> New</button></h2>
+   <div class="list">${notes.map(n=>`<div class="row" data-open="${esc(n.id)}"><span>${n.pinned?'<svg class=i aria-hidden=true><use href=#i-pin></use></svg>':'<svg class=i aria-hidden=true><use href=#i-note></use></svg>'}</span><span class="t">${esc(n.title||'Untitled')}</span><span class="meta">${chip(n.ntype||'Note',NCOLORS[n.ntype]||'gray')}</span></div>`).join('')||'<div class="empty">No notes yet.</div>'}</div>
+   <h2><svg class=i aria-hidden=true><use href=#i-library></use></svg> Resources <span class="count">${res.length}</span><button class="btn ghost h-act" data-action="newres" data-${isP?'project':'co'}="${esc(id)}"><svg class=i aria-hidden=true><use href=#i-plus></use></svg> New</button></h2>
+   <div class="list">${res.map(r=>{const u=safeUrl(r.url);return `<div class="row" data-open="${esc(r.id)}"><span><svg class=i aria-hidden=true><use href=#i-library></use></svg></span><span class="t">${esc(r.title||'Untitled')}</span><span class="meta">${r.rtype?chip(r.rtype,RCOLORS[r.rtype]||'gray'):''}${u?`<a class="lnk" href="${esc(u)}" target="_blank" rel="noopener" data-stop="1">Open ↗</a>`:''}</span></div>`}).join('')||'<div class="empty">No resources yet.</div>'}</div>
    <hr class="sep"><div style="display:flex;gap:8px"><button class="btn" data-action="archive" data-id="${esc(id)}">${it.archived?'Restore from archive':'Archive '+(isP?'project':'company')}</button>${delBtn(id)}</div>
   </div>`;
 }
@@ -816,21 +893,21 @@ function renderDrawer(){
   const it=get(state.drawer);const d=$('#drawer');
   if(!it){d.classList.remove('open');$('#scrim').classList.remove('open');return}
   const k=it.kind;let props='';const co=coIdOf(it);
-  const kindSel=`<div class="pk">◇ Type</div><div class="pv"><select data-field="kind">${opts(['inbox','task','note','resource','project'].map(x=>[x,KICON[x]+' '+KLABEL[x]]),k)}</select></div>`;
-  const coRow=`<div class="pk">🏢 Company</div><div class="pv"><select data-field="area">${coOpts(co)}</select></div>`;
-  const prRow=`<div class="pk">🌐 Project</div><div class="pv"><select data-field="project">${projOpts(it.project,co)}</select></div>`;
+  const kindSel=`<div class="pk"><svg class=i aria-hidden=true><use href=#i-shape></use></svg> Type</div><div class="pv"><select data-field="kind">${opts(['inbox','task','note','resource','project'].map(x=>[x,KLABEL[x]]),k)}</select></div>`;
+  const coRow=`<div class="pk"><svg class=i aria-hidden=true><use href=#i-building></use></svg> Company</div><div class="pv"><select data-field="area">${coOpts(co)}</select></div>`;
+  const prRow=`<div class="pk"><svg class=i aria-hidden=true><use href=#i-globe></use></svg> Project</div><div class="pv"><select data-field="project">${projOpts(it.project,co)}</select></div>`;
   if(k==='task')props=`${kindSel}${coRow}${prRow}
-    <div class="pk">◔ Status</div><div class="pv"><select data-field="status">${opts(Object.entries(TSTATUS),it.status||'todo')}</select></div>
-    <div class="pk">☀️ My Day</div><div class="pv"><input type="date" data-field="myDay" value="${esc(it.myDay||'')}"><button class="mini" data-action="myday" data-id="${esc(it.id)}">Today</button></div>
-    <div class="pk">📅 Due</div><div class="pv"><input type="date" data-field="due" value="${esc(it.due||'')}"></div>
-    <div class="pk">⏳ Estimate (h)</div><div class="pv"><input id="dr-est" type="number" min="0" step="0.25" data-field="est" value="${esc(it.est||'')}" placeholder="—" style="max-width:120px"></div>
-    <div class="pk">⚑ Priority</div><div class="pv"><select data-field="priority">${opts(Object.entries(PRIO).map(([a,b])=>[a,b[0]]),it.priority,'— none —')}</select></div>`;
+    <div class="pk"><svg class=i aria-hidden=true><use href=#i-status></use></svg> Status</div><div class="pv"><select data-field="status">${opts(Object.entries(TSTATUS),it.status||'todo')}</select></div>
+    <div class="pk"><svg class=i aria-hidden=true><use href=#i-sun></use></svg> My Day</div><div class="pv"><input type="date" data-field="myDay" value="${esc(it.myDay||'')}"><button class="mini" data-action="myday" data-id="${esc(it.id)}">Today</button></div>
+    <div class="pk"><svg class=i aria-hidden=true><use href=#i-calendar></use></svg> Due</div><div class="pv"><input type="date" data-field="due" value="${esc(it.due||'')}"></div>
+    <div class="pk"><svg class=i aria-hidden=true><use href=#i-hourglass></use></svg> Estimate (h)</div><div class="pv"><input id="dr-est" type="number" min="0" step="0.25" data-field="est" value="${esc(it.est||'')}" placeholder="—" style="max-width:120px"></div>
+    <div class="pk"><svg class=i aria-hidden=true><use href=#i-flag></use></svg> Priority</div><div class="pv"><select data-field="priority">${opts(Object.entries(PRIO).map(([a,b])=>[a,b[0]]),it.priority,'— none —')}</select></div>`;
   else if(k==='note')props=`${kindSel}${coRow}${prRow}
-    <div class="pk">🏷 Note type</div><div class="pv"><select data-field="ntype">${opts(NTYPES.map(x=>[x,x]),it.ntype||'Note')}</select></div>
-    <div class="pk">📌 Pinned</div><div class="pv"><label style="display:flex;gap:8px;align-items:center;padding:0 6px"><input type="checkbox" data-field="pinned" ${it.pinned?'checked':''} style="width:auto">Show on Home</label></div>`;
+    <div class="pk"><svg class=i aria-hidden=true><use href=#i-tag></use></svg> Note type</div><div class="pv"><select data-field="ntype">${opts(NTYPES.map(x=>[x,x]),it.ntype||'Note')}</select></div>
+    <div class="pk"><svg class=i aria-hidden=true><use href=#i-pin></use></svg> Pinned</div><div class="pv"><label style="display:flex;gap:8px;align-items:center;padding:0 6px"><input type="checkbox" data-field="pinned" ${it.pinned?'checked':''} style="width:auto">Show on Home</label></div>`;
   else if(k==='resource'){const u=safeUrl(it.url);props=`${kindSel}${coRow}${prRow}
-    <div class="pk">🏷 Type</div><div class="pv"><select data-field="rtype">${opts(RTYPES.map(x=>[x,x]),it.rtype||'Link')}</select></div>
-    <div class="pk">🔗 URL</div><div class="pv"><input id="dr-url" data-field="url" value="${esc(it.url||'')}" placeholder="https://…">${u?`<a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">↗</a>`:''}</div>
+    <div class="pk"><svg class=i aria-hidden=true><use href=#i-tag></use></svg> Type</div><div class="pv"><select data-field="rtype">${opts(RTYPES.map(x=>[x,x]),it.rtype||'Link')}</select></div>
+    <div class="pk"><svg class=i aria-hidden=true><use href=#i-link></use></svg> URL</div><div class="pv"><input id="dr-url" data-field="url" value="${esc(it.url||'')}" placeholder="https://…">${u?`<a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">↗</a>`:''}</div>
     <div class="pk">#️⃣ Tags</div><div class="pv"><input id="dr-tags" data-field="tags" value="${esc(it.tags||'')}" placeholder="comma, separated"></div>`}
   else if(k==='inbox')props=`${kindSel}${coRow}<div class="pk"></div><div class="pv" style="flex-wrap:wrap">${['task','note','resource','project'].map(x=>`<button class="mini" data-action="convert" data-id="${esc(it.id)}" data-kind="${x}">→ ${KLABEL[x]}</button>`).join('')}</div>`;
   d.innerHTML=`<div class="dr-top"><span class="chip">${KICON[k]||''} ${esc(KLABEL[k]||k)}</span>${co?coChip(co):''}${it.archived?chip('Archived','orange'):''}<span style="margin-left:auto;display:flex;gap:4px"><button class="btn ghost" data-action="archive" data-id="${esc(it.id)}">${it.archived?'Restore':'Archive'}</button>${delBtn(it.id)}<button class="btn ghost" data-action="close" aria-label="Close">✕</button></span></div>
@@ -999,13 +1076,13 @@ function palItems(){
   const sc=x=>{const t=x.title.toLowerCase();return t.startsWith(q)?3:t.includes(q)?2:(x.body||'').toLowerCase().includes(q)?1:0};
   return [...pages,...items].map(x=>[sc(x),x]).filter(([s])=>s>0).sort((a,b)=>b[0]-a[0]).slice(0,40).map(([,x])=>x);
 }
-function renderPal(){palCache=palItems();const r=$('#pal-res');if(!r)return;r.innerHTML=palCache.map((x,i)=>`<div class="pi ${i===state.palSel?'sel':''}" data-action="pal" data-i="${i}"><span>${esc(x.icon)}</span><span>${esc(x.title)}</span><span class="k">${esc(x.k)}</span></div>`).join('')||'<div class="ph">No matches. Press Esc, then capture it instead.</div>';r.querySelector('.sel')?.scrollIntoView({block:'nearest'})}
+function renderPal(){palCache=palItems();const r=$('#pal-res');if(!r)return;r.innerHTML=palCache.map((x,i)=>`<div class="pi ${i===state.palSel?'sel':''}" data-action="pal" data-i="${i}"><span>${String(x.icon).startsWith('<svg class=i ')?x.icon:esc(x.icon)}</span><span>${esc(x.title)}</span><span class="k">${esc(x.k)}</span></div>`).join('')||'<div class="ph">No matches. Press Esc, then capture it instead.</div>';r.querySelector('.sel')?.scrollIntoView({block:'nearest'})}
 function palGo(i){const x=palCache[i];if(!x)return;if(x.page){location.hash=x.page;return}if(x.kind==='project'||x.kind==='area'){location.hash='item-'+x.id}else openDrawer(x.id)}
 
 
 /* ---------- habits & gym ---------- */
 const PRAYERS=[['fajr','Fajr'],['dhuhr','Dhuhr'],['asr','Asr'],['maghrib','Maghrib'],['isha','Isha']];
-const PST=[['masjid','🕌 Masjid'],['home','🏠 Home'],['qaza','⏰ Qaza'],['missed','✕ Missed']];
+const PST=[['masjid','<svg class=i aria-hidden=true><use href=#i-mosque></use></svg> Masjid'],['home','<svg class=i aria-hidden=true><use href=#i-home></use></svg> Home'],['qaza','<svg class=i aria-hidden=true><use href=#i-clock></use></svg> Qaza'],['missed','<svg class=i aria-hidden=true><use href=#i-x></use></svg> Missed']];
 const PCOL={masjid:'#2e9d5b',home:'#2f80ed',qaza:'#e07b2a',missed:'#d44c47'};
 const SPLIT=['Push','Pull','Legs','Upper','Lower'];
 const GYMTYPES=[...SPLIT,'Cardio','Other'];
@@ -1044,29 +1121,29 @@ V.habits=()=>{
   const qPct=Math.min(100,Math.round((+S.quranPage||0)/QPAGES*100));
   const days7=[...Array(7)].map((_,i)=>addDays(d,i-6));
   const cell=(c,t)=>`<div class="wc" style="${c?'background:'+c:''}">${t||''}</div>`;
-  return `<div class="page"><div class="ph-emoji">🌿</div><h1>Habits</h1><p class="sub">Namaz first, then Quran and your daily habits.</p>
+  return `<div class="page"><div class="ph-emoji"><svg class=i aria-hidden=true><use href=#i-leaf></use></svg></div><h1>Habits</h1><p class="sub">Namaz first, then Quran and your daily habits.</p>
   <div class="jnav"><button class="btn" data-action="hday" data-n="-1" aria-label="Previous day">←</button><button class="btn" data-action="hday" data-n="0">Today</button><button class="btn" data-action="hday" data-n="1" aria-label="Next day">→</button><input type="date" class="btn" id="hdate" value="${esc(d)}"><b style="margin-left:6px">${esc(longDate(d))}</b></div>
 
-  <div class="hcard" style="margin-bottom:16px"><h3>🕌 Namaz <span class="hs">${masjidToday}/5 in masjid today · ${masjidWeek}/35 this week</span></h3>
+  <div class="hcard" style="margin-bottom:16px"><h3><svg class=i aria-hidden=true><use href=#i-mosque></use></svg> Namaz <span class="hs">${masjidToday}/5 in masjid today · ${masjidWeek}/35 this week</span></h3>
    ${PRAYERS.map(([k,l])=>`<div class="prow"><span class="pn">${l}</span><input type="time" class="numin jt" data-jt="${k}" value="${esc((S.jamaat||{})[k]||'')}" title="${l} jamaat time" aria-label="${l} jamaat time"><div class="seg">${PST.map(([v,t])=>`<button class="${v} ${h.prayers?.[k]===v?'on':''}" data-action="pray" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div></div>`).join('')}
-   <div class="streaks"><span>🕌 All 5 in masjid: <b>${streak(allMasjid)}</b> day streak</span><span>🤲 All 5 prayed: <b>${streak(allPrayed)}</b> day streak</span><button class="mini" data-action="prayall" style="margin-left:auto">Mark all 5 masjid</button></div></div>
+   <div class="streaks"><span><svg class=i aria-hidden=true><use href=#i-mosque></use></svg> All 5 in masjid: <b>${streak(allMasjid)}</b> day streak</span><span><svg class=i aria-hidden=true><use href=#i-heart></use></svg> All 5 prayed: <b>${streak(allPrayed)}</b> day streak</span><button class="mini" data-action="prayall" style="margin-left:auto">Mark all 5 masjid</button></div></div>
 
   <div class="hgrid">
-   <div class="hcard"><h3>📖 Quran <span class="hs">${qWeek} pages this week</span></h3>
+   <div class="hcard"><h3><svg class=i aria-hidden=true><use href=#i-book-open></use></svg> Quran <span class="hs">${qWeek} pages this week</span></h3>
     <div class="crow" style="margin:0"><span>Pages today</span><input class="numin" type="number" min="0" id="hq-pages" data-hq="pages" value="${esc(h.quran?.pages||'')}" placeholder="0"><button class="mini" data-action="qadd" data-n="1">+1</button><button class="mini" data-action="qadd" data-n="5">+5</button><button class="mini" data-action="qadd" data-n="20">+1 juz</button></div>
     <div class="crow"><span>Minutes</span><input class="numin" type="number" min="0" id="hq-min" data-hq="minutes" value="${esc(h.quran?.minutes||'')}" placeholder="0"><span class="hint" style="margin:0">Daily target</span><input class="numin" type="number" min="1" id="hq-target" data-hs="quranTarget" value="${esc(S.quranTarget||'')}" style="width:60px"><span class="hint" style="margin:0">pages</span></div>
     <div class="bar big" style="margin-top:12px"><i style="width:${Math.min(100,Math.round((+h.quran?.pages||0)/(+S.quranTarget||1)*100))}%;background:#2e9d5b"></i></div>
     <div class="crow" style="margin-top:12px"><span>Khatam progress: page</span><input class="numin" type="number" min="0" max="${QPAGES}" id="hq-pos" data-hs="quranPage" value="${esc(S.quranPage||0)}"><span class="hint" style="margin:0">of ${QPAGES} · ${qPct}%${S.khatams?` · ${S.khatams} khatam${S.khatams>1?'s':''} completed`:''}</span></div>
     <div class="bar"><i style="width:${qPct}%;background:#c9971c"></i></div>
-    <div class="streaks"><span>📖 Reading streak: <b>${streak(quranDone)}</b> days</span></div></div>
+    <div class="streaks"><span><svg class=i aria-hidden=true><use href=#i-book-open></use></svg> Reading streak: <b>${streak(quranDone)}</b> days</span></div></div>
 
-   <div class="hcard"><h3>✅ Daily habits</h3>
-    ${habits().map(x=>{const dots=days7.map(dd=>`<i class="${hGet(dd)?.checks?.[x.id]?'on':''}" title="${esc(fmtDate(dd))}"></i>`).join('');const st=streak(hh=>hh?.checks?.[x.id]);return `<div class="habit-row"><button class="check ${h.checks?.[x.id]?'on':''}" data-action="hcheck" data-id="${esc(x.id)}" aria-label="Toggle ${esc(x.title)}">✓</button><span class="hn">${esc(x.emoji||'')} ${esc(x.title||'Untitled')}</span><span class="dots7">${dots}</span><span class="chip plain">🔥 ${st}</span><button class="mini" data-action="hdel" data-id="${esc(x.id)}" title="Remove habit">✕</button></div>`}).join('')||'<div class="empty">Add habits you want to keep daily.</div>'}
-    <div class="addrow"><span>＋</span><input id="habit-add" data-enter="habit" placeholder="New habit, e.g. Morning adhkar, Sleep by 12, 10k steps"></div></div>
-   <div class="hcard"><h3>📅 Last 7 days</h3>
+   <div class="hcard"><h3><svg class=i aria-hidden=true><use href=#i-check-circle></use></svg> Daily habits</h3>
+    ${habits().map(x=>{const dots=days7.map(dd=>`<i class="${hGet(dd)?.checks?.[x.id]?'on':''}" title="${esc(fmtDate(dd))}"></i>`).join('');const st=streak(hh=>hh?.checks?.[x.id]);return `<div class="habit-row"><button class="check ${h.checks?.[x.id]?'on':''}" data-action="hcheck" data-id="${esc(x.id)}" aria-label="Toggle ${esc(x.title)}">✓</button><span class="hn">${esc(x.emoji||'')} ${esc(x.title||'Untitled')}</span><span class="dots7">${dots}</span><span class="chip plain"><svg class=i aria-hidden=true><use href=#i-flame></use></svg> ${st}</span><button class="mini" data-action="hdel" data-id="${esc(x.id)}" title="Remove habit">✕</button></div>`}).join('')||'<div class="empty">Add habits you want to keep daily.</div>'}
+    <div class="addrow"><span><svg class=i aria-hidden=true><use href=#i-plus></use></svg></span><input id="habit-add" data-enter="habit" placeholder="New habit, e.g. Morning adhkar, Sleep by 12, 10k steps"></div></div>
+   <div class="hcard"><h3><svg class=i aria-hidden=true><use href=#i-calendar></use></svg> Last 7 days</h3>
     <div class="week7"><span></span>${days7.map(dd=>`<span class="wh">${esc(DOW[new Date(dd+'T00:00:00').getDay()].slice(0,2))}</span>`).join('')}
-     ${PRAYERS.map(([k,l])=>`<span class="wl">${l}</span>${days7.map(dd=>{const v=hGet(dd)?.prayers?.[k];return cell(PCOL[v],v==='masjid'?'🕌':'')}).join('')}`).join('')}
-     <span class="wl">📖 Quran</span>${days7.map(dd=>{const p=+hGet(dd)?.quran?.pages||0;return cell(quranDone(hGet(dd))?'#c9971c':'',p||'')}).join('')}
+     ${PRAYERS.map(([k,l])=>`<span class="wl">${l}</span>${days7.map(dd=>{const v=hGet(dd)?.prayers?.[k];return cell(PCOL[v],v==='masjid'?'<svg class=i aria-hidden=true><use href=#i-mosque></use></svg>':'')}).join('')}`).join('')}
+     <span class="wl"><svg class=i aria-hidden=true><use href=#i-book-open></use></svg> Quran</span>${days7.map(dd=>{const p=+hGet(dd)?.quran?.pages||0;return cell(quranDone(hGet(dd))?'#c9971c':'',p||'')}).join('')}
      ${habits().map(x=>`<span class="wl">${esc(x.title||'')}</span>${days7.map(dd=>cell(hGet(dd)?.checks?.[x.id]?'#1f9e9e':'','')).join('')}`).join('')}</div>
     <div class="hint" style="margin-top:8px"><span style="color:#2e9d5b">■</span> masjid <span style="color:#2f80ed">■</span> home <span style="color:#e07b2a">■</span> qaza <span style="color:#d44c47">■</span> missed</div></div>
   </div></div>`;
@@ -1079,33 +1156,33 @@ V.gym=()=>{
   const days7=[...Array(7)].map((_,i)=>addDays(ws,i));
   const hist=[...state.items.values()].filter(x=>x.kind==='habitday'&&gymDone(x)&&x.date!==d).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,12);
   const monthN=[...state.items.values()].filter(x=>x.kind==='habitday'&&gymDone(x)&&x.date.slice(0,7)===d.slice(0,7)).length;
-  return `<div class="page narrow"><div class="ph-emoji">🏋️</div><h1>Gym</h1><p class="sub">Your 5-day split: Push → Pull → Legs → Upper → Lower.</p>
+  return `<div class="page narrow"><div class="ph-emoji"><svg class=i aria-hidden=true><use href=#i-dumbbell></use></svg></div><h1>Gym</h1><p class="sub">Your 5-day split: Push → Pull → Legs → Upper → Lower.</p>
   <div class="jnav"><button class="btn" data-action="hday" data-n="-1" aria-label="Previous day">←</button><button class="btn" data-action="hday" data-n="0">Today</button><button class="btn" data-action="hday" data-n="1" aria-label="Next day">→</button><input type="date" class="btn" id="hdate" value="${esc(d)}"><b style="margin-left:6px">${esc(longDate(d))}</b></div>
   <div class="costrip" style="grid-template-columns:repeat(7,minmax(0,1fr));margin-bottom:14px">${days7.map(dd=>{const x=hGet(dd);const on=gymDone(x);return `<div class="cos" style="border-left-color:${on?'#8e5cc8':'var(--line)'};padding:8px;${dd===d?'outline:2px solid var(--accent);':''}cursor:pointer" data-action="hgo" data-d="${esc(dd)}"><div class="cn" style="font-size:12px">${esc(DOW[new Date(dd+'T00:00:00').getDay()].slice(0,3))}</div><div class="hint" style="margin:2px 0 0">${on?esc(GYMLABEL[x.gym.type]||'Trained'):dd<=today()?'Rest':''}</div></div>`}).join('')}</div>
   <div class="totals" style="margin:0 2px 14px"><span>This week <b>${gWeek}/${+S.gymTarget||0}</b></span><span>This month <b>${monthN}</b> sessions</span></div>
-   <div class="hcard"><h3>🏋️ ${esc(longDate(d).split(",")[0])}’s workout <span class="hs">${gWeek}/${+S.gymTarget||0} sessions this week</span></h3>
-    ${!h.gym?.done?`<div class="callout" style="margin:0 0 10px;align-items:center"><span class="ci">➡️</span><span style="flex:1">Next in your split: <b>${esc(GYMLABEL[nextSplit(d)])}</b>${lastSplit(d)?` <span class="hint" style="margin:0">(last: ${esc(GYMLABEL[lastSplit(d).gym.type])}, ${esc(fmtDate(lastSplit(d).date))})</span>`:''}</span><button class="btn primary" data-action="gstart" data-t="${esc(nextSplit(d))}">Start ${esc(GYMLABEL[nextSplit(d)])}</button></div>`:''}
+   <div class="hcard"><h3><svg class=i aria-hidden=true><use href=#i-dumbbell></use></svg> ${esc(longDate(d).split(",")[0])}’s workout <span class="hs">${gWeek}/${+S.gymTarget||0} sessions this week</span></h3>
+    ${!h.gym?.done?`<div class="callout" style="margin:0 0 10px;align-items:center"><span class="ci"><svg class=i aria-hidden=true><use href=#i-arrow-right></use></svg></span><span style="flex:1">Next in your split: <b>${esc(GYMLABEL[nextSplit(d)])}</b>${lastSplit(d)?` <span class="hint" style="margin:0">(last: ${esc(GYMLABEL[lastSplit(d).gym.type])}, ${esc(fmtDate(lastSplit(d).date))})</span>`:''}</span><button class="btn primary" data-action="gstart" data-t="${esc(nextSplit(d))}">Start ${esc(GYMLABEL[nextSplit(d)])}</button></div>`:''}
     <div class="crow" style="margin:0"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="hg-done" data-hg="done" ${h.gym?.done?'checked':''}> Trained</label>
      <select class="btn" data-hg="type" aria-label="Workout type">${opts(GYMTYPES.map(x=>[x,GYMLABEL[x]]),h.gym?.type||'','Type…')}</select>${h.gym?.type&&routineFor(h.gym.type).length?`<button class="mini" data-action="gload" data-t="${esc(h.gym.type)}" title="Replace the list with your ${esc(GYMLABEL[h.gym.type])} routine">↺ Load routine</button>`:''}
      <input class="numin" type="number" min="0" id="hg-dur" data-hg="duration" value="${esc(h.gym?.duration||'')}" placeholder="min"><span class="hint" style="margin:0">min</span></div>
     <table class="db gx" style="margin-top:8px"><thead><tr><th>Exercise</th><th style="width:54px">Sets</th><th style="width:54px">Reps</th><th style="width:64px">kg</th><th class="hide-m">Last time</th><th></th></tr></thead><tbody>
      ${ex.map((r,i)=>{const L=lastFor(r.name,d);return `<tr>${['name','sets','reps','weight'].map(f=>`<td><input id="gx-${f}-${i}" data-gx="${i}" data-gf="${f}" value="${esc(r[f]||'')}" placeholder="${f==='name'?'Exercise':L&&L[f]?esc(L[f]):''}"></td>`).join('')}<td class="hide-m"><span class="hint" style="margin:0;white-space:nowrap">${L?esc([(L.sets||'?')+'×'+(L.reps||'?'),L.weight?L.weight+' kg':''].filter(Boolean).join(' @ ')+' · '+fmtDate(L.date)):'—'}</span></td><td><button class="mini" data-action="gxdel" data-i="${i}" aria-label="Remove">✕</button></td></tr>`}).join('')}</tbody></table>
-    <div class="addrow"><span>＋</span><input id="gx-add" data-enter="gx" placeholder="Add exercise (Enter)"></div>
+    <div class="addrow"><span><svg class=i aria-hidden=true><use href=#i-plus></use></svg></span><input id="gx-add" data-enter="gx" placeholder="Add exercise (Enter)"></div>
     <div class="crow"><span class="hint" style="margin:0">Weekly target</span><input class="numin" type="number" min="0" id="hg-target" data-hs="gymTarget" value="${esc(S.gymTarget||'')}" style="width:60px"><span class="hint" style="margin:0">sessions</span></div>
     ${recent.length?`<div class="hint" style="margin-top:10px">Recent: ${recent.map(x=>esc(fmtDate(x.date)+' '+(GYMLABEL[x.gym.type]||x.gym.type||'Workout'))).join(' · ')}</div>`:''}
-    <details style="margin-top:10px" ${state.routEdit?'open':''}><summary style="cursor:pointer;color:var(--muted);font-size:13px" data-action="routtoggle">✎ Edit my split routines</summary>
+    <details style="margin-top:10px" ${state.routEdit?'open':''}><summary style="cursor:pointer;color:var(--muted);font-size:13px" data-action="routtoggle"><svg class=i aria-hidden=true><use href=#i-pencil></use></svg> Edit my split routines</summary>
      <div class="hint" style="font-size:12.5px">One exercise per line. Changes apply the next time you load a routine.</div>
      ${SPLIT.map(t=>`<label style="display:block;font-size:12.5px;font-weight:600;margin-top:8px">${esc(GYMLABEL[t])}</label><textarea class="mt-text" style="min-height:110px;margin-top:4px" data-rout="${t}">${esc(routineFor(t).join('\n'))}</textarea>`).join('')}
      <div class="crow"><button class="btn" data-action="routreset">Reset to my original split</button></div></details></div>
 
-  <h2>📚 History</h2>
-  <div class="list">${hist.map(x=>`<div class="row" data-action="hgo" data-d="${esc(x.date)}"><span>🏋️</span><span class="t"><b>${esc(GYMLABEL[x.gym.type]||x.gym.type||'Workout')}</b> <span class="hint" style="margin:0">${esc((x.gym.exercises||[]).filter(e=>e.weight||e.reps).slice(0,4).map(e=>e.name+(e.weight?' '+e.weight+'kg':'')).join(' · '))}</span></span><span class="meta">${x.gym.duration?chip(x.gym.duration+' min','plain'):''}${chip(fmtDate(x.date),'plain')}</span></div>`).join('')||'<div class="empty">Past workouts will show here.</div>'}</div></div>`;
+  <h2><svg class=i aria-hidden=true><use href=#i-library></use></svg> History</h2>
+  <div class="list">${hist.map(x=>`<div class="row" data-action="hgo" data-d="${esc(x.date)}"><span><svg class=i aria-hidden=true><use href=#i-dumbbell></use></svg></span><span class="t"><b>${esc(GYMLABEL[x.gym.type]||x.gym.type||'Workout')}</b> <span class="hint" style="margin:0">${esc((x.gym.exercises||[]).filter(e=>e.weight||e.reps).slice(0,4).map(e=>e.name+(e.weight?' '+e.weight+'kg':'')).join(' · '))}</span></span><span class="meta">${x.gym.duration?chip(x.gym.duration+' min','plain'):''}${chip(fmtDate(x.date),'plain')}</span></div>`).join('')||'<div class="empty">Past workouts will show here.</div>'}</div></div>`;
 };
 function homeHabitsCard(){const h=hGet(today());const S=hset();
-  return `<h2>🌿 Habits &amp; gym today<a class="btn ghost h-act" href="#habits">Open →</a></h2>
-  <a class="proj-row" href="#habits"><span class="pe">🕌</span><span class="pn"><b>Namaz</b><span style="display:flex;gap:4px;margin-top:4px">${PRAYERS.map(([k,l])=>`<span class="chip" style="${h?.prayers?.[k]?'background:'+PCOL[h.prayers[k]]+';color:#fff':''}">${l}</span>`).join('')}</span></span></a>
-  <a class="proj-row" href="#habits"><span class="pe">📖</span><span class="pn"><b>Quran: ${+h?.quran?.pages||0}/${+S.quranTarget||0} pages</b></span><span class="chip plain">🔥 ${streak(quranDone)}</span></a>
-  <a class="proj-row" href="#gym"><span class="pe">🏋️</span><span class="pn"><b>Gym: ${gymDone(h)?'done ✓':'not yet'}</b></span><span class="chip plain">${sumDays(weekStart(today()),addDays(weekStart(today()),6),x=>gymDone(x)?1:0)}/${+S.gymTarget||0} this week</span></a>`}
+  return `<h2><svg class=i aria-hidden=true><use href=#i-leaf></use></svg> Habits &amp; gym today<a class="btn ghost h-act" href="#habits">Open →</a></h2>
+  <a class="proj-row" href="#habits"><span class="pe"><svg class=i aria-hidden=true><use href=#i-mosque></use></svg></span><span class="pn"><b>Namaz</b><span style="display:flex;gap:4px;margin-top:4px">${PRAYERS.map(([k,l])=>`<span class="chip" style="${h?.prayers?.[k]?'background:'+PCOL[h.prayers[k]]+';color:#fff':''}">${l}</span>`).join('')}</span></span></a>
+  <a class="proj-row" href="#habits"><span class="pe"><svg class=i aria-hidden=true><use href=#i-book-open></use></svg></span><span class="pn"><b>Quran: ${+h?.quran?.pages||0}/${+S.quranTarget||0} pages</b></span><span class="chip plain"><svg class=i aria-hidden=true><use href=#i-flame></use></svg> ${streak(quranDone)}</span></a>
+  <a class="proj-row" href="#gym"><span class="pe"><svg class=i aria-hidden=true><use href=#i-dumbbell></use></svg></span><span class="pn"><b>Gym: ${gymDone(h)?'done ✓':'not yet'}</b></span><span class="chip plain">${sumDays(weekStart(today()),addDays(weekStart(today()),6),x=>gymDone(x)?1:0)}/${+S.gymTarget||0} this week</span></a>`}
 function setPray(k,v){const h=hEntry(hdate());h.prayers={...h.prayers,[k]:h.prayers[k]===v?'':v};touch(h,false);render()}
 function addQuran(n){const h=hEntry(hdate());const old=+h.quran.pages||0;h.quran={...h.quran,pages:String(Math.max(0,old+n))};touch(h,false);advanceQuran(n);render()}
 function advanceQuran(delta){if(!delta)return;const S=hset();let p=(+S.quranPage||0)+delta;let k=+S.khatams||0;if(p>=QPAGES){p-=QPAGES;k++;toast('🎉 Khatam completed, Alhamdulillah!')}S.quranPage=Math.max(0,p);S.khatams=k;touch(S,false)}
@@ -1171,7 +1248,7 @@ const validTime=s=>{const m=/^(\d{1,2}):(\d{2})/.exec(String(s||''));return m&&+
 const validCo=id=>get(id)?.kind==='area'?id:'';
 const validProj=id=>get(id)?.kind==='project'?id:'';
 const num=v=>{const n=parseFloat(v);return isFinite(n)&&n>0?String(Math.round(n*100)/100):''};
-function errCopy(e){const c=e&&e.code;return c==='no_key'?'Add your Claude API key in ⚙ Settings first.':c==='bad_key'?'Your API key was rejected — check it in ⚙ Settings.':c==='no_credit'?'Your API account has no credit — add some in the Claude Console (Billing).':c==='overloaded'?'Claude is busy right now — try again in a minute.':c==='network'?'Couldn’t reach Claude — check your internet connection.':c==='api_error'?'Claude API error: '+(e.message||'unknown'):c==='not_granted'?'Claude wasn’t allowed for this app. Allow it when asked to use this feature.':c==='rate_limited'?(e.reason==='usage_limit'?'You’ve reached your Claude usage limit — try again later.':'Too many requests right now — wait a moment and try again.'):c==='session_expired'?'Your Claude session expired — sign in again.':c==='prompt_too_large'?'That’s too much text at once — try a shorter transcript or fewer details.':c==='refused'?'Claude declined that request — try rephrasing it.':c==='sampling_disabled'?'Claude isn’t available for this account.':'Something went wrong reaching Claude — try again.'}
+function errCopy(e){const c=e&&e.code;return c==='no_key'?'Add your Claude API key in Settings first.':c==='bad_key'?'Your API key was rejected — check it in Settings.':c==='no_credit'?'Your API account has no credit — add some in the Claude Console (Billing).':c==='overloaded'?'Claude is busy right now — try again in a minute.':c==='network'?'Couldn’t reach Claude — check your internet connection.':c==='api_error'?'Claude API error: '+(e.message||'unknown'):c==='not_granted'?'Claude wasn’t allowed for this app. Allow it when asked to use this feature.':c==='rate_limited'?(e.reason==='usage_limit'?'You’ve reached your Claude usage limit — try again later.':'Too many requests right now — wait a moment and try again.'):c==='session_expired'?'Your Claude session expired — sign in again.':c==='prompt_too_large'?'That’s too much text at once — try a shorter transcript or fewer details.':c==='refused'?'Claude declined that request — try rephrasing it.':c==='sampling_disabled'?'Claude isn’t available for this account.':'Something went wrong reaching Claude — try again.'}
 function brainContext(){
   const t=today();const n=new Date();const j=jGet(t)||{};
   return JSON.stringify({today:t,weekday:DOW[n.getDay()],timeNow:pad(n.getHours())+':'+pad(n.getMinutes()),
@@ -1201,24 +1278,24 @@ How to answer:
 Reply with ONLY a JSON object: {"reply":"text shown to him","actions":[...]} ("actions" may be empty).
 ${ACTION_SPEC}`}
 const ACT={
-  add_task:{ok:a=>a.title,d:a=>`＋ Task <b>${esc(a.title)}</b> ${coChip(validCo(a.companyId)||get(a.projectId)?.area)}${a.projectId&&get(a.projectId)?chip(get(a.projectId).title):''}${validDate(a.due)?chip('due '+fmtDate(a.due),'plain'):''}${validDate(a.myDay)?chip('☀ '+fmtDate(a.myDay),'yellow'):''}${PRIO[a.priority]?chip(PRIO[a.priority][0],PRIO[a.priority][1]):''}${num(a.estHours)?chip(num(a.estHours)+' h','plain'):''}`,
+  add_task:{ok:a=>a.title,d:a=>`<svg class=i aria-hidden=true><use href=#i-plus></use></svg> Task <b>${esc(a.title)}</b> ${coChip(validCo(a.companyId)||get(a.projectId)?.area)}${a.projectId&&get(a.projectId)?chip(get(a.projectId).title):''}${validDate(a.due)?chip('due '+fmtDate(a.due),'plain'):''}${validDate(a.myDay)?chip('<svg class=i aria-hidden=true><use href=#i-sun></use></svg> '+fmtDate(a.myDay),'yellow'):''}${PRIO[a.priority]?chip(PRIO[a.priority][0],PRIO[a.priority][1]):''}${num(a.estHours)?chip(num(a.estHours)+' h','plain'):''}`,
     run:a=>{const p=validProj(a.projectId);create({kind:'task',title:String(a.title).slice(0,300),status:'todo',project:p,area:validCo(a.companyId)||get(p)?.area||'',due:validDate(a.due),priority:PRIO[a.priority]?a.priority:'',est:num(a.estHours),myDay:validDate(a.myDay),body:a.notes?String(a.notes).slice(0,4000):''})}},
-  update_task:{ok:a=>get(a.taskId)?.kind==='task'&&a.fields&&typeof a.fields==='object',d:a=>{const f=a.fields||{};const bits=[];if(f.title)bits.push('rename → '+esc(f.title));if('due' in f)bits.push('due → '+esc(f.due?fmtDate(f.due):'none'));if(f.priority&&PRIO[f.priority])bits.push('priority → '+PRIO[f.priority][0]);if(num(f.estHours))bits.push('estimate → '+num(f.estHours)+' h');if(TSTATUS[f.status])bits.push('status → '+TSTATUS[f.status]);if('myDay' in f)bits.push(f.myDay?'☀ My Day '+esc(fmtDate(f.myDay)):'remove from My Day');return `✎ <b>${esc(get(a.taskId)?.title||'Task')}</b>: ${bits.join(' · ')||'no change'}`},
+  update_task:{ok:a=>get(a.taskId)?.kind==='task'&&a.fields&&typeof a.fields==='object',d:a=>{const f=a.fields||{};const bits=[];if(f.title)bits.push('rename → '+esc(f.title));if('due' in f)bits.push('due → '+esc(f.due?fmtDate(f.due):'none'));if(f.priority&&PRIO[f.priority])bits.push('priority → '+PRIO[f.priority][0]);if(num(f.estHours))bits.push('estimate → '+num(f.estHours)+' h');if(TSTATUS[f.status])bits.push('status → '+TSTATUS[f.status]);if('myDay' in f)bits.push(f.myDay?'<svg class=i aria-hidden=true><use href=#i-sun></use></svg> My Day '+esc(fmtDate(f.myDay)):'remove from My Day');return `<svg class=i aria-hidden=true><use href=#i-pencil></use></svg> <b>${esc(get(a.taskId)?.title||'Task')}</b>: ${bits.join(' · ')||'no change'}`},
     run:a=>{const t=get(a.taskId);if(!t)return;const f=a.fields||{};if(f.title)t.title=String(f.title).slice(0,300);if('due' in f)t.due=validDate(f.due);if(PRIO[f.priority])t.priority=f.priority;if(num(f.estHours))t.est=num(f.estHours);if(TSTATUS[f.status]){t.status=f.status;t.doneAt=f.status==='done'?Date.now():null}if('myDay' in f)t.myDay=validDate(f.myDay);touch(t,false)}},
-  add_block:{ok:a=>validDate(a.date)&&validTime(a.start)&&validTime(a.end)&&toMin(validTime(a.end))>toMin(validTime(a.start)),d:a=>`⏱ ${esc(fmtDate(a.date))} ${esc(fmtClock(toMin(validTime(a.start))))}–${esc(fmtClock(toMin(validTime(a.end))))} ${coChip(validCo(a.companyId))} ${esc(a.focus||'')}`,
+  add_block:{ok:a=>validDate(a.date)&&validTime(a.start)&&validTime(a.end)&&toMin(validTime(a.end))>toMin(validTime(a.start)),d:a=>`<svg class=i aria-hidden=true><use href=#i-timer></use></svg> ${esc(fmtDate(a.date))} ${esc(fmtClock(toMin(validTime(a.start))))}–${esc(fmtClock(toMin(validTime(a.end))))} ${coChip(validCo(a.companyId))} ${esc(a.focus||'')}`,
     run:a=>{const j=jEntry(a.date);j.blocks=[...j.blocks,{start:validTime(a.start),end:validTime(a.end),co:validCo(a.companyId),focus:String(a.focus||'').slice(0,200)}];touch(j,false)}},
-  add_log:{ok:a=>validDate(a.date)&&a.what&&num(a.hours),d:a=>`📒 Log ${esc(fmtDate(a.date))}: <b>${esc(a.what)}</b> ${coChip(validCo(a.companyId)||get(a.projectId)?.area)} ${chip(num(a.hours)+' h','plain')}`,
+  add_log:{ok:a=>validDate(a.date)&&a.what&&num(a.hours),d:a=>`<svg class=i aria-hidden=true><use href=#i-notebook></use></svg> Log ${esc(fmtDate(a.date))}: <b>${esc(a.what)}</b> ${coChip(validCo(a.companyId)||get(a.projectId)?.area)} ${chip(num(a.hours)+' h','plain')}`,
     run:a=>{const j=jEntry(a.date);const p=validProj(a.projectId);j.log=[...j.log,{what:String(a.what).slice(0,300),co:validCo(a.companyId)||get(p)?.area||'',proj:p,hours:num(a.hours)}];touch(j,false)}},
-  add_note:{ok:a=>a.title,d:a=>`📝 Note <b>${esc(a.title)}</b> ${coChip(validCo(a.companyId)||get(a.projectId)?.area)}`,
+  add_note:{ok:a=>a.title,d:a=>`<svg class=i aria-hidden=true><use href=#i-note></use></svg> Note <b>${esc(a.title)}</b> ${coChip(validCo(a.companyId)||get(a.projectId)?.area)}`,
     run:a=>{const p=validProj(a.projectId);create({kind:'note',title:String(a.title).slice(0,300),body:String(a.body||'').slice(0,60000),ntype:NTYPES.includes(a.ntype)?a.ntype:'Note',project:p,area:validCo(a.companyId)||get(p)?.area||''})}},
-  set_shutdown:{ok:a=>validDate(a.date)&&(a.wins||a.blockers||a.tomorrow),d:a=>`🌙 Shutdown notes for ${esc(fmtDate(a.date))}: ${['wins','blockers','tomorrow'].filter(k=>a[k]).join(', ')}`,
+  set_shutdown:{ok:a=>validDate(a.date)&&(a.wins||a.blockers||a.tomorrow),d:a=>`<svg class=i aria-hidden=true><use href=#i-moon></use></svg> Shutdown notes for ${esc(fmtDate(a.date))}: ${['wins','blockers','tomorrow'].filter(k=>a[k]).join(', ')}`,
     run:a=>{const j=jEntry(a.date);['wins','blockers','tomorrow'].forEach(k=>{if(a[k])j[k]=(j[k]?j[k]+'\n':'')+String(a[k]).slice(0,4000)});touch(j,false)}}
 };
 const validAction=a=>a&&typeof a==='object'&&ACT[a.type]&&ACT[a.type].ok(a);
 function scrollChat(){setTimeout(()=>{const m=$('#main');if(state.route==='claude'&&state.claudeTab==='chat')m.scrollTop=m.scrollHeight},20)}
 async function sendChat(text){
   text=String(text||'').trim();if(!text||state.ask.busy)return;
-  if(!aiReady()){toast('Add your Claude API key in ⚙ Settings first');openSettings();return}
+  if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings();return}
   let cd=chatDoc();cd.turns=[...(cd.turns||[]),{role:'user',content:text.slice(0,20000),at:Date.now()}];
   state.ask.busy=true;state.ask.err='';const ctl=new AbortController();state.ask.ctl=ctl;
   touch(cd,false);state.claudeTab='chat';if(state.route!=='claude')location.hash='claude';else render();scrollChat();
@@ -1244,13 +1321,15 @@ function applyChatActions(mi){
   const cd2=chatDoc();const t2=cd2.turns[mi];if(t2){t2.applied=[...applied];touch(cd2,false)}
   render();toast(n?`Applied ${n} change${n>1?'s':''}`:'Nothing selected');
 }
-const QUICK=[['☀ Plan my day','Plan my day: propose time blocks per company from now on and pick the tasks I should do today.'],['🎯 What now?','Given my plan and tasks, what should I work on right now, and why? Keep it short.'],['🗓 Plan my week','Plan my week: spread my open tasks across the next 7 days with due dates and My Day picks, respecting priorities and each company’s hours.'],['🧹 Triage inbox','Go through my inbox items and propose how to file each one (task or note, with company and project).'],['🌙 Shutdown','Draft my shutdown notes for today from my log and tasks: wins, blockers and tomorrow’s first move.']];
+const ICO=n=>`<svg class=i aria-hidden=true><use href=#i-${n}></use></svg>`;
+const QUICK_I=['sun','target','calendar','filter','moon'];
+const QUICK=[['Plan my day','Plan my day: propose time blocks per company from now on and pick the tasks I should do today.'],['What now?','Given my plan and tasks, what should I work on right now, and why? Keep it short.'],['Plan my week','Plan my week: spread my open tasks across the next 7 days with due dates and My Day picks, respecting priorities and each company’s hours.'],['Triage inbox','Go through my inbox items and propose how to file each one (task or note, with company and project).'],['Shutdown','Draft my shutdown notes for today from my log and tasks: wins, blockers and tomorrow’s first move.']];
 V.claude=()=>{
   const tab=state.claudeTab;
   const unavailable=!aiReady()&&sampleFn!==undefined;
-  const tabs=`<div class="tabs"><button class="tab ${tab==='chat'?'on':''}" data-action="ctab" data-k="chat">💬 Chat</button><button class="tab ${tab==='meeting'?'on':''}" data-action="ctab" data-k="meeting">🎙 Meeting → action points</button></div>`;
-  const head=`<div class="ph-emoji">✦</div><h1>Ask Claude</h1><p class="sub">Claude sees your companies, projects, tasks and today’s plan. It proposes changes, and you choose what to apply. ${sampleFn?'Uses the Claude account you’re signed into.':'Uses your Claude API key ('+esc((MODELS.find(m=>m[0]===getModel())||MODELS[0])[1])+').'}</p>`;
-  if(unavailable)return `<div class="page narrow">${head}<div class="callout"><span class="ci">🔑</span><span>To use Claude here, add your own Claude API key. It works no matter which Claude account you’re signed into. <button class="btn primary" data-action="backup" style="margin-left:6px">Open Settings</button></span></div></div>`;
+  const tabs=`<div class="tabs"><button class="tab ${tab==='chat'?'on':''}" data-action="ctab" data-k="chat"><svg class=i aria-hidden=true><use href=#i-chat></use></svg> Chat</button><button class="tab ${tab==='meeting'?'on':''}" data-action="ctab" data-k="meeting"><svg class=i aria-hidden=true><use href=#i-mic></use></svg> Meeting → action points</button></div>`;
+  const head=`<div class="ph-emoji"><svg class=i aria-hidden=true><use href=#i-sparkle></use></svg></div><h1>Ask Claude</h1><p class="sub">Claude sees your companies, projects, tasks and today’s plan. It proposes changes, and you choose what to apply. ${sampleFn?'Uses the Claude account you’re signed into.':'Uses your Claude API key ('+esc((MODELS.find(m=>m[0]===getModel())||MODELS[0])[1])+').'}</p>`;
+  if(unavailable)return `<div class="page narrow">${head}<div class="callout"><span class="ci"><svg class=i aria-hidden=true><use href=#i-key></use></svg></span><span>To use Claude here, add your own Claude API key. It works no matter which Claude account you’re signed into. <button class="btn primary" data-action="backup" style="margin-left:6px">Open Settings</button></span></div></div>`;
   return `<div class="page narrow">${head}${tabs}${tab==='chat'?chatView():meetingView()}</div>`;
 };
 function chatView(){
@@ -1259,34 +1338,34 @@ function chatView(){
     const acts=(m.actions||[]);const applied=new Set(m.applied||[]);const pending=acts.some((a,i)=>!applied.has(i));
     return `<div class="msg a">${esc(m.content)}${acts.length?`<div class="acts-box">${acts.map((a,i)=>{const done=applied.has(i);const on=state.ask.sel[mi+'-'+i]!==false;return `<label class="act ${done?'applied':''}">${done?'<span>✓</span>':`<input type="checkbox" data-actsel="${mi}-${i}" ${on?'checked':''}>`}<span class="ad">${validAction(a)?ACT[a.type].d(a):'—'}</span>${done?chip('Applied','green'):''}</label>`}).join('')}
       ${pending?`<div><button class="btn primary" data-action="actapply" data-m="${mi}">Apply selected</button></div>`:''}</div>`:''}</div>`}).join('');
-  return `${turns.length?'':`<div class="callout"><span class="ci">💡</span><span>Try: “Plan my day, I have 3 hours for Bitwaves and 2 for Lavish Cars”, “Add a task to send the NB report Friday”, or “I spent 2h on the EnlightenMD audit, log it”.</span></div>`}
+  return `${turns.length?'':`<div class="callout"><span class="ci"><svg class=i aria-hidden=true><use href=#i-bulb></use></svg></span><span>Try: “Plan my day, I have 3 hours for Bitwaves and 2 for Lavish Cars”, “Add a task to send the NB report Friday”, or “I spent 2h on the EnlightenMD audit, log it”.</span></div>`}
   <div class="chat" id="chat">${msgs}${state.ask.busy?'<div class="msg a thinking">Thinking…</div>':''}${state.ask.err?`<div class="msg a err">${esc(state.ask.err)}</div>`:''}</div>
-  <div class="composer"><div class="filters" style="margin:0 0 8px">${QUICK.map(([l,q],i)=>`<button class="fchip" data-action="askquick" data-i="${i}">${esc(l)}</button>`).join('')}</div>
+  <div class="composer"><div class="filters" style="margin:0 0 8px">${QUICK.map(([l,q],i)=>`<button class="fchip" data-action="askquick" data-i="${i}">${ICO(QUICK_I[i])}${esc(l)}</button>`).join('')}</div>
    <textarea id="ask-input" placeholder="Tell Claude what to do… (Enter to send, Shift+Enter for a new line)"></textarea>
    <div class="crow"><button class="btn primary" data-action="asksend" ${state.ask.busy?'disabled':''}>Send</button>${state.ask.busy?'<button class="btn" data-action="askstop">Stop</button>':''}<button class="btn ghost" data-action="asknew" style="margin-left:auto">New chat</button></div></div>`;
 }
 function meetingView(){
   const m=state.mt;const r=m.res;
-  const out=r?`<div class="mt-sec"><h3>📋 ${esc(r.title||'Meeting')} ${r.date?chip(fmtDate(r.date),'plain'):''}</h3><div style="white-space:pre-wrap">${esc(r.summary||'')}</div></div>
-   ${r.decisions?.length?`<div class="mt-sec"><h3>✅ Decisions</h3><ul>${r.decisions.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
-   <div class="mt-sec"><h3>🎯 My action points <span class="count">${r.myActions.length}</span></h3>${r.myActions.map((a,i)=>`<label class="act"><input type="checkbox" data-mtsel="my-${i}" ${m.sel['my-'+i]!==false?'checked':''}><span class="ad"><b>${esc(a.title)}</b> ${coChip(validCo(a.companyId)||get(validProj(a.projectId)||m.proj)?.area||m.co)}${get(validProj(a.projectId)||m.proj)?chip(get(validProj(a.projectId)||m.proj).title):''}${validDate(a.due)?chip('due '+fmtDate(a.due),'plain'):''}${PRIO[a.priority]?chip(PRIO[a.priority][0],PRIO[a.priority][1]):''}${a.why?`<div class="pct">${esc(a.why)}</div>`:''}</span></label>`).join('')||'<div class="empty">No action points for you found.</div>'}</div>
-   ${r.othersActions.length?`<div class="mt-sec"><h3>⏳ Waiting on others <span class="count">add as follow-ups?</span></h3>${r.othersActions.map((a,i)=>`<label class="act"><input type="checkbox" data-mtsel="ot-${i}" ${m.sel['ot-'+i]===true?'checked':''}><span class="ad"><b>${esc(a.owner||'Someone')}</b>: ${esc(a.title)} ${validDate(a.due)?chip('due '+fmtDate(a.due),'plain'):''}</span></label>`).join('')}</div>`:''}
-   ${r.weekPlan.length?`<div class="mt-sec"><h3>🗓 Suggested week</h3>${r.weekPlan.map(d=>`<div class="group-h" style="margin-top:8px">${esc(validDate(d.day)?longDate(d.day):d.day)}</div><ul>${(d.items||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</div>`:''}
+  const out=r?`<div class="mt-sec"><h3><svg class=i aria-hidden=true><use href=#i-clipboard></use></svg> ${esc(r.title||'Meeting')} ${r.date?chip(fmtDate(r.date),'plain'):''}</h3><div style="white-space:pre-wrap">${esc(r.summary||'')}</div></div>
+   ${r.decisions?.length?`<div class="mt-sec"><h3><svg class=i aria-hidden=true><use href=#i-check-circle></use></svg> Decisions</h3><ul>${r.decisions.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+   <div class="mt-sec"><h3><svg class=i aria-hidden=true><use href=#i-target></use></svg> My action points <span class="count">${r.myActions.length}</span></h3>${r.myActions.map((a,i)=>`<label class="act"><input type="checkbox" data-mtsel="my-${i}" ${m.sel['my-'+i]!==false?'checked':''}><span class="ad"><b>${esc(a.title)}</b> ${coChip(validCo(a.companyId)||get(validProj(a.projectId)||m.proj)?.area||m.co)}${get(validProj(a.projectId)||m.proj)?chip(get(validProj(a.projectId)||m.proj).title):''}${validDate(a.due)?chip('due '+fmtDate(a.due),'plain'):''}${PRIO[a.priority]?chip(PRIO[a.priority][0],PRIO[a.priority][1]):''}${a.why?`<div class="pct">${esc(a.why)}</div>`:''}</span></label>`).join('')||'<div class="empty">No action points for you found.</div>'}</div>
+   ${r.othersActions.length?`<div class="mt-sec"><h3><svg class=i aria-hidden=true><use href=#i-hourglass></use></svg> Waiting on others <span class="count">add as follow-ups?</span></h3>${r.othersActions.map((a,i)=>`<label class="act"><input type="checkbox" data-mtsel="ot-${i}" ${m.sel['ot-'+i]===true?'checked':''}><span class="ad"><b>${esc(a.owner||'Someone')}</b>: ${esc(a.title)} ${validDate(a.due)?chip('due '+fmtDate(a.due),'plain'):''}</span></label>`).join('')}</div>`:''}
+   ${r.weekPlan.length?`<div class="mt-sec"><h3><svg class=i aria-hidden=true><use href=#i-calendar></use></svg> Suggested week</h3>${r.weekPlan.map(d=>`<div class="group-h" style="margin-top:8px">${esc(validDate(d.day)?longDate(d.day):d.day)}</div><ul>${(d.items||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</div>`:''}
    <div class="crow" style="margin-top:14px"><label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="mt-save" ${m.saveNote?'checked':''}> Save a Meeting note (summary + transcript)</label><button class="btn primary" data-action="mtapply" style="margin-left:auto">Add selected to my tasks</button></div>`:'';
   return `<p class="hint" style="margin:0 0 10px">Drop a transcript (.txt, .vtt, .srt, .md or .docx) or paste it. Claude pulls out your action points for the week, with due dates, and files them under the right company.</p>
-  <label class="drop" id="mt-drop"><input type="file" id="mt-file" accept=".txt,.vtt,.srt,.md,.docx,text/plain" hidden>${m.reading?'Reading file…':m.file?`📄 <b>${esc(m.file)}</b> loaded · drop another to replace`:'📥 Drop a transcript here, or click to choose a file'}</label>
+  <label class="drop" id="mt-drop"><input type="file" id="mt-file" accept=".txt,.vtt,.srt,.md,.docx,text/plain" hidden>${m.reading?'Reading file…':m.file?`<svg class=i aria-hidden=true><use href=#i-file></use></svg> <b>${esc(m.file)}</b> loaded · drop another to replace`:'<svg class=i aria-hidden=true><use href=#i-inbox></use></svg> Drop a transcript here, or click to choose a file'}</label>
   <textarea class="mt-text" id="mt-text" placeholder="…or paste the transcript here">${esc(m.text)}</textarea>
   <div class="crow"><select id="mt-co" class="btn" aria-label="Company">${coOpts(m.co,'Company: let Claude decide')}</select>
    <select id="mt-proj" class="btn" aria-label="Client">${projOpts(m.proj,m.co).replace('— no project —','Client: let Claude decide')}</select>
-   <button class="btn primary" data-action="mtrun" ${m.busy?'disabled':''}>${m.busy?'Reading the meeting…':'✦ Get my action points'}</button>${m.busy?'<button class="btn" data-action="mtstop">Stop</button>':''}${m.text||r?'<button class="btn ghost" data-action="mtclear" style="margin-left:auto">Clear</button>':''}</div>
-  ${m.err?`<div class="callout" style="margin-top:12px"><span class="ci">⚠️</span><span>${esc(m.err)}</span></div>`:''}
+   <button class="btn primary" data-action="mtrun" ${m.busy?'disabled':''}>${m.busy?'Reading the meeting…':'<svg class=i aria-hidden=true><use href=#i-sparkle></use></svg> Get my action points'}</button>${m.busy?'<button class="btn" data-action="mtstop">Stop</button>':''}${m.text||r?'<button class="btn ghost" data-action="mtclear" style="margin-left:auto">Clear</button>':''}</div>
+  ${m.err?`<div class="callout" style="margin-top:12px"><span class="ci"><svg class=i aria-hidden=true><use href=#i-alert></use></svg></span><span>${esc(m.err)}</span></div>`:''}
   ${m.busy?'<p class="thinking" style="margin-top:14px">Claude is reading the transcript. Long meetings can take up to a minute.</p>':''}
   ${out}`;
 }
 async function runMeeting(){
   const m=state.mt;const txt=String(m.text||'').trim();
   if(!txt){toast('Drop or paste a transcript first');return}
-  if(!aiReady()){toast('Add your Claude API key in ⚙ Settings first');openSettings();return}
+  if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings();return}
   m.busy=true;m.err='';m.res=null;m.sel={};const ctl=new AbortController();m.ctl=ctl;render();
   const t=today();
   const prompt=`You turn meeting transcripts into action points for Umair (he may appear as Umair, Ali, Umer or Ali Muhammad Umer). He handles SEO for several companies.
@@ -1367,17 +1446,17 @@ let restorePending=null;
 function backupData(){return JSON.stringify({app:'umair-second-brain',version:1,exportedAt:new Date().toISOString(),items:[...state.items.values()]},null,1)}
 function openSettings(){openBackup()}
 function openBackup(){const m=$('#modal');const n=[...state.items.values()].filter(i=>KLABEL[i.kind]||i.kind==='journal').length;const key=getKey();
-  const dataSec=STANDALONE?`<b>💾 Data file</b><p class="hint" style="font-size:13px">Everything auto-saves to one file on your PC. Put it in a Google Drive or OneDrive folder and it syncs to your other PCs too.</p>
-   <div class="callout" style="margin:6px 0 10px">${fileState==='ok'?'✅ Auto-saving to <b>'+esc(fileName)+'</b>':fileState==='needs'?'⚠ <b>'+esc(fileName)+'</b> needs permission again':'Not linked yet, so data is only in this browser.'}</div>
+  const dataSec=STANDALONE?`<b><svg class=i aria-hidden=true><use href=#i-save></use></svg> Data file</b><p class="hint" style="font-size:13px">Everything auto-saves to one file on your PC. Put it in a Google Drive or OneDrive folder and it syncs to your other PCs too.</p>
+   <div class="callout" style="margin:6px 0 10px">${fileState==='ok'?'<svg class=i aria-hidden=true><use href=#i-check-circle></use></svg> Auto-saving to <b>'+esc(fileName)+'</b>':fileState==='needs'?'<svg class=i aria-hidden=true><use href=#i-alert></use></svg> <b>'+esc(fileName)+'</b> needs permission again':'Not linked yet, so data is only in this browser.'}</div>
    <div class="crow">${fileState==='needs'?'<button class="btn primary" data-action="fhreconnect">Reconnect</button>':''}<button class="btn ${fileState==='none'?'primary':''}" data-action="fhcreate">Create new data file</button><button class="btn" data-action="fhopen">Open existing data file</button></div><hr class="sep">`:'';
-  const aiSec=STANDALONE||!sampleFn?`<b>✦ Claude API key</b><p class="hint" style="font-size:13px">Lets “Ask Claude” work from this PC no matter which Claude account you’re signed into. Get a key at console.anthropic.com → API Keys. Billed per use on that Console account, separately from Claude subscriptions. The key is stored only in this browser on this PC, never in your data file or backups.</p>
+  const aiSec=STANDALONE||!sampleFn?`<b><svg class=i aria-hidden=true><use href=#i-sparkle></use></svg> Claude API key</b><p class="hint" style="font-size:13px">Lets “Ask Claude” work from this PC no matter which Claude account you’re signed into. Get a key at console.anthropic.com → API Keys. Billed per use on that Console account, separately from Claude subscriptions. The key is stored only in this browser on this PC, never in your data file or backups.</p>
    <div class="crow"><input id="api-key" type="password" class="btn" style="flex:1;min-width:220px;text-align:left" placeholder="${key?'•••• saved (paste to replace)':'sk-ant-…'}" autocomplete="off"><select id="api-model" class="btn">${opts(MODELS,getModel())}</select></div>
    <div class="crow"><button class="btn primary" data-action="keysave">Save key</button>${key?'<button class="btn" data-action="keytest">Test</button><button class="btn danger" data-action="keydel">Remove key</button>':''}<span id="key-status" class="hint" style="margin:0"></span></div><hr class="sep">`:'';
-  const instSec=installEvt?`<b>⬇ Install as an app</b><p class="hint" style="font-size:13px">Gives Second Brain its own window and taskbar icon. It updates automatically when the GitHub version changes.</p><div class="crow"><button class="btn primary" data-action="install">Install Second Brain</button></div><hr class="sep">`:'';
-  m.innerHTML=`<div class="pal" style="padding:20px;max-height:84vh;overflow-y:auto"><h2 style="margin-top:0">⚙ Settings &amp; data</h2>${instSec}${dataSec}${aiSec}
+  const instSec=installEvt?`<b><svg class=i aria-hidden=true><use href=#i-download></use></svg> Install as an app</b><p class="hint" style="font-size:13px">Gives Second Brain its own window and taskbar icon. It updates automatically when the GitHub version changes.</p><div class="crow"><button class="btn primary" data-action="install">Install Second Brain</button></div><hr class="sep">`:'';
+  m.innerHTML=`<div class="pal" style="padding:20px;max-height:84vh;overflow-y:auto"><h2 style="margin-top:0"><svg class=i aria-hidden=true><use href=#i-settings></use></svg> Settings &amp; data</h2>${instSec}${dataSec}${aiSec}
   <b>⇅ Backup &amp; restore</b><p class="hint" style="font-size:13px">A one-off copy of everything (${n} items). Use Restore to bring data in from another copy of this app.</p>
-  <div class="crow"><button class="btn" data-action="bkdl">⬇ Download backup</button></div>
-  <label class="drop" style="padding:12px;margin-top:10px"><input type="file" id="bk-file" accept=".json,application/json" hidden>${restorePending?`📄 ${restorePending.items.length} items ready from ${esc(restorePending.name)}`:'Restore: choose a backup or data file'}</label>
+  <div class="crow"><button class="btn" data-action="bkdl"><svg class=i aria-hidden=true><use href=#i-download></use></svg> Download backup</button></div>
+  <label class="drop" style="padding:12px;margin-top:10px"><input type="file" id="bk-file" accept=".json,application/json" hidden>${restorePending?`<svg class=i aria-hidden=true><use href=#i-file></use></svg> ${restorePending.items.length} items ready from ${esc(restorePending.name)}`:'Restore: choose a backup or data file'}</label>
   ${restorePending?`<div class="crow"><button class="btn primary" data-action="bkrestore">Restore ${restorePending.items.length} items</button></div>`:''}
   <div id="bk-status" class="hint"></div>
   <div style="text-align:right;margin-top:14px"><button class="btn" data-action="close">Close</button></div></div>`;m.classList.add('open')}
@@ -1414,6 +1493,7 @@ function updateCrumb(){const r=state.route;const c=$('#crumb');if(!c)return;$('.
   let parts=[];if(r.startsWith('item-')){const it=get(r.slice(5));if(it){if(it.kind==='project'&&get(it.area))parts.push(`<a href="#item-${esc(it.area)}" style="text-decoration:none">${esc(get(it.area).title||'')}</a>`);else parts.push('<a href="#companies" style="text-decoration:none">Companies</a>');parts.push(esc(it.title||'Untitled'))}}
   else if(r!=='home'){const n=NAV.find(x=>x[0]===r);if(n)parts.push(esc(n[2]))}
   c.innerHTML=parts.map(x=>'<span class="sep">/</span>'+x).join('')}
+let lastEnter='';
 function render(){
   const keep=captureFocus();
   renderSidebar();
@@ -1422,6 +1502,7 @@ function render(){
   else if(r.startsWith('item-'))html=renderItemPage(r.slice(5));
   else html=(V[r]||V.home)();
   $('#view').innerHTML=html;
+  {const ek=state.ready?state.route:'';if(ek&&ek!==lastEnter){lastEnter=ek;$('#view').firstElementChild?.classList.add('enter')}}
   restoreFocus(keep);
   $('#fab').style.display=state.route==='claude'?'none':'';
   updateCrumb();
