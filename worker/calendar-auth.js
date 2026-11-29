@@ -6,6 +6,7 @@
 //
 // Setup (Cloudflare dashboard): paste this file as the Worker's code, then add
 // a Secret named GOOGLE_CLIENT_SECRET with your Google OAuth client secret.
+// For the meeting notetaker, also add a Secret named GROQ_API_KEY (console.groq.com).
 
 const GOOGLE_CLIENT_ID = '866829463248-64s5kvv0qnnk26ncgnmqd711fv1tp47m.apps.googleusercontent.com';
 const ALLOWED_ORIGINS = ['https://umairxalii.github.io', 'http://localhost:8000'];
@@ -24,6 +25,7 @@ export default {
     };
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     if (request.method !== 'POST') return reply({ error: 'method_not_allowed' }, 405, cors);
+    if (new URL(request.url).pathname === '/transcribe') return transcribe(request, env, cors);
     if (!env.GOOGLE_CLIENT_SECRET) return reply({ error: 'server_not_configured', error_description: 'Add the GOOGLE_CLIENT_SECRET secret in Cloudflare.' }, 500, cors);
 
     let body = {};
@@ -60,6 +62,37 @@ export default {
     }, g.status, cors);
   },
 };
+
+// Meeting notetaker: forwards one short audio chunk to Groq's Whisper and returns the text.
+// Needs a Secret named GROQ_API_KEY. Audio is passed through, never stored.
+async function transcribe(request, env, cors) {
+  if (!env.GROQ_API_KEY) return reply({ error: 'server_not_configured', error_description: 'Add the GROQ_API_KEY secret in Cloudflare.' }, 500, cors);
+  const audio = await request.arrayBuffer();
+  if (audio.byteLength < 1000) return reply({ text: '' }, 200, cors);
+  if (audio.byteLength > 20 * 1024 * 1024) return reply({ error: 'too_large' }, 413, cors);
+  const type = (request.headers.get('content-type') || 'audio/webm').split(';')[0];
+  const ext = type.includes('ogg') ? 'ogg' : type.includes('mp4') ? 'mp4' : type.includes('wav') ? 'wav' : 'webm';
+  const form = new FormData();
+  form.append('file', new Blob([audio], { type }), 'chunk.' + ext);
+  form.append('model', 'whisper-large-v3');
+  form.append('response_format', 'json');
+  form.append('temperature', '0');
+  const prompt = (new URL(request.url).searchParams.get('prompt') || '').slice(0, 800);
+  if (prompt) form.append('prompt', prompt);
+  let g;
+  try {
+    g = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + env.GROQ_API_KEY },
+      body: form,
+    });
+  } catch (e) {
+    return reply({ error: 'groq_unreachable' }, 502, cors);
+  }
+  const j = await g.json().catch(() => ({}));
+  if (!g.ok) return reply({ error: (j.error && j.error.code) || 'groq_error', error_description: (j.error && j.error.message) || ('Groq error ' + g.status) }, g.status, cors);
+  return reply({ text: j.text || '' }, 200, cors);
+}
 
 function reply(obj, status, headers) {
   return new Response(JSON.stringify(obj), {

@@ -739,6 +739,41 @@ a.lnk:hover{text-decoration:none;background-size:100% 1px}
   .cl-month .cl-mg{height:70vh;flex:none}
   .cl-next{display:none}
 }
+/* ===== Meeting notetaker ===== */
+.nt-start{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.nt-opt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);transition:transform .2s var(--ease),border-color .2s,box-shadow .2s}
+.nt-opt:hover{transform:translateY(-2px);border-color:var(--line-2);box-shadow:var(--lift)}
+.nt-opt:active{transform:scale(.98)}
+.nt-opt b{font-size:15px;margin-top:6px}
+.nt-opt>span:last-child{font-size:12.5px;color:var(--muted);line-height:1.5}
+.nt-opt>span:last-child b{font-size:12.5px;color:var(--text);margin:0}
+.nt-oi{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--hover)}
+.nt-notes{margin-top:4px}
+.nt-manual{border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;background:var(--card)}
+.nt-manual>summary{cursor:pointer;font-size:13.5px;font-weight:500;color:var(--muted)}
+.nt-manual[open]>summary{color:var(--text)}
+@media (max-width:640px){.nt-start{grid-template-columns:1fr}}
+.nt-card{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--card);padding:16px 18px;margin:0 0 18px}
+.nt-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.nt-h .i{color:var(--muted)}
+.nt-lead{margin:0 0 10px;color:var(--muted);font-size:13.5px}
+.nt-steps{margin:0 0 14px;padding-left:20px;font-size:13px;line-height:1.6;color:var(--text)}
+.nt-steps li{margin:2px 0}
+.nt-warn{margin:0 0 10px;font-size:13px}
+.nt-stat{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.nt-stat span{font-size:12.5px;color:var(--muted)}
+.nt-stat .btn{margin-left:auto}
+.nt-stat>i,#recbar>i{width:9px;height:9px;border-radius:50%;background:var(--faint);flex:none}
+.nt-stat>i.live,#recbar>i.live{background:var(--red);animation:ntpulse 1.4s ease-in-out infinite}
+@keyframes ntpulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--red) 55%,transparent)}50%{box-shadow:0 0 0 6px transparent}}
+.nt-feed{max-height:280px;overflow-y:auto;border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:6px}
+.nt-feed p{margin:0;font-size:13px;line-height:1.55}
+.nt-feed em{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--faint);margin-right:8px}
+#recbar{position:fixed;left:50%;bottom:18px;transform:translate(-50%,30px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line-2);box-shadow:var(--shadow);z-index:35;font-size:13px;transition:opacity .2s,transform .2s var(--ease);max-width:calc(100vw - 24px)}
+#recbar.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#recbar span{color:var(--muted);font-size:12px;white-space:nowrap}
+#recbar .rec-stop{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,var(--line))}
+@media (max-width:600px){#recbar span{display:none}}
 </style>
 </head>
 <body>
@@ -769,7 +804,7 @@ const RCOLORS={Doc:'green',Sheet:'blue',Report:'purple',Audit:'red',Tool:'orange
 const CCOL={blue:'#2f80ed',purple:'#8e5cc8',red:'#d44c47',orange:'#e07b2a',green:'#2e9d5b',teal:'#1f9e9e',pink:'#d1569b',yellow:'#c9971c',gray:'#8a8984'};
 const KLABEL={task:'Task',project:'Project',area:'Company',resource:'Resource',note:'Note',inbox:'Inbox',habit:'Habit'};
 const KICON={task:'<svg class=i aria-hidden=true><use href=#i-check-square></use></svg>',project:'<svg class=i aria-hidden=true><use href=#i-globe></use></svg>',area:'<svg class=i aria-hidden=true><use href=#i-building></use></svg>',resource:'<svg class=i aria-hidden=true><use href=#i-library></use></svg>',note:'<svg class=i aria-hidden=true><use href=#i-note></use></svg>',inbox:'<svg class=i aria-hidden=true><use href=#i-inbox></use></svg>',habit:'<svg class=i aria-hidden=true><use href=#i-check-circle></use></svg>'};
-const NAV=[['home','<svg class=i aria-hidden=true><use href=#i-home></use></svg>','Home'],['myday','<svg class=i aria-hidden=true><use href=#i-sun></use></svg>','My Day'],['calendar','<svg class=i aria-hidden=true><use href=#i-calendar></use></svg>','Calendar'],['claude','<svg class=i aria-hidden=true><use href=#i-sparkle></use></svg>','My Claude'],['habits','<svg class=i aria-hidden=true><use href=#i-leaf></use></svg>','Habits'],['gym','<svg class=i aria-hidden=true><use href=#i-dumbbell></use></svg>','Gym'],['inbox','<svg class=i aria-hidden=true><use href=#i-inbox></use></svg>','Inbox'],['tasks','<svg class=i aria-hidden=true><use href=#i-check-square></use></svg>','Tasks'],['projects','<svg class=i aria-hidden=true><use href=#i-globe></use></svg>','Projects'],['companies','<svg class=i aria-hidden=true><use href=#i-building></use></svg>','Companies'],['resources','<svg class=i aria-hidden=true><use href=#i-library></use></svg>','Resources'],['notes','<svg class=i aria-hidden=true><use href=#i-note></use></svg>','Notes'],['archive','<svg class=i aria-hidden=true><use href=#i-archive></use></svg>','Archive']];
+const NAV=[['home','<svg class=i aria-hidden=true><use href=#i-home></use></svg>','Home'],['myday','<svg class=i aria-hidden=true><use href=#i-sun></use></svg>','My Day'],['calendar','<svg class=i aria-hidden=true><use href=#i-calendar></use></svg>','Calendar'],['notetaker','<svg class=i aria-hidden=true><use href=#i-mic></use></svg>','Notetaker'],['claude','<svg class=i aria-hidden=true><use href=#i-sparkle></use></svg>','My Claude'],['habits','<svg class=i aria-hidden=true><use href=#i-leaf></use></svg>','Habits'],['gym','<svg class=i aria-hidden=true><use href=#i-dumbbell></use></svg>','Gym'],['inbox','<svg class=i aria-hidden=true><use href=#i-inbox></use></svg>','Inbox'],['tasks','<svg class=i aria-hidden=true><use href=#i-check-square></use></svg>','Tasks'],['projects','<svg class=i aria-hidden=true><use href=#i-globe></use></svg>','Projects'],['companies','<svg class=i aria-hidden=true><use href=#i-building></use></svg>','Companies'],['resources','<svg class=i aria-hidden=true><use href=#i-library></use></svg>','Resources'],['notes','<svg class=i aria-hidden=true><use href=#i-note></use></svg>','Notes'],['archive','<svg class=i aria-hidden=true><use href=#i-archive></use></svg>','Archive']];
 
 /* ---------- state ---------- */
 const state={items:new Map(),ready:false,route:'home',taskTab:'today',coFilter:'all',noteFilter:'All',resFilter:'All',jdate:null,drawer:null,palSel:0,delArm:null};
@@ -1649,13 +1684,13 @@ function mdLite(s){
   close();return out.join('');
 }
 V.claude=()=>{
-  const tab=state.claudeTab;
+  const tab='chat';state.claudeTab='chat';
   const unavailable=!aiReady()&&sampleFn!==undefined;
   const sw=`<div class="ai-switch" role="tablist"><button class="${tab==='chat'?'on':''}" data-action="ctab" data-k="chat" role="tab" aria-selected="${tab==='chat'}">${ICO('chat')}Chat</button><button class="${tab==='meeting'?'on':''}" data-action="ctab" data-k="meeting" role="tab" aria-selected="${tab==='meeting'}">${ICO('mic')}Meeting notes</button></div>`;
   const hasTurns=(chatDoc().turns||[]).length>0;
   const head=`<header class="ai-head"><div class="ai-id">${avatar()}<div><h1>My Claude</h1><p>Your personal AI. Knows your companies, projects, tasks and today’s plan.</p></div></div>
-    ${unavailable?'':`<div class="ai-tools">${sw}${tab==='chat'&&hasTurns?`<button class="btn" data-action="asknew">${ICO('plus')}New chat</button>`:''}</div>`}</header>`;
-  if(unavailable)return `<div class="page narrow ai">${head}${setupView()}</div>`;
+    ${`<div class="ai-tools">${!unavailable&&hasTurns?`<button class="btn" data-action="asknew">${ICO('plus')}New chat</button>`:''}</div>`}</header>`;
+  if(unavailable&&tab==='chat')return `<div class="page narrow ai">${head}${setupView()}</div>`;
   return `<div class="page narrow ai">${head}${tab==='chat'?chatView():`<div class="ai-meeting">${meetingView()}</div>`}</div>`;
 };
 function setupView(){
@@ -1672,7 +1707,7 @@ function emptyView(){
   const h=new Date().getHours();const greet=h<5?'Working late':h<12?'Good morning':h<17?'Good afternoon':'Good evening';
   const nc=companies().length,np=projects().filter(p=>p.status!=='done').length,nt=openTasks().length;
   const cards=QUICK.map(([l,,d],i)=>`<button class="ai-card" data-action="askquick" data-i="${i}"><span class="ai-ci">${ICO(QUICK_I[i])}</span><b>${esc(l)}</b><span>${esc(d)}</span></button>`).join('')
-    +`<button class="ai-card" data-action="ctab" data-k="meeting"><span class="ai-ci">${ICO('mic')}</span><b>Turn a meeting into tasks</b><span>Drop a transcript and get your action points.</span></button>`;
+    +`<a class="ai-card" href="#notetaker" style="text-decoration:none;color:inherit"><span class="ai-ci">${ICO('mic')}</span><b>Meeting notetaker</b><span>Record a Meet or Zoom call and get notes and action points.</span></a>`;
   return `<section class="ai-empty"><h2 class="ai-greet">${greet}, Umair.</h2><p class="ai-lead">What can I take off your plate? Pick a shortcut or type anything below.</p>
    <div class="ai-cards">${cards}</div>
    <div class="ai-how"><div><span class="n">1</span><p><b>Ask in plain words</b><span>Plans, tasks, SEO questions, emails.</span></p></div><div><span class="n">2</span><p><b>Claude suggests changes</b><span>New tasks, time blocks or log entries.</span></p></div><div><span class="n">3</span><p><b>You approve</b><span>Nothing changes until you tick it and apply.</span></p></div></div>
@@ -1701,12 +1736,13 @@ function meetingView(){
    ${r.othersActions.length?`<div class="mt-sec"><h3><svg class=i aria-hidden=true><use href=#i-hourglass></use></svg> Waiting on others <span class="count">add as follow-ups?</span></h3>${r.othersActions.map((a,i)=>`<label class="act"><input type="checkbox" data-mtsel="ot-${i}" ${m.sel['ot-'+i]===true?'checked':''}><span class="ad"><b>${esc(a.owner||'Someone')}</b>: ${esc(a.title)} ${validDate(a.due)?chip('due '+fmtDate(a.due),'plain'):''}</span></label>`).join('')}</div>`:''}
    ${r.weekPlan.length?`<div class="mt-sec"><h3><svg class=i aria-hidden=true><use href=#i-calendar></use></svg> Suggested week</h3>${r.weekPlan.map(d=>`<div class="group-h" style="margin-top:8px">${esc(validDate(d.day)?longDate(d.day):d.day)}</div><ul>${(d.items||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</div>`:''}
    <div class="crow" style="margin-top:14px"><label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="mt-save" ${m.saveNote?'checked':''}> Save a Meeting note (summary + transcript)</label><button class="btn primary" data-action="mtapply" style="margin-left:auto">Add selected to my tasks</button></div>`:'';
-  return `<p class="hint" style="margin:0 0 10px">Drop a transcript (.txt, .vtt, .srt, .md or .docx) or paste it. Claude pulls out your action points for the week, with due dates, and files them under the right company.</p>
+  return `<details class="nt-manual" ${m.text||m.busy||r?'open':''}><summary>Already have a transcript? Drop or paste it</summary><p class="hint" style="margin:10px 0">Drop a transcript (.txt, .vtt, .srt, .md or .docx) or paste it. Claude pulls out your action points for the week, with due dates, and files them under the right company.</p>
   <label class="drop" id="mt-drop"><input type="file" id="mt-file" accept=".txt,.vtt,.srt,.md,.docx,text/plain" hidden>${m.reading?'Reading file…':m.file?`<svg class=i aria-hidden=true><use href=#i-file></use></svg> <b>${esc(m.file)}</b> loaded · drop another to replace`:'<svg class=i aria-hidden=true><use href=#i-inbox></use></svg> Drop a transcript here, or click to choose a file'}</label>
   <textarea class="mt-text" id="mt-text" placeholder="…or paste the transcript here">${esc(m.text)}</textarea>
   <div class="crow"><select id="mt-co" class="btn" aria-label="Company">${coOpts(m.co,'Company: let Claude decide')}</select>
    <select id="mt-proj" class="btn" aria-label="Client">${projOpts(m.proj,m.co).replace('— no project —','Client: let Claude decide')}</select>
    <button class="btn primary" data-action="mtrun" ${m.busy?'disabled':''}>${m.busy?'Reading the meeting…':'<svg class=i aria-hidden=true><use href=#i-sparkle></use></svg> Get my action points'}</button>${m.busy?'<button class="btn" data-action="mtstop">Stop</button>':''}${m.text||r?'<button class="btn ghost" data-action="mtclear" style="margin-left:auto">Clear</button>':''}</div>
+  </details>
   ${m.err?`<div class="callout" style="margin-top:12px"><span class="ci"><svg class=i aria-hidden=true><use href=#i-alert></use></svg></span><span>${esc(m.err)}</span></div>`:''}
   ${m.busy?'<p class="thinking" style="margin-top:14px">Claude is reading the transcript. Long meetings can take up to a minute.</p>':''}
   ${out}`;
@@ -1721,11 +1757,13 @@ async function runMeeting(){
 Today is ${DOW[new Date().getDay()]} ${t}. His companies and projects:
 ${JSON.stringify({companies:companies().map(c=>({id:c.id,name:c.title})),projects:projects().filter(p=>p.status!=='done').map(p=>({id:p.id,name:p.title,companyId:p.area,site:p.site||undefined}))})}
 ${m.proj&&get(m.proj)?`This meeting is with the client/project "${get(m.proj).title}" (projectId ${m.proj}) under the company "${get(get(m.proj).area)?.title||''}" (companyId ${get(m.proj).area||''}). Use this projectId and companyId for his action points unless an item clearly belongs elsewhere.`:m.co&&get(m.co)?`This meeting is for the company "${get(m.co).title}" (id ${m.co}). Work out the client/project from the content if possible.`:'Work out which company and client/project it belongs to from the content; leave ids out if unsure.'}
+${m.ctx?`Calendar event: "${m.ctx.title}"${m.ctx.when?' ('+m.ctx.when+')':''}${m.ctx.people?.length?' with '+m.ctx.people.join(', '):''}.`:''}
 
 Rules:
 - "myActions": only things Umair himself must do. Give each a due date: the date said in the meeting if any, otherwise a sensible day within the next 7 days. Concrete, verb-first titles.
 - "othersActions": things other people committed to (owner = their name).
 - "weekPlan": his action points arranged across the coming days (only days that have items).
+- The transcript may mix English, Hinglish and Roman Urdu (sometimes in Urdu or Hindi script) and may contain small transcription mistakes. Write every field in clear English, keeping names, brands, URLs and numbers exactly.
 - Do not invent anything not supported by the transcript.
 Reply with ONLY this JSON:
 {"title":"short meeting title","date":"YYYY-MM-DD or null","summary":"3-6 short lines, each starting with - ","decisions":["..."],"myActions":[{"title":"...","due":"YYYY-MM-DD","priority":"high|med|low","estHours":number?,"companyId":"..."?,"projectId":"..."?,"why":"one short line of context"}],"othersActions":[{"owner":"...","title":"...","due":"YYYY-MM-DD or null"}],"weekPlan":[{"day":"YYYY-MM-DD","items":["..."]}]}
@@ -1751,7 +1789,7 @@ function applyMeeting(){
     create({kind:'note',ntype:'Meeting',title:r.title+(r.date?' — '+fmtDate(r.date):''),area:validCo(co)||get(firstProj)?.area||'',project:firstProj,
       body:`Summary\n${r.summary}\n\nDecisions\n${r.decisions.map(x=>'- '+x).join('\n')||'-'}\n\nMy action points\n${mine||'-'}\n\nWaiting on others\n${others||'-'}\n\n--- Transcript ---\n${String(m.text).slice(0,120000)}`})}
   toast(`Added ${n} task${n===1?'':'s'}${m.saveNote?' + meeting note':''}`);
-  state.mt={...state.mt,res:null,text:'',file:'',sel:{}};render();
+  state.mt={...state.mt,res:null,text:'',file:'',sel:{},ctx:null};recClearDraft();render();
 }
 async function readTranscript(file){
   const name=file.name||'';
@@ -1775,7 +1813,7 @@ document.addEventListener('click',e=>{
   else if(act==='mtrun'){runMeeting()}
   else if(act==='mtstop'){state.mt.ctl?.abort()}
   else if(act==='mtapply'){applyMeeting()}
-  else if(act==='mtclear'){state.mt={...state.mt,text:'',file:'',res:null,sel:{},err:''};render()}
+  else if(act==='mtclear'){state.mt={...state.mt,text:'',file:'',res:null,sel:{},err:'',ctx:null};recClearDraft();render()}
 });
 document.addEventListener('change',e=>{const el=e.target;
   if(el.dataset.actsel){state.ask.sel[el.dataset.actsel]=el.checked}
@@ -2083,7 +2121,7 @@ function evPanel(ev){
     ${ord.length>5?`<button class="cp-link" data-cal="allppl">${cal.showAll?'Show fewer':'See all '+ord.length+' participants'}</button>`:''}
     ${ev.me?`<div class="cp-rsvp"><span>Going?</span><div class="ai-switch">${[['accepted','Yes'],['declined','No'],['tentative','Maybe']].map(([v,l])=>`<button class="${ev.me===v?'on':''}" data-cal="rsvp" data-v="${v}">${l}</button>`).join('')}</div></div>${canWrite(accOf(ev.acc))?'':`<p class="hint">To reply from here, reconnect ${esc(ev.acc)} and tick “edit events”.</p>`}`:''}
   </div>`:''}
-  ${ev.meet?`<div class="cp-sec"><a class="btn primary cp-wide" href="${esc(withUser(ev.meet,ev.acc))}" target="_blank" rel="noopener">${ICO('video')}Join Google Meet</a><div class="cp-mut cp-code">${esc(ev.code)} · opens as ${esc(ev.acc)}</div></div>`:''}
+  ${ev.meet||!ev.ad?`<div class="cp-sec">${ev.meet?`<a class="btn primary cp-wide" href="${esc(withUser(ev.meet,ev.acc))}" target="_blank" rel="noopener">${ICO('video')}Join Google Meet</a>`:''}${ev.ad?'':`<button class="btn cp-wide" data-rec="start" data-k="${esc(ev.k)}" ${rec.on||rec.finishing?'disabled':''}>${ICO('mic')}${rec.on?'Notetaker is recording':'Take notes with notetaker'}</button>`}${ev.meet?`<div class="cp-mut cp-code">${esc(ev.code)} · opens as ${esc(ev.acc)}</div>`:''}</div>`:''}
   ${ev.loc?`<div class="cp-sec"><div class="cp-r">${ICO('map-pin')}<div>${linkify(esc(ev.loc))}</div></div></div>`:''}
   ${ev.desc?`<div class="cp-sec"><div class="cp-lbl">Description</div><div class="cp-desc">${linkify(esc(ev.desc))}</div></div>`:''}
   <div class="cp-sec"><div class="cp-r"><i class="cp-dot" style="--c:${esc(ev.c)}"></i><div>${esc(ev.cn)}<div class="cp-mut">${esc(ev.acc)} · ${ev.busy?'Busy':'Free'}</div></div></div></div>
@@ -2155,7 +2193,7 @@ V.calendar=()=>{
   const all=(cal.events[key]||calCache()[key]||[]).filter(e=>on.has(e.acc+'\n'+e.cid));cal.list=all;
   const mref=cal.view==='month'?r.month:cal.view==='day'?r.from:r.from+3*DAY;
   const nx=nextMeet();const n=nowW();
-  const pill=nx?`<div class="cl-next"><i class="${nx.s<=n?'live':''}"></i><span>${nx.s<=n?'Now':'In '+esc(durTxt(nx.s-n))}</span><button class="cl-nt" data-cal="openx" data-k="${esc(nx.k)}">${esc(nx.t)}</button>${nx.meet?`<a class="btn primary" href="${esc(withUser(nx.meet,nx.acc))}" target="_blank" rel="noopener">${ICO('video')}Join</a>`:''}</div>`:'';
+  const pill=nx?`<div class="cl-next"><i class="${nx.s<=n?'live':''}"></i><span>${nx.s<=n?'Now':'In '+esc(durTxt(nx.s-n))}</span><button class="cl-nt" data-cal="openx" data-k="${esc(nx.k)}">${esc(nx.t)}</button>${nx.meet?`<a class="btn primary" href="${esc(withUser(nx.meet,nx.acc))}" target="_blank" rel="noopener">${ICO('video')}Join</a>`:''}${rec.on?'':`<button class="btn" data-rec="start" data-k="${esc(nx.k)}" title="Start the meeting notetaker">${ICO('mic')}Notes</button>`}</div>`:'';
   const bar=`<div class="cl-bar"><div class="cl-l"><button class="cl-ib" data-cal="side" aria-label="${cal.side?'Hide':'Show'} calendar sidebar" title="${cal.side?'Hide':'Show'} sidebar">${ICO('panel-left')}</button><h1>${esc(fW(mref,{month:'long',year:'numeric'}))}</h1>${cal.view==='month'?'':`<span class="cl-wk">${cal.view==='day'?esc(fW(r.from,{weekday:'long',day:'numeric'})):'Week '+calIsoWeek(r.from+DAY)}</span>`}${cal.busy?'<span class="cl-sync">Syncing…</span>':''}</div>
     <div class="cl-r">${pill}<button class="cl-ib" data-cal="new" aria-label="New event" title="New event (N)">${ICO('pencil')}</button><div class="ai-switch">${[['day','Day'],['week','Week'],['month','Month']].map(([v,l])=>`<button class="${cal.view===v?'on':''}" data-cal="view" data-v="${v}">${l}</button>`).join('')}</div><button class="btn" data-cal="today">Today</button><button class="cl-ib" data-cal="prev" aria-label="Previous">${ICO('chev-left')}</button><button class="cl-ib" data-cal="next" aria-label="Next">${ICO('chev-right')}</button><button class="btn cl-conv ${cal.panel==='conv'?'on':''}" data-cal="conv" title="Time converter" aria-pressed="${cal.panel==='conv'}">${ICO('clock')}<span>Time converter</span></button>${st.accounts.length?`<button class="cl-ib" data-cal="refresh" aria-label="Refresh" title="Refresh">${ICO('repeat')}</button>`:''}</div></div>`;
   const err=cal.err?`<div class="callout cl-err"><span class="ci">${ICO('alert')}</span><span>${esc(cal.err)}</span><button class="cl-ib sm" data-cal="dismiss" aria-label="Dismiss">${ICO('x')}</button></div>`:'';
@@ -2257,6 +2295,160 @@ document.addEventListener('pointerup',e=>calDragEnd(e,false));
 document.addEventListener('pointercancel',e=>calDragEnd(e,true));
 setInterval(()=>{if(state.route!=='calendar'||cal.drag)return;const a=document.activeElement;if(a&&a.closest&&a.closest('#view')&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;render()},60000);
 setInterval(()=>{if(state.route==='calendar'&&cal.panel==='conv'&&cal.convRef==null)convPaint(Date.now())},15000);
+/* ---------- Roman Urdu ---------- */
+/* Hindi (Devanagari) script → Roman Urdu, for notetaker transcripts */
+const DEVA_WORDS={'में':'mein','मैं':'main','है':'hai','हैं':'hain','नहीं':'nahi','नही':'nahi','यह':'yeh','ये':'ye','वह':'woh','वो':'wo','हाँ':'haan','हां':'haan','क्या':'kya','ठीक':'theek','और':'aur','भी':'bhi','तो':'to','कि':'ke','एक':'aik','कुछ':'kuch','बहुत':'bohat','अच्छा':'acha','अभी':'abhi','सब':'sab','हम':'hum','तुम':'tum','आप':'aap'};
+const DEVA_C={'क':'k','ख':'kh','ग':'g','घ':'gh','ङ':'n','च':'ch','छ':'chh','ज':'j','झ':'jh','ञ':'n','ट':'t','ठ':'th','ड':'d','ढ':'dh','ण':'n','त':'t','थ':'th','द':'d','ध':'dh','न':'n','प':'p','फ':'ph','ब':'b','भ':'bh','म':'m','य':'y','र':'r','ल':'l','व':'w','श':'sh','ष':'sh','स':'s','ह':'h','ळ':'l','क़':'q','ख़':'kh','ग़':'gh','ज़':'z','झ़':'zh','फ़':'f','ड़':'r','ढ़':'rh','य़':'y'};
+const DEVA_V={'अ':'a','आ':'A','इ':'i','ई':'ee','उ':'u','ऊ':'oo','ऋ':'ri','ए':'e','ऐ':'ai','ओ':'o','औ':'au','ऑ':'o','ऍ':'e'};
+const DEVA_M={'ा':'A','ि':'i','ी':'ee','ु':'u','ू':'oo','ृ':'ri','े':'e','ै':'ai','ो':'o','ौ':'au','ॉ':'o','ॅ':'e'};
+function devaWord(w){
+  if(DEVA_WORDS[w])return DEVA_WORDS[w];
+  const sy=[];const ch=[...w];let i=0;
+  while(i<ch.length){let c=ch[i];
+    if(ch[i+1]==='़'&&DEVA_C[c+'़']){c=c+'़';i++}
+    if(DEVA_C[c]!==undefined){let cons=DEVA_C[c];i++;
+      while(ch[i]==='्'&&DEVA_C[ch[i+1]]!==undefined){let c2=ch[i+1];i+=2;if(ch[i]==='़'&&DEVA_C[c2+'़']){c2=c2+'़';i++}cons+=DEVA_C[c2]}
+      if(ch[i]==='्'){sy.push({c:cons,v:'',x:true});i++;continue}
+      if(DEVA_M[ch[i]]!==undefined){sy.push({c:cons,v:DEVA_M[ch[i]]});i++}else sy.push({c:cons,v:'a',inh:true});
+    }else if(DEVA_V[c]!==undefined){const prevV=sy.length&&sy[sy.length-1].v;sy.push({c:'',v:(c==='ए'&&prevV)?'ye':DEVA_V[c]});i++}
+    else if(c==='ं'||c==='ँ'){if(sy.length)sy[sy.length-1].n=true;i++}
+    else if(c==='ः'){if(sy.length)sy[sy.length-1].v+='h';i++}
+    else{sy.push({raw:c});i++}
+  }
+  // schwa deletion: final inherent "a", and VC(a)CV in the middle of a word
+  const core=sy.filter(s=>s.raw===undefined);
+  if(core.length>1){const last=core[core.length-1];if(last.inh&&!last.n)last.v=''}
+  for(let k=1;k<core.length-1;k++){const s=core[k];if(s.inh&&!s.n&&core[k-1].v&&core[k+1].c&&core[k+1].v){s.v='';k++}}
+  let out=sy.map(s=>s.raw!==undefined?s.raw:s.c+s.v+(s.n?'n':'')).join('');
+  out=out.replace(/A(?=[^aeiouAy]+$)/,core.length<=2?'aa':'a').replace(/A/g,'a');
+  return out.replace(/oon(?=g)/g,'un').replace(/([a-z]{1,})ee$/,(m,b)=>b.length>=1?b+'i':m);
+}
+function devaToRoman(t){
+  if(!/[ऀ-ॿ]/.test(t))return t;
+  let out=t.replace(/[ऀ-ॿ]+/g,w=>devaWord(w)).replace(/।/g,'.').replace(/[०-९]/g,d=>'0123456789'['०१२३४५६७८९'.indexOf(d)]);
+  return out.replace(/^\s*([a-z])/,(m,c)=>m.replace(c,c.toUpperCase())).replace(/([.!?]\s+)([a-z])/g,(m,p,c)=>p+c.toUpperCase());
+}
+/* ---------- Meeting notetaker (mic + meeting tab audio → Whisper via the helper) ---------- */
+const RECK='second-brain-rec-draft';
+const rec={awaitFinal:false,on:false,starting:false,finishing:false,t0:0,meet:null,mic:null,tab:null,tabAudio:false,ctx:null,dest:null,proc:null,peak:0,mr:null,mime:'',queue:[],busy:false,segs:[],err:'',warn:'',skipped:0,failed:0,tick:null};
+const recDraft=()=>{try{return JSON.parse(lsGet(RECK))}catch(e){return null}};
+const recSaveDraft=()=>lsSet(RECK,JSON.stringify({t0:rec.t0,meet:rec.meet,segs:rec.segs,at:Date.now()}));
+function recClearDraft(){try{localStorage.removeItem(RECK)}catch(e){}}
+const recClock=ms=>{const s=Math.max(0,Math.floor(ms/1000));const h=Math.floor(s/3600),m=Math.floor(s/60)%60,ss=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(ss).padStart(2,'0')};
+const recTranscript=segs=>(segs||[]).map(x=>`[${recClock(x.at)}] ${x.text}`).join('\n');
+function recPrompt(){const m=rec.meet;const last=rec.segs.length?rec.segs[rec.segs.length-1].text.slice(-200):'';
+  return [m?.title?`Meeting: ${m.title}.`:'',m?.people?.length?`People: ${m.people.slice(0,8).join(', ')}.`:'','Transcript of a work call in Roman Urdu and English, written in Latin letters only. Acha suno, yeh kaam aaj khatam karna hai. Main dekh ke batata hoon, phir baat karte hain. Okay, sounds good.','Topics: SEO, website, Google Search Console, Core Web Vitals, keywords, content, client.',last].filter(Boolean).join(' ').slice(0,700)}
+const HALLU=/^(thank you( (so much|very much))?|thanks( for watching)?|you|bye|okay|subtitles? by.*|please subscribe.*|\.+)[.!\s]*$/i;
+async function recStart(meet,mode){mode=mode==='zoom'?'zoom':'meet';
+  if(rec.on||rec.starting)return;
+  if(!CAL_WORKER){toast('The notetaker needs the sign-in helper set up first');return}
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder||!navigator.mediaDevices.getDisplayMedia){rec.err='This browser can’t record meetings. Use Chrome on a computer.';render();return}
+  const d=recDraft();if(d&&d.segs?.length){rec.err='There’s an unfinished recording below. Turn it into notes or discard it first.';location.hash='notetaker';render();return}
+  rec.starting=true;rec.err='';rec.warn='';
+  let tab=null,mic=null;
+  try{tab=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:mode==='zoom'?'monitor':'browser'},audio:{suppressLocalAudioPlayback:false},preferCurrentTab:false,selfBrowserSurface:'exclude',surfaceSwitching:'include',systemAudio:'include',monitorTypeSurfaces:'include'})}catch(e){tab=null}
+  const how=mode==='zoom'?'For the Zoom app: in Chrome’s picker choose “Entire screen”, click your screen, and switch on “Also share system audio”.':'For Google Meet: in Chrome’s picker choose your Meet tab and keep “Also share tab audio” switched on.';
+  if(!tab||!tab.getAudioTracks().length){tab?.getTracks().forEach(t=>t.stop());rec.starting=false;rec.err=(tab?'The meeting was shared without its sound, so nothing would be recorded. ':'Nothing was shared, so the notetaker didn’t start. ')+how;render();return}
+  try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){mic=null}
+  rec.tabAudio=true;rec.mode=mode;rec.warn=mic?'':'Your microphone is blocked, so only the other people are being recorded. Allow the microphone for this site to include your own voice.';
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();try{await ctx.resume()}catch(e){}
+  const dest=ctx.createMediaStreamDestination();const proc=ctx.createScriptProcessor(4096,1,1);
+  proc.onaudioprocess=e=>{const x=e.inputBuffer.getChannelData(0);let p=rec.peak;for(let i=0;i<x.length;i+=8){const v=Math.abs(x[i]);if(v>p)p=v}rec.peak=p};
+  const mute=ctx.createGain();mute.gain.value=0;proc.connect(mute);mute.connect(ctx.destination);
+  [mic,tab].forEach(s=>{if(s&&s.getAudioTracks().length){const src=ctx.createMediaStreamSource(new MediaStream(s.getAudioTracks()));src.connect(dest);src.connect(proc)}});
+  tab?.getAudioTracks().forEach(t=>t.addEventListener('ended',()=>{if(rec.on){rec.warn='You stopped sharing the meeting tab, so only your voice is being recorded now.';recPaint()}}));
+  Object.assign(rec,{on:true,starting:false,finishing:false,t0:Date.now(),meet:meet||null,mic,tab,ctx,dest,proc,peak:0,queue:[],busy:false,segs:[],skipped:0,failed:0,
+    mime:['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'].find(t=>MediaRecorder.isTypeSupported(t))||''});
+  recSaveDraft();recNewRecorder();clearInterval(rec.tick);rec.tick=setInterval(recPaint,1000);
+  toast(mode==='zoom'?'Notetaker started: recording Zoom and you':'Notetaker started: recording the Meet and you');render();
+}
+function recNewRecorder(){
+  const mr=new MediaRecorder(rec.dest.stream,rec.mime?{mimeType:rec.mime,audioBitsPerSecond:32000}:{});
+  const parts=[];const at=Date.now()-rec.t0;let rotated=false;
+  mr.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data);if(!rotated&&mr.state==='recording'){rotated=true;const peak=rec.peak;rec.peak=0;mr._peak=peak;if(rec.on)recNewRecorder();mr.stop()}};
+  mr.onstop=()=>{if(!rec.on&&rec.mr===mr)rec.awaitFinal=false;const peak=mr._peak??rec.peak;if(mr._peak==null)rec.peak=0;const blob=new Blob(parts,{type:mr.mimeType||'audio/webm'});
+    if(peak>0.015&&blob.size>3000){rec.queue.push({blob,at});recPump()}else{rec.skipped++;recPaint()}
+    if(!rec.on&&rec.finishing&&!rec.queue.length&&!rec.busy)recFinish()};
+  mr.start(30000);rec.mr=mr;
+}
+async function recPump(){
+  if(rec.busy)return;const job=rec.queue[0];if(!job){if(!rec.on&&rec.finishing)recFinish();return}
+  rec.busy=true;recPaint();
+  try{const r=await fetch(CAL_WORKER+'/transcribe?prompt='+encodeURIComponent(recPrompt()),{method:'POST',headers:{'content-type':job.blob.type||'audio/webm'},body:job.blob});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){const e=new Error(r.status===429?'Groq’s free limit was reached for now; it will retry.':(j.error_description||j.error||('transcription error '+r.status)));e.wait=r.status===429?20000:0;throw e}
+    const text=devaToRoman(String(j.text||'').trim());if(text&&!HALLU.test(text))rec.segs.push({at:job.at,text});
+    rec.queue.shift();rec.err='';recSaveDraft();
+  }catch(e){job.tries=(job.tries||0)+1;rec.err='Transcription: '+(e.message||'failed');if(job.tries>=4&&!e.wait){rec.queue.shift();rec.failed++}else await new Promise(r=>setTimeout(r,e.wait||2500*job.tries))}
+  rec.busy=false;recPaint();
+  if(rec.queue.length)recPump();else if(!rec.on&&rec.finishing)recFinish();
+}
+function recStop(){
+  if(!rec.on)return;rec.on=false;rec.finishing=true;rec.awaitFinal=!!(rec.mr&&rec.mr.state==='recording');
+  try{if(rec.mr&&rec.mr.state==='recording')rec.mr.stop()}catch(e){}
+  [rec.mic,rec.tab].forEach(s=>s?.getTracks().forEach(t=>t.stop()));
+  setTimeout(()=>{try{rec.ctx?.close()}catch(e){}},500);
+  toast('Stopping… finishing the transcript');recPaint();render();
+  setTimeout(()=>{if(rec.finishing){rec.awaitFinal=false;recFinish()}},5000);
+}
+function recFinish(){
+  if(!rec.finishing||rec.awaitFinal||rec.busy||rec.queue.length)return;rec.finishing=false;clearInterval(rec.tick);
+  const segs=rec.segs;const meet=rec.meet;const dur=recClock(Date.now()-rec.t0);
+  recPaint();
+  if(!segs.length){recClearDraft();rec.err=rec.failed?'The recording couldn’t be transcribed. Check your internet and the Groq key, then try again.':'Nothing was heard during the recording, so there are no notes.';render();return}
+  recToNotes({segs,meet,dur});
+}
+function recToNotes(d){
+  const txt=recTranscript(d.segs);const m=state.mt;
+  Object.assign(m,{text:txt,file:'Recorded'+(d.meet?.title?': '+d.meet.title:'')+(d.dur?' ('+d.dur+')':''),ctx:d.meet||null,res:null,sel:{},err:''});
+  if(state.route!=='notetaker')location.hash='notetaker';
+  if(aiReady())runMeeting();else{toast('Transcript ready. Add your Claude key in Settings to turn it into notes.');render()}
+}
+function recPaint(){
+  let bar=document.getElementById('recbar');
+  if(!bar){bar=document.createElement('div');bar.id='recbar';document.body.appendChild(bar)}
+  const show=rec.on||rec.finishing||rec.starting;bar.className=show?'on':'';
+  if(show)bar.innerHTML=`<i class="${rec.on?'live':''}"></i><b>${rec.on?'Notetaker '+recClock(Date.now()-rec.t0):'Finishing notes…'}</b><span>${rec.segs.length} part${rec.segs.length===1?'':'s'} transcribed${rec.queue.length?' · '+rec.queue.length+' waiting':''}</span>${state.route==='notetaker'?'':`<button class="mini" data-rec="open">View</button>`}${rec.on?`<button class="mini rec-stop" data-rec="stop">Stop</button>`:''}`;
+  const live=document.getElementById('nt-live');if(live)live.innerHTML=recLiveHtml();
+}
+function recLiveHtml(){
+  const segs=rec.segs.slice(-30);
+  return `${rec.warn?`<div class="callout nt-warn"><span class="ci">${ICO('alert')}</span><span>${esc(rec.warn)}</span></div>`:''}${rec.err?`<p class="hint" style="color:var(--red)">${esc(rec.err)}</p>`:''}
+  <div class="nt-stat"><i class="${rec.on?'live':''}"></i><b>${rec.on?'Recording · '+recClock(Date.now()-rec.t0):'Finishing…'}</b><span>${rec.mode==='zoom'?'Zoom app sound':'Google Meet tab'}${rec.mic?' + your mic':''} · ${rec.segs.length} transcribed${rec.queue.length?' · '+rec.queue.length+' waiting':''}${rec.skipped?' · '+rec.skipped+' silent skipped':''}</span>${rec.on?`<button class="btn primary" data-rec="stop">${ICO('check-circle')}Stop &amp; make notes</button>`:''}</div>
+  <div class="nt-feed">${segs.length?segs.map(s=>`<p><em>${recClock(s.at)}</em>${esc(s.text)}</p>`).join(''):'<p class="hint">The transcript appears here about every 30 seconds while people talk.</p>'}</div>`;
+}
+function notetakerCard(){
+  if(rec.on||rec.finishing)return `<section class="nt-card"><div class="nt-h">${ICO('video')}<b>${rec.mode==='zoom'?'Zoom meeting':'Google Meet'}</b>${rec.meet?.title?`<span class="chip plain">${esc(rec.meet.title)}</span>`:''}</div><div id="nt-live">${recLiveHtml()}</div></section>`;
+  const d=recDraft();
+  if(d&&d.segs?.length)return `<section class="nt-card"><div class="nt-h">${ICO('alert')}<b>Unfinished recording</b>${d.meet?.title?`<span class="chip plain">${esc(d.meet.title)}</span>`:''}</div><p class="hint" style="margin:0 0 10px">${d.segs.length} transcribed part${d.segs.length===1?'':'s'} from ${esc(new Date(d.t0).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'}))} weren’t turned into notes.</p><div class="crow"><button class="btn primary" data-rec="recover">Make notes from it</button><button class="btn ghost" data-rec="discard">Discard</button></div></section>`;
+  return `<section class="nt-card"><p class="nt-lead">Join your meeting first, then choose where it’s happening:</p>
+   <div class="nt-start">
+    <button class="nt-opt" data-rec="start" data-mode="meet"><span class="nt-oi">${ICO('video')}</span><b>Google Meet</b><span>Chrome asks what to share: pick your <b>Meet tab</b> and keep <b>Also share tab audio</b> on.</span></button>
+    <button class="nt-opt" data-rec="start" data-mode="zoom"><span class="nt-oi">${ICO('video')}</span><b>Zoom app</b><span>Chrome asks what to share: pick <b>Entire screen</b>, click your screen, and switch on <b>Also share system audio</b>.</span></button>
+   </div>
+   <ol class="nt-steps"><li>Allow the <b>microphone</b> when asked, so your own voice is included.</li><li>Keep Second Brain open in its tab or window. The transcript builds here about every 30 seconds.</li><li>Click <b>Stop &amp; make notes</b> when the meeting ends.</li></ol>
+   <p class="hint" style="margin:0">Zoom app: “system audio” records everything your computer plays, so pause music and videos during the call. Let people know you’re taking notes.</p>
+   ${rec.err?`<div class="callout" style="margin-top:12px"><span class="ci">${ICO('alert')}</span><span>${esc(rec.err)}</span></div>`:''}</section>`;
+}
+function recMeetFromEvent(k){const ev=(cal.list||[]).find(x=>x.k===k)||nextMeet();if(!ev||ev.k!==k&&k)return null;return {mode:!ev.meet&&/zoom\.us/i.test((ev.loc||'')+' '+(ev.desc||''))?'zoom':'meet',title:ev.t,when:fW(ev.s,{weekday:'short',month:'short',day:'numeric'})+', '+wT(ev.s),people:(ev.att||[]).filter(a=>!a.res&&!a.self).map(a=>a.name||a.email).slice(0,20)}}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-rec]');if(!a)return;const k=a.dataset.rec;
+  if(k==='start'){const mt=a.dataset.k?recMeetFromEvent(a.dataset.k):null;recStart(mt,a.dataset.mode||mt?.mode||'meet')}
+  else if(k==='stop')recStop();
+  else if(k==='open'){location.hash='notetaker'}
+  else if(k==='recover'){const d=recDraft();if(d)recToNotes({segs:d.segs,meet:d.meet})}
+  else if(k==='discard'){recClearDraft();rec.err='';toast('Recording discarded');render()}
+});
+window.addEventListener('beforeunload',e=>{if(rec.on||rec.finishing){e.preventDefault();e.returnValue=''}});
+V.notetaker=()=>{
+  const past=live('note').filter(n=>n.ntype==='Meeting').sort((a,b)=>(b.created||0)-(a.created||0)).slice(0,30);
+  const noKey=!aiReady()&&sampleFn!==undefined?`<div class="callout" style="margin:0 0 14px"><span class="ci">${ICO('key')}</span><span>Recording works now. To turn recordings into notes and action points, add your Claude key in <a class="lnk" href="#claude">My Claude</a>.</span></div>`:'';
+  const busy=rec.on||rec.finishing;
+  return `<div class="page narrow"><div class="ph-emoji">${ICO('mic')}</div><h1>Notetaker</h1><p class="sub">Records your Google Meet and Zoom calls, then turns them into notes and your action points.</p>
+  ${noKey}${notetakerCard()}
+  ${busy?'':`<div class="nt-notes">${meetingView()}</div>
+  <h2>${ICO('note')} Past meetings <span class="count">${past.length}</span></h2>
+  <div class="list">${past.map(n=>`<div class="row" data-open="${esc(n.id)}"><span>${ICO('note')}</span><span class="t">${esc(n.title||'Meeting')}</span><span class="meta">${n.area?coChip(n.area):''}<span class="chip plain">${esc(new Date(n.created||Date.now()).toLocaleDateString([], {day:'numeric',month:'short'}))}</span></span></div>`).join('')||'<div class="empty">Notes from your recorded meetings will appear here.</div>'}</div>`}</div>`;
+};
 /* ---------- render & routing ---------- */
 function captureFocus(){const a=document.activeElement;if(a&&a.id&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.closest('#view')&&!/^(date|time|number)$/.test(a.type)){let s=null,en=null;try{s=a.selectionStart;en=a.selectionEnd}catch(e){}return{id:a.id,v:a.value,s,en}}return null}
 function restoreFocus(k){if(!k)return;const el=document.getElementById(k.id);if(!el)return;el.value=k.v;el.focus();try{if(k.s!==null)el.setSelectionRange(k.s,k.en)}catch(e){}}
