@@ -953,6 +953,21 @@ table.db tr.click:hover td{background:color-mix(in srgb,var(--secondary) 50%,tra
 /* Separator */
 hr.sep{border-top-color:var(--line)}
 .callout a.lnk,.hint a.lnk{font-size:inherit}
+/* ===== Select: shadcn-style dropdowns (customizable select; older browsers keep the native list) ===== */
+select option{background:var(--card);color:var(--text)}
+@supports (appearance:base-select){
+  select:not(#_){appearance:base-select;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .props select:not(#_),.log td select:not(#_),.cp-form select:not(#_),.cp-sec select:not(#_){display:flex}
+  select:not(#_)::picker-icon{content:"";width:14px;height:14px;flex:none;margin-left:auto;background:currentColor;opacity:.5;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/14px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/14px no-repeat;transition:rotate var(--dur-2) var(--ease)}
+  select:not(#_):open::picker-icon{rotate:180deg}
+  ::picker(select){appearance:base-select;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--text);box-shadow:var(--shadow);padding:4px;margin:4px 0;max-height:min(320px,60vh);overflow-y:auto;min-inline-size:anchor-size(self-inline)}
+  select:not(#_) option{display:flex;align-items:center;gap:8px;min-height:32px;padding:0 8px;border-radius:var(--r-sm);font-size:var(--fs-base);font-weight:400;color:var(--text);background:transparent;cursor:pointer;outline:none;white-space:nowrap}
+  select:not(#_) option:hover,select:not(#_) option:focus-visible{background:var(--hover)}
+  select:not(#_) option:checked{font-weight:500}
+  select:not(#_) option::checkmark{order:2;margin-left:auto;padding-left:16px;content:"";width:14px;height:14px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") right center/14px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") right center/14px no-repeat}
+  select:not(#_) option:disabled{opacity:.5;cursor:default}
+  @media (prefers-color-scheme:dark){select:not(#_) option:hover,select:not(#_) option:focus-visible{background:var(--secondary)}}
+}
 </style>
 </head>
 <body>
