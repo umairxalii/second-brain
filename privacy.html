@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy Policy · Second Brain</title>
+<meta name="description" content="How the Second Brain app handles your data, including Google Calendar data.">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+  :root{color-scheme:light dark;--bg:#f5f5f4;--text:#171717;--muted:#5c5c5a;--line:#e2e2df}
+  @media (prefers-color-scheme:dark){:root{--bg:#0b0b0b;--text:#ececec;--muted:#a3a3a3;--line:#242424}}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:720px;margin:0 auto;padding:56px 22px 80px}
+  header{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+  header img{width:40px;height:40px;border-radius:10px;background:#0b0b0b}
+  h1{font-size:30px;letter-spacing:-.02em;margin:0}
+  h2{font-size:19px;margin:34px 0 8px}
+  p,li{color:var(--text)}
+  .muted{color:var(--muted)}
+  ul{padding-left:22px}
+  li{margin:6px 0}
+  a{color:inherit}
+  hr{border:0;border-top:1px solid var(--line);margin:36px 0}
+</style>
+</head>
+<body>
+<main>
+  <header><img src="logo.svg" alt=""><h1>Privacy Policy</h1></header>
+  <p class="muted">Second Brain · Last updated 29 November 2026</p>
+
+  <p>Second Brain is a personal planning app (tasks, notes, habits, a calendar and an AI assistant) that runs in your web browser at <a href="https://umairxalii.github.io/second-brain/">umairxalii.github.io/second-brain</a>. This page explains what data it uses and where that data goes.</p>
+
+  <h2>The short version</h2>
+  <ul>
+    <li>Your data stays in <b>your own browser</b> on your own device, or in a data file you choose to save on your computer.</li>
+    <li>The app has <b>no database or user accounts</b> of its own. We don’t collect, sell, rent or share your data, and there are no ads or analytics trackers.</li>
+    <li>Google Calendar data is used <b>only to show and manage your calendar inside the app</b>.</li>
+  </ul>
+
+  <h2>Google Calendar data</h2>
+  <p>If you choose to connect a Google account, the app asks Google for permission to:</p>
+  <ul>
+    <li><b>See your calendars and events</b> (<code>calendar.readonly</code>): to list your calendars and show your events, their times, participants, locations, descriptions and video-call links.</li>
+    <li><b>Create and edit events</b> (<code>calendar.events</code>): only when you take an action yourself, such as replying Yes / No / Maybe, creating an event, moving or resizing an event, or deleting one.</li>
+  </ul>
+  <p>This data is requested directly from Google by your browser and kept only in your browser’s local storage, so the calendar can show quickly and work offline. It is never sent to the developer, never sent to any AI service, and never used for advertising.</p>
+
+  <h2>Signing in with Google</h2>
+  <p>To keep your accounts connected, the app uses a small sign-in helper hosted on Cloudflare Workers. During sign-in it receives a one-time code from your browser and asks Google for access keys; later it exchanges your long-term key for fresh short-lived access keys. The helper <b>does not store</b> any codes, keys or calendar data. It only passes them between your browser and Google. Your long-term key is kept only in your browser.</p>
+
+  <h2>Use of Google user data</h2>
+  <p>Second Brain’s use and transfer of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Google API Services User Data Policy</a>, including the Limited Use requirements. Google user data is not transferred to third parties, not used for advertising, not used to train AI models, and not read by humans.</p>
+
+  <h2>The AI assistant (optional)</h2>
+  <p>If you add your own Claude API key, the “My Claude” assistant sends your question together with your planning data (companies, projects, tasks, today’s plan and habits) to Anthropic’s API so Claude can answer. Your Google Calendar data is not included. Your API key is stored only in your browser.</p>
+
+  <h2>Deleting your data or removing access</h2>
+  <ul>
+    <li>In the app’s Calendar page, click <b>×</b> next to an account to disconnect it. This also tells Google to cancel the app’s access.</li>
+    <li>You can also remove access at any time at <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">myaccount.google.com/permissions</a>.</li>
+    <li>To erase everything stored by the app on a device, clear this site’s data in your browser settings.</li>
+  </ul>
+
+  <h2>Changes</h2>
+  <p>If this policy changes, the updated version will be posted on this page with a new date.</p>
+
+  <hr>
+  <p class="muted">Questions? Contact the developer through the project’s <a href="https://github.com/umairxalii/second-brain" target="_blank" rel="noopener">GitHub page</a>.</p>
+</main>
+</body>
+</html>
