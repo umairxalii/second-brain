@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Design system · Second Brain</title>
+<meta name="description" content="Foundations, components and voice for the Second Brain app.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!-- The app's own styles and icons are loaded from index.html at runtime (single source of truth). -->
+<style id="app-css"></style>
+<style>
+  /* page layout only; every component below uses the app's real classes */
+  html,body{height:auto}
+  body{overflow-y:auto}
+  .ds{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+  .ds-nav{position:sticky;top:0;height:100vh;overflow-y:auto;border-right:1px solid var(--line);background:var(--side);padding:22px 14px}
+  .ds-brand{display:flex;align-items:center;gap:10px;margin:0 6px 22px}
+  .ds-brand img{width:30px;height:30px}
+  .ds-brand b{font-size:var(--fs-lg)}
+  .ds-brand span{display:block;font-size:var(--fs-xs);color:var(--faint);font-weight:500}
+  .ds-nav a{display:block;padding:5px 8px;border-radius:var(--r-sm);color:var(--muted);text-decoration:none;font-size:var(--fs-md)}
+  .ds-nav a:hover{background:var(--hover);color:var(--text)}
+  .ds-nav .grp{font-size:var(--fs-2xs);font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);margin:18px 8px 6px}
+  .ds-main{max-width:980px;padding:48px 48px 120px}
+  .ds-main>section{padding:28px 0 36px;border-bottom:1px solid var(--line)}
+  .ds-main h1{font-size:var(--fs-5xl);margin:0 0 6px}
+  .ds-main h2{font-size:var(--fs-2xl);margin:0 0 6px;letter-spacing:-.025em;display:block}
+  .ds-main h3{font-size:var(--fs-lg);margin:28px 0 10px}
+  .ds-lead{color:var(--muted);font-size:var(--fs-lg);max-width:68ch;margin:0 0 18px}
+  .ds-p{color:var(--muted);max-width:72ch;margin:0 0 14px}
+  .ds-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+  .ds-sw{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--card)}
+  .ds-sw i{display:block;height:58px;border-bottom:1px solid var(--line)}
+  .ds-sw div{padding:8px 10px}
+  .ds-sw b{display:block;font-size:var(--fs-sm);font-family:var(--mono)}
+  .ds-sw span{display:block;font-size:var(--fs-xs);color:var(--muted)}
+  .ds-row{display:flex;align-items:baseline;gap:18px;padding:8px 0;border-bottom:1px solid var(--line)}
+  .ds-row code,.ds-code{font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted);min-width:140px}
+  .ds-demo{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--bg);padding:20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 10px}
+  .ds-demo.col{flex-direction:column;align-items:stretch}
+  .ds-note{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 0}
+  .ds-note div{border-radius:var(--r);padding:10px 12px;font-size:var(--fs-sm);line-height:1.5}
+  .ds-do{background:color-mix(in srgb,var(--success) 12%,transparent)}
+  .ds-dont{background:color-mix(in srgb,var(--danger) 12%,transparent)}
+  .ds-do b,.ds-dont b{display:block;font-size:var(--fs-xs);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+  .ds-space{display:flex;align-items:center;gap:12px;padding:4px 0}
+  .ds-space i{display:block;height:12px;background:var(--text);border-radius:2px;opacity:.75}
+  .ds-rad{display:flex;flex-wrap:wrap;gap:14px}
+  .ds-rad div{width:96px;height:72px;border:1.5px solid var(--text);display:grid;place-items:center;font-family:var(--mono);font-size:var(--fs-xs);color:var(--muted)}
+  .ds-icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+  .ds-icons div{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:var(--r);font-size:var(--fs-2xs);color:var(--muted);font-family:var(--mono)}
+  .ds-icons div:hover{background:var(--hover);color:var(--text)}
+  .ds-icons .i{width:20px;height:20px;color:var(--text)}
+  .ds-motion{width:120px;height:56px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-size:var(--fs-xs);font-family:var(--mono);color:var(--muted);cursor:pointer}
+  .ds-motion:hover{transform:translateY(-4px);box-shadow:var(--lift)}
+  .ds-tbl{width:100%;border-collapse:collapse;font-size:var(--fs-md)}
+  .ds-tbl th{text-align:left;font-weight:600;font-size:var(--fs-xs);color:var(--faint);letter-spacing:.06em;text-transform:uppercase;padding:8px 10px;border-bottom:1px solid var(--line)}
+  .ds-tbl td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  .ds-tbl td:first-child{font-weight:500;white-space:nowrap}
+  .ds-loading{padding:80px;color:var(--faint)}
+  @media (max-width:860px){.ds{grid-template-columns:1fr}.ds-nav{position:static;height:auto}.ds-main{padding:28px 18px 80px}.ds-note{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="sprite"></div>
+<div class="ds">
+  <nav class="ds-nav" aria-label="Design system">
+    <div class="ds-brand"><img src="logo.svg" alt=""><div><b>Second Brain</b><span>Design system</span></div></div>
+    <a href="#principles">Principles</a>
+    <div class="grp">Foundations</div>
+    <a href="#colour">Colour</a><a href="#type">Typography</a><a href="#space">Spacing</a><a href="#corners">Corners</a><a href="#elevation">Elevation</a><a href="#motion">Motion</a><a href="#icons">Icons</a><a href="#logo">Logo</a>
+    <div class="grp">Components</div>
+    <a href="#buttons">Buttons</a><a href="#segmented">Segmented control</a><a href="#chips">Chips &amp; filters</a><a href="#inputs">Inputs</a><a href="#checks">Checkboxes</a><a href="#cards">Cards</a><a href="#lists">Lists &amp; rows</a><a href="#callouts">Callouts</a><a href="#tabs">Tabs</a><a href="#page">Page header</a><a href="#feedback">Feedback</a>
+    <div class="grp">Content</div>
+    <a href="#voice">Voice &amp; tone</a><a href="#usage">Using the system</a>
+    <div class="grp">Links</div>
+    <a href="./">Open the app</a><a href="privacy.html">Privacy policy</a>
+  </nav>
+  <main class="ds-main" id="ds"><p class="ds-loading">Loading the app’s styles…</p></main>
+</div>
+<script>
+const I=n=>`<svg class=i aria-hidden=true><use href=#i-${n}></use></svg>`;
+const val=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const sw=(v,label)=>`<div class="ds-sw"><i style="background:var(${v})"></i><div><b>${v}</b><span>${label}</span><span data-val="${v}"></span></div></div>`;
+const note=(d,x)=>`<div class="ds-note"><div class="ds-do"><b>Do</b>${d}</div><div class="ds-dont"><b>Don’t</b>${x}</div></div>`;
+function page(icons){return `
+<section id="principles" style="padding-top:0"><h1>Second Brain design system</h1>
+<p class="ds-lead">The foundations, components and writing rules behind the Second Brain app. The visual language follows <a class="lnk" style="font-size:inherit" href="https://ui.shadcn.com" target="_blank" rel="noopener">shadcn/ui</a> (new-york style, neutral theme), rebuilt in plain HTML and CSS. Everything on this page is rendered with the app’s own styles and icons, so it always matches what’s live.</p>
+<h3>Principles</h3>
+<table class="ds-tbl"><tr><th>Principle</th><th>What it means in practice</th></tr>
+<tr><td>One system</td><td>One button family, one card style, one corner scale, one type scale. New UI is built from the tokens and components below, never from one-off values.</td></tr>
+<tr><td>Monochrome, colour with meaning</td><td>The interface is black, graphite and silver, taken from the brain logo. Colour appears only when it carries information: prayer status, calendar colours, priority, success or danger.</td></tr>
+<tr><td>Quiet until you act</td><td>Surfaces are calm: white or near-black, thin borders, soft shadows. Things respond with a change of tint on hover and a clear 3px focus ring from the keyboard, never by jumping around.</td></tr>
+<tr><td>Calm motion</td><td>Each page eases in once when it opens; nothing animates on scroll. All motion stops when the device asks for reduced motion.</td></tr>
+<tr><td>You stay in control</td><td>Claude and the calendar suggest; nothing changes until you approve it. Destructive actions confirm inline, never in a browser pop-up.</td></tr>
+<tr><td>Keyboard-friendly</td><td>Every control is reachable with Tab and shows a visible focus ring. Power shortcuts (Ctrl K, the calendar’s T/D/W/M/J/K/N) are listed where they apply.</td></tr></table>
+</section>
+
+<section id="colour"><h2>Colour</h2><p class="ds-p">Surface and text tokens switch automatically between light and dark mode (this page follows your system setting; switch it to see the other theme). Values shown are for the current theme.</p>
+<h3>Based on shadcn/ui</h3><p class="ds-p">shadcn’s tokens are mapped onto the app’s existing names, so the whole app picked them up at once.</p><table class="ds-tbl"><tr><th>shadcn token</th><th>Second Brain token</th></tr><tr><td><code class="ds-code">--background</code></td><td><code class="ds-code">--bg</code></td></tr><tr><td><code class="ds-code">--foreground</code></td><td><code class="ds-code">--text</code></td></tr><tr><td><code class="ds-code">--card</code> <span style="color:var(--muted)"> / popover</span></td><td><code class="ds-code">--card</code></td></tr><tr><td><code class="ds-code">--primary</code></td><td><code class="ds-code">--accent</code></td></tr><tr><td><code class="ds-code">--primary-foreground</code></td><td><code class="ds-code">--on-accent</code></td></tr><tr><td><code class="ds-code">--secondary</code> <span style="color:var(--muted)"> / muted</span></td><td><code class="ds-code">--secondary</code></td></tr><tr><td><code class="ds-code">--muted-foreground</code></td><td><code class="ds-code">--muted</code></td></tr><tr><td><code class="ds-code">--accent</code> <span style="color:var(--muted)"> (hover)</span></td><td><code class="ds-code">--hover</code></td></tr><tr><td><code class="ds-code">--destructive</code></td><td><code class="ds-code">--red · --danger</code></td></tr><tr><td><code class="ds-code">--border</code></td><td><code class="ds-code">--line</code></td></tr><tr><td><code class="ds-code">--input</code></td><td><code class="ds-code">--input</code></td></tr><tr><td><code class="ds-code">--ring</code></td><td><code class="ds-code">--ring</code></td></tr><tr><td><code class="ds-code">--sidebar</code></td><td><code class="ds-code">--side</code></td></tr><tr><td><code class="ds-code">--sidebar-accent</code></td><td><code class="ds-code">--active</code></td></tr><tr><td><code class="ds-code">--input/30</code> <span style="color:var(--muted)"> (dark fields)</span></td><td><code class="ds-code">--field</code></td></tr><tr><td><code class="ds-code">--radius</code> <span style="color:var(--muted)"> sm · md · lg · xl</span></td><td><code class="ds-code">--r-sm · --r · --r-lg · --r-xl</code></td></tr></table><h3>Surfaces &amp; text</h3><div class="ds-grid">
+${sw('--bg','Page background')}${sw('--side','Sidebar, secondary surface')}${sw('--card','Cards, panels, inputs')}${sw('--hover','Hover wash')}${sw('--active','Selected wash')}${sw('--line','Borders, dividers')}${sw('--line-2','Strong border, hover border')}${sw('--text','Primary text')}${sw('--muted','Secondary text')}${sw('--faint','Hints, labels, placeholders')}${sw('--accent','Primary action')}${sw('--on-accent','Text on primary action')}${sw('--secondary','Muted surface, tab track')}${sw('--input','Field border')}${sw('--ring','Focus ring')}${sw('--field','Field fill (dark mode)')}${sw('--brand-ink','Logo tile, brand black')}</div>
+<h3>Meaning</h3><div class="ds-grid">${sw('--success','Done, connected, accepted')}${sw('--danger','Errors, delete, overdue, now line')}${sw('--warning','Maybe, primary star, attention')}${sw('--info','Converter best time, neutral highlight')}${sw('--prio-med','Medium priority dot')}${sw('--gold','Quran progress')}</div>
+<h3>Prayer status</h3><div class="ds-grid">${sw('--p-masjid','Prayed in masjid')}${sw('--p-home','Prayed at home')}${sw('--p-qaza','Qaza')}${sw('--p-missed','Missed')}</div>
+<h3>Tags (chips)</h3><div class="ds-demo">${['gray','blue','green','orange','red','purple','yellow'].map(c=>`<span class="chip ${c==='gray'?'':c}">${c}</span>`).join('')}</div>
+<p class="ds-p">Chip colours come in background/text pairs (<code class="ds-code">--c-blue</code> / <code class="ds-code">--t-blue</code>) tuned for contrast in both themes.</p>
+<h3>Time converter</h3><div class="ds-grid">${sw('--cv-night','Night')}${sw('--cv-dusk','Dawn and dusk')}${sw('--cv-day','Working day')}</div>
+${note('Use a token for every colour, and colour only things that mean something.','Pick a new hex value in a component, or use colour purely for decoration. Calendar colours come from Google; don’t restyle them.')}
+</section>
+
+<section id="type"><h2>Typography</h2><p class="ds-p"><b>Geist</b> for everything, <b>Geist Mono</b> for small technical labels (time ticks, keyboard shortcuts, tokens). Numbers in stats use tabular figures so columns line up.</p>
+${[['--fs-5xl','Page title on wide screens',700],['--fs-4xl','Home greeting',600],['--fs-3xl','Large stat',600],['--fs-2xl','Section title, calendar month',600],['--fs-xl','Panel title, event title',600],['--fs-lg','Card title, emphasised body',600],['--fs-base','Body text',400],['--fs-md','Secondary body, controls',400],['--fs-sm','Meta text, chips, hints',400],['--fs-xs','Small labels',500],['--fs-2xs','Overlines, time ticks',600]].map(([t,u,w])=>`<div class="ds-row"><code>${t} · <span data-val="${t}"></span></code><span style="font-size:var(${t});font-weight:${w};letter-spacing:${w>=600?'-.02em':'0'}">${u}</span></div>`).join('')}
+<div class="ds-row"><code>--mono</code><span style="font-family:var(--mono);font-size:var(--fs-sm)">9:30 AM · Ctrl K · --fs-sm</span></div>
+${note('Use the type scale tokens; headings in sentence case; one h1 per page.','Set a pixel font size, use ALL CAPS for anything but tiny overlines, or bold whole paragraphs.')}
+</section>
+
+<section id="space"><h2>Spacing</h2><p class="ds-p">A 4px grid. Use these steps for padding, gaps and margins in new work.</p>
+${['--s-1','--s-2','--s-3','--s-4','--s-5','--s-6','--s-7','--s-8','--s-9','--s-10'].map(t=>`<div class="ds-space"><code class="ds-code">${t} · <span data-val="${t}"></span></code><i style="width:calc(var(${t}) * 4)"></i></div>`).join('')}
+</section>
+
+<section id="corners"><h2>Corners</h2><p class="ds-p">shadcn’s scale from a 10px base radius: 6 · 8 · 10 · 14, plus 4px for checkboxes and full pills for badges.</p>
+<div class="ds-rad">${[['--r-xs','checkboxes'],['--r-sm','small items'],['--r','buttons, inputs'],['--r-lg','alerts, dialogs, tabs'],['--r-xl','cards, panels'],['--r-pill','badges, pills']].map(([t,u])=>`<div style="border-radius:var(${t})" title="${u}">${t}</div>`).join('')}</div>
+</section>
+
+<section id="elevation"><h2>Elevation</h2><p class="ds-p">shadcn’s three shadows: a hairline under controls, a soft one under cards, a larger one for anything floating.</p>
+<div class="ds-demo">${[['--shadow-xs','buttons, inputs'],['--shadow-sm','cards'],['--shadow','dialogs, toasts, floating']].map(([t,u])=>`<div style="width:150px;height:84px;border-radius:var(--r);background:var(--card);box-shadow:var(${t});display:grid;place-items:center;text-align:center;font-size:var(--fs-xs);color:var(--muted)"><span><b style="font-family:var(--mono)">${t}</b><br>${u}</span></div>`).join('')}</div>
+<h3>Layers</h3><table class="ds-tbl"><tr><th>Token</th><th>Used for</th></tr>${[['--z-sticky','Sticky top bar'],['--z-fab','Ask Claude button'],['--z-drawer','Item side panel'],['--z-overlay','Search, settings, pop-ups'],['--z-recbar','Notetaker recording bar'],['--z-toast','Toast messages']].map(([a,b])=>`<tr><td><code class="ds-code">${a}</code></td><td>${b}</td></tr>`).join('')}</table>
+</section>
+
+<section id="motion"><h2>Motion</h2><p class="ds-p">One easing curve, three durations. Hover the boxes.</p>
+<div class="ds-demo">${['--dur-1','--dur-2','--dur-3'].map(t=>`<div class="ds-motion" style="transition:transform var(${t}) var(--ease),box-shadow var(${t})">${t}</div>`).join('')}</div>
+<table class="ds-tbl"><tr><th>Token</th><th>Use</th></tr><tr><td><code class="ds-code">--ease</code></td><td>Every transition: a quick start and a soft landing.</td></tr><tr><td><code class="ds-code">--dur-1</code></td><td>Colour and background changes, checkbox press.</td></tr><tr><td><code class="ds-code">--dur-2</code></td><td>Button step, card lift, sidebar.</td></tr><tr><td><code class="ds-code">--dur-3</code></td><td>Panels sliding in, page entrance.</td></tr></table>
+${note('Change tint on hover, show the focus ring on keyboard focus, animate a page once when it opens.','Move buttons or cards on hover, fade content in on scroll, or run anything that keeps moving without a pause button.')}
+</section>
+
+<section id="icons"><h2>Icons</h2><p class="ds-p">Line icons on a 24px grid, 1.7px stroke, round caps, drawn in <code class="ds-code">currentColor</code> so they take the text colour. Use with <code class="ds-code">&lt;svg class=i&gt;&lt;use href=#i-name&gt;</code>. Emoji are reserved for things you choose yourself (company and project icons).</p>
+<div class="ds-icons">${icons.map(n=>`<div title="i-${n}">${I(n)}<span>${n}</span></div>`).join('')}</div>
+</section>
+
+<section id="logo"><h2>Logo</h2><p class="ds-p">The traced brain (<code class="ds-code">logo.svg</code>) is a vector with a transparent background. In the app it sits on a brand-ink tile; as the desktop icon it stands alone.</p>
+<div class="ds-demo"><span style="width:64px;height:64px;border-radius:14px;background:var(--brand-ink);display:grid;place-items:center"><img src="logo.svg" alt="" style="width:50px"></span><img src="logo.svg" alt="" style="width:64px"><img src="logo.svg" alt="" style="width:28px"></div>
+${note('Keep the brain whole, in its own greys, with breathing room.','Recolour it, stretch it, add effects, or put it on a busy background.')}
+</section>
+
+<section id="buttons"><h2>Buttons</h2><p class="ds-p">shadcn’s Button: 36px tall, 8px corners, 14px medium text, 16px icons. Hover changes the tint; keyboard focus shows the ring. Labels are a verb plus an object.</p>
+<div class="ds-demo"><button class="btn primary">${I('check-circle')}Save event</button><button class="btn">Today</button><button class="btn ghost">Cancel</button><button class="btn danger">${I('trash')}Delete event</button><button class="btn" disabled>Saving…</button><button class="mini">Reconnect</button><button class="mini on">Shown in calendar</button></div>
+<table class="ds-tbl"><tr><th>Class</th><th>When</th></tr><tr><td><code class="ds-code">.btn.primary</code></td><td>shadcn <i>default</i>. The one main action in a view or panel. One per area.</td></tr><tr><td><code class="ds-code">.btn</code></td><td>shadcn <i>outline</i>. Secondary actions and navigation (Today, ‹ ›).</td></tr><tr><td><code class="ds-code">.btn.ghost</code></td><td>shadcn <i>ghost</i>. Low-emphasis actions: Cancel, Close, icon-only toolbar buttons.</td></tr><tr><td><code class="ds-code">.btn.danger</code></td><td>shadcn <i>destructive</i>. The final “Delete” in an inline confirmation. Use <code class="ds-code">.btn.ghost.danger</code> for the first, softer step.</td></tr><tr><td><code class="ds-code">.mini</code></td><td>shadcn size <i>xs</i>. Small inline actions inside rows and cards.</td></tr></table>
+${note('“Connect Google account”, “Stop &amp; make notes”, “Add selected to my tasks”.','“OK”, “Submit”, “Click here”, or two primary buttons side by side.')}
+</section>
+
+<section id="segmented"><h2>Segmented control</h2><p class="ds-p">Switches between a few views of the same thing. The selected option is a raised tile.</p>
+<div class="ds-demo"><div class="ai-switch"><button>Day</button><button class="on">Week</button><button>Month</button></div><div class="ai-switch"><button class="on">Yes</button><button>No</button><button>Maybe</button></div></div>
+<p class="ds-p">shadcn <i>Tabs</i>: a grey track with the selected option raised. <code class="ds-code">.ai-switch</code> with buttons; mark the selected one <code class="ds-code">.on</code>. Use for 2–4 options only.</p>
+</section>
+
+<section id="chips"><h2>Chips &amp; filters</h2>
+<div class="ds-demo"><span class="chip">Note</span><span class="chip green">Applied</span><span class="chip red">Overdue</span><span class="chip plain">due Nov 28</span><span class="chip co"><span class="dot" style="background:var(--p-home)"></span>Bitwaves</span></div>
+<div class="ds-demo"><button class="fchip on">All</button><button class="fchip">Bitwaves</button><button class="fchip">PioneerDev</button><button class="fchip">${I('sun')}Plan my day</button></div>
+<p class="ds-p"><code class="ds-code">.chip</code> is shadcn’s <i>Badge</i>: it labels a thing (status, type, company). <code class="ds-code">.fchip</code> is the dashed filter button from shadcn’s data table; a selected filter turns solid.</p>
+</section>
+
+<section id="inputs"><h2>Inputs</h2>
+<div class="ds-demo col"><div class="capture"><span>${I('inbox')}</span><input placeholder="Capture anything — an idea, a task, a link…" aria-label="Capture"><button class="btn primary">Capture</button></div>
+<div class="ai-box"><textarea rows="1" placeholder="Message Claude…" aria-label="Message"></textarea><button class="ai-send" aria-label="Send">${I('arrow-up')}</button></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><select class="btn" aria-label="Company"><option>Company: let Claude decide</option></select><input class="btn" type="date" aria-label="Date"><input class="btn" type="time" aria-label="Time"></div></div>
+${note('Show what goes in with a placeholder, label every field for screen readers, and give focus a visible ring.','Rely on placeholder text as the only label for a form, or clear what someone typed when an error appears.')}
+</section>
+
+<section id="checks"><h2>Checkboxes</h2><div class="ds-demo"><span class="check"></span><span class="check doing"></span><span class="check on">✓</span><span style="color:var(--muted);font-size:var(--fs-sm)">to do · doing · done</span></div></section>
+
+<section id="cards"><h2>Cards</h2><p class="ds-p">shadcn’s <i>Card</i>: 14px corners, a 1px border and a soft shadow. Clickable cards darken their border on hover.</p>
+<div class="ds-grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))"><a class="card" href="#cards"><div class="ct">${I('globe')}<span>Bitwaves SEO</span></div><div class="goal">Grow organic signups by 30% this quarter.</div><div class="cm"><span class="chip green">Active</span></div><div class="bar"><i style="width:62%"></i></div></a>
+<a class="stat" href="#cards"><div class="n">12</div><div class="l">open tasks</div></a>
+<div class="hcard"><h3>${I('book-open')} Quran <span class="hs">4 pages this week</span></h3><div class="bar big"><i style="width:40%;background:var(--p-masjid)"></i></div></div></div>
+</section>
+
+<section id="lists"><h2>Lists &amp; rows</h2><div class="ds-demo col" style="background:var(--card)"><div class="list">
+<div class="row"><span class="check"></span><span class="t">Send the backlinks report</span><span class="meta"><span class="chip plain">due Fri</span><span class="prio high"></span></span></div>
+<div class="row"><span class="check on">✓</span><span class="t" style="color:var(--faint);text-decoration:line-through">Resubmit the sitemap</span><span class="meta"><span class="chip green">Done</span></span></div>
+<div class="row"><span>${I('note')}</span><span class="t">MatchGuarantee Sync — Nov 26</span><span class="meta"><span class="chip plain">Nov 26</span></span></div></div></div></section>
+
+<section id="callouts"><h2>Callouts</h2><p class="ds-p">shadcn’s <i>Alert</i>: a bordered card with an icon, used for tips, setup steps and errors.</p><div class="ds-demo col"><div class="callout"><span class="ci">${I('bulb')}</span><span>Tip: press <b>N</b> in the calendar to create an event.</span></div><div class="callout"><span class="ci">${I('alert')}</span><span>The meeting was shared without its sound, so nothing would be recorded. In Chrome’s picker keep “Also share tab audio” on.</span></div></div>
+${note('Say what happened and what to do next, in one or two sentences.','Show raw error codes, or stack several callouts on top of each other.')}</section>
+
+<section id="tabs"><h2>Tabs</h2><div class="ds-demo"><div class="tabs" style="width:100%"><button class="tab on">Board</button><button class="tab">Table</button><button class="tab">Archive</button></div></div><p class="ds-p">Underline tabs for switching sections of a page. For switching views of the same data, use the segmented control.</p></section>
+
+<section id="page"><h2>Page header</h2><div class="ds-demo col" style="padding:28px"><div class="ph-emoji">${I('mic')}</div><h1 style="margin:0">Notetaker</h1><p class="sub" style="margin:0">Records your Google Meet and Zoom calls, then turns them into notes and your action points.</p></div><p class="ds-p">Every page: an icon tile, one h1 that names the page, and one sentence saying what the page is for.</p></section>
+
+<section id="feedback"><h2>Feedback</h2><div class="ds-demo"><span style="background:var(--card);color:var(--text);border:1px solid var(--line);box-shadow:var(--shadow);padding:12px 16px;border-radius:var(--r-lg);font-size:var(--fs-md)">Event created and invites sent</span><span class="thinking">Claude is reading the transcript…</span><div class="ai-dots"><i></i><i></i><i></i></div></div>
+<p class="ds-p">Toasts follow shadcn’s <i>Sonner</i> style. They confirm what just happened in past tense (“Replied: going”, “Moved to Thu, 2:30 PM”). Long work shows progress in place. Errors stay on screen until dismissed.</p></section>
+
+<section id="voice"><h2>Voice &amp; tone</h2><p class="ds-lead">Plain, direct and friendly, like a capable colleague. Short sentences. Tell people what happened and what to do next.</p>
+<table class="ds-tbl"><tr><th>Rule</th><th>Write</th><th>Not</th></tr>
+<tr><td>Buttons: verb + object</td><td>Connect Google account · Save event · Make notes from it</td><td>OK · Submit · Proceed</td></tr>
+<tr><td>Sentence case everywhere</td><td>Past meetings · Time converter</td><td>Past Meetings · TIME CONVERTER</td></tr>
+<tr><td>Errors: what happened + fix</td><td>The Google popup was blocked. Allow popups for this site, then try again.</td><td>Error 403: popup_failed_to_open</td></tr>
+<tr><td>Say “you”, not “the user”</td><td>Nothing changes until you tick it and apply.</td><td>User approval is required.</td></tr>
+<tr><td>Be specific about cost and privacy</td><td>Your key is stored only in this browser.</td><td>Your data is safe.</td></tr>
+<tr><td>Times and dates</td><td>Pakistan time · 2:30 PM · Thu, Nov 26 · 30 min</td><td>14:30:00 · 26/11/2026 · 0.5h</td></tr>
+<tr><td>No exclamation marks or hype</td><td>Inbox zero.</td><td>Awesome!! You crushed it!</td></tr>
+<tr><td>Name things the same way everywhere</td><td>My Claude · Notetaker · Calendar · My Day</td><td>AI assistant / Claude chat / Ask AI for the same thing</td></tr></table>
+</section>
+
+<section id="usage" style="border-bottom:0"><h2>Using the system</h2>
+<table class="ds-tbl"><tr><th>When you…</th><th>Do this</th></tr>
+<tr><td>Need a colour</td><td>Use a token from Colour. If none fits, add a named token to the token block in <code class="ds-code">index.html</code> and document it here first.</td></tr>
+<tr><td>Need a size</td><td>Font sizes from <code class="ds-code">--fs-*</code>, spacing from <code class="ds-code">--s-*</code>, corners from <code class="ds-code">--r-*</code>. No raw pixel values.</td></tr>
+<tr><td>Need a control</td><td>Reuse a component above. Add a new one only if nothing fits, then add it to this page.</td></tr>
+<tr><td>Write any text</td><td>Follow Voice &amp; tone. Read it aloud; if it sounds like a machine, rewrite it.</td></tr>
+<tr><td>Add motion</td><td>Use <code class="ds-code">--ease</code> with a <code class="ds-code">--dur-*</code> token, and make sure it stops under reduced motion.</td></tr>
+<tr><td>Ship a change</td><td>Check light and dark mode, keyboard focus, and a phone-width window before opening the pull request.</td></tr></table>
+<p class="ds-p" style="margin-top:18px">This page reads the app’s styles and icons from <code class="ds-code">index.html</code> when it loads, so it always shows the current system.</p>
+</section>`}
+(async()=>{
+  try{
+    const html=await (await fetch('index.html',{cache:'no-cache'})).text();
+    const css=html.slice(html.indexOf('<style>')+7,html.indexOf('</style>'));
+    document.getElementById('app-css').textContent=css;
+    const i=html.indexOf('<svg width="0" height="0"');const sprite=html.slice(i,html.indexOf('</svg>',i)+6);
+    document.getElementById('sprite').innerHTML=sprite;
+    const icons=[...document.querySelectorAll('#sprite symbol')].map(s=>s.id.replace(/^i-/,''));
+    document.getElementById('ds').innerHTML=page(icons);
+    document.querySelectorAll('[data-val]').forEach(el=>{el.textContent=val(el.dataset.val)});
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>document.querySelectorAll('[data-val]').forEach(el=>{el.textContent=val(el.dataset.val)}));
+    if(location.hash)document.querySelector(location.hash)?.scrollIntoView();
+  }catch(e){document.getElementById('ds').innerHTML='<p class="ds-loading">Couldn’t load the app’s styles. Open this page from the website, not as a file.</p>'}
+})();
+</script>
+</body>
+</html>
