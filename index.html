@@ -774,6 +774,17 @@ a.lnk:hover{text-decoration:none;background-size:100% 1px}
 #recbar span{color:var(--muted);font-size:12px;white-space:nowrap}
 #recbar .rec-stop{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,var(--line))}
 @media (max-width:600px){#recbar span{display:none}}
+/* ===== Scrollbars: slim, rounded, no arrows ===== */
+:root{color-scheme:light;--sb:rgba(23,23,23,.18);--sb-h:rgba(23,23,23,.38)}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--sb:rgba(255,255,255,.2);--sb-h:rgba(255,255,255,.4)}}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+::-webkit-scrollbar-thumb{background:var(--sb);background-clip:padding-box;border:3px solid transparent;border-radius:999px;min-height:40px}
+::-webkit-scrollbar-thumb:hover{background:var(--sb-h);background-clip:padding-box;border-width:2px}
+::-webkit-scrollbar-thumb:active{background:var(--sb-h);background-clip:padding-box;border-width:2px}
+.ai-chips::-webkit-scrollbar{display:none}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:var(--sb) transparent}}
 </style>
 </head>
 <body>
