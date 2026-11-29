@@ -1840,6 +1840,7 @@ document.addEventListener('change',async e=>{if(e.target.id!=='bk-file')return;c
   try{const j=JSON.parse(await f.text());if(!j||!Array.isArray(j.items))throw 0;restorePending={name:f.name,items:j.items,deleted:j.deleted||{}};}catch(err){restorePending=null;toast('That isn’t a Second Brain backup file')}openBackup()});
 /* ---------- Calendar (Google) ---------- */
 const GCID='866829463248-64s5kvv0qnnk26ncgnmqd711fv1tp47m.apps.googleusercontent.com';
+const CAL_WORKER='https://secondbrainauth.ua201386.workers.dev';// sign-in helper URL (Cloudflare Worker); empty = reconnect hourly
 const GS_READ='https://www.googleapis.com/auth/calendar.readonly',GS_EV='https://www.googleapis.com/auth/calendar.events';
 const CK='second-brain-cal',CKC='second-brain-cal-cache2',CKZ='second-brain-cal-zones',CKS='second-brain-cal-side',HH=48,TZ='Asia/Karachi',DAY=864e5;
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
@@ -1849,7 +1850,7 @@ const calStore=()=>{try{const s=JSON.parse(lsGet(CK));return s&&Array.isArray(s.
 const calSave=s=>lsSet(CK,JSON.stringify(s));
 const calPatch=(email,fn)=>{const s=calStore();const a=s.accounts.find(x=>x.email===email);if(a){fn(a);calSave(s)}};
 const calCache=()=>{try{return JSON.parse(lsGet(CKC))||{}}catch(e){return{}}};
-const calLive=a=>!!(a&&a.token&&a.exp>Date.now());
+const calLive=a=>!!(a&&((a.token&&a.exp>Date.now())||(a.rt&&CAL_WORKER)));
 const canWrite=a=>calLive(a)&&String(a.scope||'').includes(GS_EV);
 const accOf=em=>calStore().accounts.find(a=>a.email===em);
 const calUrl=u=>/^https:\/\//i.test(String(u||''))?String(u):'';
@@ -1883,9 +1884,21 @@ function calRange(){
 }
 const calKey=r=>cal.view+':'+r.from;
 function gisReady(){return new Promise((res,rej)=>{if(window.google?.accounts?.oauth2)return res();if(!document.getElementById('gis')){const s=document.createElement('script');s.id='gis';s.src='https://accounts.google.com/gsi/client';s.async=true;s.onerror=()=>rej(new Error('load'));document.head.appendChild(s)}let n=0;const t=setInterval(()=>{if(window.google?.accounts?.oauth2){clearInterval(t);res()}else if(++n>150){clearInterval(t);rej(new Error('timeout'))}},100)})}
-async function gapi(acc,path,opt={}){
+const _fr={};
+async function fresh(acc,force){
+  if(!force&&acc.token&&acc.exp>Date.now()+6e4)return;
+  if(!acc.rt||!CAL_WORKER)throw {code:'expired'};
+  if(!_fr[acc.email])_fr[acc.email]=(async()=>{
+    let r,j={};try{r=await fetch(CAL_WORKER+'/refresh',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({refresh_token:acc.rt})});j=await r.json().catch(()=>({}))}catch(e){throw new Error('Couldn’t reach the sign-in helper — check your internet')}
+    if(!r.ok||!j.access_token){if(j.error==='invalid_grant')calPatch(acc.email,a=>{delete a.rt;a.exp=0});throw {code:'expired'}}
+    const exp=Date.now()+((+j.expires_in||3600)-120)*1000;calPatch(acc.email,a=>{a.token=j.access_token;a.exp=exp;if(j.scope)a.scope=j.scope});return {token:j.access_token,exp,scope:j.scope};
+  })().finally(()=>setTimeout(()=>{delete _fr[acc.email]},0));
+  const x=await _fr[acc.email];acc.token=x.token;acc.exp=x.exp;if(x.scope)acc.scope=x.scope;
+}
+async function gapi(acc,path,opt={},retry=true){
+  await fresh(acc);
   let r;try{r=await fetch('https://www.googleapis.com/calendar/v3/'+path,{method:opt.method||'GET',headers:{Authorization:'Bearer '+acc.token,...(opt.body?{'content-type':'application/json'}:{})},body:opt.body?JSON.stringify(opt.body):undefined})}catch(e){throw new Error('Couldn’t reach Google — check your internet')}
-  if(r.status===401)throw {code:'expired'};
+  if(r.status===401){if(retry&&acc.rt&&CAL_WORKER){await fresh(acc,true);return gapi(acc,path,opt,false)}throw {code:'expired'}}
   if(r.status===204)return {};
   const j=await r.json().catch(()=>({}));
   if(!r.ok){const m=j.error?.message||('Google error '+r.status);if(r.status===403&&/insufficient/i.test(m))throw {code:'scope'};throw new Error(m)}
@@ -1893,26 +1906,37 @@ async function gapi(acc,path,opt={}){
 }
 const calErrMsg=e=>e&&e.code==='expired'?'That account’s connection expired — click Reconnect.':e&&e.code==='scope'?'Reconnect this account and allow editing events to do that.':(e&&e.message)||'Something went wrong talking to Google.';
 function mapCals(items,old){return (items||[]).filter(c=>!c.deleted).map(c=>{const o=(old||[]).find(x=>x.id===c.id);return {id:c.id,name:c.summaryOverride||c.summary||c.id,color:/^#[0-9a-f]{3,8}$/i.test(c.backgroundColor||'')?c.backgroundColor:'#8a8984',primary:!!c.primary,role:c.accessRole||'reader',on:o?o.on:!!(c.primary||c.selected)}}).sort((a,b)=>(b.primary-a.primary)||a.name.localeCompare(b.name))}
+async function calFinish(acc,hint){
+  try{
+    const j=await gapi(acc,'users/me/calendarList?minAccessRole=reader');
+    const email=(j.items||[]).find(c=>c.primary)?.id||hint||'Google account';
+    const st=calStore();const old=st.accounts.find(a=>a.email===email);
+    const next={...(old||{}),email,token:acc.token,exp:acc.exp,scope:acc.scope,calendars:mapCals(j.items,old?.calendars)};
+    const rt=acc.rt||old?.rt;if(rt)next.rt=rt;else delete next.rt;
+    if(old)Object.assign(old,next);else st.accounts.push(next);
+    if(!rt)delete (old||next).rt;
+    if(!st.primary||!st.accounts.some(a=>st.primary.startsWith(a.email+' '))){const p=next.calendars.find(c=>c.primary);if(p&&(/@gmail\.com$/i.test(email)||!st.primary))st.primary=email+' '+p.id}
+    calSave(st);cal.loadedKey='';
+    cal.err=CAL_WORKER&&!rt?`Google didn’t send a long-term key for ${email}, so it will expire in an hour. To fix: open myaccount.google.com/permissions with that account, remove “Second Brain”, then click Reconnect here.`:'';
+    toast((old?'Reconnected ':'Connected ')+email+(String(acc.scope).includes(GS_EV)?'':' (view only)'));render();
+  }catch(e){cal.err='Signed in, but couldn’t read the calendars: '+calErrMsg(e);render()}
+}
 function calAuth(hint){
   if(!window.google?.accounts?.oauth2){gisReady().catch(()=>{});toast('Google sign-in is still loading — try again in a second');return}
-  const tc=google.accounts.oauth2.initTokenClient({client_id:GCID,scope:GS_READ+' '+GS_EV,include_granted_scopes:true,login_hint:hint||undefined,
-    callback:async r=>{
-      if(r.error){cal.err='Google sign-in failed: '+(r.error_description||r.error);render();return}
-      if(!google.accounts.oauth2.hasGrantedAnyScope(r,GS_READ)){cal.err='Calendar access wasn’t allowed. Click Connect again and tick the calendar permissions.';render();return}
-      const acc={token:r.access_token,exp:Date.now()+((+r.expires_in||3600)-120)*1000,scope:r.scope||''};
-      try{
-        const j=await gapi(acc,'users/me/calendarList?minAccessRole=reader');
-        const email=(j.items||[]).find(c=>c.primary)?.id||hint||'Google account';
-        const st=calStore();const old=st.accounts.find(a=>a.email===email);
-        const next={...(old||{}),email,token:acc.token,exp:acc.exp,scope:acc.scope,calendars:mapCals(j.items,old?.calendars)};
-        if(old)Object.assign(old,next);else st.accounts.push(next);
-        if(!st.primary||!st.accounts.some(a=>st.primary.startsWith(a.email+' '))){const p=next.calendars.find(c=>c.primary);if(p&&(/@gmail\.com$/i.test(email)||!st.primary))st.primary=email+' '+p.id}
-        calSave(st);cal.err='';cal.loadedKey='';
-        toast((old?'Reconnected ':'Connected ')+email+(acc.scope.includes(GS_EV)?'':' (view only)'));render();
-      }catch(e){cal.err='Signed in, but couldn’t read the calendars: '+calErrMsg(e);render()}
-    },
-    error_callback:e=>{if(e&&e.type==='popup_failed_to_open'){cal.err='The Google popup was blocked. Allow popups for this site, then try again.';render()}}});
-  tc.requestAccessToken({prompt:hint?'':'select_account',login_hint:hint||undefined});
+  const ok=r=>{if(r.error){cal.err='Google sign-in failed: '+(r.error_description||r.error);render();return false}if(!google.accounts.oauth2.hasGrantedAnyScope(r,GS_READ)){cal.err='Calendar access wasn’t allowed. Click Connect again and tick the calendar permissions.';render();return false}return true};
+  const errcb=e=>{if(e&&e.type==='popup_failed_to_open'){cal.err='The Google popup was blocked. Allow popups for this site, then try again.';render()}};
+  if(CAL_WORKER){
+    google.accounts.oauth2.initCodeClient({client_id:GCID,scope:GS_READ+' '+GS_EV,include_granted_scopes:true,ux_mode:'popup',select_account:!hint,login_hint:hint||undefined,error_callback:errcb,
+      callback:async r=>{if(!ok(r))return;toast('Finishing sign-in…');
+        try{const x=await fetch(CAL_WORKER+'/exchange',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:r.code})});const j=await x.json().catch(()=>({}));
+          if(!x.ok||!j.access_token)throw new Error(j.error_description||j.error||('sign-in helper error '+x.status));
+          await calFinish({token:j.access_token,exp:Date.now()+((+j.expires_in||3600)-120)*1000,scope:j.scope||r.scope||'',rt:j.refresh_token||''},hint)}
+        catch(e){cal.err='Couldn’t finish signing in: '+(e.message||'unknown error');render()}}}).requestCode();
+    return;
+  }
+  google.accounts.oauth2.initTokenClient({client_id:GCID,scope:GS_READ+' '+GS_EV,include_granted_scopes:true,login_hint:hint||undefined,error_callback:errcb,
+    callback:r=>{if(!ok(r))return;calFinish({token:r.access_token,exp:Date.now()+((+r.expires_in||3600)-120)*1000,scope:r.scope||''},hint)}})
+    .requestAccessToken({prompt:hint?'':'select_account',login_hint:hint||undefined});
 }
 function htmlText(h){if(!h)return'';h=String(h);if(!/[<&]/.test(h))return h;try{const d=new DOMParser().parseFromString(h.replace(/<br\s*\/?>/gi,'\n').replace(/<\/(p|div|li)>/gi,'\n'),'text/html');return (d.body.textContent||'').replace(/\n{3,}/g,'\n\n').trim()}catch(e){return h.replace(/<[^>]+>/g,'')}}
 function calParse(e,c,acc){
@@ -2092,10 +2116,10 @@ function sideView(r){const st=calStore();const now=Date.now();
   return `<aside class="cl-side">${miniMonth(r)}<div class="cl-sec">Calendars</div>
   ${st.accounts.map(a=>{const l=calLive(a);const mins=l?Math.max(1,Math.round((a.exp-now)/6e4)):0;
     return `<div class="cl-acc"><div class="cl-acc-h"><span class="cl-mail" title="${esc(a.email)}">${esc(a.email)}</span><button class="cl-ib sm" data-cal="remove" data-e="${esc(a.email)}" aria-label="Remove ${esc(a.email)}" title="Remove account">${ICO('x')}</button></div>
-    <div class="cl-st"><i class="${l?'ok':'off'}"></i>${l?`${mins} min left${canWrite(a)?'':' · view only'}`:'Expired'}${l&&canWrite(a)?'':`<button class="mini" data-cal="reconnect" data-e="${esc(a.email)}">Reconnect</button>`}</div>
+    <div class="cl-st"><i class="${l?'ok':'off'}"></i>${l?`${a.rt&&CAL_WORKER?'Connected':mins+' min left'}${canWrite(a)?'':' · view only'}`:'Expired'}${l&&canWrite(a)?'':`<button class="mini" data-cal="reconnect" data-e="${esc(a.email)}">Reconnect</button>`}</div>
     ${(a.calendars||[]).map(c=>{const key=a.email+' '+c.id;const prim=st.primary===key;const wr=c.role==='owner'||c.role==='writer';return `<div class="cl-cal"><label><input type="checkbox" data-calon data-e="${esc(a.email)}" data-c="${esc(c.id)}" ${c.on?'checked':''}><i style="--c:${esc(c.color)}"></i><span>${esc(c.name)}</span></label>${wr?`<button class="cl-star ${prim?'on':''}" data-cal="primary" data-k="${esc(key)}" title="${prim?'Primary calendar: new events go here':'Make this the primary calendar'}" aria-label="${prim?'Primary calendar':'Make primary'}">${ICO('star')}</button>`:''}</div>`}).join('')}</div>`}).join('')}
   <button class="btn cl-conn" data-cal="connect">${ICO('plus')}Connect another account</button>
-  <p class="hint">Each connection lasts about an hour. When one expires, click <b>Reconnect</b>; your last-loaded meetings stay visible.</p>
+  <p class="hint">${CAL_WORKER?'Accounts stay connected. If one ever shows <b>Expired</b>, click <b>Reconnect</b>.':'Each connection lasts about an hour. When one expires, click <b>Reconnect</b>; your last-loaded meetings stay visible.'}</p>
   <p class="hint">Shortcuts: <b>T</b> today · <b>D W M</b> views · <b>J K</b> next/back · <b>N</b> new event</p></aside>`}
 function calLayout(evs){const cols=[];const placed=[];let group=[],end=-1;const flush=()=>{const n=Math.max(1,...group.map(g=>g.col+1));group.forEach(g=>g.n=n);group=[]};
   evs.forEach(ev=>{if(ev.s>=end&&group.length){flush();cols.length=0}let c=cols.findIndex(x=>x<=ev.s);if(c<0){c=cols.length;cols.push(0)}cols[c]=ev.e;const g={ev,col:c};group.push(g);placed.push(g);end=Math.max(end,ev.e)});if(group.length)flush();return placed}
@@ -2147,7 +2171,7 @@ document.addEventListener('scroll',e=>{if(e.target?.classList?.contains('cl-scro
 document.addEventListener('click',e=>{const a=e.target.closest('[data-cal]');if(!a)return;const k=a.dataset.cal;
   if(k==='connect')calAuth('');
   else if(k==='reconnect')calAuth(a.dataset.e);
-  else if(k==='remove'){const em=a.dataset.e;const st=calStore();const acc=st.accounts.find(x=>x.email===em);if(calLive(acc)&&window.google?.accounts?.oauth2){try{google.accounts.oauth2.revoke(acc.token,()=>{})}catch(err){}}st.accounts=st.accounts.filter(x=>x.email!==em);if(st.primary&&st.primary.startsWith(em+' '))delete st.primary;calSave(st);cal.events={};cal.loadedKey='';cal.panel='';toast('Removed '+em);render()}
+  else if(k==='remove'){const em=a.dataset.e;const st=calStore();const acc=st.accounts.find(x=>x.email===em);if(acc&&(acc.rt||acc.token)&&window.google?.accounts?.oauth2){try{google.accounts.oauth2.revoke(acc.rt||acc.token,()=>{})}catch(err){}}st.accounts=st.accounts.filter(x=>x.email!==em);if(st.primary&&st.primary.startsWith(em+' '))delete st.primary;calSave(st);cal.events={};cal.loadedKey='';cal.panel='';toast('Removed '+em);render()}
   else if(k==='today'){cal.anchor=nowW();cal.mini=0;cal.scrollTop=null;render()}
   else if(k==='prev'||k==='next'){const s=k==='prev'?-1:1;cal.anchor=cal.view==='month'?wAddMonths(cal.anchor,s):cal.anchor+s*(cal.view==='day'?1:7)*DAY;cal.mini=0;render()}
   else if(k==='view'){cal.view=a.dataset.v;cal.mini=0;render()}
