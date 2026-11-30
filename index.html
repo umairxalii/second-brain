@@ -356,6 +356,26 @@ h1,.title-input{font-weight:650;letter-spacing:-.025em}
 .mt-sec{border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-top:12px;background:var(--card)}
 .mt-sec h3{margin:0 0 8px;font-size:var(--fs-md)}
 .mt-sec ul{margin:0;padding-left:18px}
+/* ===== Claude prompt per task ===== */
+.tp{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--secondary);padding:12px 14px;margin:16px 0 14px}
+.tp-h{display:flex;align-items:center;gap:8px;font-size:var(--fs-md);margin-bottom:10px;min-height:32px}
+.tp-h b{font-weight:600}
+.tp-acts{margin-left:auto;display:flex;gap:6px}
+.tp-acts .btn{min-height:32px;padding:0 12px;font-size:var(--fs-sm)}
+.tp-text{width:100%;min-height:180px;max-height:360px;resize:vertical;border:1px solid var(--input);background:var(--card);border-radius:var(--r);padding:10px 12px;font:inherit;font-size:var(--fs-md);line-height:1.55;color:var(--text);outline:none;box-shadow:var(--shadow-xs)}
+.tp-text:focus-visible{border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in oklab,var(--ring) 50%,transparent)}
+.tp-empty{margin:0 0 10px;font-size:var(--fs-md);color:var(--muted)}
+.tp-mt{display:flex;align-items:flex-start;gap:8px;margin-top:6px;flex-wrap:wrap}
+.tp-mt details{flex:1;min-width:0}
+.tp-mt summary{cursor:pointer;font-size:var(--fs-sm);color:var(--muted);display:inline-flex;align-items:center;gap:6px;list-style:none;padding:3px 0}
+.tp-mt summary::-webkit-details-marker{display:none}
+.tp-mt summary:hover{color:var(--text)}
+.tp-mt summary .i{width:13px;height:13px}
+.tp-read{white-space:pre-wrap;font-size:var(--fs-sm);line-height:1.55;color:var(--text);background:var(--secondary);border-radius:var(--r);padding:10px 12px;margin-top:6px;max-height:260px;overflow:auto}
+.tp-chip .i{width:12px;height:12px}
+.tp-busy{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:var(--fs-md);color:var(--muted)}
+.tp-spin{width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--text);border-radius:50%;animation:tp-spin .8s linear infinite;flex:none}
+@keyframes tp-spin{to{transform:rotate(360deg)}}
 .thinking{color:var(--muted);font-style:italic}
 @media (max-width:900px){
   .app,.app.collapsed{grid-template-columns:1fr}
@@ -1130,7 +1150,7 @@ function taskRow(t,opt={}){
     ${t.priority?`<span class="prio ${esc(t.priority)}" title="${esc(PRIO[t.priority]?.[0]||'')} priority"></span>`:''}
     <span class="t">${esc(t.title||'Untitled')}</span>
     ${opt.myday||done?'':`<span class="acts"><button class="mini ${md?'on':''}" data-action="myday" data-id="${esc(t.id)}">${md?'<svg class=i aria-hidden=true><use href=#i-sun></use></svg> In My Day':'<svg class=i aria-hidden=true><use href=#i-sun></use></svg> My Day'}</button></span>`}
-    <span class="meta">${t.est?chip(fmtH(+t.est)+' h','plain'):''}${t.status==='doing'?chip('In progress','blue'):''}${opt.noCtx?'':`<span class="hide-m">${ctxChip(t)}</span>`}${dueChip(t)}</span></div>`;
+    <span class="meta">${t.prompt&&!done?`<button class="mini tp-chip" data-tp="copy" data-id="${esc(t.id)}" title="Copy the Claude prompt for this task">${ICO('sparkle')} Prompt</button>`:''}${t.est?chip(fmtH(+t.est)+' h','plain'):''}${t.status==='doing'?chip('In progress','blue'):''}${opt.noCtx?'':`<span class="hide-m">${ctxChip(t)}</span>`}${dueChip(t)}</span></div>`;
 }
 function addTaskRow(ctx,p='',co='',ph='Add a task…',extra=''){
   const sel=!p&&!co?`<select id="addco-${esc(ctx)}" aria-label="Company">${coOpts(state.coFilter!=='all'?state.coFilter:'','Company…')}</select>`:'';
@@ -1164,8 +1184,8 @@ function renderSidebar(){
   <div class="slabel tog ${sbOpen('ws')?'':'closed'}" data-action="sbsec" data-k="ws"><span class="chev">▾</span>Workspace</div>
   ${!sbOpen('ws')?'':NAV.map(([k,ic,l])=>`<a class="sbtn ${r===k?'on':''}" href="#${k}"><span class="ic">${ic}</span>${l}${counts[k]?`<span class="ct">${counts[k]}</span>`:''}</a>`).join('')}
   <div class="slabel tog ${sbOpen('cos')?'':'closed'}" data-action="sbsec" data-k="cos"><span class="chev">▾</span>Companies<button data-action="newco" title="Add company" aria-label="Add company"><svg class=i aria-hidden=true><use href=#i-plus></use></svg></button></div>
-  ${!sbOpen('cos')?'':companies().map(c=>{const ps=projects().filter(p=>p.area===c.id&&p.status!=='done');const op=sbOpen('co-'+c.id);return `<a class="sbtn ${r==='item-'+c.id?'on':''}" href="#item-${esc(c.id)}">${ps.length?`<span class="cochev ${op?'':'closed'}" data-action="sbsec" data-k="co-${esc(c.id)}" title="${op?'Collapse':'Expand'} projects">▾</span>`:'<span class="cochev"></span>'}<span class="ic" style="width:12px">${coDot(c.id)}</span><span class="tx">${esc(c.title||'Untitled')}</span><span class="ct">${openTasks().filter(x=>coIdOf(x)===c.id).length||''}</span></a>
-   ${!op?'':projects().filter(p=>p.area===c.id&&p.status!=='done').sort(byTitle).map(p=>`<a class="sbtn sbsub ${r==='item-'+p.id?'on':''}" href="#item-${esc(p.id)}"><span class="tx">${esc(p.emoji||'🌐')} ${esc(p.title||'Untitled')}</span></a>`).join('')}`}).join('')||'<div class="empty" style="padding-left:8px">Add your first company</div>'}
+  ${!sbOpen('cos')?'':companies().map(c=>{const ps=projects().filter(p=>p.area===c.id&&p.status!=='done');const op=sbOpen('co-'+c.id);return `<a class="sbtn ${r==='item-'+c.id?'on':''}" href="#item-${esc(c.id)}">${ps.length?`<span class="cochev ${op?'':'closed'}" data-action="sbsec" data-k="co-${esc(c.id)}" title="${op?'Collapse':'Expand'} projects">▾</span>`:'<span class="cochev"></span>'}<span class="ic" style="width:12px">${coDot(c.id)}</span><span class="tx">${esc(c.title||'Untitled')}</span></a>
+   ${!op?'':projects().filter(p=>p.area===c.id&&p.status!=='done').sort(byTitle).map(p=>`<a class="sbtn sbsub ${r==='item-'+p.id?'on':''}" href="#item-${esc(p.id)}"><span class="tx">${esc(p.emoji||'🌐')} ${esc(p.title||'Untitled')}</span><span class="ct" title="Open tasks">${openTasks().filter(x=>x.project===p.id).length||''}</span></a>`).join('')}`}).join('')||'<div class="empty" style="padding-left:8px">Add your first company</div>'}
   <button class="sbtn" data-action="backup" style="margin-top:10px"><span class="ic"><svg class=i aria-hidden=true><use href=#i-settings></use></svg></span>Settings &amp; data</button>${STANDALONE?`<div class="hint" style="padding:0 8px">${fileState==='ok'?'<svg class=i aria-hidden=true><use href=#i-save></use></svg> Auto-saving to '+esc(fileName):fileState==='needs'?'<svg class=i aria-hidden=true><use href=#i-alert></use></svg> Data file needs reconnecting':'<svg class=i aria-hidden=true><use href=#i-save></use></svg> Saved in this browser only, so link a data file in Settings'}</div>`:''}<div class="sfoot">Companies → Projects → Tasks<br>Plan in My Day · log hours per company</div>`;
 }
 
@@ -1452,6 +1472,7 @@ function renderDrawer(){
   <div class="dr-in" data-item="${esc(it.id)}">
    <textarea class="dr-title" rows="1" id="dr-title" data-field="title" placeholder="Untitled">${esc(it.title||'')}</textarea>
    <div class="props">${props}</div>
+   ${k==='task'?tpSection(it):''}
    <textarea class="body-area" id="dr-body" data-field="body" placeholder="${k==='note'?'Write your note… put the key takeaway at the top.':'Add details…'}" style="min-height:260px">${esc(it.body||'')}</textarea>
    <div class="pct" style="margin-top:20px">Created ${esc(fmtDate(iso(new Date(it.created||Date.now()))))} · Edited ${esc(fmtDate(iso(new Date(it.updated||Date.now()))))}</div>
   </div>`;
@@ -1777,7 +1798,14 @@ async function apiJson(input,{signal,maxTokens=8000}={}){
   if(data?.stop_reason==='max_tokens')throw {code:'invalid_json',text};
   return parseLoose(text);
 }
-function aiJson(input,opts){return sampleFn?sampleFn.json(input,opts):apiJson(input,{signal:opts&&opts.signal})}
+function aiJson(input,opts){return sampleFn?sampleFn.json(input,opts):apiJson(input,{signal:opts&&opts.signal,maxTokens:opts&&opts.maxTokens})}
+const TP_RULES=`The prompt is what Umair will paste into a fresh Claude chat to get the task done, so it must stand on its own:
+- Address Claude directly ("You are helping me…"). Umair is an experienced technical SEO, so skip SEO basics.
+- Say who it is for: the company, the client/project and its website.
+- Give the background and every relevant specific that was discussed: what was asked, numbers, URLs, pages, keywords, tools, constraints, decisions, the deadline, who will receive the work.
+- State the exact deliverable and its format (e.g. a table with these columns, a 1-page brief, a checklist, an email draft, code), and what good looks like.
+- Where the work needs things Claude won't have (site access, Search Console or GA data, files, logins), tell Claude to ask for them first or to list its assumptions.
+- Never invent facts that weren't given. 120-300 words, plain text, short paragraphs or "- " lines.`;
 state.ask={busy:false,ctl:null,err:'',sel:{}};state.claudeTab='chat';
 state.mt={text:'',file:'',co:'',proj:'',busy:false,ctl:null,res:null,sel:{},err:'',saveNote:true,reading:false};
 const chatDoc=()=>get('chat')||{id:'chat',kind:'chat',turns:[],created:Date.now()};
@@ -1926,7 +1954,7 @@ function meetingView(){
   const m=state.mt;const r=m.res;
   const out=r?`<div class="mt-sec"><h3><svg class=i aria-hidden=true><use href=#i-clipboard></use></svg> ${esc(r.title||'Meeting')} ${r.date?chip(fmtDate(r.date),'plain'):''}</h3><div style="white-space:pre-wrap">${esc(r.summary||'')}</div></div>
    ${r.decisions?.length?`<div class="mt-sec"><h3><svg class=i aria-hidden=true><use href=#i-check-circle></use></svg> Decisions</h3><ul>${r.decisions.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
-   <div class="mt-sec"><h3><svg class=i aria-hidden=true><use href=#i-target></use></svg> My action points <span class="count">${r.myActions.length}</span></h3>${r.myActions.map((a,i)=>`<label class="act"><input type="checkbox" data-mtsel="my-${i}" ${m.sel['my-'+i]!==false?'checked':''}><span class="ad"><b>${esc(a.title)}</b> ${coChip(validCo(a.companyId)||get(validProj(a.projectId)||m.proj)?.area||m.co)}${get(validProj(a.projectId)||m.proj)?chip(get(validProj(a.projectId)||m.proj).title):''}${validDate(a.due)?chip('due '+fmtDate(a.due),'plain'):''}${PRIO[a.priority]?chip(PRIO[a.priority][0],PRIO[a.priority][1]):''}${a.why?`<div class="pct">${esc(a.why)}</div>`:''}</span></label>`).join('')||'<div class="empty">No action points for you found.</div>'}</div>
+   <div class="mt-sec"><h3><svg class=i aria-hidden=true><use href=#i-target></use></svg> My action points <span class="count">${r.myActions.length}</span></h3>${r.myActions.map((a,i)=>`<label class="act"><input type="checkbox" data-mtsel="my-${i}" ${m.sel['my-'+i]!==false?'checked':''}><span class="ad"><b>${esc(a.title)}</b> ${coChip(validCo(a.companyId)||get(validProj(a.projectId)||m.proj)?.area||m.co)}${get(validProj(a.projectId)||m.proj)?chip(get(validProj(a.projectId)||m.proj).title):''}${validDate(a.due)?chip('due '+fmtDate(a.due),'plain'):''}${PRIO[a.priority]?chip(PRIO[a.priority][0],PRIO[a.priority][1]):''}${a.why?`<div class="pct">${esc(a.why)}</div>`:''}${a.prompt?`<div class="tp-mt"><details><summary>${ICO('sparkle')} Claude prompt</summary><div class="tp-read">${esc(a.prompt)}</div></details><button type="button" class="mini" data-tp="copymt" data-i="${i}">Copy prompt</button></div>`:''}</span></label>`).join('')||'<div class="empty">No action points for you found.</div>'}</div>
    ${r.othersActions.length?`<div class="mt-sec"><h3><svg class=i aria-hidden=true><use href=#i-hourglass></use></svg> Waiting on others <span class="count">add as follow-ups?</span></h3>${r.othersActions.map((a,i)=>`<label class="act"><input type="checkbox" data-mtsel="ot-${i}" ${m.sel['ot-'+i]===true?'checked':''}><span class="ad"><b>${esc(a.owner||'Someone')}</b>: ${esc(a.title)} ${validDate(a.due)?chip('due '+fmtDate(a.due),'plain'):''}</span></label>`).join('')}</div>`:''}
    ${r.weekPlan.length?`<div class="mt-sec"><h3><svg class=i aria-hidden=true><use href=#i-calendar></use></svg> Suggested week</h3>${r.weekPlan.map(d=>`<div class="group-h" style="margin-top:8px">${esc(validDate(d.day)?longDate(d.day):d.day)}</div><ul>${(d.items||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</div>`:''}
    <div class="crow" style="margin-top:14px"><label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="mt-save" ${m.saveNote?'checked':''}> Save a Meeting note (summary + transcript)</label><button class="btn primary" data-action="mtapply" style="margin-left:auto">Add selected to my tasks</button></div>`:'';
@@ -1949,25 +1977,26 @@ async function runMeeting(){
   const t=today();
   const prompt=`You turn meeting transcripts into action points for Umair (he may appear as Umair, Ali, Umer or Ali Muhammad Umer). He handles SEO for several companies.
 Today is ${DOW[new Date().getDay()]} ${t}. His companies and projects:
-${JSON.stringify({companies:companies().map(c=>({id:c.id,name:c.title})),projects:projects().filter(p=>p.status!=='done').map(p=>({id:p.id,name:p.title,companyId:p.area,site:p.site||undefined}))})}
+${JSON.stringify({companies:companies().map(c=>({id:c.id,name:c.title})),projects:projects().filter(p=>p.status!=='done').map(p=>({id:p.id,name:p.title,companyId:p.area,site:p.site||undefined,goal:p.goal||undefined}))})}
 ${m.proj&&get(m.proj)?`This meeting is with the client/project "${get(m.proj).title}" (projectId ${m.proj}) under the company "${get(get(m.proj).area)?.title||''}" (companyId ${get(m.proj).area||''}). Use this projectId and companyId for his action points unless an item clearly belongs elsewhere.`:m.co&&get(m.co)?`This meeting is for the company "${get(m.co).title}" (id ${m.co}). Work out the client/project from the content if possible.`:'Work out which company and client/project it belongs to from the content; leave ids out if unsure.'}
 ${m.ctx?`Calendar event: "${m.ctx.title}"${m.ctx.when?' ('+m.ctx.when+')':''}${m.ctx.people?.length?' with '+m.ctx.people.join(', '):''}.`:''}
 
 Rules:
 - "myActions": only things Umair himself must do. Give each a due date: the date said in the meeting if any, otherwise a sensible day within the next 7 days. Concrete, verb-first titles.
+- "prompt" (on each of his action points): a ready-to-paste prompt for Claude that gets that task done, written from everything in this meeting. ${TP_RULES}
 - "othersActions": things other people committed to (owner = their name).
 - "weekPlan": his action points arranged across the coming days (only days that have items).
 - The transcript may mix English, Hinglish and Roman Urdu (sometimes in Urdu or Hindi script) and may contain small transcription mistakes. Write every field in clear English, keeping names, brands, URLs and numbers exactly.
 - Do not invent anything not supported by the transcript.
 Reply with ONLY this JSON:
-{"title":"short meeting title","date":"YYYY-MM-DD or null","summary":"3-6 short lines, each starting with - ","decisions":["..."],"myActions":[{"title":"...","due":"YYYY-MM-DD","priority":"high|med|low","estHours":number?,"companyId":"..."?,"projectId":"..."?,"why":"one short line of context"}],"othersActions":[{"owner":"...","title":"...","due":"YYYY-MM-DD or null"}],"weekPlan":[{"day":"YYYY-MM-DD","items":["..."]}]}
+{"title":"short meeting title","date":"YYYY-MM-DD or null","summary":"3-6 short lines, each starting with - ","decisions":["..."],"myActions":[{"title":"...","due":"YYYY-MM-DD","priority":"high|med|low","estHours":number?,"companyId":"..."?,"projectId":"..."?,"why":"one short line of context","prompt":"..."}],"othersActions":[{"owner":"...","title":"...","due":"YYYY-MM-DD or null"}],"weekPlan":[{"day":"YYYY-MM-DD","items":["..."]}]}
 
 Transcript:
 """
 ${txt.slice(0,180000)}
 """`;
   try{
-    const r=await aiJson(prompt,{signal:ctl.signal,cache:false});
+    const r=await aiJson(prompt,{signal:ctl.signal,cache:false,maxTokens:20000});
     const arr=x=>Array.isArray(x)?x:[];
     m.res={title:String(r?.title||'Meeting').slice(0,200),date:validDate(r?.date),summary:String(r?.summary||''),decisions:arr(r?.decisions).map(String).slice(0,30),
       myActions:arr(r?.myActions).filter(a=>a&&a.title).slice(0,40),othersActions:arr(r?.othersActions).filter(a=>a&&a.title).slice(0,40),weekPlan:arr(r?.weekPlan).filter(d=>d&&d.day).slice(0,10)};
@@ -1976,15 +2005,58 @@ ${txt.slice(0,180000)}
 }
 function applyMeeting(){
   const m=state.mt;const r=m.res;if(!r)return;let n=0;const mp=validProj(m.proj);const co=m.co||get(mp)?.area||'';
-  r.myActions.forEach((a,i)=>{if(m.sel['my-'+i]===false)return;const p=validProj(a.projectId)||mp;create({kind:'task',title:String(a.title).slice(0,300),status:'todo',project:p,area:validCo(a.companyId)||get(p)?.area||validCo(co),due:validDate(a.due),priority:PRIO[a.priority]?a.priority:'',est:num(a.estHours),body:(a.why?String(a.why)+'\n':'')+'From meeting: '+r.title});n++});
-  r.othersActions.forEach((a,i)=>{if(m.sel['ot-'+i]!==true)return;create({kind:'task',title:`Follow up: ${a.owner||'someone'} — ${a.title}`.slice(0,300),status:'todo',project:mp,area:validCo(co),due:validDate(a.due),priority:'low',body:'Waiting on '+(a.owner||'someone')+'. From meeting: '+r.title});n++});
+  let note=null;
   if(m.saveNote){const mine=r.myActions.map(a=>'- '+a.title+(validDate(a.due)?' (due '+fmtDate(a.due)+')':'')).join('\n');const others=r.othersActions.map(a=>'- '+(a.owner||'?')+': '+a.title).join('\n');
     const firstProj=mp||r.myActions.map(a=>validProj(a.projectId)).find(Boolean)||'';
-    create({kind:'note',ntype:'Meeting',title:r.title+(r.date?' — '+fmtDate(r.date):''),area:validCo(co)||get(firstProj)?.area||'',project:firstProj,
+    note=create({kind:'note',ntype:'Meeting',title:r.title+(r.date?' — '+fmtDate(r.date):''),area:validCo(co)||get(firstProj)?.area||'',project:firstProj,
       body:`Summary\n${r.summary}\n\nDecisions\n${r.decisions.map(x=>'- '+x).join('\n')||'-'}\n\nMy action points\n${mine||'-'}\n\nWaiting on others\n${others||'-'}\n\n--- Transcript ---\n${String(m.text).slice(0,120000)}`})}
+  r.myActions.forEach((a,i)=>{if(m.sel['my-'+i]===false)return;const p=validProj(a.projectId)||mp;create({kind:'task',title:String(a.title).slice(0,300),status:'todo',project:p,area:validCo(a.companyId)||get(p)?.area||validCo(co),due:validDate(a.due),priority:PRIO[a.priority]?a.priority:'',est:num(a.estHours),body:(a.why?String(a.why)+'\n':'')+'From meeting: '+r.title,prompt:String(a.prompt||'').slice(0,8000),src:note?note.id:''});n++});
+  r.othersActions.forEach((a,i)=>{if(m.sel['ot-'+i]!==true)return;create({kind:'task',title:`Follow up: ${a.owner||'someone'} — ${a.title}`.slice(0,300),status:'todo',project:mp,area:validCo(co),due:validDate(a.due),priority:'low',body:'Waiting on '+(a.owner||'someone')+'. From meeting: '+r.title,src:note?note.id:''});n++});
   toast(`Added ${n} task${n===1?'':'s'}${m.saveNote?' + meeting note':''}`);
   state.mt={...state.mt,res:null,text:'',file:'',sel:{},ctx:null};recClearDraft();render();
 }
+/* ---------- Claude prompt per task ---------- */
+state.tp={busy:'',err:'',ctl:null};
+function tpCopy(text){if(!text)return;const ok=()=>toast('Prompt copied. Paste it into Claude');try{navigator.clipboard.writeText(text).then(ok,()=>showCopy(text))}catch(e){showCopy(text)}}
+function tpSection(t){const busy=state.tp.busy===t.id;
+  return `<section class="tp" aria-label="Claude prompt"><div class="tp-h">${ICO('sparkle')}<b>Claude prompt</b>
+    <span class="tp-acts">${t.prompt&&!busy?`<button class="btn ghost" data-tp="gen" data-id="${esc(t.id)}" title="Write it again from the latest context">Rewrite</button><button class="btn" data-tp="copy" data-id="${esc(t.id)}">Copy prompt</button>`:''}</span></div>
+    ${busy?`<div class="tp-busy" style="margin:0"><span class="tp-spin" aria-hidden="true"></span>Writing the prompt from this client’s context…<button class="btn ghost" data-tp="stop" style="margin-left:auto">Stop</button></div>`
+     :t.prompt?`<textarea class="tp-text" data-field="prompt" aria-label="Claude prompt" spellcheck="false">${esc(t.prompt)}</textarea>`
+     :`<p class="tp-empty">A ready-to-paste prompt with everything Claude needs to do this task: the client, the site and what was agreed.</p><button class="btn" data-tp="gen" data-id="${esc(t.id)}">${ICO('sparkle')} Write prompt with Claude</button>`}
+    ${state.tp.err&&!busy?`<div class="callout" style="margin-top:10px"><span class="ci">${ICO('alert')}</span><span>${esc(state.tp.err)}</span></div>`:''}</section>`}
+function tpContext(t){
+  const p=get(t.project),c=get(coIdOf(t));
+  const src=get(t.src)||(t.project?live('note').filter(n=>n.ntype==='Meeting'&&n.project===t.project).sort((a,b)=>(b.created||0)-(a.created||0))[0]:null);
+  return {task:{title:t.title,details:t.body||undefined,due:t.due||undefined,priority:t.priority||undefined,estHours:t.est?+t.est:undefined},
+    company:c?{name:c.title,role:c.role||undefined}:undefined,
+    client:p?{name:p.title,website:p.site||undefined,goal:p.goal||undefined,status:p.status}:undefined,
+    otherOpenTasksForThisClient:t.project?openTasks().filter(x=>x.project===t.project&&x.id!==t.id).slice(0,20).map(x=>x.title):undefined,
+    meeting:src?{title:src.title,notesAndTranscript:String(src.body||'').slice(0,60000)}:undefined}}
+async function genTaskPrompt(id){
+  const t=get(id);if(!t||state.tp.busy)return;
+  if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings();return}
+  const ctl=new AbortController();state.tp={busy:id,err:'',ctl};renderDrawer();
+  const prompt=`Write a ready-to-paste prompt that Umair will give to Claude to get one of his work tasks done. Umair handles SEO for several companies and their clients.
+${TP_RULES}
+
+Everything known about the task (JSON):
+${JSON.stringify(tpContext(t))}
+
+Reply with JSON only: {"prompt":"..."}`;
+  try{const r=await aiJson(prompt,{signal:ctl.signal,maxTokens:4000});const text=String(r?.prompt||'').trim();if(!text)throw {code:'invalid_json'};
+    const x=get(id);if(x){x.prompt=text.slice(0,8000);touch(x,false)}toast('Prompt ready');
+  }catch(e){if(!(e&&e.code==='cancelled'))state.tp.err=e&&e.code==='invalid_json'?'Claude’s answer couldn’t be read. Try again.':errCopy(e)}
+  state.tp.busy='';state.tp.ctl=null;if(state.drawer===id)renderDrawer();render();
+}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-tp]');if(!a)return;e.preventDefault();e.stopPropagation();
+  const k=a.dataset.tp;
+  if(k==='copy')tpCopy(get(a.dataset.id)?.prompt);
+  else if(k==='copymt')tpCopy(state.mt.res?.myActions?.[+a.dataset.i]?.prompt);
+  else if(k==='gen')genTaskPrompt(a.dataset.id);
+  else if(k==='stop')state.tp.ctl?.abort();
+},true);
+
 async function readTranscript(file){
   const name=file.name||'';
   if(/\.docx$/i.test(name)){await loadMammoth();const r=await window.mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});return r.value}
