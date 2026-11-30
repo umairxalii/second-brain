@@ -1128,6 +1128,35 @@ select option{background:var(--card);color:var(--text)}
 .fd-tg label{display:grid;gap:6px;font-size:var(--fs-sm);color:var(--muted)}
 .fd-tg .numin{width:100%}
 @media (max-width:760px){.fd-low{grid-template-columns:1fr}.fd-comp input{flex-basis:100%;order:-1}.fd-comp .btn.primary{flex:1;justify-content:center}.fd-row{grid-template-columns:minmax(0,1fr) 64px 28px}.fd-mac{display:none}.fd-sum{gap:20px}.fd-card{padding:16px}}
+/* ===== Date picker: shadcn-style Calendar popover (replaces the browser's own date popup) ===== */
+input[type=date]{cursor:pointer;font-variant-numeric:tabular-nums;padding-right:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2'/%3E%3Cpath d='M16 2v4M8 2v4M3 10h18'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;background-size:15px}
+input[type=date]::-webkit-calendar-picker-indicator{display:none}
+input[type=date]::-webkit-datetime-edit-fields-wrapper{padding:0}
+input[type=date]::-webkit-datetime-edit-day-field:focus,input[type=date]::-webkit-datetime-edit-month-field:focus,input[type=date]::-webkit-datetime-edit-year-field:focus{background:var(--secondary);color:var(--text);border-radius:var(--r-xs)}
+input[type=date]:not(:focus):invalid::-webkit-datetime-edit,input[type=date].dp-empty:not(:focus)::-webkit-datetime-edit{color:var(--faint)}
+.dp{position:fixed;z-index:45;margin:0;inset:auto;width:max-content;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:12px;font-size:var(--fs-base);user-select:none;animation:dp-in var(--dur-2) var(--ease) both}
+@keyframes dp-in{from{opacity:0;transform:translateY(-4px) scale(.98)}}
+.dp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;height:32px;margin-bottom:8px}
+.dp-title{font-weight:500;font-size:var(--fs-base);padding:0 4px}
+.dp-nav{display:flex;gap:4px}
+.dp-nav button,.dp-foot button{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:transparent;color:var(--text);border-radius:var(--r);cursor:pointer;font:inherit}
+.dp-nav button{width:28px;height:28px;padding:0;opacity:.75}
+.dp-nav button:hover{opacity:1;background:var(--hover)}
+.dp-nav .i{width:15px;height:15px}
+.dp-grid{display:grid;grid-template-columns:repeat(7,34px);gap:2px 0}
+.dp-wd{height:28px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:var(--fs-sm);font-weight:400}
+.dp-day{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--text);border-radius:var(--r);font:inherit;font-size:var(--fs-base);font-variant-numeric:tabular-nums;cursor:pointer;outline:none}
+.dp-day:hover{background:var(--hover)}
+.dp-day.out{color:var(--muted);opacity:.55}
+.dp-day.today{background:var(--secondary);font-weight:600}
+.dp-day.sel,.dp-day.sel:hover{background:var(--accent);color:var(--on-accent);opacity:1;font-weight:500}
+.dp-day:focus-visible{box-shadow:0 0 0 3px color-mix(in oklab,var(--ring) 50%,transparent)}
+.dp-day:disabled{opacity:.3;cursor:default;background:transparent}
+.dp-foot{display:flex;justify-content:space-between;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.dp-foot button{height:28px;padding:0 10px;font-size:var(--fs-sm);font-weight:500}
+.dp-foot button:hover{background:var(--hover)}
+.dp-foot .dp-clear{border-color:transparent;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.dp{animation:none}}
 </style>
 </head>
 <body>
@@ -3131,6 +3160,91 @@ window.addEventListener('hashchange',route);
 applyCollapsed();
 route();
 initStore();
+</script>
+<script>
+/* ---------- Date picker (shadcn Calendar style) ----------
+   Every <input type="date"> keeps working as before (same value, same change events);
+   only the pop-up calendar is ours instead of the browser's. */
+(()=>{
+  const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const WD=['Mo','Tu','We','Th','Fr','Sa','Su'];
+  const pad=n=>String(n).padStart(2,'0');
+  const isoOf=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  const parse=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null};
+  const ico=n=>`<svg class=i aria-hidden=true><use href=#i-${n}></use></svg>`;
+  let dp=null,input=null,view=null,focusIso='';
+
+  function close(back){if(!dp)return;dp.remove();dp=null;const el=input;input=null;
+    document.removeEventListener('pointerdown',outside,true);window.removeEventListener('resize',onMove);window.removeEventListener('scroll',onMove,true);
+    if(back&&el&&el.isConnected)el.focus({preventScroll:true})}
+  function outside(e){if(dp&&!dp.contains(e.target)&&e.target!==input)close(false)}
+  function onMove(e){if(dp&&e&&e.type==='scroll'&&dp.contains(e.target))return;if(!input||!input.isConnected){close(false);return}place()}
+
+  function set(v){const el=input;if(!el)return;close(true);if(el.value===v)return;el.value=v;mark(el);
+    el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}
+
+  function paint(){
+    const y=view.getFullYear(),m=view.getMonth();
+    const first=new Date(y,m,1);const lead=(first.getDay()+6)%7;   // Monday-first weeks
+    const start=new Date(y,m,1-lead);
+    const sel=input.value,tod=isoOf(new Date()),min=input.min||'',max=input.max||'';
+    let cells='';
+    for(let i=0;i<42;i++){const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i);const v=isoOf(d);
+      const cls=['dp-day',d.getMonth()!==m?'out':'',v===tod?'today':'',v===sel?'sel':''].filter(Boolean).join(' ');
+      const off=(min&&v<min)||(max&&v>max);
+      cells+=`<button type="button" class="${cls}" data-dp="${v}" tabindex="${v===focusIso?0:-1}" aria-label="${d.toDateString()}"${v===sel?' aria-pressed="true"':''}${off?' disabled':''}>${d.getDate()}</button>`}
+    dp.innerHTML=`<div class="dp-head"><div class="dp-title" aria-live="polite">${MON[m]} ${y}</div>
+      <div class="dp-nav"><button type="button" data-dpm="-1" aria-label="Previous month">${ico('chev-left')}</button><button type="button" data-dpm="1" aria-label="Next month">${ico('chev-right')}</button></div></div>
+      <div class="dp-grid" role="grid">${WD.map(w=>`<div class="dp-wd">${w}</div>`).join('')}${cells}</div>
+      <div class="dp-foot"><button type="button" class="dp-clear" data-dpa="clear">Clear</button><button type="button" data-dpa="today">Today</button></div>`;
+  }
+  function place(){if(!dp||!input)return;const r=input.getBoundingClientRect();const w=dp.offsetWidth,h=dp.offsetHeight;
+    let left=Math.min(Math.max(8,r.left),innerWidth-w-8);let top=r.bottom+6;
+    if(top+h>innerHeight-8&&r.top-h-6>8)top=r.top-h-6;
+    dp.style.left=left+'px';dp.style.top=Math.max(8,top)+'px'}
+  function focusDay(){const b=dp&&dp.querySelector(`[data-dp="${focusIso}"]`);if(b)b.focus({preventScroll:true})}
+  function move(days,months){const d=parse(focusIso)||new Date();
+    const n=months?new Date(d.getFullYear(),d.getMonth()+months,Math.min(d.getDate(),28)):new Date(d.getFullYear(),d.getMonth(),d.getDate()+days);
+    focusIso=isoOf(n);if(n.getMonth()!==view.getMonth()||n.getFullYear()!==view.getFullYear()){view=new Date(n.getFullYear(),n.getMonth(),1);paint()}focusDay()}
+
+  function open(el){if(input===el&&dp)return;close(false);input=el;
+    const cur=parse(el.value)||new Date();view=new Date(cur.getFullYear(),cur.getMonth(),1);focusIso=isoOf(cur);
+    dp=document.createElement('div');dp.className='dp';dp.setAttribute('role','dialog');dp.setAttribute('aria-label','Choose a date');
+    document.body.appendChild(dp);paint();place();
+    document.addEventListener('pointerdown',outside,true);window.addEventListener('resize',onMove);window.addEventListener('scroll',onMove,true)}
+
+  function mark(el){el.classList.toggle('dp-empty',!el.value)}
+
+  document.addEventListener('click',e=>{
+    const t=e.target;
+    if(t instanceof HTMLInputElement&&t.type==='date'&&!t.disabled&&!t.readOnly){e.preventDefault();if(input===t&&dp)close(false);else open(t);return}
+    if(!dp||!dp.contains(t))return;
+    const day=t.closest('[data-dp]');if(day){set(day.dataset.dp);return}
+    const nav=t.closest('[data-dpm]');if(nav){view=new Date(view.getFullYear(),view.getMonth()+(+nav.dataset.dpm),1);
+      const f=parse(focusIso);focusIso=isoOf(new Date(view.getFullYear(),view.getMonth(),Math.min(f?f.getDate():1,28)));paint();dp.querySelector(`[data-dpm="${nav.dataset.dpm}"]`)?.focus();return}
+    const act=t.closest('[data-dpa]');if(act){if(act.dataset.dpa==='today')set(isoOf(new Date()));else set('')}
+  });
+  document.addEventListener('keydown',e=>{
+    const t=e.target;
+    if(t instanceof HTMLInputElement&&t.type==='date'){
+      if((e.altKey&&e.key==='ArrowDown')||e.key==='F4'||(!dp&&(e.key==='Enter'||e.key===' '))){e.preventDefault();open(t);focusDay();return}
+      if(dp&&e.key==='Escape'){e.preventDefault();e.stopPropagation();close(true);return}
+      return}
+    if(dp&&e.key==='Escape'){e.preventDefault();e.stopPropagation();close(true);return}
+    if(!dp||!dp.contains(t))return;
+    const k=e.key;
+    if(!t.closest('[data-dp]'))return;
+    const step={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[-7,0],ArrowDown:[7,0],PageUp:[0,-1],PageDown:[0,1]}[k];
+    if(step){e.preventDefault();move(step[0],e.shiftKey&&step[1]?step[1]*12:step[1]);return}
+    if(k==='Home'||k==='End'){e.preventDefault();const d=parse(focusIso);const wd=(d.getDay()+6)%7;move(k==='Home'?-wd:6-wd,0);return}
+    if(k==='Tab'){close(true)}
+  },true);
+  // grey out empty fields; keep the class right after every re-render
+  const markAll=()=>document.querySelectorAll('input[type=date]').forEach(mark);
+  new MutationObserver(()=>{markAll();if(dp&&input&&!input.isConnected)close(false)}).observe(document.body,{childList:true,subtree:true});
+  document.addEventListener('input',e=>{if(e.target.type==='date')mark(e.target)});
+  markAll();
+})();
 </script>
 </body>
 </html>
