@@ -2444,7 +2444,7 @@ function cpMsgs(k,turns){
     const acts=m.actions||[];const applied=new Set(m.applied||[]);const pending=acts.filter((a,i)=>!applied.has(i)).length;
     const box=acts.length?`<div class="ai-acts"><div class="ai-acts-h">${ICO('sparkle')}${pending?`Suggested change${acts.length>1?'s':''}`:'Applied'} <span class="count">${acts.length}</span></div>${acts.map((a,i)=>{const done=applied.has(i);const on=state.cp.sel[k+':'+mi+'-'+i]!==false;return `<label class="act ${done?'applied':''}">${done?ICO('check-circle'):`<input type="checkbox" data-cpsel="${mi}-${i}" ${on?'checked':''}>`}<span class="ad">${validAction(a)?ACT[a.type].d(a):'—'}${a.type==='add_task'&&a.prompt?` <span class="chip plain">${ICO('sparkle')} prompt</span>`:''}</span>${done?chip('Applied','green'):''}</label>`}).join('')}
       ${pending?`<div class="ai-acts-f"><button class="btn primary" data-cp="apply" data-m="${mi}">${ICO('check-circle')}Apply selected</button></div>`:''}</div>`:'';
-    return `<div class="ai-msg bot">${avatar('sm')}<div class="ai-body"><div class="ai-text">${mdLite(m.content)}</div>${box}<div class="ai-meta"><button class="mini" data-cp="copy" data-m="${mi}">Copy</button></div></div></div>`}).join('')}
+    return `<div class="ai-msg bot">${avatar('sm')}<div class="ai-body"><div class="ai-text">${mdLite(m.content)}</div>${box}<div class="ai-meta"><button class="mini" data-cp="copy" data-m="${mi}">Copy</button>${m.note&&get(m.note)&&!get(m.note).archived?`<a class="mini" style="text-decoration:none" href="#item-${m.note}">${ICO('check-circle')}Saved · Open note</a>`:`<button class="mini" data-cp="note" data-m="${mi}">${ICO('note')}Save as note</button>`}</div></div></div>`}).join('')}
 function renderPanel(){
   const P=state.cp;const el=$('#cpanel');if(!el)return;
   if(!P.open){el.classList.remove('open');$('#fab').style.display=state.route==='claude'||state.route==='calendar'?'none':'';return}
@@ -2479,6 +2479,25 @@ async function cpSend(text){
   if(add){d=cpDoc(k);d.turns=[...(d.turns||[]),add].slice(-40);touch(d,false)}
   if(P.open){renderPanel();$('#cp-input')?.focus()}
 }
+/* Save one Claude reply from the side panel as a Note, filed under the client/company the panel is open on */
+function cpNoteTitle(q,a){
+  const clean=x=>String(x||'').replace(/[*_`#>]/g,'').replace(/\s+/g,' ').trim();
+  const cut=x=>x.length>80?x.slice(0,80).replace(/\s+\S*$/,'')+'…':x;
+  const ql=String(q||'').split(/\r?\n/).map(clean).filter(Boolean);
+  if(ql.length===1&&ql[0].length<=100)return cut(ql[0]);
+  const al=String(a||'').split(/\r?\n/).map(clean).filter(Boolean)[0];
+  return cut(al||ql[0]||'Claude note')}
+function cpSaveNote(mi){
+  const k=state.cp.key;const d=cpDoc(k);const turn=d.turns?.[mi];if(!turn||turn.role!=='assistant')return;
+  if(turn.note&&get(turn.note)&&!get(turn.note).archived){location.hash='item-'+turn.note;return}
+  const q=[...(d.turns||[])].slice(0,mi).reverse().find(x=>x.role==='user')?.content||'';
+  let proj='',area='';
+  if(k.startsWith('p-')){proj=k.slice(2);area=get(proj)?.area||''}
+  else if(k.startsWith('c-'))area=k.slice(2);
+  else if(k.startsWith('i-')){const it=get(k.slice(2));if(it){proj=it.kind==='project'?it.id:(it.project||'');area=it.kind==='area'?it.id:(typeof coIdOf==='function'?coIdOf(it):it.area)||''}}
+  const n=create({kind:'note',title:cpNoteTitle(q,turn.content),body:String(turn.content||'').slice(0,60000),ntype:'Note',project:validProj(proj),area:validCo(area)||get(validProj(proj))?.area||''});
+  turn.note=n.id;touch(d,false);render();renderPanel();
+  const where=get(n.project)?.title||get(n.area)?.title;toast(where?`Saved as a note under ${where}`:'Saved to Notes')}
 function cpApply(mi){
   const k=state.cp.key;const d=cpDoc(k);const turn=d.turns?.[mi];if(!turn||!turn.actions)return;
   const applied=new Set(turn.applied||[]);let n=0;
@@ -2492,6 +2511,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-cp]');if(!
   else if(k==='stop')P.ctl?.abort();
   else if(k==='new'){const d=cpDoc(P.key);d.turns=[];touch(d,false);P.err='';renderPanel();$('#cp-input')?.focus()}
   else if(k==='apply')cpApply(+a.dataset.m);
+  else if(k==='note')cpSaveNote(+a.dataset.m);
   else if(k==='copy'){const t=cpDoc(P.key).turns?.[+a.dataset.m];if(t&&navigator.clipboard)navigator.clipboard.writeText(String(t.content||'')).then(()=>toast('Copied'),()=>toast('Couldn’t copy'))}
   else if(k==='chip'){const x=cpCtx().chips[+a.dataset.i];if(!x)return;if(x[1])cpSend(x[1]);else{P.draft=x[2]||'';renderPanel();const ta=$('#cp-input');if(ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}}}
 },true);
