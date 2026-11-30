@@ -1208,6 +1208,32 @@ input[type=date]:not(:focus):invalid::-webkit-datetime-edit,input[type=date].dp-
 .dp-foot button:hover{background:var(--hover)}
 .dp-foot .dp-clear{border-color:transparent;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.dp{animation:none}}
+/* ===== Time picker: shadcn-style popover (replaces the browser's own time list) ===== */
+input[type=time]{cursor:pointer;font-variant-numeric:tabular-nums;padding-right:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;background-size:15px}
+input[type=time]::-webkit-calendar-picker-indicator{display:none}
+input[type=time]::-webkit-datetime-edit-fields-wrapper{padding:0}
+input[type=time]::-webkit-datetime-edit-hour-field:focus,input[type=time]::-webkit-datetime-edit-minute-field:focus,input[type=time]::-webkit-datetime-edit-ampm-field:focus{background:var(--secondary);color:var(--text);border-radius:var(--r-xs)}
+input[type=time].dp-empty:not(:focus)::-webkit-datetime-edit{color:var(--faint)}
+.tk{position:fixed;z-index:45;width:max-content;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:10px;font-size:var(--fs-base);user-select:none;animation:dp-in var(--dur-2) var(--ease) both}
+.tk-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:2px 4px 10px}
+.tk-head b{font-size:var(--fs-xl);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.tk-head span{font-size:var(--fs-sm);color:var(--muted)}
+.tk-cols{display:grid;grid-template-columns:56px 56px 56px;gap:6px}
+.tk-col{display:grid;gap:2px;max-height:224px;overflow-y:auto;scrollbar-width:none;padding:2px;border-radius:var(--r);background:var(--secondary)}
+.tk-col::-webkit-scrollbar{display:none}
+.tk-col.ap{align-content:start}
+.tk-lbl{font-size:var(--fs-2xs);color:var(--muted);text-align:center;text-transform:uppercase;letter-spacing:.06em;padding-bottom:4px}
+.tk-it{height:32px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--text);border-radius:var(--r-sm);font:inherit;font-size:var(--fs-base);font-variant-numeric:tabular-nums;cursor:pointer;outline:none;flex:none}
+.tk-it:hover{background:var(--hover)}
+.tk-it.sel,.tk-it.sel:hover{background:var(--accent);color:var(--on-accent);font-weight:500}
+.tk-it:focus-visible{box-shadow:0 0 0 3px color-mix(in oklab,var(--ring) 50%,transparent)}
+.tk-foot{display:flex;justify-content:space-between;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.tk-foot button{height:28px;padding:0 10px;font:inherit;font-size:var(--fs-sm);font-weight:500;border:1px solid var(--line);background:transparent;color:var(--text);border-radius:var(--r);cursor:pointer}
+.tk-foot button:hover{background:var(--hover)}
+.tk-foot .tk-clear{border-color:transparent;color:var(--muted)}
+.tk-foot .tk-set{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.tk-foot .tk-set:hover{background:color-mix(in srgb,var(--accent) 90%,var(--bg))}
+@media (prefers-reduced-motion:reduce){.tk{animation:none}}
 </style>
 </head>
 <body>
@@ -3420,6 +3446,72 @@ initStore();
   const markAll=()=>document.querySelectorAll('input[type=date]').forEach(mark);
   new MutationObserver(()=>{markAll();if(dp&&input&&!input.isConnected)close(false)}).observe(document.body,{childList:true,subtree:true});
   document.addEventListener('input',e=>{if(e.target.type==='date')mark(e.target)});
+  markAll();
+})();
+</script>
+<script>
+/* ---------- Time picker (same style as the date picker) ----------
+   Every <input type="time"> keeps its value and change events; only the pop-up list is ours. */
+(()=>{
+  const pad=n=>String(n).padStart(2,'0');
+  const parse=v=>{const m=/^(\d{2}):(\d{2})/.exec(v||'');return m?{h:+m[1],m:+m[2]}:null};
+  const label=(h,m)=>`${h%12||12}:${pad(m)} ${h<12?'AM':'PM'}`;
+  let tk=null,input=null,cur=null,orig='';
+  function close(commit,back){if(!tk)return;const el=input;const v=cur?pad(cur.h)+':'+pad(cur.m):'';tk.remove();tk=null;input=null;
+    document.removeEventListener('pointerdown',outside,true);window.removeEventListener('resize',onMove);window.removeEventListener('scroll',onMove,true);
+    if(back&&el&&el.isConnected)el.focus({preventScroll:true});
+    if(commit&&el&&el.isConnected&&v!==orig){el.value=v;el.classList.toggle('dp-empty',!v);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}}
+  function outside(e){if(tk&&!tk.contains(e.target)&&e.target!==input)close(true,false)}
+  function onMove(e){if(tk&&e&&e.type==='scroll'&&tk.contains(e.target))return;if(!input||!input.isConnected){close(false,false);return}place()}
+  function steps(){const st=+(input.step||60);const every=st>=300?Math.round(st/60):5;const ms=[];for(let m=0;m<60;m+=every)ms.push(m);if(cur&&!ms.includes(cur.m)){ms.push(cur.m);ms.sort((a,b)=>a-b)}return ms}
+  function paint(keepScroll){
+    const c=cur||{h:9,m:0};const h12=c.h%12||12,pm=c.h>=12;
+    const old=keepScroll?[...tk.querySelectorAll('.tk-col')].map(x=>x.scrollTop):null;
+    const hrs=[12,1,2,3,4,5,6,7,8,9,10,11];
+    tk.innerHTML=`<div class="tk-head"><b>${cur?label(cur.h,cur.m):'--:--'}</b><span>${esc(input.getAttribute('aria-label')||input.title||'Time')}</span></div>
+     <div class="tk-cols"><div><div class="tk-lbl">Hour</div><div class="tk-col" role="listbox" aria-label="Hour">${hrs.map(h=>`<button type="button" class="tk-it ${cur&&h===h12?'sel':''}" data-tkh="${h}" role="option" aria-selected="${!!cur&&h===h12}">${h}</button>`).join('')}</div></div>
+      <div><div class="tk-lbl">Min</div><div class="tk-col" role="listbox" aria-label="Minute">${steps().map(m=>`<button type="button" class="tk-it ${cur&&m===c.m?'sel':''}" data-tkm="${m}" role="option" aria-selected="${!!cur&&m===c.m}">${pad(m)}</button>`).join('')}</div></div>
+      <div><div class="tk-lbl">&nbsp;</div><div class="tk-col ap" role="listbox" aria-label="AM or PM">${['AM','PM'].map(a=>`<button type="button" class="tk-it ${cur&&(a==='PM')===pm?'sel':''}" data-tka="${a}" role="option" aria-selected="${!!cur&&(a==='PM')===pm}">${a}</button>`).join('')}</div></div></div>
+     <div class="tk-foot"><button type="button" class="tk-clear" data-tkx="clear">Clear</button><span style="display:flex;gap:6px"><button type="button" data-tkx="now">Now</button><button type="button" class="tk-set" data-tkx="set">Set</button></span></div>`;
+    const cols=[...tk.querySelectorAll('.tk-col')];
+    if(old)cols.forEach((x,i)=>x.scrollTop=old[i]);
+    else cols.forEach(x=>{const s=x.querySelector('.sel');if(s)x.scrollTop=s.offsetTop-x.clientHeight/2+s.offsetHeight/2-x.offsetTop})}
+  function place(){if(!tk||!input)return;const r=input.getBoundingClientRect();const w=tk.offsetWidth,h=tk.offsetHeight;
+    const left=Math.min(Math.max(8,r.left),innerWidth-w-8);let top=r.bottom+6;if(top+h>innerHeight-8&&r.top-h-6>8)top=r.top-h-6;
+    tk.style.left=left+'px';tk.style.top=Math.max(8,top)+'px'}
+  function open(el){if(input===el&&tk)return;close(false,false);input=el;orig=el.value;cur=parse(el.value);
+    tk=document.createElement('div');tk.className='tk';tk.setAttribute('role','dialog');tk.setAttribute('aria-label','Choose a time');
+    document.body.appendChild(tk);paint(false);place();
+    document.addEventListener('pointerdown',outside,true);window.addEventListener('resize',onMove);window.addEventListener('scroll',onMove,true)}
+  const setH=h12=>{const pm=cur?cur.h>=12:false;cur={h:(h12%12)+(pm?12:0),m:cur?cur.m:0}};
+  document.addEventListener('click',e=>{const t=e.target;
+    if(t instanceof HTMLInputElement&&t.type==='time'&&!t.disabled&&!t.readOnly){e.preventDefault();if(input===t&&tk)close(true,false);else open(t);return}
+    if(!tk||!tk.contains(t))return;
+    const b=t.closest('[data-tkh],[data-tkm],[data-tka],[data-tkx]');if(!b)return;
+    if(b.dataset.tkh)setH(+b.dataset.tkh);
+    else if(b.dataset.tkm!==undefined)cur={h:cur?cur.h:9,m:+b.dataset.tkm};
+    else if(b.dataset.tka){const c=cur||{h:9,m:0};const pm=b.dataset.tka==='PM';cur={h:(c.h%12)+(pm?12:0),m:c.m}}
+    else if(b.dataset.tkx==='set'){close(true,true);return}
+    else if(b.dataset.tkx==='clear'){cur=null;close(true,true);return}
+    else if(b.dataset.tkx==='now'){const n=new Date();cur={h:n.getHours(),m:n.getMinutes()};paint(false);return}
+    paint(true);tk.querySelector(`[data-${b.dataset.tkh?'tkh':b.dataset.tkm!==undefined?'tkm':'tka'}="${b.dataset.tkh||b.dataset.tkm||b.dataset.tka}"]`)?.focus({preventScroll:true});tk.querySelectorAll('.tk-col .sel').forEach(x=>x.scrollIntoView({block:'nearest'}));
+  });
+  document.addEventListener('keydown',e=>{const t=e.target;
+    if(t instanceof HTMLInputElement&&t.type==='time'){
+      if((e.altKey&&e.key==='ArrowDown')||e.key==='F4'){e.preventDefault();open(t);tk?.querySelector('.sel,.tk-it')?.focus();return}
+      if(tk&&e.key==='Escape'){e.preventDefault();e.stopPropagation();close(false,true);return}
+      if(tk&&e.key==='Enter'){e.preventDefault();close(true,true)}
+      return}
+    if(!tk)return;
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close(false,true);return}
+    if(!tk.contains(t))return;
+    if(e.key==='Enter'&&!t.closest('[data-tkx]')){e.preventDefault();close(true,true);return}
+    if((e.key==='ArrowDown'||e.key==='ArrowUp')&&t.classList.contains('tk-it')){e.preventDefault();const sib=e.key==='ArrowDown'?t.nextElementSibling:t.previousElementSibling;sib?.focus();sib?.scrollIntoView({block:'nearest'})}
+  },true);
+  // a typed change in the field while the list is open keeps the list in step
+  document.addEventListener('input',e=>{if(e.target===input&&tk){cur=parse(input.value);orig=input.value;paint(true)}});
+  const markAll=()=>document.querySelectorAll('input[type=time]').forEach(x=>x.classList.toggle('dp-empty',!x.value));
+  new MutationObserver(()=>{markAll();if(tk&&input&&!input.isConnected)close(false,false)}).observe(document.body,{childList:true,subtree:true});
   markAll();
 })();
 </script>
