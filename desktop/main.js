@@ -1,0 +1,112 @@
+// Second Brain for Windows.
+// A small wrapper around the live web app (https://umairxalii.github.io/second-brain/) that adds:
+//  - its own window + tray icon, and starts with Windows (hidden in the tray)
+//  - reminders shown as "Second Brain" notifications (so only this app needs to be allowed through Do Not Disturb)
+//  - meeting recording of the PC's sound without Chrome's screen-share picker
+// The app's pages and data still come from the website, so merged pull requests update it automatically.
+const { app, BrowserWindow, Tray, Menu, Notification, shell, session, desktopCapturer, ipcMain, nativeImage } = require('electron');
+const path = require('path');
+
+const APP_URL = process.env.SB_URL || 'https://umairxalii.github.io/second-brain/';
+const APP_ORIGIN = new URL(APP_URL).origin;
+const APP_PATH = new URL(APP_URL).pathname;
+const ICON = path.join(__dirname, 'icon.png');
+
+app.setAppUserModelId('com.umairxalii.secondbrain'); // must match "appId" in package.json, so Windows names notifications "Second Brain"
+if (!app.requestSingleInstanceLock()) { app.quit(); return; }
+
+// Google refuses sign-in from browsers that call themselves "Electron"; present as plain Chrome instead.
+app.userAgentFallback = app.userAgentFallback.replace(/\s(Electron|SecondBrain|second-brain-desktop|Second Brain)\/\S+/g, '');
+
+let win = null, tray = null, quitting = false;
+const startHidden = process.argv.includes('--hidden');
+const isApp = url => { try { const u = new URL(url); return u.origin === APP_ORIGIN && u.pathname.startsWith(APP_PATH); } catch (e) { return false; } };
+const isGoogleSignIn = url => { try { const u = new URL(url); return u.protocol === 'https:' && (u.hostname === 'accounts.google.com' || u.hostname.endsWith('.google.com')); } catch (e) { return false; } };
+const openOutside = url => { try { const u = new URL(url); if (u.protocol === 'https:' || u.protocol === 'http:' || u.protocol === 'mailto:') shell.openExternal(u.href); } catch (e) {} };
+
+function showWin() { if (!win) return; if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
+
+function createWindow() {
+  win = new BrowserWindow({
+    width: 1360, height: 880, minWidth: 900, minHeight: 600, show: !startHidden,
+    title: 'Second Brain', icon: ICON, backgroundColor: '#0b0b0b', autoHideMenuBar: true,
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: false, spellcheck: true },
+  });
+  win.removeMenu();
+  win.loadURL(APP_URL);
+  // No internet at start-up: try again every 15 seconds.
+  win.webContents.on('did-fail-load', (e, code, desc, url, isMain) => { if (isMain && code !== -3) setTimeout(() => win && win.loadURL(APP_URL), 15000); });
+  // Closing the window keeps the app running in the tray, so reminders and recordings carry on.
+  win.on('close', e => { if (!quitting) { e.preventDefault(); win.hide(); } });
+  // Links: the app stays in the window, Google sign-in opens as a pop-up, everything else opens in the normal browser.
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (isGoogleSignIn(url)) return { action: 'allow', overrideBrowserWindowOptions: { width: 520, height: 680, autoHideMenuBar: true, icon: ICON } };
+    openOutside(url); return { action: 'deny' };
+  });
+  win.webContents.on('will-navigate', (e, url) => { if (!isApp(url)) { e.preventDefault(); openOutside(url); } });
+  // Same reload keys as Chrome: Ctrl+Shift+R / Ctrl+F5 fetch the newest version, Ctrl+R / F5 reload.
+  win.webContents.on('before-input-event', (e, i) => {
+    if (i.type !== 'keyDown') return;
+    const k = (i.key || '').toLowerCase();
+    if ((i.control && i.shift && k === 'r') || (i.control && k === 'f5')) { e.preventDefault(); win.webContents.reloadIgnoringCache(); }
+    else if ((i.control && k === 'r') || k === 'f5') { e.preventDefault(); win.webContents.reload(); }
+  });
+}
+
+function createTray() {
+  tray = new Tray(nativeImage.createFromPath(ICON).resize({ width: 16, height: 16 }));
+  tray.setToolTip('Second Brain');
+  const menu = () => Menu.buildFromTemplate([
+    { label: 'Open Second Brain', click: showWin },
+    { type: 'separator' },
+    { label: 'Start with Windows', type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin,
+      click: i => app.setLoginItemSettings({ openAtLogin: i.checked, args: ['--hidden'] }) },
+    { label: 'Reload', click: () => win && win.loadURL(APP_URL) },
+    { type: 'separator' },
+    { label: 'Quit', click: () => { quitting = true; app.quit(); } },
+  ]);
+  tray.setContextMenu(menu());
+  tray.on('right-click', () => tray.setContextMenu(menu()));
+  tray.on('click', showWin);
+}
+
+// Only the Second Brain page itself may ask for notifications.
+const fromApp = e => isApp(e.senderFrame ? e.senderFrame.url : '');
+const live = new Set(); // keep notifications referenced until clicked/closed
+ipcMain.on('sb:notify', (e, o) => {
+  if (!fromApp(e) || !o || typeof o !== 'object') return;
+  const n = new Notification({
+    title: String(o.title || 'Second Brain').slice(0, 120), body: String(o.body || '').slice(0, 300),
+    icon: ICON, silent: false, timeoutType: o.sticky ? 'never' : 'default',
+  });
+  const join = typeof o.join === 'string' && /^https:\/\//.test(o.join) ? o.join : '';
+  n.on('click', () => { if (join) openOutside(join); else showWin(); live.delete(n); });
+  n.on('close', () => live.delete(n));
+  live.add(n); n.show();
+});
+ipcMain.on('sb:show', e => { if (fromApp(e)) showWin(); });
+
+app.on('second-instance', showWin);
+app.on('before-quit', () => { quitting = true; });
+app.on('window-all-closed', e => { /* stay in the tray */ });
+
+app.whenReady().then(() => {
+  // First run: start with Windows (hidden in the tray). The tray menu can turn this off.
+  const flag = path.join(app.getPath('userData'), 'first-run-done');
+  const fs = require('fs');
+  if (!fs.existsSync(flag) && app.isPackaged) { app.setLoginItemSettings({ openAtLogin: true, args: ['--hidden'] }); try { fs.writeFileSync(flag, '1'); } catch (e) {} }
+
+  const ses = session.defaultSession;
+  // Microphone, notifications and clipboard for the app; nothing for other sites.
+  const OK = new Set(['media', 'notifications', 'clipboard-read', 'clipboard-sanitized-write', 'display-capture', 'fullscreen']);
+  ses.setPermissionRequestHandler((wc, perm, cb, d) => cb(OK.has(perm) && isApp(d.requestingUrl || wc.getURL())));
+  ses.setPermissionCheckHandler((wc, perm, origin) => OK.has(perm) && origin === APP_ORIGIN);
+  // The notetaker asks to "share the screen": answer it straight away with the PC's sound (no picker).
+  ses.setDisplayMediaRequestHandler((req, cb) => {
+    if (!isApp(req.frame ? req.frame.url : '')) { cb({}); return; }
+    desktopCapturer.getSources({ types: ['screen'] }).then(s => cb(s[0] ? { video: s[0], audio: 'loopback' } : {})).catch(() => cb({}));
+  });
+
+  createWindow();
+  createTray();
+});
