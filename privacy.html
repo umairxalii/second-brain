@@ -26,15 +26,15 @@
 <body>
 <main>
   <header><img src="logo.svg" alt=""><h1>Privacy Policy</h1></header>
-  <p class="muted">Second Brain · Last updated 29 November 2026 (notetaker added)</p>
+  <p class="muted">Second Brain · Last updated 1 December 2026 (reminders added)</p>
 
   <p>Second Brain is a personal planning app (tasks, notes, habits, a calendar and an AI assistant) that runs in your web browser at <a href="https://umairxalii.github.io/second-brain/">umairxalii.github.io/second-brain</a>. This page explains what data it uses and where that data goes.</p>
 
   <h2>The short version</h2>
   <ul>
     <li>Your data stays in <b>your own browser</b> on your own device, or in a data file you choose to save on your computer.</li>
-    <li>The app has <b>no database or user accounts</b> of its own. We don’t collect, sell, rent or share your data, and there are no ads or analytics trackers.</li>
-    <li>Google Calendar data is used <b>only to show and manage your calendar inside the app</b>.</li>
+    <li>The app has <b>no user accounts</b> and no database of its own. If you turn on reminders, a small reminder service keeps only what it needs to send them (see below). We don’t collect, sell, rent or share your data, and there are no ads or analytics trackers.</li>
+    <li>Google Calendar data is used <b>only to show and manage your calendar inside the app, and to remind you of your own meetings</b>.</li>
   </ul>
 
   <h2>Google Calendar data</h2>
@@ -43,10 +43,20 @@
     <li><b>See your calendars and events</b> (<code>calendar.readonly</code>): to list your calendars and show your events, their times, participants, locations, descriptions and video-call links.</li>
     <li><b>Create and edit events</b> (<code>calendar.events</code>): only when you take an action yourself, such as replying Yes / No / Maybe, creating an event, moving or resizing an event, or deleting one.</li>
   </ul>
-  <p>This data is requested directly from Google by your browser and kept only in your browser’s local storage, so the calendar can show quickly and work offline. It is never sent to the developer, never sent to any AI service, and never used for advertising.</p>
+  <p>This data is requested directly from Google by your browser and kept in your browser’s local storage, so the calendar can show quickly and work offline. If you turn on meeting reminders, the reminder service described below also reads your upcoming events. Calendar data is never sold or shared, never sent to any AI service, and never used for advertising.</p>
 
   <h2>Signing in with Google</h2>
-  <p>To keep your accounts connected, the app uses a small sign-in helper hosted on Cloudflare Workers. During sign-in it receives a one-time code from your browser and asks Google for access keys; later it exchanges your long-term key for fresh short-lived access keys. The helper <b>does not store</b> any codes, keys or calendar data. It only passes them between your browser and Google. Your long-term key is kept only in your browser.</p>
+  <p>To keep your accounts connected, the app uses a small sign-in helper hosted on Cloudflare Workers. During sign-in it receives a one-time code from your browser and asks Google for access keys; later it exchanges your long-term key for fresh short-lived access keys. For sign-in itself, the helper does not store any codes, keys or calendar data. Your long-term key is kept in your browser, and also by the reminder service if you turn on meeting reminders (see below).</p>
+
+  <h2>Reminders (optional)</h2>
+  <p>If you turn on notifications, the same Cloudflare Worker sends namaz, office and meeting reminders to your device, even when the app is closed. To do that it stores, in a private Cloudflare storage area:</p>
+  <ul>
+    <li>the push address your browser gives it for this device (the reminder itself is fetched from the Worker, so its text doesn’t travel through the browser’s push service);</li>
+    <li>your reminder settings and jamaat times;</li>
+    <li>the title, start time and video-call link of your meetings for the coming week;</li>
+    <li>if meeting reminders are on, each connected Google account’s long-term key, <b>encrypted</b>, so it can check your calendars every 10 minutes for new or changed meetings. It reads only your events and stores only the meeting details listed above.</li>
+  </ul>
+  <p>Turning notifications off in the app deletes all of this for that device. Disconnecting a Google account removes that account’s key and meetings from the reminder service.</p>
 
   <h2>Use of Google user data</h2>
   <p>Second Brain’s use and transfer of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Google API Services User Data Policy</a>, including the Limited Use requirements. Google user data is not transferred to third parties, not used for advertising, not used to train AI models, and not read by humans.</p>
@@ -61,6 +71,7 @@
   <ul>
     <li>In the app’s Calendar page, click <b>×</b> next to an account to disconnect it. This also tells Google to cancel the app’s access.</li>
     <li>You can also remove access at any time at <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">myaccount.google.com/permissions</a>.</li>
+    <li>To stop reminders and delete what the reminder service keeps, open <b>Notifications</b> in the app and click <b>Turn off</b>.</li>
     <li>To erase everything stored by the app on a device, clear this site’s data in your browser settings.</li>
   </ul>
 

@@ -218,6 +218,8 @@ h2 .h-act{margin-left:auto}
 .nt-ux b{font-weight:500;font-size:var(--fs-md);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nt-ux span{font-size:var(--fs-sm);color:var(--muted)}
 .nt-none{margin:4px 0 0;color:var(--muted);font-size:var(--fs-md)}
+.nt-warn{display:flex;gap:6px;align-items:flex-start;font-size:var(--fs-sm);color:var(--red);line-height:1.5;margin-top:4px}
+.nt-warn .i{width:14px;height:14px;flex:none;margin-top:2px}
 .nt-steps{margin:6px 0 0;padding-left:20px;display:grid;gap:10px;font-size:var(--fs-md);line-height:1.6;color:var(--muted)}
 .nt-steps b{color:var(--text);font-weight:500}
 .nt-steps code{font-size:var(--fs-sm);background:var(--secondary);padding:1px 6px;border-radius:var(--r-xs);color:var(--text)}
@@ -2241,10 +2243,12 @@ async function sendChat(text){
 /* ---------- Notifications: namaz, office and meeting reminders (pushed by the sign-in helper) ---------- */
 const NT_ID='second-brain-push-id',NT_MEET='second-brain-push-meet',NT_SIG='second-brain-push-sig',NT_KEY='second-brain-push-key';
 const NT_DEF={namaz:{on:true,lead:10},office:{on:true,in:'10:00',out:'19:00',days:[1,2,3,4,5]},meet:{on:true,lead:10,start:true}};
+const NT_VIDEO=/https:\/\/(?:[\w-]+\.)?(?:zoom\.us\/(?:j|my|w)\/|teams\.microsoft\.com\/l\/meetup-join\/|meet\.google\.com\/)[^\s"'<>)\]]+/i;
 const NT_DAYS=[[1,'Mon'],[2,'Tue'],[3,'Wed'],[4,'Thu'],[5,'Fri'],[6,'Sat'],[7,'Sun']];
 state.nt={busy:'',err:'',sub:undefined,synced:0};
 const ntSupported=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 const ntLs=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
+state.nt.accs=undefined;
 const ntOnHere=()=>ntSupported()&&Notification.permission==='granted'&&state.nt.sub===true;
 function nset(){let x=get('nset');if(!x){x={id:'nset',kind:'nsettings',...JSON.parse(JSON.stringify(NT_DEF)),created:Date.now(),updated:Date.now()};state.items.set('nset',x)}
   ['namaz','office','meet'].forEach(k=>{x[k]={...NT_DEF[k],...(x[k]||{})}});return x}
@@ -2271,8 +2275,10 @@ async function ntMeetings(){
   await Promise.all(st.accounts.filter(calLive).map(async acc=>{try{await Promise.all((acc.calendars||[]).filter(c=>c.on).map(async c=>{
     const j=await gapi(acc,`calendars/${enc(c.id)}/events?singleEvents=true&orderBy=startTime&maxResults=250&timeMin=${tmin}&timeMax=${tmax}`);
     (j.items||[]).forEach(e=>{const x=calParse(e,c,acc);if(x&&!x.ad&&x.me!=='declined'&&x.busy&&x.si>now)out.push(x)})}))}catch(e){}}));
-  const seen=new Set();const list=out.sort((a,b)=>a.si-b.si).filter(x=>!seen.has(x.k)&&seen.add(x.k)).slice(0,300).map(x=>({id:x.k.slice(0,120),at:x.si,title:x.t,url:x.meet||''}));
+  const seen=new Set();const vid=x=>x.meet||((x.loc+' '+x.desc).match(NT_VIDEO)||[''])[0];const list=out.sort((a,b)=>a.si-b.si).filter(x=>!seen.has(x.k)&&seen.add(x.k)).slice(0,300).map(x=>({id:x.k.slice(0,120),at:x.si,title:x.t,url:vid(x),acc:x.acc}));
   ntLs(NT_MEET,JSON.stringify({at:Date.now(),list}));return list}
+function ntAccounts(){const S=nset();if(!S.meet.on)return [];return calStore().accounts.filter(a=>a.rt).map(a=>({email:a.email,rt:a.rt,cals:(a.calendars||[]).filter(c=>c.on).map(c=>c.id)}))}
+async function ntStatus(){try{const j=await ntPost('/push/status',{id:ntId()});state.nt.accs=j.accounts||[]}catch(e){state.nt.accs=null}if(state.route==='notifications')render()}
 function ntCachedMeetings(){try{return (JSON.parse(ntLs(NT_MEET)||'null')||{}).list||[]}catch(e){return []}}
 async function ntSync(force){
   if(!state.ready||!ntSupported()||Notification.permission!=='granted'||!CAL_WORKER||state.nt.syncing)return;
@@ -2280,10 +2286,10 @@ async function ntSync(force){
   try{const sub=await ntSub(false);if(!sub)return;
     let m=null;try{m=JSON.parse(ntLs(NT_MEET)||'null')}catch(e){}
     const list=force||!m||Date.now()-m.at>10*6e4?await ntMeetings():m.list;
-    const body={id:ntId(),subscription:sub.toJSON(),tz:TZ,rules:ntRules(),meetings:list};
-    const sig=JSON.stringify([body.rules,body.meetings,body.subscription.endpoint]);let last={};try{last=JSON.parse(ntLs(NT_SIG)||'{}')}catch(e){}
+    const body={id:ntId(),subscription:sub.toJSON(),tz:TZ,rules:ntRules(),meetings:list,accounts:ntAccounts()};
+    const sig=JSON.stringify([body.rules,body.meetings,body.subscription.endpoint,body.accounts]);let last={};try{last=JSON.parse(ntLs(NT_SIG)||'{}')}catch(e){}
     if(!force&&last.sig===sig&&Date.now()-last.at<6*3600e3){state.nt.synced=last.at;return}
-    await ntPost('/push/sync',body);ntLs(NT_SIG,JSON.stringify({sig,at:Date.now()}));state.nt.synced=Date.now();state.nt.err='';
+    await ntPost('/push/sync',body);ntLs(NT_SIG,JSON.stringify({sig,at:Date.now()}));state.nt.synced=Date.now();state.nt.err='';if(state.route==='notifications')ntStatus();
   }catch(e){state.nt.err=ntErr(e)}
   finally{state.nt.syncing=false;if(state.route==='notifications')render()}}
 let ntT=0;const ntSoon=()=>{clearTimeout(ntT);ntT=setTimeout(()=>ntSync(true),700)};
@@ -2312,6 +2318,12 @@ V.notifications=()=>{
   const on=perm==='granted'&&state.nt.sub===true;const busy=state.nt.busy;
   const jt=(get('hset')||{}).jamaat||{};const jset=PRAYERS.filter(([k])=>jt[k]);
   const meet=ntCachedMeetings();const accs=calStore().accounts.filter(calLive).length;
+  if(on&&state.nt.accs===undefined){state.nt.accs=null;ntStatus()}
+  const bg=(state.nt.accs||[]);const bgOk=bg.filter(a=>a.ok).length;const bgBad=bg.filter(a=>a.err&&a.err!=='pending');
+  const meetLine=!accs?'Connect Google Calendar on the <a class="lnk" href="#calendar">Calendar</a> page first.'
+    :bgOk?`Checked every 10 minutes, even when the app is closed (${bgOk} account${bgOk===1?'':'s'}). Reminders come with a Join button for Meet, Zoom and Teams.`
+    :`${meet.length} meeting${meet.length===1?'':'s'} in the next 7 days from Google Calendar, with a Join button.`;
+  const meetWarn=bgBad.length?`<span class="nt-warn">${ICO('alert')}<span>${bgBad.map(a=>esc(a.email)).join(', ')} can’t be checked in the background. Reconnect ${bgBad.length>1?'them':'it'} on the <a class="lnk" href="#calendar">Calendar</a> page.</span></span>`:'';
   const leadOpts=(v,list)=>list.map(n=>`<option value="${n}"${+v===n?' selected':''}>${n?n+' min before':'At the time'}</option>`).join('');
   const status=!sup?{t:'This browser can’t show notifications',d:'Open the app in Chrome to get reminders.',ic:'bell-off',cls:'off'}
     :perm==='denied'?{t:'Blocked in Chrome',d:'Click the icon to the left of the address bar → Site settings → Notifications → Allow. Then reload this page.',ic:'bell-off',cls:'warn'}
@@ -2330,7 +2342,7 @@ V.notifications=()=>{
    <div class="nt-row"><span class="nt-ic">${ICO('briefcase')}</span><div class="nt-tx"><b>Office check-in &amp; check-out</b><span>A reminder at your start and end time on office days.</span>
      <div class="nt-days" role="group" aria-label="Office days">${NT_DAYS.map(([d,l])=>`<button type="button" class="nt-day ${S.office.days.includes(d)?'on':''}" data-nt="day" data-d="${d}" aria-pressed="${S.office.days.includes(d)}">${l}</button>`).join('')}</div></div>
     <div class="nt-ctl nt-times"><input type="time" class="btn" data-ntf="office.in" value="${esc(S.office.in)}" aria-label="Check-in time">${ICO('arrow-right')}<input type="time" class="btn" data-ntf="office.out" value="${esc(S.office.out)}" aria-label="Check-out time"></div>${ntSw(S.office.on,'office','Office reminders')}</div>
-   <div class="nt-row"><span class="nt-ic">${ICO('video')}</span><div class="nt-tx"><b>Meetings</b><span>${accs?`${meet.length} meeting${meet.length===1?'':'s'} in the next 7 days from Google Calendar, with a Join button.`:'Connect Google Calendar on the <a class="lnk" href="#calendar">Calendar</a> page first.'}</span>
+   <div class="nt-row"><span class="nt-ic">${ICO('video')}</span><div class="nt-tx"><b>Meetings</b><span>${meetLine}</span>${meetWarn}
      <label class="nt-chk"><input type="checkbox" data-ntf="meet.start" ${S.meet.start?'checked':''}> Also when it starts</label></div>
     <div class="nt-ctl"><select class="btn" data-ntf="meet.lead" aria-label="When to remind">${leadOpts(S.meet.lead,[0,1,5,10,15,30])}</select></div>${ntSw(S.meet.on,'meet','Meeting reminders')}</div>
   </section>
