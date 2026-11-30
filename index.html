@@ -375,6 +375,34 @@ h1,.title-input{font-weight:650;letter-spacing:-.025em}
 /* claude */
 .fab{position:fixed;right:22px;bottom:22px;z-index:15;background:var(--text);color:var(--bg);border-radius:var(--r-pill);padding:10px 16px;font-weight:600;box-shadow:var(--shadow);text-decoration:none;font-size:var(--fs-md)}
 .fab:hover{filter:brightness(1.15)}
+/* ===== Claude side panel ===== */
+button.fab{border:0;cursor:pointer;font:inherit;font-weight:600;font-size:var(--fs-md)}
+.cx{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);z-index:22;background:var(--bg);border-left:1px solid var(--line);box-shadow:var(--shadow);display:flex;flex-direction:column;transform:translateX(102%);visibility:hidden;transition:transform var(--dur-3) var(--ease),visibility 0s linear var(--dur-3)}
+.cx.open{transform:none;visibility:visible;transition:transform var(--dur-3) var(--ease)}
+.cx-h{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 16px;border-bottom:1px solid var(--line)}
+.cx-t{display:grid;min-width:0;flex:1}
+.cx-t b{font-size:var(--fs-base);font-weight:600}
+.cx-t span{font-size:var(--fs-sm);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cx-hb{display:flex;gap:4px}
+.cx-hb .btn{min-height:32px;padding:0 10px;font-size:var(--fs-sm)}
+.cx-hb .cx-x{width:32px;padding:0;justify-content:center}
+.cx-body{flex:1;overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:18px}
+.cx-body .ai-bubble{max-width:88%;font-size:var(--fs-md)}
+.cx-body .ai-text{font-size:var(--fs-md)}
+.cx-body .ai-msg{gap:10px}
+.cx-empty p{margin:0 0 14px;color:var(--muted);font-size:var(--fs-md);line-height:1.6}
+.cx-empty p b{color:var(--text);font-weight:600}
+.cx-cards{display:grid;gap:8px}
+.cx-card{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:var(--r-lg);padding:10px 12px;font:inherit;font-size:var(--fs-md);font-weight:500;color:var(--text);cursor:pointer;box-shadow:var(--shadow-xs);transition:background var(--dur-1),border-color var(--dur-1)}
+.cx-card:hover{background:var(--hover);border-color:var(--line-2)}
+.cx-card .i{width:15px;height:15px;color:var(--muted);flex:none}
+.cx-foot{padding:10px 12px 12px;border-top:1px solid var(--line)}
+.cx-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+.cx-chips .fchip{white-space:nowrap;flex:none}
+.cx-foot .ai-box{padding:6px 6px 6px 12px}
+.cx-foot .ai-box textarea,.cx-foot .ai-box textarea:focus,.cx-foot .ai-box textarea:focus-visible{font-size:var(--fs-base);border:0;box-shadow:none;background:transparent;padding:7px 0;min-height:24px;border-radius:0}
+.cx-note{font-size:var(--fs-2xs);color:var(--faint);text-align:center;margin-top:6px}
+@media (prefers-reduced-motion:reduce){.cx,.cx.open{transition:none}}
 .chat{display:flex;flex-direction:column;gap:14px;margin:10px 0 16px}
 .msg{max-width:88%;padding:10px 14px;border-radius:var(--r-lg);white-space:pre-wrap;line-height:1.55;word-wrap:break-word}
 .msg.u{align-self:flex-end;background:var(--c-blue);color:var(--t-blue)}
@@ -1116,7 +1144,7 @@ select option{background:var(--card);color:var(--text)}
 <aside id="drawer" aria-label="Item"></aside>
 <div id="modal"></div>
 <div id="toast"></div>
-<a class="fab" id="fab" href="#claude"><svg class=i aria-hidden=true><use href=#i-sparkle></use></svg> Ask Claude</a>
+<button type="button" class="fab" id="fab" data-cp="open" aria-label="Ask Claude about this page"><svg class=i aria-hidden=true><use href=#i-sparkle></use></svg> Ask Claude</button>
 
 <script>
 /* ---------- constants ---------- */
@@ -2074,17 +2102,20 @@ function brainContext(){
     jamaatTimes:Object.fromEntries(jamaat().map(p=>[p.l,p.t]))});
 }
 const ACTION_SPEC=`Allowed actions (use only ids that appear in the data):
-{"type":"add_task","title":"...","companyId":"...","projectId":"..."?,"due":"YYYY-MM-DD"?,"priority":"high|med|low"?,"estHours":number?,"myDay":"YYYY-MM-DD"?,"notes":"..."?}
+{"type":"add_task","title":"...","companyId":"...","projectId":"..."?,"due":"YYYY-MM-DD"?,"priority":"high|med|low"?,"estHours":number?,"myDay":"YYYY-MM-DD"?,"notes":"..."?,"prompt":"..."?}
 {"type":"update_task","taskId":"...","fields":{"title"?,"due"?,"priority"?,"estHours"?,"status":"todo|doing|done"?,"myDay":"YYYY-MM-DD or empty string"?}}
 {"type":"add_block","date":"YYYY-MM-DD","start":"HH:MM","end":"HH:MM","companyId":"...","focus":"..."}
 {"type":"add_log","date":"YYYY-MM-DD","what":"...","companyId":"...","projectId":"..."?,"hours":number}
 {"type":"add_note","title":"...","body":"...","companyId":"..."?,"projectId":"..."?,"ntype":"Note|Meeting|Client call|Idea|Audit finding|Reference"?}
 {"type":"set_shutdown","date":"YYYY-MM-DD","wins":"..."?,"blockers":"..."?,"tomorrow":"..."?}`;
-function chatRules(){return `You are Claude, Umair's personal AI assistant, built into his "Second Brain" app. He is a technical SEO specialist who works for several companies; each company has projects (websites/engagements), tasks, a daily plan of time blocks, and a work log of hours. He also tracks his prayers, Quran reading, habits and gym here.
+function chatRules(where){return `You are Claude, Umair's personal AI assistant, built into his "Second Brain" app. He is a technical SEO specialist who works for several companies; each company has projects (websites/engagements), tasks, a daily plan of time blocks, and a work log of hours. He also tracks his prayers, Quran reading, habits and gym here.
 Help him with anything he asks: planning his day and week, his tasks and clients, SEO questions, writing emails, reports and messages, and thinking problems through.
 Here is his current data as JSON:
 ${brainContext()}
-
+${where?`
+Where he is right now:
+${where}
+`:''}
 How to answer:
 - Talk like a sharp, friendly colleague who knows his work. Be concise and practical. Use short paragraphs, "- " bullets or "1. " steps, and **bold** for the key words. No headings or tables. Refer to tasks, projects and companies by name, never by id.
 - When he asks you to plan, schedule, add, change, complete or log something, propose it as actions. He reviews every action before it is applied, so propose freely but only what he asked for. For a day plan: time blocks that respect each company's daily hours target where set, never overlap his jamaat times (keep about 25 minutes free around each, more for Jumu'ah on Friday), start from the current time if planning today, and mark chosen tasks with update_task myDay.
@@ -2094,7 +2125,7 @@ Reply with ONLY a JSON object: {"reply":"text shown to him","actions":[...]} ("a
 ${ACTION_SPEC}`}
 const ACT={
   add_task:{ok:a=>a.title,d:a=>`<svg class=i aria-hidden=true><use href=#i-plus></use></svg> Task <b>${esc(a.title)}</b> ${coChip(validCo(a.companyId)||get(a.projectId)?.area)}${a.projectId&&get(a.projectId)?chip(get(a.projectId).title):''}${validDate(a.due)?chip('due '+fmtDate(a.due),'plain'):''}${validDate(a.myDay)?chip('<svg class=i aria-hidden=true><use href=#i-sun></use></svg> '+fmtDate(a.myDay),'yellow'):''}${PRIO[a.priority]?chip(PRIO[a.priority][0],PRIO[a.priority][1]):''}${num(a.estHours)?chip(num(a.estHours)+' h','plain'):''}`,
-    run:a=>{const p=validProj(a.projectId);create({kind:'task',title:String(a.title).slice(0,300),status:'todo',project:p,area:validCo(a.companyId)||get(p)?.area||'',due:validDate(a.due),priority:PRIO[a.priority]?a.priority:'',est:num(a.estHours),myDay:validDate(a.myDay),body:a.notes?String(a.notes).slice(0,4000):''})}},
+    run:a=>{const p=validProj(a.projectId);create({kind:'task',title:String(a.title).slice(0,300),status:'todo',project:p,area:validCo(a.companyId)||get(p)?.area||'',due:validDate(a.due),priority:PRIO[a.priority]?a.priority:'',est:num(a.estHours),myDay:validDate(a.myDay),body:a.notes?String(a.notes).slice(0,4000):'',prompt:a.prompt?String(a.prompt).slice(0,8000):''})}},
   update_task:{ok:a=>get(a.taskId)?.kind==='task'&&a.fields&&typeof a.fields==='object',d:a=>{const f=a.fields||{};const bits=[];if(f.title)bits.push('rename → '+esc(f.title));if('due' in f)bits.push('due → '+esc(f.due?fmtDate(f.due):'none'));if(f.priority&&PRIO[f.priority])bits.push('priority → '+PRIO[f.priority][0]);if(num(f.estHours))bits.push('estimate → '+num(f.estHours)+' h');if(TSTATUS[f.status])bits.push('status → '+TSTATUS[f.status]);if('myDay' in f)bits.push(f.myDay?'<svg class=i aria-hidden=true><use href=#i-sun></use></svg> My Day '+esc(fmtDate(f.myDay)):'remove from My Day');return `<svg class=i aria-hidden=true><use href=#i-pencil></use></svg> <b>${esc(get(a.taskId)?.title||'Task')}</b>: ${bits.join(' · ')||'no change'}`},
     run:a=>{const t=get(a.taskId);if(!t)return;const f=a.fields||{};if(f.title)t.title=String(f.title).slice(0,300);if('due' in f)t.due=validDate(f.due);if(PRIO[f.priority])t.priority=f.priority;if(num(f.estHours))t.est=num(f.estHours);if(TSTATUS[f.status]){t.status=f.status;t.doneAt=f.status==='done'?Date.now():null}if('myDay' in f)t.myDay=validDate(f.myDay);touch(t,false)}},
   add_block:{ok:a=>validDate(a.date)&&validTime(a.start)&&validTime(a.end)&&toMin(validTime(a.end))>toMin(validTime(a.start)),d:a=>`<svg class=i aria-hidden=true><use href=#i-timer></use></svg> ${esc(fmtDate(a.date))} ${esc(fmtClock(toMin(validTime(a.start))))}–${esc(fmtClock(toMin(validTime(a.end))))} ${coChip(validCo(a.companyId))} ${esc(a.focus||'')}`,
@@ -2129,6 +2160,117 @@ async function sendChat(text){
   if(add){cd=chatDoc();cd.turns=[...(cd.turns||[]),add].slice(-40);touch(cd,false)}
   render();scrollChat();
 }
+/* ---------- Claude side panel: one conversation per page / client ---------- */
+state.cp={open:false,busy:false,ctl:null,err:'',sel:{},draft:'',key:''};
+document.body.insertAdjacentHTML('beforeend','<aside id="cpanel" class="cx" aria-label="Claude" role="complementary"></aside>');
+const CP_PAGES={
+  home:['Home','your whole second brain',[['What should I do now?','Given my plan and tasks, what should I work on right now, and why? Keep it short.'],['Plan my day','Plan my day: propose time blocks per company from now on and pick the tasks I should do today.']]],
+  myday:['My Day','his plan for the selected day',[['Plan my day','Plan my day: propose time blocks per company from now on and pick the tasks I should do today.'],['What should I do now?','What should I work on right now, and why? Keep it short.'],['Shut down my day','Draft my shutdown notes for today from my log and tasks: wins, blockers and tomorrow’s first move.']]],
+  tasks:['Tasks','all his open tasks',[['Prioritise my tasks','Look at my open tasks and tell me the 5 that matter most this week, and why. Propose priority or due-date changes if needed.'],['What’s overdue?','What is overdue or at risk? Propose new due dates where it makes sense.'],['Plan my week','Plan my week: spread my open tasks across the next 7 days with due dates and My Day picks, respecting priorities and each company’s hours.']]],
+  inbox:['Inbox','his inbox of unfiled captures',[['Triage my inbox','Go through my inbox items and propose how to file each one (task or note, with company and project).']]],
+  projects:['Projects','all his clients/projects',[['Which clients need attention?','Which clients have overdue or stuck work, or no next step? Keep it short.']]],
+  companies:['Companies','all his companies',[['How is each company doing?','For each company: open tasks, anything overdue, and the next step. Keep it short.']]],
+  notes:['Notes','his notes',[]],resources:['Resources','his saved resources',[]],archive:['Archive','archived items',[]],
+  notetaker:['Notetaker','his meeting notetaker and past meetings',[['Follow-ups from my meetings','From my recent meeting notes, what follow-ups am I still missing? Propose tasks for them.']]],
+  habits:['Habits','his prayers, Quran and daily habits',[['How was my week?','How did my namaz, Quran and habits go this week? Keep it short and encouraging.']]],
+  gym:['Gym','his gym training',[]],
+  food:['Food','his food log',[['How am I doing today?','How am I doing on calories and protein today, and what should I eat for the rest of the day?']]],
+};
+function cpCtx(){
+  const r=state.route;
+  if(r.startsWith('item-')){const it=get(r.slice(5));
+    if(it&&it.kind==='project'){const co=get(it.area);const ts=live('task').filter(t=>t.project===it.id);
+      const notes=live('note').filter(n=>n.project===it.id).sort((a,b)=>(b.created||0)-(a.created||0)).slice(0,5);
+      const data={openTasks:ts.filter(t=>t.status!=='done').sort(sortTasks).map(t=>({id:t.id,title:t.title,status:t.status,due:t.due||undefined,priority:t.priority||undefined})),
+        recentlyDone:ts.filter(t=>t.status==='done').sort((a,b)=>(b.doneAt||0)-(a.doneAt||0)).slice(0,10).map(t=>t.title),
+        recentNotes:notes.map(n=>({title:n.title,type:n.ntype||'Note',excerpt:String(n.body||'').slice(0,1500)}))};
+      return {key:'p-'+it.id,label:(it.emoji||'🌐')+' '+(it.title||'Untitled'),sub:co?.title||'Client',
+        intro:`Ask anything about <b>${esc(it.title||'this client')}</b>, or paste meeting notes, an email or a to-do list and I’ll turn it into tasks for this client, each with a ready-to-paste prompt.`,
+        ph:`Ask or paste notes for ${it.title||'this client'}…`,
+        chips:[['Make tasks from notes','',`Make tasks for ${it.title} from these notes:\n`],['What’s next here?',`What should I do next for ${it.title}, and why? Keep it short.`],['Write a status update',`Write a short status update I can send to ${it.title}: done recently, in progress, next steps.`],['Plan this client’s week',`Plan the coming week for ${it.title}: spread its open tasks over the next 7 days with due dates.`]],
+        rules:`He has the client page for "${it.title}" open (projectId ${it.id}, under company "${co?.title||''}", companyId ${it.area||''}${it.site?', website '+it.site:''}${it.goal?', goal: '+it.goal:''}).
+This conversation is about this client. Unless he clearly names another client or company, every task, note and log entry you propose belongs here: set projectId "${it.id}" and companyId "${it.area||''}".
+When he pastes notes, a message, an email or a list of things to do, turn each piece of work into its own add_task with a concrete verb-first title, a sensible due date and priority, and a "prompt": a ready-to-paste Claude prompt for that task. ${typeof TP_RULES==='string'?TP_RULES:''}
+Don't duplicate tasks that already exist below; propose update_task instead.
+This client's data: ${JSON.stringify(data)}`}}
+    if(it&&it.kind==='area'){const ps=projects().filter(p=>p.area===it.id&&p.status!=='done');
+      return {key:'c-'+it.id,label:it.title||'Company',sub:'Company',
+        intro:`Ask anything about <b>${esc(it.title||'this company')}</b> and its clients, or paste notes and I’ll turn them into tasks under the right client.`,
+        ph:`Ask about ${it.title||'this company'}…`,
+        chips:[['Make tasks from notes','',`Make tasks for ${it.title} from these notes:\n`],['What needs attention?',`What needs my attention at ${it.title} this week? Keep it short.`],['Plan this company’s week',`Plan my week for ${it.title}: spread its open tasks across the next 7 days.`]],
+        rules:`He has the company page for "${it.title}" open (companyId ${it.id}). Unless he names something else, everything you propose belongs to this company (companyId "${it.id}"). When a piece of work clearly belongs to one of its clients, also set that projectId. Its clients: ${JSON.stringify(ps.map(p=>({id:p.id,name:p.title,site:p.site||undefined})))}`}}
+    if(it){return {key:'i-'+it.id,label:it.title||'Untitled',sub:KLABEL[it.kind]||'Item',intro:`Ask anything about <b>${esc(it.title||'this item')}</b>.`,ph:'Ask Claude…',chips:[],
+      rules:`He is looking at this ${it.kind}: ${JSON.stringify({id:it.id,title:it.title,body:String(it.body||'').slice(0,4000),projectId:it.project||undefined,companyId:coIdOf(it)||undefined})}. Relate your answer and any proposals to it.`}}
+  }
+  const pg=CP_PAGES[r]||[NAV.find(n=>n[0]===r)?.[2]||'Home','the app',[]];
+  return {key:'r-'+(CP_PAGES[r]?r:'home'),label:pg[0],sub:'Page',intro:`I can see ${pg[1]}. Ask me anything, or ask me to plan, add or change things here.`,ph:`Ask about ${pg[0]}…`,chips:pg[2],
+    rules:`He is on the "${pg[0]}" page of the app (${pg[1]}). Keep answers and proposals relevant to it unless he asks about something else.${r==='myday'&&state.jdate?` The day shown is ${state.jdate}.`:''}`};
+}
+const cpDoc=k=>get('cp-'+k)||{id:'cp-'+k,kind:'chat',turns:[],created:Date.now()};
+function cpMsgs(k,turns){
+  return turns.map((m,mi)=>{if(m.role==='user')return `<div class="ai-msg me"><div class="ai-bubble">${esc(m.content)}</div></div>`;
+    const acts=m.actions||[];const applied=new Set(m.applied||[]);const pending=acts.filter((a,i)=>!applied.has(i)).length;
+    const box=acts.length?`<div class="ai-acts"><div class="ai-acts-h">${ICO('sparkle')}${pending?`Suggested change${acts.length>1?'s':''}`:'Applied'} <span class="count">${acts.length}</span></div>${acts.map((a,i)=>{const done=applied.has(i);const on=state.cp.sel[k+':'+mi+'-'+i]!==false;return `<label class="act ${done?'applied':''}">${done?ICO('check-circle'):`<input type="checkbox" data-cpsel="${mi}-${i}" ${on?'checked':''}>`}<span class="ad">${validAction(a)?ACT[a.type].d(a):'—'}${a.type==='add_task'&&a.prompt?` <span class="chip plain">${ICO('sparkle')} prompt</span>`:''}</span>${done?chip('Applied','green'):''}</label>`}).join('')}
+      ${pending?`<div class="ai-acts-f"><button class="btn primary" data-cp="apply" data-m="${mi}">${ICO('check-circle')}Apply selected</button></div>`:''}</div>`:'';
+    return `<div class="ai-msg bot">${avatar('sm')}<div class="ai-body"><div class="ai-text">${mdLite(m.content)}</div>${box}<div class="ai-meta"><button class="mini" data-cp="copy" data-m="${mi}">Copy</button></div></div></div>`}).join('')}
+function renderPanel(){
+  const P=state.cp;const el=$('#cpanel');if(!el)return;
+  if(!P.open){el.classList.remove('open');$('#fab').style.display=state.route==='claude'||state.route==='calendar'?'none':'';return}
+  const c=cpCtx();P.key=c.key;const turns=cpDoc(c.key).turns||[];
+  const busyHere=P.busy&&P.busyKey===c.key;
+  el.innerHTML=`<header class="cx-h">${avatar('sm')}<div class="cx-t"><b>Claude</b><span title="${esc(c.sub)}">${esc(c.label)}</span></div>
+    <div class="cx-hb">${turns.length?`<button class="btn ghost" data-cp="new" title="Clear this conversation">${ICO('plus')} New</button>`:''}<button class="btn ghost cx-x" data-cp="close" aria-label="Close panel">${ICO('x')}</button></div></header>
+   <div class="cx-body" id="cp-body">${turns.length?cpMsgs(c.key,turns):`<div class="cx-empty"><p>${c.intro}</p>${c.chips.length?`<div class="cx-cards">${c.chips.map((x,i)=>`<button class="cx-card" data-cp="chip" data-i="${i}">${ICO(x[1]?'sparkle':'pencil')}<span>${esc(x[0])}</span></button>`).join('')}</div>`:''}</div>`}
+    ${busyHere?`<div class="ai-msg bot">${avatar('sm')}<div class="ai-body"><div class="ai-dots" aria-label="Claude is thinking"><i></i><i></i><i></i></div></div></div>`:''}
+    ${P.err&&P.errKey===c.key?`<div class="callout ai-err"><span class="ci">${ICO('alert')}</span><span>${esc(P.err)}</span></div>`:''}</div>
+   <div class="cx-foot">${turns.length&&c.chips.length?`<div class="cx-chips">${c.chips.map((x,i)=>`<button class="fchip" data-cp="chip" data-i="${i}">${esc(x[0])}</button>`).join('')}</div>`:''}
+    <div class="ai-box"><textarea id="cp-input" rows="1" placeholder="${esc(c.ph)}" aria-label="Message Claude">${esc(P.draft)}</textarea>${busyHere?`<button class="ai-send stop" data-cp="stop" aria-label="Stop">${ICO('x')}</button>`:`<button class="ai-send" data-cp="send" aria-label="Send">${ICO('arrow-up')}</button>`}</div>
+    <div class="cx-note">Enter to send · Shift+Enter for a new line · nothing changes until you apply it</div></div>`;
+  el.classList.add('open');$('#fab').style.display='none';
+  const b=$('#cp-body');b.scrollTop=b.scrollHeight;const ta=$('#cp-input');if(ta){ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,200)+'px'}
+}
+function cpOpen(){if(!aiReady()&&sampleFn!==undefined){toast('Add your Claude API key in Settings first');openSettings();return}state.cp.open=true;renderPanel();setTimeout(()=>$('#cp-input')?.focus(),60)}
+function cpClose(){state.cp.open=false;renderPanel();$('#fab')?.focus()}
+async function cpSend(text){
+  const P=state.cp;text=String(text||'').trim();if(!text||P.busy)return;
+  if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings();return}
+  const c=cpCtx();const k=c.key;let d=cpDoc(k);d.turns=[...(d.turns||[]),{role:'user',content:text.slice(0,20000),at:Date.now()}];touch(d,false);
+  const ctl=new AbortController();Object.assign(P,{busy:true,busyKey:k,ctl,err:'',errKey:'',draft:''});renderPanel();
+  const hist=d.turns.slice(-16).map(x=>({role:x.role,content:String(x.content||'').trim()||'(empty)'}));let add=null;
+  try{const res=await aiJson([{role:'user',content:chatRules(c.rules)},...hist],{cache:false,signal:ctl.signal,maxTokens:16000});
+    const reply=typeof res?.reply==='string'?res.reply:typeof res==='string'?res:'';
+    const actions=Array.isArray(res?.actions)?res.actions.filter(validAction).slice(0,40):[];
+    add={role:'assistant',content:reply||(actions.length?'Here’s what I propose:':'(no reply)'),actions,applied:[],at:Date.now()};
+  }catch(e){if(e&&e.code==='invalid_json'&&e.text)add={role:'assistant',content:String(e.text).slice(0,6000),actions:[],applied:[],at:Date.now()};
+    else if(!(e&&e.code==='cancelled')){P.err=errCopy(e);P.errKey=k}}
+  P.busy=false;P.ctl=null;
+  if(add){d=cpDoc(k);d.turns=[...(d.turns||[]),add].slice(-40);touch(d,false)}
+  if(P.open){renderPanel();$('#cp-input')?.focus()}
+}
+function cpApply(mi){
+  const k=state.cp.key;const d=cpDoc(k);const turn=d.turns?.[mi];if(!turn||!turn.actions)return;
+  const applied=new Set(turn.applied||[]);let n=0;
+  turn.actions.forEach((a,i)=>{if(applied.has(i)||state.cp.sel[k+':'+mi+'-'+i]===false||!validAction(a))return;try{ACT[a.type].run(a);applied.add(i);n++}catch(e){}});
+  turn.applied=[...applied];touch(d,false);render();renderPanel();toast(n?`Applied ${n} change${n>1?'s':''}`:'Nothing selected');
+}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-cp]');if(!a)return;e.preventDefault();e.stopPropagation();const k=a.dataset.cp,P=state.cp;
+  if(k==='open')cpOpen();
+  else if(k==='close')cpClose();
+  else if(k==='send')cpSend($('#cp-input')?.value);
+  else if(k==='stop')P.ctl?.abort();
+  else if(k==='new'){const d=cpDoc(P.key);d.turns=[];touch(d,false);P.err='';renderPanel();$('#cp-input')?.focus()}
+  else if(k==='apply')cpApply(+a.dataset.m);
+  else if(k==='copy'){const t=cpDoc(P.key).turns?.[+a.dataset.m];if(t&&navigator.clipboard)navigator.clipboard.writeText(String(t.content||'')).then(()=>toast('Copied'),()=>toast('Couldn’t copy'))}
+  else if(k==='chip'){const x=cpCtx().chips[+a.dataset.i];if(!x)return;if(x[1])cpSend(x[1]);else{P.draft=x[2]||'';renderPanel();const ta=$('#cp-input');if(ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}}}
+},true);
+document.addEventListener('input',e=>{if(e.target.id!=='cp-input')return;const t=e.target;state.cp.draft=t.value;t.style.height='auto';t.style.height=Math.min(t.scrollHeight,200)+'px'});
+document.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.cpsel!==undefined){state.cp.sel[state.cp.key+':'+el.dataset.cpsel]=el.checked}});
+document.addEventListener('keydown',e=>{
+  if(e.target.id==='cp-input'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();cpSend(e.target.value);return}
+  if(e.key==='Escape'&&state.cp.open&&e.target.closest?.('#cpanel')){e.preventDefault();cpClose()}
+});
+window.addEventListener('hashchange',()=>setTimeout(()=>{if(state.cp.open){if(state.route==='claude')cpClose();else renderPanel()}},0));
+
 function applyChatActions(mi){
   const cd=chatDoc();const turn=cd.turns[mi];if(!turn||!turn.actions)return;
   const applied=new Set(turn.applied||[]);let n=0;
@@ -2981,7 +3123,7 @@ function render(){
   $('#view').innerHTML=html;
   {const ek=state.ready?state.route:'';if(ek&&ek!==lastEnter){lastEnter=ek;$('#view').firstElementChild?.classList.add('enter')}}
   restoreFocus(keep);
-  $('#fab').style.display=state.route==='claude'||state.route==='calendar'?'none':'';
+  $('#fab').style.display=state.route==='claude'||state.route==='calendar'||state.cp?.open?'none':'';
   updateCrumb();
 }
 function route(){let h=(location.hash||'').slice(1);if(h==='journal'||h==='areas')h=h==='journal'?'myday':'companies';const prev=state.route;state.route=h&&(V[h]||h.startsWith('item-'))?h:'home';if(state.route==='myday'&&prev!=='myday')state.jdate=today();if((state.route==='habits'||state.route==='gym')&&prev!=='habits'&&prev!=='gym')state.hdate=today();if(state.drawer){state.drawer=null;$('#drawer').classList.remove('open');$('#scrim').classList.remove('open')}$('#sidebar').classList.remove('open');render();if(prev!==state.route)$('#main').scrollTop=0}
