@@ -12,8 +12,10 @@
 //   1. Create a KV namespace and bind it to this Worker with the variable name PUSH.
 //   2. Add a Cron Trigger that runs every minute:  * * * * *
 // The Worker creates its own push signing keys and keeps them in that KV store.
-// It stores: this PC's push address, your reminder settings, jamaat times and the
-// title/time/join link of your next 7 days of meetings. Nothing else.
+// It stores: this PC's push address, your reminder settings, jamaat times, the
+// title/time/join link of your upcoming meetings, and (so it can check your calendars
+// while the app is closed) each connected Google account's long-term key, encrypted
+// with a key derived from GOOGLE_CLIENT_SECRET. Nothing else.
 
 const GOOGLE_CLIENT_ID = '866829463248-64s5kvv0qnnk26ncgnmqd711fv1tp47m.apps.googleusercontent.com';
 const ALLOWED_ORIGINS = ['https://umairxalii.github.io', 'http://localhost:8000'];
@@ -76,8 +78,11 @@ export default {
     const t = Math.floor((event.scheduledTime || Date.now()) / 60000) * 60000;
     const devs = await loadDevices(env);
     const dead = [];
+    const slot = Math.floor(t / 60000) % 10;
     await Promise.all(Object.entries(devs).map(async ([id, dev]) => {
-      if (!dueItems(dev, t, t + 60000).length) return;
+      await Promise.all((dev.accounts || []).map((acc, i) => i % 10 === slot ? refreshMeetings(id, acc, env) : null));
+      const now = { ...dev, meetings: await meetingsFor(id, dev, env) };
+      if (!dueItems(now, t, t + 60000).length) return;
       const status = await sendPush(dev, env);
       if (status === 404 || status === 410) dead.push(id);
     }));
@@ -104,22 +109,40 @@ async function push(request, env, cors) {
   if (path === '/push/sync') {
     const sub = body.subscription;
     if (!sub || typeof sub.endpoint !== 'string' || !/^https:\/\//.test(sub.endpoint) || sub.endpoint.length > 1000) return reply({ error: 'bad_request' }, 400, cors);
+    const old = devs[id] || {};
+    const accounts = await sealAccounts(body.accounts, old.accounts, env);
     const dev = {
       sub: { endpoint: sub.endpoint },
       tz: typeof body.tz === 'string' && body.tz.length < 60 ? body.tz : 'Asia/Karachi',
       rules: cleanRules(body.rules),
       meetings: (Array.isArray(body.meetings) ? body.meetings : []).slice(0, 300).map(m => ({
-        id: String(m.id || '').slice(0, 120), at: +m.at || 0, title: String(m.title || 'Meeting').slice(0, 200), url: /^https:\/\//.test(m.url || '') ? String(m.url).slice(0, 500) : '',
+        id: String(m.id || '').slice(0, 120), at: +m.at || 0, title: String(m.title || 'Meeting').slice(0, 200), url: /^https:\/\//.test(m.url || '') ? String(m.url).slice(0, 500) : '', acc: String(m.acc || '').slice(0, 200),
       })).filter(m => m.at > Date.now() - 3600000),
-      test: devs[id] && devs[id].test || 0,
+      accounts,
+      test: old.test || 0,
     };
+    // forget calendars of accounts that were disconnected in the app
+    const keep = new Set(accounts.map(a => a.email));
+    await Promise.all((old.accounts || []).filter(a => !keep.has(a.email)).map(a => env.PUSH.delete(srvKey(id, a.email))));
+    // check a newly added account straight away
+    await Promise.all(accounts.filter(a => !(old.accounts || []).some(o => o.email === a.email)).map(a => refreshMeetings(id, a, env)));
     if (JSON.stringify(devs[id] || {}) !== JSON.stringify(dev)) { devs[id] = dev; await env.PUSH.put('devices', JSON.stringify(devs)); }
     return reply({ ok: true }, 200, cors);
   }
   const dev = devs[id];
-  if (path === '/push/off') { if (dev) { delete devs[id]; await env.PUSH.put('devices', JSON.stringify(devs)); } return reply({ ok: true }, 200, cors); }
+  if (path === '/push/off') {
+    if (dev) { await Promise.all((dev.accounts || []).map(a => env.PUSH.delete(srvKey(id, a.email)))); delete devs[id]; await env.PUSH.put('devices', JSON.stringify(devs)); }
+    return reply({ ok: true }, 200, cors);
+  }
   if (!dev) return reply({ error: 'not_registered' }, 404, cors);
-  if (path === '/push/due') { const now = Date.now(); return reply({ items: dueItems(dev, now - 150000, now + 60000) }, 200, cors); }
+  if (path === '/push/due') { const now = Date.now(); dev.meetings = await meetingsFor(id, dev, env); return reply({ items: dueItems(dev, now - 150000, now + 60000) }, 200, cors); }
+  if (path === '/push/status') {
+    const accounts = await Promise.all((dev.accounts || []).map(async a => {
+      const x = JSON.parse(await env.PUSH.get(srvKey(id, a.email)) || 'null');
+      return { email: a.email, ok: !!(x && !x.err), err: x && x.err || (x ? '' : 'pending'), meetings: x && x.list ? x.list.filter(m => m.at > Date.now()).length : 0 };
+    }));
+    return reply({ accounts }, 200, cors);
+  }
   if (path === '/push/test') {
     dev.test = Date.now(); await env.PUSH.put('devices', JSON.stringify(devs));
     const status = await sendPush(dev, env);
@@ -140,6 +163,91 @@ function cleanRules(r) {
       days: ((r.office && r.office.days) || []).map(Number).filter(d => d >= 1 && d <= 7).slice(0, 7) },
     meet: { on: !!(r.meet && r.meet.on), lead: lead(r.meet && r.meet.lead, 10), start: !!(r.meet && r.meet.start) },
   };
+}
+
+// ---------- Checking Google Calendar while the app is closed ----------
+const srvKey = (id, email) => 'srv:' + id + ':' + email;
+
+// Each account's long-term Google key is stored encrypted (AES-GCM, key derived from GOOGLE_CLIENT_SECRET).
+async function rtKey(env) {
+  const te = new TextEncoder();
+  const ikm = await crypto.subtle.importKey('raw', te.encode(env.GOOGLE_CLIENT_SECRET), 'HKDF', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: te.encode('second-brain'), info: te.encode('push-refresh-token') }, ikm, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function seal(env, text) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await rtKey(env), new TextEncoder().encode(text));
+  return { iv: b64u(iv), ct: b64u(ct) };
+}
+async function unseal(env, box) {
+  try { return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64uDec(box.iv) }, await rtKey(env), b64uDec(box.ct))); } catch (e) { return ''; }
+}
+async function sealAccounts(list, old, env) {
+  if (!env.GOOGLE_CLIENT_SECRET || !Array.isArray(list)) return [];
+  const out = [];
+  for (const a of list.slice(0, 10)) {
+    const email = String(a && a.email || '').slice(0, 200); const rt = String(a && a.rt || '');
+    if (!email || !rt || rt.length > 2048) continue;
+    const cals = (Array.isArray(a.cals) ? a.cals : []).map(String).filter(c => c.length < 300).slice(0, 20);
+    const prev = (old || []).find(o => o.email === email);
+    const box = prev && (await unseal(env, prev.rt)) === rt ? prev.rt : await seal(env, rt); // same key → keep the same ciphertext, so nothing is rewritten
+    out.push({ email, rt: box, cals });
+  }
+  return out;
+}
+
+const VIDEO = /https:\/\/(?:[\w-]+\.)?(?:zoom\.us\/(?:j|my|w)\/|teams\.microsoft\.com\/l\/meetup-join\/|meet\.google\.com\/)[^\s"'<>)\]]+/i;
+async function refreshMeetings(id, acc, env) {
+  const key = srvKey(id, acc.email);
+  const before = await env.PUSH.get(key);
+  let next;
+  try {
+    const rt = await unseal(env, acc.rt);
+    if (!rt) throw { err: 'locked' };
+    const g = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ refresh_token: rt, grant_type: 'refresh_token', client_id: GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET }) });
+    const tok = await g.json().catch(() => ({}));
+    if (!tok.access_token) throw { err: tok.error === 'invalid_grant' ? 'expired' : 'google' };
+    // A window that only moves once a day, so the stored list changes only when meetings really change.
+    const day = Math.floor(Date.now() / 864e5) * 864e5;
+    const q = 'singleEvents=true&orderBy=startTime&maxResults=250&timeMin=' + encodeURIComponent(new Date(day - 864e5).toISOString()) + '&timeMax=' + encodeURIComponent(new Date(day + 8 * 864e5).toISOString())
+      + '&fields=' + encodeURIComponent('items(id,iCalUID,summary,status,eventType,transparency,start,end,hangoutLink,location,description,conferenceData(entryPoints(entryPointType,uri)),attendees(self,responseStatus))');
+    const list = [];
+    for (const cal of acc.cals.length ? acc.cals : ['primary']) {
+      const r = await fetch('https://www.googleapis.com/calendar/v3/calendars/' + encodeURIComponent(cal) + '/events?' + q, { headers: { Authorization: 'Bearer ' + tok.access_token } });
+      if (r.status === 401) throw { err: 'expired' };
+      if (!r.ok) continue;
+      const j = await r.json().catch(() => ({}));
+      (j.items || []).forEach(e => {
+        if (e.status === 'cancelled' || e.eventType === 'workingLocation' || !e.start || !e.start.dateTime || e.transparency === 'transparent') return;
+        const me = (e.attendees || []).find(a => a.self);
+        if (me && me.responseStatus === 'declined') return;
+        const at = Date.parse(e.start.dateTime); if (!isFinite(at)) return;
+        const vid = ((e.conferenceData && e.conferenceData.entryPoints) || []).find(p => p.entryPointType === 'video');
+        const found = String(e.location || '').match(VIDEO) || String(e.description || '').replace(/&amp;/g, '&').match(VIDEO);
+        const url = e.hangoutLink || (vid && vid.uri) || (found && found[0]) || '';
+        list.push({ id: ((e.iCalUID || e.id) + '|' + at).slice(0, 120), at, title: String(e.summary || '(No title)').slice(0, 200), url: /^https:\/\//.test(url) ? url.slice(0, 500) : '' });
+      });
+    }
+    const seen = new Set();
+    next = JSON.stringify({ list: list.sort((a, b) => a.at - b.at).filter(m => !seen.has(m.id) && seen.add(m.id)).slice(0, 300) });
+  } catch (e) {
+    if (!e || !e.err) return; // network hiccup: keep what we had
+    next = JSON.stringify({ err: e.err });
+  }
+  if (next !== before) await env.PUSH.put(key, next);
+}
+
+// Meetings to remind about: from the Worker's own calendar checks where they work, otherwise what the app last sent.
+async function meetingsFor(id, dev, env) {
+  const live = new Set(); const out = [];
+  await Promise.all((dev.accounts || []).map(async a => {
+    const x = JSON.parse(await env.PUSH.get(srvKey(id, a.email)) || 'null');
+    if (x && x.list) { live.add(a.email); out.push(...x.list); }
+  }));
+  (dev.meetings || []).forEach(m => { if (!m.acc || !live.has(m.acc)) out.push(m); });
+  const seen = new Set();
+  return out.filter(m => !seen.has(m.id) && seen.add(m.id));
 }
 
 // Wall-clock time in the user's time zone: { hm: 'HH:MM', dow: 1 (Mon) … 7 (Sun), date: 'YYYY-MM-DD' }
@@ -202,6 +310,7 @@ async function sendPush(dev, env) {
   } catch (e) { return 0; }
 }
 
+function b64uDec(s) { const b = atob(String(s).replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - String(s).length % 4) % 4)); return Uint8Array.from(b, c => c.charCodeAt(0)); }
 function b64u(buf) {
   let s = ''; new Uint8Array(buf).forEach(b => { s += String.fromCharCode(b); });
   return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
