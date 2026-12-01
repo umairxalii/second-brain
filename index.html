@@ -2213,7 +2213,8 @@ const ACTION_SPEC=`Allowed actions (use only ids that appear in the data):
 {"type":"add_block","date":"YYYY-MM-DD","start":"HH:MM","end":"HH:MM","companyId":"...","focus":"..."}
 {"type":"add_log","date":"YYYY-MM-DD","what":"...","companyId":"...","projectId":"..."?,"hours":number}
 {"type":"add_note","title":"...","body":"...","companyId":"..."?,"projectId":"..."?,"ntype":"Note|Meeting|Client call|Idea|Audit finding|Reference"?}
-{"type":"set_shutdown","date":"YYYY-MM-DD","wins":"..."?,"blockers":"..."?,"tomorrow":"..."?}`;
+{"type":"set_shutdown","date":"YYYY-MM-DD","wins":"..."?,"blockers":"..."?,"tomorrow":"..."?}
+{"type":"log_food","date":"YYYY-MM-DD","meal":"breakfast|lunch|snacks|dinner","items":[{"name":"...","portion":"...","kcal":0,"protein":0,"carbs":0,"fat":0,"fiber":0,"sugar":0,"sodium":0,"note":"..."}]} (only for food or drink he says he ate or drank; one item per food; numbers are for the whole portion: kcal, grams, sodium in mg)`;
 function chatRules(where){return `You are Claude, Umair's personal AI assistant, built into his "Second Brain" app. He is a technical SEO specialist who works for several companies; each company has projects (websites/engagements), tasks, a daily plan of time blocks, and a work log of hours. He also tracks his prayers, Quran reading, habits and gym here.
 Help him with anything he asks: planning his day and week, his tasks and clients, SEO questions, writing emails, reports and messages, and thinking problems through.
 Here is his current data as JSON:
@@ -2240,6 +2241,9 @@ const ACT={
     run:a=>{const j=jEntry(a.date);const p=validProj(a.projectId);j.log=[...j.log,{what:String(a.what).slice(0,300),co:validCo(a.companyId)||get(p)?.area||'',proj:p,hours:num(a.hours)}];touch(j,false)}},
   add_note:{ok:a=>a.title,d:a=>`<svg class=i aria-hidden=true><use href=#i-note></use></svg> Note <b>${esc(a.title)}</b> ${coChip(validCo(a.companyId)||get(a.projectId)?.area)}`,
     run:a=>{const p=validProj(a.projectId);create({kind:'note',title:String(a.title).slice(0,300),body:String(a.body||'').slice(0,60000),ntype:NTYPES.includes(a.ntype)?a.ntype:'Note',project:p,area:validCo(a.companyId)||get(p)?.area||''})}},
+  log_food:{ok:a=>validDate(a.date)&&Array.isArray(a.items)&&a.items.some(x=>x&&String(x.name||'').trim()),
+    d:a=>{const it=a.items.filter(x=>x&&String(x.name||'').trim()).slice(0,20);const kc=it.reduce((t,x)=>t+(+x.kcal>0?+x.kcal:0),0);const ml=(MEALS.find(m=>m[0]===a.meal)||[,'Meal'])[1];return `<svg class=i aria-hidden=true><use href=#i-utensils></use></svg> ${esc(ml)} ${esc(fmtDate(a.date))}: <b>${esc(it.map(x=>String(x.name).trim()).join(', '))}</b> ${chip(fN(kc)+' kcal','plain')}`},
+    run:a=>{const items=a.items.slice(0,20).map(foodClean).filter(x=>x.name);if(!items.length)return;const meal=MEALS.some(m=>m[0]===a.meal)?a.meal:mealNow();const h=hEntry(a.date);h.food=[...(h.food||[]),...items.map(x=>({...x,meal,at:Date.now()}))];touch(h,false)}},
   set_shutdown:{ok:a=>validDate(a.date)&&(a.wins||a.blockers||a.tomorrow),d:a=>`<svg class=i aria-hidden=true><use href=#i-moon></use></svg> Shutdown notes for ${esc(fmtDate(a.date))}: ${['wins','blockers','tomorrow'].filter(k=>a[k]).join(', ')}`,
     run:a=>{const j=jEntry(a.date);['wins','blockers','tomorrow'].forEach(k=>{if(a[k])j[k]=(j[k]?j[k]+'\n':'')+String(a[k]).slice(0,4000)});touch(j,false)}}
 };
@@ -2406,7 +2410,7 @@ const CP_PAGES={
   notetaker:['Notetaker','his meeting notetaker and past meetings',[['Follow-ups from my meetings','From my recent meeting notes, what follow-ups am I still missing? Propose tasks for them.']]],
   habits:['Habits','his prayers, Quran and daily habits',[['How was my week?','How did my namaz, Quran and habits go this week? Keep it short and encouraging.']]],
   gym:['Gym','his gym training',[]],
-  food:['Food','his food log',[['How am I doing today?','How am I doing on calories and protein today, and what should I eat for the rest of the day?']]],
+  food:['Food','his food log',[['Log a meal','','I ate '],['How am I doing today?','How am I doing on calories and protein today, and what should I eat for the rest of the day?']]],
 };
 function cpCtx(){
   const r=state.route;
@@ -2436,7 +2440,7 @@ This client's data: ${JSON.stringify(data)}`}}
   }
   const pg=CP_PAGES[r]||[NAV.find(n=>n[0]===r)?.[2]||'Home','the app',[]];
   return {key:'r-'+(CP_PAGES[r]?r:'home'),label:pg[0],sub:'Page',intro:`I can see ${pg[1]}. Ask me anything, or ask me to plan, add or change things here.`,ph:`Ask about ${pg[0]}…`,chips:pg[2],
-    rules:`He is on the "${pg[0]}" page of the app (${pg[1]}). Keep answers and proposals relevant to it unless he asks about something else.${r==='myday'&&state.jdate?` The day shown is ${state.jdate}.`:''}`};
+    rules:`He is on the "${pg[0]}" page of the app (${pg[1]}). Keep answers and proposals relevant to it unless he asks about something else.${r==='food'?` The day shown is ${hdate()}. When he tells you what he ate or drank, propose one log_food action per meal for that day (meal from what he says, otherwise ${mealNow()}). He is in Pakistan and writes in English, Roman Urdu or a mix. Split roti and salan into separate items; use the quantity given, otherwise one typical Pakistani serving; assume desi home-style cooking with the usual oil or ghee unless he says otherwise; count only his share of a shared dish. Names in Title Case using the usual desi name ("Chapati", "Chicken Karahi"); portion in plain words with a gram or ml estimate. In the reply, give the meal's calories and protein in one line and how that leaves his day.`:''}${r==='myday'&&state.jdate?` The day shown is ${state.jdate}.`:''}`};
 }
 const cpDoc=k=>get('cp-'+k)||{id:'cp-'+k,kind:'chat',turns:[],created:Date.now()};
 function cpMsgs(k,turns){
