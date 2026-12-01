@@ -409,12 +409,10 @@ h1,.title-input{font-weight:650;letter-spacing:-.025em}
 .ribbon .pm{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;border-radius:var(--r-xs);background:var(--faint);z-index:2}
 .ribbon .pm.masjid{background:var(--p-masjid)}.ribbon .pm.home{background:var(--p-home)}.ribbon .pm.qaza{background:var(--p-qaza)}.ribbon .pm.missed{background:var(--p-missed)}
 .ribbon .now{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--red);z-index:3}
-.ribbon.has-mt{height:56px}
-.ribbon.has-mt .seg{top:5px;bottom:auto;height:21px}
-.ribbon .mt{position:absolute;top:30px;height:21px;border-radius:var(--r-sm);background:color-mix(in srgb,var(--mc) 22%,var(--card));border:1px solid color-mix(in srgb,var(--mc) 55%,transparent);box-shadow:inset 3px 0 0 var(--mc);color:var(--text);font-size:var(--fs-xs);font-weight:600;padding:0 6px 0 8px;display:flex;align-items:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-decoration:none;z-index:1;min-width:6px}
-.ribbon .mt:hover{background:color-mix(in srgb,var(--mc) 32%,var(--card))}
-.ribbon .mt.past{opacity:.5}
-.ribbon.mt-only .mt{top:6px;height:auto;bottom:6px}
+.ribbon .mt{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;border-radius:var(--r-xs);background:var(--mc);z-index:2;transition:width .12s,margin .12s}
+.ribbon .mt:hover,.ribbon .mt:focus-visible{width:5px;margin-left:-2.5px;outline:none}
+.ribbon .mt.past{opacity:.4}
+.ribbon .mt.live{background:var(--red)}
 .hm-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .hm-it{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 4px 0 10px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--card);font-size:var(--fs-sm);color:var(--muted);max-width:100%}
 .hm-it>i{width:7px;height:7px;border-radius:50%;background:var(--mc);flex:none}
@@ -425,7 +423,6 @@ h1,.title-input{font-weight:650;letter-spacing:-.025em}
 .hm-it.live>i{background:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 25%,transparent)}
 .hm-it .btn.hm-join{min-height:0;height:22px;padding:0 9px;gap:5px;border-radius:var(--r-pill);font-size:var(--fs-xs);font-weight:600}
 .hm-it .hm-join .i{width:12px;height:12px}
-.ribbon .mt.live{border-color:var(--red);box-shadow:inset 3px 0 0 var(--red)}
 .plabels,.rticks{position:relative;height:18px;font-size:var(--fs-xs);color:var(--faint)}
 .plabels{height:20px;margin-top:4px}
 .plabels span,.rticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
@@ -1667,10 +1664,10 @@ function ribbon(d,blocks,opt={}){
   const segs=blocks.map(b=>{const a=toMin(b.start),e=toMin(b.end);if(a===null||e===null||e<=a)return'';return `<div class="seg" style="left:${pc(a)};width:${((e-a)/span*100).toFixed(2)}%;background:${coColor(b.co)}" title="${esc(fmtClock(a))}–${esc(fmtClock(e))} ${esc(get(b.co)?.title||'')}${b.focus?': '+esc(b.focus):''}">${esc(get(b.co)?.title||b.focus||'')}</div>`}).join('');
   const pms=jm.map(p=>{const st=hd?.prayers?.[p.k]||'';return `<div class="pm ${st}" style="left:${pc(p.m)}" title="${esc(p.l)} jamaat ${esc(fmtClock(p.m))}${st?' — '+st:''}"></div>`}).join('');
   const mts=meets.map(m=>{const past=d===today()&&m.b<=nowM,live=d===today()&&m.a<=nowM&&m.b>nowM;
-    return `<a class="mt ${past?'past':''} ${live?'live':''}" href="#calendar" style="left:${pc(m.a)};width:${((m.b-m.a)/span*100).toFixed(2)}%;--mc:${esc(m.c||'var(--accent)')}" title="${esc(fmtClock(m.a))}–${esc(fmtClock(m.b))} ${esc(m.t)}">${esc(m.t)}</a>`}).join('');
+    return `<a class="mt ${past?'past':''} ${live?'live':''}" href="#calendar" style="left:${pc(m.a)};--mc:${esc(m.c||'var(--accent)')}" title="${esc(fmtClock(m.a))}–${esc(fmtClock(m.b))} ${esc(m.t)}" aria-label="${esc(m.t)} at ${esc(fmtClock(m.a))}"></a>`}).join('');
   const now=d===today()&&nowM>=lo&&nowM<=hi?`<div class="now" style="left:${pc(nowM)}"></div>`:'';
   const ticks=[];for(let m=lo;m<=hi;m+=(span>14*60?180:120))ticks.push(`<span style="left:${pc(m)}">${esc(fmtClock(m))}</span>`);
-  return `<div class="ribbon-wrap"><div class="ribbon ${meets.length?(blocks.length?'has-mt':'mt-only'):''}" style="--hrs:${span/60}">${segs}${mts}${pms}${now}</div>
+  return `<div class="ribbon-wrap"><div class="ribbon" style="--hrs:${span/60}">${segs}${mts}${pms}${now}</div>
    ${jm.length?`<div class="plabels">${jm.map(p=>`<span class="${hd?.prayers?.[p.k]||''}" style="left:${pc(p.m)}">${esc(p.l)}</span>`).join('')}</div>`:''}
    <div class="rticks">${ticks.join('')}</div>
    ${meets.length&&opt.list?(()=>{const isT=d===today();const nextI=isT?meets.findIndex(m=>m.b>nowM):-1;
