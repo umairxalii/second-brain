@@ -786,7 +786,9 @@ a.lnk:hover{text-decoration:none;background-size:100% 1px}
 .cl-next .btn .i{width:14px;height:14px}
 .cl-err{margin:0 0 10px;align-items:center}
 .cl-err .cl-ib{margin-left:auto}
-.cl-wrap{flex:1;min-height:0;display:grid;grid-template-columns:232px minmax(0,1fr);gap:12px;padding-bottom:12px}
+.cl-wrap{flex:1;min-height:0;display:grid;grid-template-columns:232px minmax(0,1fr);gap:12px;padding-bottom:12px;position:relative}
+.cl-panel.cl-pop{position:absolute;z-index:30;width:360px;max-width:calc(100% - 8px);max-height:calc(100% - 12px);box-shadow:var(--shadow);opacity:0;animation:none}
+.cl-panel.cl-pop.placed{opacity:1;animation:rise .18s var(--ease) both}
 .cl-wrap.noside{grid-template-columns:minmax(0,1fr)}
 .cl-wrap.haspanel{grid-template-columns:232px minmax(0,1fr) 330px}
 .cl-wrap.noside.haspanel{grid-template-columns:minmax(0,1fr) 330px}
@@ -3744,6 +3746,17 @@ function monthGrid(r,all){const today=wDay(nowW());const mo=new Date(r.month).ge
 function nextMeet(){const n=nowW();const st=calStore();const on=new Set();st.accounts.forEach(a=>(a.calendars||[]).forEach(c=>{if(c.on)on.add(a.email+'\n'+c.id)}));
   const pool=[...cal.list,...(cal.events['week:'+wWeek(n)]||calCache()['week:'+wWeek(n)]||[])];
   return pool.filter(e=>!e.ad&&e.e>n&&e.s-n<12*36e5&&e.me!=='declined'&&on.has(e.acc+'\n'+e.cid)).sort((a,b)=>a.s-b.s)[0]}
+/* Event details float next to the meeting (like Notion Calendar) instead of squeezing the calendar */
+function calPlacePop(){const pop=document.getElementById('cl-pop');const wrap=pop&&pop.parentElement;if(!pop||!wrap)return;
+  const W=wrap.getBoundingClientRect();const pw=pop.offsetWidth,ph=pop.offsetHeight;let a=null;
+  if(cal.panel==='event'&&cal.selK)a=wrap.querySelector(`[data-cal="open"][data-k="${CSS.escape(cal.selK)}"]`);else if(cal.panel==='new')a=wrap.querySelector('.cl-ghost');
+  let left=W.width-pw,top=0;
+  if(a){const r=a.getBoundingClientRect();left=r.right+8-W.left;if(left+pw>W.width)left=r.left-pw-8-W.left;if(left<0)left=Math.max(0,Math.min(W.width-pw,r.left-W.left+20));top=r.top-W.top-12}
+  top=Math.max(0,Math.min(top,W.height-ph-12));pop.style.left=Math.round(left)+'px';pop.style.top=Math.round(top)+'px';pop.classList.add('placed')}
+// a click outside the card closes it (and doesn't start a new event)
+document.addEventListener('pointerdown',e=>{if(state.route!=='calendar'||!cal.panel)return;const t=e.target;
+  if(!(t instanceof Element)||t.closest('#cl-pop,[data-cal],.tk,.dp,#modal,#cpanel,#toast,#sidebar,#topbar,#fab'))return;
+  e.preventDefault();e.stopPropagation();cal.panel='';cal.selK='';cal.draft=null;cal.confirmDel=false;render()},true);
 V.calendar=()=>{
   const sideOn=innerWidth<=1300?!!cal.sideN:cal.side;
   if(!cal.view){cal.view=innerWidth<700?'day':'week';cal.anchor=nowW()}
@@ -3764,11 +3777,11 @@ V.calendar=()=>{
   const panel=cal.panel==='event'?evPanel(sel):cal.panel==='new'&&cal.draft?newPanel():cal.panel==='conv'?convPanel():'';
   const main=!st.accounts.length?`<section class="cl-main cl-empty"><div class="ph-emoji">${ICO('calendar')}</div><h2>All your calendars in one view</h2><p>Connect each Google account you use, work and personal. Meetings from every account show here in Pakistan time, colour-coded by calendar.</p><button class="btn primary" data-cal="connect">${ICO('plus')}Connect Google account</button><p class="hint">When Google asks, tick both calendar permissions so you can reply to invites and create events from here. Add each account as a test user in Google Cloud first (Audience → Test users).</p></section>`
     :cal.view==='month'?monthGrid(r,all):weekGrid(r,all);
-  setTimeout(()=>{const s=document.querySelector('.cl-scroll');if(!s)return;
+  setTimeout(()=>{calPlacePop();const s=document.querySelector('.cl-scroll');if(!s)return;s.addEventListener('scroll',calPlacePop,{passive:true});
     // fit all 24 hours without scrolling (between 30 and 64 px per hour; very short windows still scroll)
     if(cal.view!=='month'){const extra=s.scrollHeight-24*HH;const fit=Math.max(30,Math.min(64,Math.floor((s.clientHeight-Math.max(0,extra))/24)));if(fit!==HH&&state.route==='calendar'){HH=fit;render();return}}
     if(cal.scrollTop==null){const h=new Date(nowW()).getUTCHours();cal.scrollTop=Math.max(0,(n>=r.from&&n<r.to?h-2:8))*HH}s.scrollTop=cal.scrollTop},0);
-  return `<div class="page cl-page">${bar}${err}<div class="cl-wrap ${sideOn&&st.accounts.length?'':'noside'} ${panel?'haspanel':''}">${sideOn&&st.accounts.length?sideView(r):''}${main}${panel?`<aside class="cl-panel">${panel}</aside>`:''}</div></div>`;
+  return `<div class="page cl-page">${bar}${err}<div class="cl-wrap ${sideOn&&st.accounts.length?'':'noside'}">${sideOn&&st.accounts.length?sideView(r):''}${main}${panel?`<aside class="cl-panel cl-pop" id="cl-pop" role="dialog" aria-label="${cal.panel==='conv'?'Time converter':'Event'}">${panel}</aside>`:''}</div></div>`;
 };
 /* events */
 document.addEventListener('scroll',e=>{if(e.target?.classList?.contains('cl-scroll'))cal.scrollTop=e.target.scrollTop},true);
