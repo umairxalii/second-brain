@@ -1035,6 +1035,13 @@ input.jt[type=time]{width:116px}
 .jb-prof summary .i{width:16px;height:16px;color:var(--muted)}
 .jb-prof .hint{margin:10px 0 8px}
 .jb-ptext{width:100%;min-height:260px;resize:vertical;border:1px solid var(--input);background:var(--bg);border-radius:var(--r);padding:10px 12px;margin-bottom:8px;font:inherit;font-size:var(--fs-sm);line-height:1.5;color:var(--text);outline:none}
+.mem-list{display:grid;gap:6px;margin:6px 0 8px}
+.mem-it{display:flex;gap:6px;align-items:center}
+.mem-in{flex:1;min-width:0;height:32px;border:1px solid var(--input);background:var(--bg);border-radius:var(--r);padding:0 10px;font:inherit;font-size:var(--fs-sm);color:var(--text);outline:none}
+.mem-in:focus-visible{border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in oklab,var(--ring) 50%,transparent)}
+.mem-sc{flex:none;width:130px}
+.jb-remember{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:var(--fs-sm);color:var(--muted);cursor:pointer}
+.jb-remember input{width:auto}
 /* ===== Interview helper ===== */
 .iv-card{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--card);padding:12px;margin-bottom:12px}
 .iv-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -2415,6 +2422,7 @@ async function jobWrite(reviseId){
   const prev=reviseId?get(reviseId):null;const post=prev?prev.post:J.post.trim();const qs=prev?(prev.qs||''):J.qs.trim();const ask=J.rev.trim();
   if(!post){J.err='Paste the job post first.';render();return}
   if(prev&&!ask){$('#jb-rev')?.focus();return}
+  if(prev&&J.remember&&memAdd(ask,'jobs','jobs'))toast('Remembered for future emails');
   const ctl=new AbortController();Object.assign(J,{busy:reviseId?'rev':'new',ctl,err:''});render();
   try{const r=jClean(await aiJson(jobPrompt(post,qs,prev,ask),{signal:ctl.signal,maxTokens:6000}));
     if(!r.body)throw {code:'empty'};
@@ -2442,6 +2450,7 @@ V.jobs=()=>{const J=state.jobs;const P=jprof();const all=jobsAll();const sel=J.s
     ${(sel.answers||[]).length?`<div class="jb-ans"><div class="jb-sh">Form answers</div>${sel.answers.map((x,i)=>`<div class="jb-qa"><div class="jb-q">${esc(x.q)}</div><div class="jb-a">${esc(x.a)}</div><button class="mini" data-jb="copya" data-id="${esc(sel.id)}" data-i="${i}">Copy</button></div>`).join('')}</div>`:''}
     <div class="jb-rev"><input class="jb-in" id="jb-rev" value="${esc(J.rev)}" placeholder="Ask for changes: shorter, mention Shopify, more about leading a team…" ${busy?'disabled':''}>
      <button class="btn" data-jb="revise" data-id="${esc(sel.id)}" ${busy?'disabled':''}>${busy==='rev'?'<span class="tp-spin"></span>Rewriting…':ICO('sparkle')+'Rewrite'}</button></div>
+    <label class="jb-remember"><input type="checkbox" id="jb-remember" ${J.remember?'checked':''}> Also remember this for future emails</label>
     <details class="jb-post"><summary>Job post</summary><div>${esc(sel.post||'')}</div></details>
    </section>`:'';
   return `<div class="page narrow jb-page"><div class="ph-emoji">${ICO('briefcase')}</div><h1>Jobs</h1>
@@ -2479,7 +2488,8 @@ document.addEventListener('input',e=>{const t=e.target,J=state.jobs;
   else if(t.dataset?.jf){const j=get(t.dataset.id);if(j){j[t.dataset.jf]=t.value;touch(j,true);const g=document.querySelector(`[data-jb="gmail"][data-id="${CSS.escape(j.id)}"]`);if(g)g.href=gmailUrl(j)}}
   if(t.id==='jb-body')autosize(t)});
 document.addEventListener('change',e=>{const t=e.target;
-  if(t.id==='jb-ptext'){const P=jprof();P.text=t.value;touch(P,false);render();toast('Profile saved')}
+  if(t.id==='jb-remember'){state.jobs.remember=t.checked}
+  else if(t.id==='jb-ptext'){const P=jprof();P.text=t.value;touch(P,false);render();toast('Profile saved')}
   else if(t.id==='jb-from'){const P=jprof();P.from=t.value.trim();touch(P,false);render()}
   else if(t.dataset?.jb==='status'){const j=get(t.dataset.id);if(j){j.status=t.value;if(t.value==='applied'&&!j.appliedAt)j.appliedAt=Date.now();touch(j,false);render()}}});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;
@@ -2599,7 +2609,19 @@ async function apiJson(input,{signal,maxTokens=8000,model}={}){
   if(data?.stop_reason==='max_tokens')throw {code:'invalid_json',text};
   return parseLoose(text);
 }
-function aiJson(input,opts){return sampleFn?sampleFn.json(input,opts):apiJson(input,{signal:opts&&opts.signal,maxTokens:opts&&opts.maxTokens,model:opts&&opts.model})}
+/* ---------- Claude memory: lasting facts and preferences every Claude feature reads ---------- */
+const MEM_SC={all:'Everywhere',jobs:'Job emails',interview:'Interviews'};
+function cmem(){let x=get('cmem');if(!x){x={id:'cmem',kind:'cmemory',list:[],created:Date.now(),updated:Date.now()};state.items.set('cmem',x)}if(!Array.isArray(x.list))x.list=[];return x}
+function memAdd(text,scope,src){text=String(text||'').replace(/\s+/g,' ').trim().slice(0,300);if(text.length<3)return false;const M=cmem();
+  if(M.list.some(m=>m.text.toLowerCase()===text.toLowerCase()))return false;
+  M.list=[...M.list,{id:uid(),text,scope:MEM_SC[scope]?scope:'all',src:src||'',at:Date.now()}].slice(-80);touch(M,false);return true}
+function memBlock(){const L=(get('cmem')?.list)||[];if(!L.length)return '';
+  return `THINGS UMAIR HAS ASKED YOU TO REMEMBER (follow these wherever they apply; the label in brackets says where):\n${L.map(m=>`- [${MEM_SC[m.scope]||'Everywhere'}] ${m.text}`).join('\n')}\n\n`}
+function withMem(input){const mb=memBlock();if(!mb)return input;
+  if(typeof input==='string')return mb+input;
+  if(Array.isArray(input)){const i=input.findIndex(t=>t&&t.role==='user');if(i<0)return input;const c=input.slice();c[i]={...c[i],content:mb+c[i].content};return c}
+  return input}
+function aiJson(input,opts){input=opts&&opts.noMem?input:withMem(input);return sampleFn?sampleFn.json(input,opts):apiJson(input,{signal:opts&&opts.signal,maxTokens:opts&&opts.maxTokens,model:opts&&opts.model})}
 const TP_RULES=`The prompt is what Umair will paste into a fresh Claude chat to get the task done, so it must stand on its own:
 - Address Claude directly ("You are helping me…"). Umair is an experienced technical SEO, so skip SEO basics.
 - Say who it is for: the company, the client/project and its website.
@@ -2635,6 +2657,7 @@ const ACTION_SPEC=`Allowed actions (use only ids that appear in the data):
 {"type":"add_log","date":"YYYY-MM-DD","what":"...","companyId":"...","projectId":"..."?,"hours":number}
 {"type":"add_note","title":"...","body":"...","companyId":"..."?,"projectId":"..."?,"ntype":"Note|Meeting|Client call|Idea|Audit finding|Reference"?}
 {"type":"set_shutdown","date":"YYYY-MM-DD","wins":"..."?,"blockers":"..."?,"tomorrow":"..."?}
+{"type":"remember","text":"...","scope":"all|jobs|interview"?} (only when he asks you to remember something, or states a lasting preference with words like always / never / from now on / don't ever; text is one short instruction or fact, e.g. "Keep job emails under 150 words" or "Lavish Cars standup is at 11:30 AM")
 {"type":"log_food","date":"YYYY-MM-DD","meal":"breakfast|lunch|snacks|dinner","items":[{"name":"...","portion":"...","kcal":0,"protein":0,"carbs":0,"fat":0,"fiber":0,"sugar":0,"sodium":0,"note":"..."}]} (only for food or drink he says he ate or drank; one item per food; numbers are for the whole portion: kcal, grams, sodium in mg)`;
 function chatRules(where){return `You are Claude, Umair's personal AI assistant, built into his "Second Brain" app. He is a technical SEO specialist who works for several companies; each company has projects (websites/engagements), tasks, a daily plan of time blocks, and a work log of hours. He also tracks his prayers, Quran reading, habits and gym here.
 Help him with anything he asks: planning his day and week, his tasks and clients, SEO questions, writing emails, reports and messages, and thinking problems through.
@@ -2648,6 +2671,7 @@ How to answer:
 - Talk like a sharp, friendly colleague who knows his work. Be concise and practical. Use short paragraphs, "- " bullets or "1. " steps, and **bold** for the key words. No headings or tables. Refer to tasks, projects and companies by name, never by id.
 - When he asks you to plan, schedule, add, change, complete or log something, propose it as actions. He reviews every action before it is applied, so propose freely but only what he asked for. For a day plan: time blocks that respect each company's daily hours target where set, never overlap his jamaat times (keep about 25 minutes free around each, more for Jumu'ah on Friday), start from the current time if planning today, and mark chosen tasks with update_task myDay.
 - For questions, advice or writing (SEO, emails, ideas), just answer well; no actions needed.
+- When he asks you to remember something, or states a lasting preference ("always", "never", "from now on"), propose a remember action with a short, clear memory. Don't propose memories otherwise.
 - Never invent facts about his clients, deadlines or meetings. If something is missing, say so or ask one question.
 Reply with ONLY a JSON object: {"reply":"text shown to him","actions":[...]} ("actions" may be empty).
 ${ACTION_SPEC}`}
@@ -2665,6 +2689,8 @@ const ACT={
   log_food:{ok:a=>validDate(a.date)&&Array.isArray(a.items)&&a.items.some(x=>x&&String(x.name||'').trim()),
     d:a=>{const it=a.items.filter(x=>x&&String(x.name||'').trim()).slice(0,20);const kc=it.reduce((t,x)=>t+(+x.kcal>0?+x.kcal:0),0);const ml=(MEALS.find(m=>m[0]===a.meal)||[,'Meal'])[1];return `<svg class=i aria-hidden=true><use href=#i-utensils></use></svg> ${esc(ml)} ${esc(fmtDate(a.date))}: <b>${esc(it.map(x=>String(x.name).trim()).join(', '))}</b> ${chip(fN(kc)+' kcal','plain')}`},
     run:a=>{const items=a.items.slice(0,20).map(foodClean).filter(x=>x.name);if(!items.length)return;const meal=MEALS.some(m=>m[0]===a.meal)?a.meal:mealNow();const h=hEntry(a.date);h.food=[...(h.food||[]),...items.map(x=>({...x,meal,at:Date.now()}))];touch(h,false)}},
+  remember:{ok:a=>String(a.text||'').trim().length>2,d:a=>`<svg class=i aria-hidden=true><use href=#i-bulb></use></svg> Remember: <b>${esc(String(a.text||'').slice(0,300))}</b>${a.scope&&a.scope!=='all'&&MEM_SC[a.scope]?' '+chip(MEM_SC[a.scope],'plain'):''}`,
+    run:a=>{if(memAdd(a.text,a.scope,'chat'))setTimeout(()=>toast('Saved to Claude memory (Settings & data)'),50)}},
   set_shutdown:{ok:a=>validDate(a.date)&&(a.wins||a.blockers||a.tomorrow),d:a=>`<svg class=i aria-hidden=true><use href=#i-moon></use></svg> Shutdown notes for ${esc(fmtDate(a.date))}: ${['wins','blockers','tomorrow'].filter(k=>a[k]).join(', ')}`,
     run:a=>{const j=jEntry(a.date);['wins','blockers','tomorrow'].forEach(k=>{if(a[k])j[k]=(j[k]?j[k]+'\n':'')+String(a[k]).slice(0,4000)});touch(j,false)}}
 };
@@ -3252,8 +3278,12 @@ function openBackup(){const m=$('#modal');const n=[...state.items.values()].filt
   const aiSec=STANDALONE||!sampleFn?`<b><svg class=i aria-hidden=true><use href=#i-sparkle></use></svg> Claude API key</b><p class="hint" style="font-size:13px">Lets “My Claude” work from this PC no matter which Claude account you’re signed into. Get a key at console.anthropic.com → API Keys. Billed per use on that Console account, separately from Claude subscriptions. The key is stored only in this browser on this PC, never in your data file or backups.</p>
    <div class="crow"><input id="api-key" type="password" class="btn" style="flex:1;min-width:220px;text-align:left" placeholder="${key?'•••• saved (paste to replace)':'sk-ant-…'}" autocomplete="off"><select id="api-model" class="btn">${opts(MODELS,getModel())}</select></div>
    <div class="crow"><button class="btn primary" data-action="keysave">Save key</button>${key?'<button class="btn" data-action="keytest">Test</button><button class="btn danger" data-action="keydel">Remove key</button>':''}<span id="key-status" class="hint" style="margin:0"></span></div><hr class="sep">`:'';
+  const ML=cmem().list;
+  const memSec=`<b><svg class=i aria-hidden=true><use href=#i-bulb></use></svg> Claude memory <span class="count">${ML.length}</span></b><p class="hint" style="font-size:13px">Lasting facts and preferences. Every Claude feature in the app reads this list: chats, side panel, Jobs, Interview, Food. Add your own here, or say “remember…” or “from now on…” in any Claude chat and approve it.</p>
+   <div class="mem-list">${ML.map(m=>`<div class="mem-it"><input class="mem-in" data-mem="edit" data-id="${esc(m.id)}" value="${esc(m.text)}" aria-label="Memory"><select class="btn mem-sc" data-mem="scope" data-id="${esc(m.id)}" aria-label="Where it applies">${Object.entries(MEM_SC).map(([k,l])=>`<option value="${k}"${m.scope===k?' selected':''}>${l}</option>`).join('')}</select><button class="cl-ib sm" data-mem="del" data-id="${esc(m.id)}" aria-label="Forget this" title="Forget">${ICO('x')}</button></div>`).join('')||'<p class="hint" style="margin:4px 0">Nothing yet.</p>'}</div>
+   <div class="crow"><input id="mem-new" class="btn" style="flex:1;min-width:220px;text-align:left;cursor:text" placeholder="e.g. Keep job emails under 150 words"><select id="mem-new-sc" class="btn">${Object.entries(MEM_SC).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select><button class="btn" data-mem="add">${ICO('plus')}Add</button></div><hr class="sep">`;
   const instSec=installEvt?`<b><svg class=i aria-hidden=true><use href=#i-download></use></svg> Install as an app</b><p class="hint" style="font-size:13px">Gives Second Brain its own window and taskbar icon. It updates automatically when the GitHub version changes.</p><div class="crow"><button class="btn primary" data-action="install">Install Second Brain</button></div><hr class="sep">`:'';
-  m.innerHTML=`<div class="pal" style="padding:20px;max-height:84vh;overflow-y:auto"><h2 style="margin-top:0"><svg class=i aria-hidden=true><use href=#i-settings></use></svg> Settings &amp; data</h2>${instSec}${dataSec}${aiSec}
+  m.innerHTML=`<div class="pal" style="padding:20px;max-height:84vh;overflow-y:auto"><h2 style="margin-top:0"><svg class=i aria-hidden=true><use href=#i-settings></use></svg> Settings &amp; data</h2>${instSec}${dataSec}${aiSec}${memSec}
   <b>⇅ Backup &amp; restore</b><p class="hint" style="font-size:13px">A one-off copy of everything (${n} items). Use Restore to bring data in from another copy of this app.</p>
   <div class="crow"><button class="btn" data-action="bkdl"><svg class=i aria-hidden=true><use href=#i-download></use></svg> Download backup</button></div>
   <label class="drop" style="padding:12px;margin-top:10px"><input type="file" id="bk-file" accept=".json,application/json" hidden>${restorePending?`<svg class=i aria-hidden=true><use href=#i-file></use></svg> ${restorePending.items.length} items ready from ${esc(restorePending.name)}`:'Restore: choose a backup or data file'}</label>
@@ -3261,6 +3291,13 @@ function openBackup(){const m=$('#modal');const n=[...state.items.values()].filt
   <div id="bk-status" class="hint"></div>
   <hr class="sep"><p class="hint" style="font-size:13px;margin:0">Design system: colours, type, components and writing rules · <a class="lnk" href="design.html" target="_blank" rel="noopener">Open</a> · <a class="lnk" href="privacy.html" target="_blank" rel="noopener">Privacy policy</a></p>
   <div style="text-align:right;margin-top:14px"><button class="btn" data-action="close">Close</button></div></div>`;m.classList.add('open')}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-mem]');if(!a||a.tagName==='INPUT'||a.tagName==='SELECT')return;const k=a.dataset.mem;const M=cmem();
+  if(k==='add'){const t=$('#mem-new');if(memAdd(t?.value,$('#mem-new-sc')?.value,'settings')){openBackup();toast('Claude will remember that');setTimeout(()=>$('#mem-new')?.focus(),0)}else t?.focus()}
+  else if(k==='del'){M.list=M.list.filter(m=>m.id!==a.dataset.id);touch(M,false);openBackup();toast('Forgotten')}});
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset?.mem)return;const M=cmem();const m=M.list.find(x=>x.id===t.dataset.id);if(!m)return;
+  if(t.dataset.mem==='edit'){const v=t.value.replace(/\s+/g,' ').trim().slice(0,300);if(!v){M.list=M.list.filter(x=>x.id!==m.id);touch(M,false);openBackup();return}m.text=v}
+  else if(t.dataset.mem==='scope')m.scope=MEM_SC[t.value]?t.value:'all';touch(M,false)});
+document.addEventListener('keydown',e=>{if(e.target.id==='mem-new'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();$('[data-mem="add"]')?.click()}});
 async function downloadBackup(){
   const data=backupData();const fn='second-brain-backup-'+today()+'.json';
   let dl=null;try{dl=window.claude?await claude.use('downloads'):null}catch(e){}
