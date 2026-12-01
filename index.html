@@ -687,13 +687,18 @@ a.lnk:hover{text-decoration:none;background-size:100% 1px}
 @media (max-width:560px){.ai-cards{grid-template-columns:1fr}.ai-tools{width:100%}.ai-foot span:first-child{display:none}}
 /* ===== Calendar ===== */
 .page.cl-page{max-width:none;padding:10px 14px 0;height:calc(100vh - 47px);display:flex;flex-direction:column}
-.cl-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:2px 2px 10px}
-.cl-l{display:flex;align-items:baseline;gap:10px;min-width:0}
+.cl-bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;padding:2px 2px 10px}
+.cl-l{display:flex;align-items:center;gap:8px;min-width:0}
+.cl-nav{display:inline-flex;gap:2px}
+.cl-title{display:flex;align-items:baseline;gap:10px;margin-left:6px;min-width:0}
+.cl-l .btn{min-height:30px}
+.cl-mid{display:flex;justify-content:center;min-width:0}
+.cl-mid:empty{display:none}
 .cl-l h1{font-size:var(--fs-2xl);margin:0;line-height:1.2;white-space:nowrap}
 .cl-l .cl-ib{align-self:center}
 .cl-wk{font-size:var(--fs-md);color:var(--faint);font-weight:600;white-space:nowrap}
 .cl-sync{font-size:var(--fs-sm);color:var(--faint)}
-.cl-r{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cl-r{display:flex;align-items:center;gap:6px;justify-self:end}
 .cl-r .btn{min-height:30px}
 .cl-ib{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:var(--r-sm);color:var(--muted);transition:background-color .15s,color .15s}
 .cl-ib:hover{background:var(--hover);color:var(--text)}
@@ -701,11 +706,15 @@ a.lnk:hover{text-decoration:none;background-size:100% 1px}
 .cl-ib.sm{width:22px;height:22px}.cl-ib.sm .i{width:13px;height:13px}
 .cl-conv.on{background:var(--hover);border-color:var(--line-2)}
 .cl-conv .i{width:15px;height:15px}
-@media (max-width:1100px){.cl-conv span{display:none}}
-.cl-next{display:flex;align-items:center;gap:8px;padding:3px 4px 3px 10px;border:1px solid var(--line);border-radius:var(--r-pill);font-size:var(--fs-sm);color:var(--muted);max-width:420px;background:var(--card)}
+@media (max-width:1180px){.cl-bar{grid-template-columns:minmax(0,1fr) auto}.cl-mid{grid-column:1/-1;grid-row:2;justify-content:flex-start}}
+.cl-next{display:flex;align-items:center;gap:10px;padding:3px 4px 3px 12px;border:1px solid var(--line);border-radius:var(--r-pill);font-size:var(--fs-sm);color:var(--muted);min-width:0;max-width:640px;background:var(--card)}
+.cl-next.is-live{border-color:color-mix(in srgb,var(--red) 45%,var(--line))}
+.cl-when{white-space:nowrap;flex:none;font-variant-numeric:tabular-nums}
+.cl-nx-a{display:flex;gap:4px;flex:none}
 .cl-next>i{width:7px;height:7px;border-radius:50%;background:var(--faint);flex:none}
 .cl-next>i.live{background:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 25%,transparent)}
-.cl-nt{font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;max-width:200px}
+.cl-nt{font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:0 1 auto;text-align:left}
+.cl-nt:hover{text-decoration:underline;text-underline-offset:3px}
 .cl-next .btn{min-height:24px;padding:0 10px;border-radius:var(--r-pill);font-size:var(--fs-sm)}
 .cl-next .btn .i{width:14px;height:14px}
 .cl-err{margin:0 0 10px;align-items:center}
@@ -3168,9 +3177,11 @@ V.calendar=()=>{
   const all=(cal.events[key]||calCache()[key]||[]).filter(e=>on.has(e.acc+'\n'+e.cid));cal.list=all;
   const mref=cal.view==='month'?r.month:cal.view==='day'?r.from:r.from+3*DAY;
   const nx=nextMeet();const n=nowW();
-  const pill=nx?`<div class="cl-next"><i class="${nx.s<=n?'live':''}"></i><span>${nx.s<=n?'Now':'In '+esc(durTxt(nx.s-n))}</span><button class="cl-nt" data-cal="openx" data-k="${esc(nx.k)}">${esc(nx.t)}</button>${nx.meet?`<a class="btn primary" href="${esc(withUser(nx.meet,nx.acc))}" target="_blank" rel="noopener">${ICO('video')}Join</a>`:''}${rec.on?'':`<button class="btn" data-rec="start" data-k="${esc(nx.k)}" title="Start the meeting notetaker">${ICO('mic')}Notes</button>`}</div>`:'';
-  const bar=`<div class="cl-bar"><div class="cl-l"><button class="cl-ib" data-cal="side" aria-label="${cal.side?'Hide':'Show'} calendar sidebar" title="${cal.side?'Hide':'Show'} sidebar">${ICO('panel-left')}</button><h1>${esc(fW(mref,{month:'long',year:'numeric'}))}</h1>${cal.view==='month'?'':`<span class="cl-wk">${cal.view==='day'?esc(fW(r.from,{weekday:'long',day:'numeric'})):'Week '+calIsoWeek(r.from+DAY)}</span>`}${cal.busy?'<span class="cl-sync">Syncing…</span>':''}</div>
-    <div class="cl-r">${pill}<button class="cl-ib" data-cal="new" aria-label="New event" title="New event (N)">${ICO('pencil')}</button><div class="ai-switch">${[['day','Day'],['week','Week'],['month','Month']].map(([v,l])=>`<button class="${cal.view===v?'on':''}" data-cal="view" data-v="${v}">${l}</button>`).join('')}</div><button class="btn" data-cal="today">Today</button><button class="cl-ib" data-cal="prev" aria-label="Previous">${ICO('chev-left')}</button><button class="cl-ib" data-cal="next" aria-label="Next">${ICO('chev-right')}</button><button class="btn cl-conv ${cal.panel==='conv'?'on':''}" data-cal="conv" title="Time converter" aria-pressed="${cal.panel==='conv'}">${ICO('clock')}<span>Time converter</span></button>${st.accounts.length?`<button class="cl-ib" data-cal="refresh" aria-label="Refresh" title="Refresh">${ICO('repeat')}</button>`:''}</div></div>`;
+  const pill=nx?`<div class="cl-next ${nx.s<=n?'is-live':''}"><i class="${nx.s<=n?'live':''}"></i><span class="cl-when">${nx.s<=n?`Now · until ${esc(wT(nx.e))}`:`${esc(wT(nx.s))} · in ${esc(durTxt(nx.s-n))}`}</span><button class="cl-nt" data-cal="openx" data-k="${esc(nx.k)}" title="${esc(nx.t)}">${esc(nx.t)}</button><span class="cl-nx-a">${nx.meet?`<a class="btn primary" href="${esc(withUser(nx.meet,nx.acc))}" target="_blank" rel="noopener">${ICO('video')}Join</a>`:''}${rec.on?'':`<button class="btn" data-rec="start" data-k="${esc(nx.k)}" title="Start the meeting notetaker">${ICO('mic')}Notes</button>`}</span></div>`:'';
+  const bar=`<div class="cl-bar">
+    <div class="cl-l"><button class="cl-ib" data-cal="side" aria-label="${cal.side?'Hide':'Show'} calendar sidebar" title="${cal.side?'Hide':'Show'} sidebar">${ICO('panel-left')}</button><button class="btn" data-cal="today">Today</button><span class="cl-nav"><button class="cl-ib" data-cal="prev" aria-label="Previous" title="Previous">${ICO('chev-left')}</button><button class="cl-ib" data-cal="next" aria-label="Next" title="Next">${ICO('chev-right')}</button></span><span class="cl-title"><h1>${esc(fW(mref,{month:'long',year:'numeric'}))}</h1>${cal.view==='month'?'':`<span class="cl-wk">${cal.view==='day'?esc(fW(r.from,{weekday:'long',day:'numeric'})):'Week '+calIsoWeek(r.from+DAY)}</span>`}</span>${cal.busy?'<span class="cl-sync">Syncing…</span>':''}</div>
+    <div class="cl-mid">${pill}</div>
+    <div class="cl-r"><button class="cl-ib" data-cal="new" aria-label="New event" title="New event (N)">${ICO('pencil')}</button><div class="ai-switch">${[['day','Day'],['week','Week'],['month','Month']].map(([v,l])=>`<button class="${cal.view===v?'on':''}" data-cal="view" data-v="${v}">${l}</button>`).join('')}</div><button class="cl-ib ${cal.panel==='conv'?'on':''}" data-cal="conv" aria-label="Time converter" title="Time converter" aria-pressed="${cal.panel==='conv'}">${ICO('clock')}</button>${st.accounts.length?`<button class="cl-ib" data-cal="refresh" aria-label="Refresh" title="Refresh">${ICO('repeat')}</button>`:''}</div></div>`;
   const err=cal.err?`<div class="callout cl-err"><span class="ci">${ICO('alert')}</span><span>${esc(cal.err)}</span><button class="cl-ib sm" data-cal="dismiss" aria-label="Dismiss">${ICO('x')}</button></div>`:'';
   const sel=cal.panel==='event'?all.find(e=>e.k===cal.selK):null;if(cal.panel==='event'&&!sel){cal.panel='';cal.selK=''}
   const panel=cal.panel==='event'?evPanel(sel):cal.panel==='new'&&cal.draft?newPanel():cal.panel==='conv'?convPanel():'';
