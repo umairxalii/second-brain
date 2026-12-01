@@ -27,6 +27,25 @@ const openOutside = url => { try { const u = new URL(url); if (u.protocol === 'h
 
 function showWin() { if (!win) return; if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
 
+// Always load the newest version of the site: drop the saved copy of the pages first.
+// (This clears only downloaded files. Notes, tasks and settings are stored separately and are kept.)
+let loadedAt = 0;
+function loadFresh() {
+  if (!win) return;
+  win.webContents.session.clearCache().catch(() => {}).finally(() => {
+    if (!win) return;
+    loadedAt = Date.now();
+    win.loadURL(APP_URL, { extraHeaders: 'Cache-Control: no-cache\nPragma: no-cache\n' });
+  });
+}
+// While the app sits in the tray for days, refresh it quietly once the page is over 6 hours old,
+// but only while the window is hidden and nothing is recording or waiting on Claude.
+const BUSY_CHECK = `(()=>{try{return !!((typeof rec!=='undefined'&&(rec.on||rec.starting||rec.finishing))||(typeof state!=='undefined'&&((state.cp&&state.cp.busy)||(state.food&&state.food.busy))))}catch(e){return true}})()`;
+setInterval(() => {
+  if (!win || win.isVisible() || Date.now() - loadedAt < 6 * 3600e3) return;
+  win.webContents.executeJavaScript(BUSY_CHECK, true).then(busy => { if (!busy && win && !win.isVisible()) loadFresh(); }).catch(() => {});
+}, 3600e3);
+
 function createWindow() {
   win = new BrowserWindow({
     width: 1360, height: 880, minWidth: 900, minHeight: 600, show: !startHidden,
@@ -34,9 +53,9 @@ function createWindow() {
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: false, spellcheck: true },
   });
   win.removeMenu();
-  win.loadURL(APP_URL);
+  loadFresh();
   // No internet at start-up: try again every 15 seconds.
-  win.webContents.on('did-fail-load', (e, code, desc, url, isMain) => { if (isMain && code !== -3) setTimeout(() => win && win.loadURL(APP_URL), 15000); });
+  win.webContents.on('did-fail-load', (e, code, desc, url, isMain) => { if (isMain && code !== -3) setTimeout(loadFresh, 15000); });
   // Closing the window keeps the app running in the tray, so reminders and recordings carry on.
   win.on('close', e => { if (!quitting) { e.preventDefault(); win.hide(); } });
   // Links: the app stays in the window, Google sign-in opens as a pop-up, everything else opens in the normal browser.
@@ -45,12 +64,11 @@ function createWindow() {
     openOutside(url); return { action: 'deny' };
   });
   win.webContents.on('will-navigate', (e, url) => { if (!isApp(url)) { e.preventDefault(); openOutside(url); } });
-  // Same reload keys as Chrome: Ctrl+Shift+R / Ctrl+F5 fetch the newest version, Ctrl+R / F5 reload.
+  // Reload keys (Ctrl+Shift+R, Ctrl+R, F5) always fetch the newest version.
   win.webContents.on('before-input-event', (e, i) => {
     if (i.type !== 'keyDown') return;
     const k = (i.key || '').toLowerCase();
-    if ((i.control && i.shift && k === 'r') || (i.control && k === 'f5')) { e.preventDefault(); win.webContents.reloadIgnoringCache(); }
-    else if ((i.control && k === 'r') || k === 'f5') { e.preventDefault(); win.webContents.reload(); }
+    if ((i.control && k === 'r') || k === 'f5') { e.preventDefault(); loadFresh(); }
   });
 }
 
@@ -62,7 +80,7 @@ function createTray() {
     { type: 'separator' },
     { label: 'Start with Windows', type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin,
       click: i => app.setLoginItemSettings({ openAtLogin: i.checked, args: ['--hidden'] }) },
-    { label: 'Reload', click: () => win && win.loadURL(APP_URL) },
+    { label: 'Reload', click: loadFresh },
     { type: 'separator' },
     { label: 'Quit', click: () => { quitting = true; app.quit(); } },
   ]);
