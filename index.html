@@ -992,6 +992,49 @@ input.jt[type=time]{width:116px}
   .cl-wrap.haspanel,.cl-wrap.noside.haspanel{grid-template-columns:minmax(0,1fr) 320px}
   .cl-wrap.haspanel .cl-side{display:none}
 }
+/* ===== Jobs ===== */
+.jb-card{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--card);padding:12px;margin-bottom:14px}
+.jb-post-in{width:100%;min-height:150px;max-height:50vh;resize:vertical;border:1px solid var(--input);background:var(--bg);border-radius:var(--r);padding:10px 12px;font:inherit;font-size:var(--fs-md);line-height:1.5;color:var(--text);outline:none}
+.jb-qs{width:100%;min-height:80px;margin-top:8px;resize:vertical;border:1px solid var(--input);background:var(--bg);border-radius:var(--r);padding:8px 12px;font:inherit;font-size:var(--fs-md);color:var(--text);outline:none}
+.jb-post-in:focus-visible,.jb-qs:focus-visible,.jb-body:focus-visible,.jb-ptext:focus-visible,.jb-in:focus-visible{border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in oklab,var(--ring) 50%,transparent)}
+.jb-acts{display:flex;align-items:center;gap:6px;margin-top:10px;flex-wrap:wrap}
+.jb-acts .hint{margin:0;font-size:var(--fs-xs)}
+.jb-sp{flex:1}
+.jb-dh{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
+.jb-dh>div{flex:1;min-width:0;display:grid;gap:2px}
+.jb-dh b{font-size:var(--fs-lg);font-weight:600}
+.jb-dh span{font-size:var(--fs-sm);color:var(--muted)}
+.jb-st{min-width:120px}
+.jb-flags{display:grid;gap:6px;margin-bottom:10px}
+.jb-flag{display:flex;gap:8px;align-items:flex-start;font-size:var(--fs-sm);padding:7px 10px;border-radius:var(--r);background:color-mix(in srgb,var(--orange,#d97706) 12%,transparent);border:1px solid color-mix(in srgb,var(--orange,#d97706) 35%,transparent)}
+.jb-flag .i{width:14px;height:14px;flex:none;margin-top:2px;color:var(--orange,#d97706)}
+.jb-meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:var(--fs-sm);color:var(--muted);margin-bottom:10px}
+.jb-meta span{display:inline-flex;align-items:center;gap:6px}.jb-meta .i{width:13px;height:13px}
+.jb-f{display:grid;grid-template-columns:70px minmax(0,1fr);align-items:center;gap:8px;margin-bottom:6px;font-size:var(--fs-sm);color:var(--muted)}
+.jb-in{width:100%;min-width:0;height:32px;border:1px solid var(--input);background:var(--bg);border-radius:var(--r);padding:0 10px;font:inherit;font-size:var(--fs-md);color:var(--text);outline:none}
+.jb-body{width:100%;min-height:320px;resize:vertical;border:1px solid var(--input);background:var(--bg);border-radius:var(--r);padding:12px 14px;margin-top:4px;font:inherit;font-size:var(--fs-md);line-height:1.6;color:var(--text);outline:none}
+.jb-ans{margin-top:14px;display:grid;gap:8px}
+.jb-sh{font-weight:600;font-size:var(--fs-md);display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.jb-stats{display:flex;gap:4px;margin-left:auto}
+.jb-qa{position:relative;border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;background:var(--bg)}
+.jb-q{font-size:var(--fs-sm);color:var(--muted);margin-bottom:4px;padding-right:56px}
+.jb-a{font-size:var(--fs-md);line-height:1.55;white-space:pre-wrap}
+.jb-qa .mini{position:absolute;top:6px;right:6px}
+.jb-rev{display:flex;gap:6px;margin-top:12px}
+.jb-rev .btn{flex:none}
+.jb-post{margin-top:10px;font-size:var(--fs-sm);color:var(--muted)}
+.jb-post summary{cursor:pointer}
+.jb-post div{white-space:pre-wrap;margin-top:6px;max-height:240px;overflow:auto;padding:8px 10px;border-radius:var(--r);background:var(--bg)}
+.jb-row{cursor:pointer}
+.jb-row.on{background:var(--hover)}
+.jb-row .t b{font-weight:600}
+.jb-pay,.jb-date{font-size:var(--fs-sm);color:var(--muted);white-space:nowrap}
+.jb-prof summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none}
+.jb-prof summary::-webkit-details-marker{display:none}
+.jb-prof summary span{color:var(--muted);font-size:var(--fs-sm);margin-left:auto}
+.jb-prof summary .i{width:16px;height:16px;color:var(--muted)}
+.jb-prof .hint{margin:10px 0 8px}
+.jb-ptext{width:100%;min-height:260px;resize:vertical;border:1px solid var(--input);background:var(--bg);border-radius:var(--r);padding:10px 12px;margin-bottom:8px;font:inherit;font-size:var(--fs-sm);line-height:1.5;color:var(--text);outline:none}
 /* ===== Meeting notetaker ===== */
 .nt-start{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
 .nt-opt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);transition:transform .2s var(--ease),border-color .2s,box-shadow .2s}
@@ -1365,7 +1408,7 @@ const RCOLORS={Doc:'green',Sheet:'blue',Report:'purple',Audit:'red',Tool:'orange
 const CCOL={blue:'#2f80ed',purple:'#8e5cc8',red:'#d44c47',orange:'#e07b2a',green:'#2e9d5b',teal:'#1f9e9e',pink:'#d1569b',yellow:'#c9971c',gray:'#8a8984'};
 const KLABEL={task:'Task',project:'Project',area:'Company',resource:'Resource',note:'Note',inbox:'Inbox',habit:'Habit'};
 const KICON={task:'<svg class=i aria-hidden=true><use href=#i-check-square></use></svg>',project:'<svg class=i aria-hidden=true><use href=#i-globe></use></svg>',area:'<svg class=i aria-hidden=true><use href=#i-building></use></svg>',resource:'<svg class=i aria-hidden=true><use href=#i-library></use></svg>',note:'<svg class=i aria-hidden=true><use href=#i-note></use></svg>',inbox:'<svg class=i aria-hidden=true><use href=#i-inbox></use></svg>',habit:'<svg class=i aria-hidden=true><use href=#i-check-circle></use></svg>'};
-const NAV=[['home','<svg class=i aria-hidden=true><use href=#i-home></use></svg>','Home'],['myday','<svg class=i aria-hidden=true><use href=#i-sun></use></svg>','My Day'],['calendar','<svg class=i aria-hidden=true><use href=#i-calendar></use></svg>','Calendar'],['notetaker','<svg class=i aria-hidden=true><use href=#i-mic></use></svg>','Notetaker'],['claude','<svg class=i aria-hidden=true><use href=#i-sparkle></use></svg>','My Claude'],['habits','<svg class=i aria-hidden=true><use href=#i-leaf></use></svg>','Habits'],['gym','<svg class=i aria-hidden=true><use href=#i-dumbbell></use></svg>','Gym'],['food','<svg class=i aria-hidden=true><use href=#i-utensils></use></svg>','Food'],['inbox','<svg class=i aria-hidden=true><use href=#i-inbox></use></svg>','Inbox'],['tasks','<svg class=i aria-hidden=true><use href=#i-check-square></use></svg>','Tasks'],['projects','<svg class=i aria-hidden=true><use href=#i-globe></use></svg>','Projects'],['companies','<svg class=i aria-hidden=true><use href=#i-building></use></svg>','Companies'],['resources','<svg class=i aria-hidden=true><use href=#i-library></use></svg>','Resources'],['notes','<svg class=i aria-hidden=true><use href=#i-note></use></svg>','Notes'],['archive','<svg class=i aria-hidden=true><use href=#i-archive></use></svg>','Archive']];
+const NAV=[['home','<svg class=i aria-hidden=true><use href=#i-home></use></svg>','Home'],['myday','<svg class=i aria-hidden=true><use href=#i-sun></use></svg>','My Day'],['calendar','<svg class=i aria-hidden=true><use href=#i-calendar></use></svg>','Calendar'],['notetaker','<svg class=i aria-hidden=true><use href=#i-mic></use></svg>','Notetaker'],['claude','<svg class=i aria-hidden=true><use href=#i-sparkle></use></svg>','My Claude'],['habits','<svg class=i aria-hidden=true><use href=#i-leaf></use></svg>','Habits'],['gym','<svg class=i aria-hidden=true><use href=#i-dumbbell></use></svg>','Gym'],['food','<svg class=i aria-hidden=true><use href=#i-utensils></use></svg>','Food'],['jobs','<svg class=i aria-hidden=true><use href=#i-briefcase></use></svg>','Jobs'],['inbox','<svg class=i aria-hidden=true><use href=#i-inbox></use></svg>','Inbox'],['tasks','<svg class=i aria-hidden=true><use href=#i-check-square></use></svg>','Tasks'],['projects','<svg class=i aria-hidden=true><use href=#i-globe></use></svg>','Projects'],['companies','<svg class=i aria-hidden=true><use href=#i-building></use></svg>','Companies'],['resources','<svg class=i aria-hidden=true><use href=#i-library></use></svg>','Resources'],['notes','<svg class=i aria-hidden=true><use href=#i-note></use></svg>','Notes'],['archive','<svg class=i aria-hidden=true><use href=#i-archive></use></svg>','Archive']];
 
 /* ---------- state ---------- */
 const state={items:new Map(),ready:false,route:'home',taskTab:'today',coFilter:'all',noteFilter:'All',resFilter:'All',jdate:null,drawer:null,palSel:0,delArm:null};
@@ -2280,6 +2323,137 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-food]');if
 document.addEventListener('input',e=>{if(e.target.id==='fd-text')state.food.text=e.target.value});
 document.addEventListener('change',e=>{if(e.target.id==='fd-meal')state.food.meal=e.target.value});
 document.addEventListener('keydown',e=>{if(e.target.id==='fd-text'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();foodLog()}});
+
+/* ---------- Jobs: paste a job post, get a ready-to-send application email ----------
+   The profile (CV, case studies, rules) is saved only in this app, never in the code. */
+const JSTAT=[['draft','Drafted','gray'],['applied','Applied','blue'],['interview','Interview','purple'],['offer','Offer','green'],['rejected','Rejected','red'],['skipped','Skipped','gray']];
+const JSTAT_L=Object.fromEntries(JSTAT.map(x=>[x[0],x]));
+state.jobs=state.jobs||{busy:false,ctl:null,err:'',post:'',qs:'',sel:null,rev:'',showQ:false,showProfile:false};
+function jprof(){let x=get('jprofile');if(!x){x={id:'jprofile',kind:'jsettings',text:'',from:'',created:Date.now(),updated:Date.now()};state.items.set('jprofile',x)}return x}
+const jobsAll=()=>[...state.items.values()].filter(x=>x.kind==='job').sort((a,b)=>(b.created||0)-(a.created||0));
+function jobPrompt(post,qs,prev,ask){const P=jprof();
+  return `You write job applications for the person whose profile is below. Write as him, in first person.
+
+HIS PROFILE (CV, case studies, proof points, preferences and rules; follow its rules exactly):
+"""
+${P.text.slice(0,30000)}
+"""
+
+${prev?`YOUR PREVIOUS DRAFT:
+${JSON.stringify({to:prev.to,subject:prev.subject,body:prev.body,answers:prev.answers||[]})}
+
+HIS CHANGE REQUEST: ${ask}
+
+Rewrite the draft to follow the change request. Keep everything else the same unless the request says otherwise.
+`:''}JOB POST:
+"""
+${String(post).slice(0,20000)}
+"""
+${qs?`
+APPLICATION FORM QUESTIONS TO ANSWER (each answer 60 to 120 words, first person, specific, using his real proof points):
+"""
+${String(qs).slice(0,6000)}
+"""
+`:''}
+Rules for the email (unless his profile says otherwise):
+- Plain text for Gmail: short paragraphs separated by one blank line. No markdown, no bold, no bullet symbols except "- " for a short list of direct answers. No em dashes; use commas or full stops.
+- Start with "Hello," on its own line. Never "Dear Hiring Manager". Short, natural and confident, about 120 to 200 words before the signature.
+- Pick the ONE or TWO proof points from his profile that best match this job (e.g. e-commerce, law/local service, SaaS, AI Overviews, recovery/migration) and give concrete numbers. Never invent experience, tools, numbers or clients that are not in his profile.
+- If the post asks direct questions (years of experience, specific skills, availability, salary), answer them briefly and directly.
+- If the role is onsite or hybrid outside his city, say he is based there and would work remotely if they are open to it.
+- Say he is attaching his resume and a case study from a past brand.
+- End with a one-line close, then his signature block exactly as in his profile (name, phone, email).
+- Subject: if the post asks for a specific subject line, use it exactly. Otherwise "Application for <Job Title> - <his name>".
+- "to": the email address applications should be sent to, if the post gives one; otherwise "".
+
+Also return:
+- "company", "role", "location", "pay" (as written in the post, or ""), "applyHow" (one short line: how the post says to apply, e.g. "Email hr@x.com" or "Apply via LinkedIn form").
+- "caseStudy": which of his case studies to attach for this job and why, in under 15 words.
+- "flags": short warnings he should check before sending, e.g. pay below his target, more years required than he has, onsite only, a skill the post requires that his profile does not show, a required subject or format, the posting may be closed. Empty list if none.
+- "answers": [{"q":"question","a":"answer"}] for the form questions, or [] if none.
+
+Reply with JSON only: {"company":"","role":"","location":"","pay":"","applyHow":"","to":"","subject":"","body":"","caseStudy":"","flags":[],"answers":[]}`}
+function jClean(r){const o={};['company','role','location','pay','applyHow','to','subject','body','caseStudy'].forEach(k=>o[k]=String(r?.[k]||'').trim().slice(0,k==='body'?8000:300));
+  o.body=o.body.replace(/\s*—\s*/g,', ').replace(/\r/g,'');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o.to))o.to='';
+  o.flags=(Array.isArray(r?.flags)?r.flags:[]).map(x=>String(x).slice(0,240)).filter(Boolean).slice(0,8);
+  o.answers=(Array.isArray(r?.answers)?r.answers:[]).map(x=>({q:String(x?.q||'').slice(0,500),a:String(x?.a||'').replace(/\s*—\s*/g,', ').slice(0,3000)})).filter(x=>x.a).slice(0,15);return o}
+async function jobWrite(reviseId){
+  const J=state.jobs;if(J.busy)return;
+  if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings();return}
+  if(!jprof().text.trim()){J.showProfile=true;J.err='Paste your profile first (CV, case studies, rules), so the email sounds like you and uses your real results.';render();return}
+  const prev=reviseId?get(reviseId):null;const post=prev?prev.post:J.post.trim();const qs=prev?(prev.qs||''):J.qs.trim();const ask=J.rev.trim();
+  if(!post){J.err='Paste the job post first.';render();return}
+  if(prev&&!ask){$('#jb-rev')?.focus();return}
+  const ctl=new AbortController();Object.assign(J,{busy:reviseId?'rev':'new',ctl,err:''});render();
+  try{const r=jClean(await aiJson(jobPrompt(post,qs,prev,ask),{signal:ctl.signal,maxTokens:6000}));
+    if(!r.body)throw {code:'empty'};
+    if(prev){Object.assign(prev,{subject:r.subject||prev.subject,body:r.body,to:r.to||prev.to,answers:r.answers.length?r.answers:prev.answers,flags:r.flags,caseStudy:r.caseStudy||prev.caseStudy});touch(prev,false);J.rev='';toast('Draft updated')}
+    else{const j=create({kind:'job',title:[r.role,r.company].filter(Boolean).join(' · ')||'Job application',...r,post,qs,status:'draft'});J.sel=j.id;J.post='';J.qs='';J.showQ=false;toast('Email ready')}
+  }catch(e){J.err=e?.code==='cancelled'?'':e?.code==='empty'?'Claude didn’t return an email. Try again.':errCopy(e)}
+  J.busy=false;J.ctl=null;render()}
+function gmailUrl(j){const from=(jprof().from||'').trim();
+  const q=new URLSearchParams({view:'cm',fs:'1',to:j.to||'',su:j.subject||'',body:j.body||''});
+  return 'https://mail.google.com/mail/?'+(from?'authuser='+encodeURIComponent(from)+'&':'')+q.toString().replace(/\+/g,'%20')}
+V.jobs=()=>{const J=state.jobs;const P=jprof();const all=jobsAll();const sel=J.sel&&get(J.sel)?.kind==='job'?get(J.sel):null;
+  const cnt=k=>all.filter(x=>(x.status||'draft')===k).length;
+  const busy=J.busy;
+  const draft=sel?`<section class="jb-card jb-draft">
+    <div class="jb-dh"><div><b>${esc(sel.role||'Application')}</b><span>${esc([sel.company,sel.location,sel.pay].filter(Boolean).join(' · '))}</span></div>
+     <select class="btn jb-st" data-jb="status" data-id="${esc(sel.id)}" aria-label="Status">${JSTAT.map(([k,l])=>`<option value="${k}"${(sel.status||'draft')===k?' selected':''}>${l}</option>`).join('')}</select></div>
+    ${sel.flags?.length?`<div class="jb-flags">${sel.flags.map(f=>`<div class="jb-flag">${ICO('alert')}<span>${esc(f)}</span></div>`).join('')}</div>`:''}
+    <div class="jb-meta">${sel.applyHow?`<span>${ICO('arrow-right')}${esc(sel.applyHow)}</span>`:''}<span>${ICO('file')}Attach your CV${sel.caseStudy?` + ${esc(sel.caseStudy)}`:' + a case study'}</span></div>
+    <label class="jb-f"><span>To</span><input class="jb-in" data-jf="to" data-id="${esc(sel.id)}" value="${esc(sel.to||'')}" placeholder="Their email (if the post gives one)"></label>
+    <label class="jb-f"><span>Subject</span><input class="jb-in" data-jf="subject" data-id="${esc(sel.id)}" value="${esc(sel.subject||'')}"></label>
+    <textarea class="jb-body" id="jb-body" data-jf="body" data-id="${esc(sel.id)}" aria-label="Email">${esc(sel.body||'')}</textarea>
+    <div class="jb-acts"><button class="btn" data-jb="copy" data-id="${esc(sel.id)}">${ICO('clipboard')}Copy</button>
+     <a class="btn primary" href="${esc(gmailUrl(sel))}" target="_blank" rel="noopener" data-jb="gmail" data-id="${esc(sel.id)}">${ICO('external')}Send via Gmail</a>
+     <span class="jb-sp"></span><button class="btn ghost" data-jb="del" data-id="${esc(sel.id)}">${ICO('trash')}Delete</button></div>
+    ${(sel.answers||[]).length?`<div class="jb-ans"><div class="jb-sh">Form answers</div>${sel.answers.map((x,i)=>`<div class="jb-qa"><div class="jb-q">${esc(x.q)}</div><div class="jb-a">${esc(x.a)}</div><button class="mini" data-jb="copya" data-id="${esc(sel.id)}" data-i="${i}">Copy</button></div>`).join('')}</div>`:''}
+    <div class="jb-rev"><input class="jb-in" id="jb-rev" value="${esc(J.rev)}" placeholder="Ask for changes: shorter, mention Shopify, more about leading a team…" ${busy?'disabled':''}>
+     <button class="btn" data-jb="revise" data-id="${esc(sel.id)}" ${busy?'disabled':''}>${busy==='rev'?'<span class="tp-spin"></span>Rewriting…':ICO('sparkle')+'Rewrite'}</button></div>
+    <details class="jb-post"><summary>Job post</summary><div>${esc(sel.post||'')}</div></details>
+   </section>`:'';
+  return `<div class="page narrow jb-page"><div class="ph-emoji">${ICO('briefcase')}</div><h1>Jobs</h1>
+  <p class="sub">Paste a job post. Claude writes a personalised email from your profile, ready to send from Gmail.</p>
+  ${J.err?`<div class="callout" style="margin-bottom:14px"><span class="ci">${ICO('alert')}</span><span>${esc(J.err)}</span></div>`:''}
+  <section class="jb-card">
+   <textarea class="jb-post-in" id="jb-post" placeholder="Paste the job post here (title, responsibilities, requirements, how to apply)…" ${busy==='new'?'disabled':''}>${esc(J.post)}</textarea>
+   ${J.showQ?`<textarea class="jb-qs" id="jb-qs" placeholder="Paste the application form questions, one per line…">${esc(J.qs)}</textarea>`:''}
+   <div class="jb-acts">${J.showQ?'':`<button class="btn ghost" data-jb="showq">${ICO('plus')}Form questions</button>`}<span class="jb-sp"></span>
+    ${busy==='new'?`<button class="btn" data-jb="cancel">Cancel</button><button class="btn primary" disabled><span class="tp-spin"></span>Writing…</button>`:`<span class="hint">Ctrl+Enter</span><button class="btn primary" data-jb="write">${ICO('sparkle')}Write email</button>`}</div>
+  </section>
+  ${draft}
+  <section class="jb-card jb-list"><div class="jb-sh">Applications <span class="count">${all.length}</span><span class="jb-stats">${['applied','interview','offer'].map(k=>cnt(k)?`${chip(cnt(k)+' '+JSTAT_L[k][1].toLowerCase(),JSTAT_L[k][2])}`:'').join('')}</span></div>
+   ${all.length?all.map(j=>`<div class="row jb-row ${sel&&sel.id===j.id?'on':''}" data-jb="open" data-id="${esc(j.id)}"><span class="t"><b>${esc(j.company||'Unknown company')}</b> · ${esc(j.role||'')}</span>
+     <span class="meta">${j.pay?`<span class="jb-pay">${esc(j.pay)}</span>`:''}<span class="jb-date">${esc(fmtDate(iso(new Date(j.appliedAt||j.created))))}</span>${chip(JSTAT_L[j.status||'draft'][1],JSTAT_L[j.status||'draft'][2])}</span></div>`).join(''):'<div class="empty">Applications you write here are saved in this list, with their status.</div>'}
+  </section>
+  <details class="jb-card jb-prof" ${J.showProfile||!P.text.trim()?'open':''}><summary>${ICO('users')}<b>Your profile</b><span>${P.text.trim()?`${Math.round(P.text.length/100)/10}k characters saved`:'Not set up yet'}</span></summary>
+   <p class="hint">Your CV, case studies with numbers, contact line and rules (tone, format, target pay). Saved only in this app on this PC, never in the code.</p>
+   <textarea class="jb-ptext" id="jb-ptext" placeholder="Paste your profile here…">${esc(P.text)}</textarea>
+   <label class="jb-f"><span>Send from</span><input class="jb-in" id="jb-from" value="${esc(P.from||'')}" placeholder="The Gmail address to send from (if you have several Google accounts)"></label>
+  </details></div>`};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-jb]');if(!a)return;const k=a.dataset.jb,J=state.jobs;const j=a.dataset.id?get(a.dataset.id):null;
+  if(k==='write')jobWrite();
+  else if(k==='revise')jobWrite(a.dataset.id);
+  else if(k==='cancel')J.ctl?.abort();
+  else if(k==='showq'){J.showQ=true;render();$('#jb-qs')?.focus()}
+  else if(k==='open'){if(e.target.closest('select'))return;J.sel=a.dataset.id;J.rev='';render();scrollTo({top:0,behavior:'smooth'})}
+  else if(k==='copy'&&j){navigator.clipboard?.writeText(j.body||'').then(()=>toast('Email copied'),()=>toast('Couldn’t copy'))}
+  else if(k==='copya'&&j){const x=(j.answers||[])[+a.dataset.i];if(x)navigator.clipboard?.writeText(x.a).then(()=>toast('Answer copied'),()=>toast('Couldn’t copy'))}
+  else if(k==='gmail'&&j){if(!j.status||j.status==='draft'){j.status='applied';j.appliedAt=Date.now();touch(j,false);setTimeout(render,300);toast('Marked as applied. Attach your CV and case study in Gmail')}}
+  else if(k==='del'&&j){if(state.delArm!==j.id){state.delArm=j.id;a.innerHTML=ICO('trash')+'Click again to delete';return}state.delArm=null;removeItem(j.id);if(J.sel===j.id)J.sel=null;render();toast('Application deleted')}
+});
+document.addEventListener('input',e=>{const t=e.target,J=state.jobs;
+  if(t.id==='jb-post')J.post=t.value;else if(t.id==='jb-qs')J.qs=t.value;else if(t.id==='jb-rev')J.rev=t.value;
+  else if(t.dataset?.jf){const j=get(t.dataset.id);if(j){j[t.dataset.jf]=t.value;touch(j,true);const g=document.querySelector(`[data-jb="gmail"][data-id="${CSS.escape(j.id)}"]`);if(g)g.href=gmailUrl(j)}}
+  if(t.id==='jb-body')autosize(t)});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='jb-ptext'){const P=jprof();P.text=t.value;touch(P,false);render();toast('Profile saved')}
+  else if(t.id==='jb-from'){const P=jprof();P.from=t.value.trim();touch(P,false);render()}
+  else if(t.dataset?.jb==='status'){const j=get(t.dataset.id);if(j){j.status=t.value;if(t.value==='applied'&&!j.appliedAt)j.appliedAt=Date.now();touch(j,false);render()}}});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;
+  if(e.target.id==='jb-post'&&(e.ctrlKey||e.metaKey)){e.preventDefault();jobWrite()}
+  else if(e.target.id==='jb-rev'&&!e.isComposing){e.preventDefault();jobWrite(state.jobs.sel)}});
 
 /* ---------- Ask Claude ---------- */
 let sampleFn;// undefined = still checking, null = unavailable
