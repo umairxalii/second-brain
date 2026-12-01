@@ -1685,7 +1685,7 @@ async function hmLoad(){
     const j=await gapi(acc,`calendars/${enc(c.id)}/events?singleEvents=true&orderBy=startTime&maxResults=100&timeMin=${tmin}&timeMax=${tmax}`);
     (j.items||[]).forEach(e=>{const x=calParse(e,c,acc);if(x&&!x.ad&&x.me!=='declined'&&x.busy!==false)out.push(x)})}))}catch(e){}}))}finally{hm.busy=false}
   const seen=new Set();
-  hm.list=out.sort((a,b)=>a.si-b.si).filter(x=>!seen.has(x.k)&&seen.add(x.k)).map(x=>({a:Math.max(0,Math.round((x.s-d0)/6e4)),b:Math.min(24*60,Math.round((x.e-d0)/6e4)),t:x.t,c:x.c,join:x.meet?withUser(x.meet,x.acc):''})).filter(m=>m.b>m.a);
+  hm.list=out.sort((a,b)=>a.si-b.si).filter(x=>!seen.has(x.k)&&seen.add(x.k)).map(x=>({a:Math.max(0,Math.round((x.s-d0)/6e4)),b:Math.min(24*60,Math.round((x.e-d0)/6e4)),t:x.t,c:x.c,join:x.meet?joinHref(x.meet,x.acc):''})).filter(m=>m.b>m.a);
   hm.at=Date.now();hm.day=today();if(state.route==='home')render()}
 function homeMeets(){if((Date.now()-hm.at>10*6e4||hm.day!==today())&&!hm.busy)setTimeout(hmLoad,0);return hm.day===today()?hm.list:[]}
 V.home=()=>{
@@ -2890,7 +2890,7 @@ function deskTick(){
   if(nset().meet.on&&(!m||Date.now()-m.at>10*6e4)&&!state.nt.deskBusy){state.nt.deskBusy=true;ntMeetings().catch(()=>{}).finally(()=>{state.nt.deskBusy=false})}
   const now=Date.now();let shown=[];try{shown=JSON.parse(ntLs(NT_SHOWN)||'[]')}catch(e){}
   for(const [k,x] of ntQ){if(x.at>now||now-x.at>5*6e4||shown.includes(k))continue;shown.push(k);
-    DESK.notify({title:x.title,body:x.body+(x.chat?(x.join?' · click to open the chat'+(x.copy?' (message copied)':''):''):x.join?' · click to join':''),join:x.join||'',copy:x.chat&&x.join?x.copy||'':'',sticky:x.sticky!==undefined?x.sticky:x.kind!=='briefcase'})}
+    DESK.notify({title:x.title,body:x.body+(x.chat?(x.join?' · click to open the chat'+(x.copy?' (message copied)':''):''):x.join?' · click to join':''),join:x.chat?(x.join||''):joinHref(x.join||'',''),copy:x.chat&&x.join?x.copy||'':'',sticky:x.sticky!==undefined?x.sticky:x.kind!=='briefcase'})}
   const keep=[...ntQ].filter(([k,x])=>x.at>now);ntQ.clear();keep.forEach(([k,x])=>ntQ.set(k,x));
   ntUpcoming(2).forEach(x=>ntQ.set(x.at+'|'+x.title,x));
   ntLs(NT_SHOWN,JSON.stringify(shown.slice(-100)))}
@@ -3367,9 +3367,13 @@ function pmSection(p){
   return `<h2>${ICO('video')} Upcoming meetings <span class="count">${pm.at?list.length:''}</span></h2>
    <div class="list">${list.map(x=>`<div class="row pm-row"><span>${ICO('video')}</span>
      <span class="pm-when">${x.si<=n?'<b class="pm-now">Now</b>':esc(fW(x.s,{weekday:'short',day:'numeric',month:'short'}))+' · '+esc(wT(x.s))}</span>
-     <span class="t">${esc(x.t)}</span><span class="meta">${x.meet?`<a class="btn primary pm-btn" href="${esc(withUser(x.meet,x.acc))}" target="_blank" rel="noopener" data-stop="1">${ICO('video')}Join</a>`:''}${rec.on?'':`<button class="btn pm-btn" data-rec="start" data-k="${esc(x.k)}" title="Start the meeting notetaker">${ICO('mic')}Notes</button>`}</span></div>`).join('')
+     <span class="t">${esc(x.t)}</span><span class="meta">${x.meet?`<a class="btn primary pm-btn" href="${esc(joinHref(x.meet,x.acc))}" target="_blank" rel="noopener" data-stop="1">${ICO('video')}Join</a>`:''}${rec.on?'':`<button class="btn pm-btn" data-rec="start" data-k="${esc(x.k)}" title="Start the meeting notetaker">${ICO('mic')}Notes</button>`}</span></div>`).join('')
      ||`<div class="empty">${pm.at?`No calls with ${esc(p.title||'this client')} in the next 7 days.`:'Checking your calendar…'}</div>`}</div>`}
-const withUser=(u,em)=>u?u+(u.includes('?')?'&':'?')+'authuser='+encodeURIComponent(em):'';
+const withUser=(u,em)=>u?(/^https:\/\/([\w-]+\.)*google\.com\//i.test(u)&&em?u+(u.includes('?')?'&':'?')+'authuser='+encodeURIComponent(em):u):'';
+// Zoom meeting links open the Zoom app straight away (zoommtg://); other links are unchanged
+function zoomApp(u){const m=/^https:\/\/(?:[\w-]+\.)?zoom\.us\/(?:j|w|s)\/(\d{9,12})(?:\?([^#\s]*))?/i.exec(String(u||''));if(!m)return u;
+  const pwd=new URLSearchParams(m[2]||'').get('pwd');return `zoommtg://zoom.us/join?action=join&confno=${m[1]}${pwd?'&pwd='+encodeURIComponent(pwd):''}`}
+const joinHref=(u,em)=>u?zoomApp(withUser(u,em)):'';
 const enc=encodeURIComponent;
 /* time zones: "wall" ms = the clock time in a zone, stored as if it were UTC */
 const _tzf={};
@@ -3493,7 +3497,7 @@ function calParse(e,c,acc){
   if(ad){s=dW(e.start.date);en=dW(e.end?.date||e.start.date);if(!(en>s))en=s+DAY;si=fromW(s);ei=fromW(en)}
   else{si=Date.parse(e.start?.dateTime);ei=Date.parse(e.end?.dateTime||e.start?.dateTime);if(!isFinite(si))return null;if(!isFinite(ei)||ei<=si)ei=si+18e5;s=toW(si);en=toW(ei)}
   const vid=(e.conferenceData?.entryPoints||[]).find(p=>p.entryPointType==='video');
-  const meet=calUrl(e.hangoutLink||vid?.uri);
+  const meet=calUrl(e.hangoutLink||vid?.uri)||calUrl(((String(e.location||'')+' '+String(e.description||'')).match(NT_VIDEO)||[''])[0]);
   const role=c.role||'reader';
   const canEdit=!ad&&(role==='owner'||role==='writer')&&(!e.organizer||!!e.organizer.self||!!e.guestsCanModify||e.organizer.email===c.id);
   return {k:(e.iCalUID||e.id)+'|'+si,id:e.id,t:e.summary||'(No title)',s,e:en,si,ei,ad,c:c.color,cn:c.name,cid:c.id,acc:acc.email,
@@ -3629,7 +3633,7 @@ function evPanel(ev){
     ${ord.length>5?`<button class="cp-link" data-cal="allppl">${cal.showAll?'Show fewer':'See all '+ord.length+' participants'}</button>`:''}
     ${ev.me?`<div class="cp-rsvp"><span>Going?</span><div class="ai-switch">${[['accepted','Yes'],['declined','No'],['tentative','Maybe']].map(([v,l])=>`<button class="${ev.me===v?'on':''}" data-cal="rsvp" data-v="${v}">${l}</button>`).join('')}</div></div>${canWrite(accOf(ev.acc))?'':`<p class="hint">To reply from here, reconnect ${esc(ev.acc)} and tick “edit events”.</p>`}`:''}
   </div>`:''}
-  ${ev.meet||!ev.ad?`<div class="cp-sec">${ev.meet?`<a class="btn primary cp-wide" href="${esc(withUser(ev.meet,ev.acc))}" target="_blank" rel="noopener">${ICO('video')}Join Google Meet</a>`:''}${ev.ad?'':`<button class="btn cp-wide" data-rec="start" data-k="${esc(ev.k)}" ${rec.on||rec.finishing?'disabled':''}>${ICO('mic')}${rec.on?'Notetaker is recording':'Take notes with notetaker'}</button>`}${ev.meet?`<div class="cp-mut cp-code">${esc(ev.code)} · opens as ${esc(ev.acc)}</div>`:''}</div>`:''}
+  ${ev.meet||!ev.ad?`<div class="cp-sec">${ev.meet?`<a class="btn primary cp-wide" href="${esc(joinHref(ev.meet,ev.acc))}" target="_blank" rel="noopener">${ICO('video')}Join Google Meet</a>`:''}${ev.ad?'':`<button class="btn cp-wide" data-rec="start" data-k="${esc(ev.k)}" ${rec.on||rec.finishing?'disabled':''}>${ICO('mic')}${rec.on?'Notetaker is recording':'Take notes with notetaker'}</button>`}${ev.meet?`<div class="cp-mut cp-code">${esc(ev.code)} · opens as ${esc(ev.acc)}</div>`:''}</div>`:''}
   ${ev.loc?`<div class="cp-sec"><div class="cp-r">${ICO('map-pin')}<div>${linkify(esc(ev.loc))}</div></div></div>`:''}
   ${ev.desc?`<div class="cp-sec"><div class="cp-lbl">Description</div><div class="cp-desc">${linkify(esc(ev.desc))}</div></div>`:''}
   <div class="cp-sec"><div class="cp-r"><i class="cp-dot" style="--c:${esc(ev.c)}"></i><div>${esc(ev.cn)}<div class="cp-mut">${esc(ev.acc)} · ${ev.busy?'Busy':'Free'}</div></div></div></div>
@@ -3702,7 +3706,7 @@ V.calendar=()=>{
   const all=(cal.events[key]||calCache()[key]||[]).filter(e=>on.has(e.acc+'\n'+e.cid));cal.list=all;
   const mref=cal.view==='month'?r.month:cal.view==='day'?r.from:r.from+3*DAY;
   const nx=nextMeet();const n=nowW();
-  const pill=nx?`<div class="cl-next ${nx.s<=n?'is-live':''}"><i class="${nx.s<=n?'live':''}"></i><span class="cl-when">${nx.s<=n?`Now · until ${esc(wT(nx.e))}`:`${esc(wT(nx.s))} · in ${esc(durTxt(nx.s-n))}`}</span><button class="cl-nt" data-cal="openx" data-k="${esc(nx.k)}" title="${esc(nx.t)}">${esc(nx.t)}</button><span class="cl-nx-a">${nx.meet?`<a class="btn primary" href="${esc(withUser(nx.meet,nx.acc))}" target="_blank" rel="noopener">${ICO('video')}Join</a>`:''}${rec.on?'':`<button class="btn" data-rec="start" data-k="${esc(nx.k)}" title="Start the meeting notetaker">${ICO('mic')}Notes</button>`}</span></div>`:'';
+  const pill=nx?`<div class="cl-next ${nx.s<=n?'is-live':''}"><i class="${nx.s<=n?'live':''}"></i><span class="cl-when">${nx.s<=n?`Now · until ${esc(wT(nx.e))}`:`${esc(wT(nx.s))} · in ${esc(durTxt(nx.s-n))}`}</span><button class="cl-nt" data-cal="openx" data-k="${esc(nx.k)}" title="${esc(nx.t)}">${esc(nx.t)}</button><span class="cl-nx-a">${nx.meet?`<a class="btn primary" href="${esc(joinHref(nx.meet,nx.acc))}" target="_blank" rel="noopener">${ICO('video')}Join</a>`:''}${rec.on?'':`<button class="btn" data-rec="start" data-k="${esc(nx.k)}" title="Start the meeting notetaker">${ICO('mic')}Notes</button>`}</span></div>`:'';
   const bar=`<div class="cl-bar">
     <div class="cl-l"><button class="cl-ib" data-cal="side" aria-label="${sideOn?'Hide':'Show'} calendar sidebar" title="${sideOn?'Hide':'Show'} sidebar">${ICO('panel-left')}</button><button class="btn" data-cal="today">Today</button><span class="cl-nav"><button class="cl-ib" data-cal="prev" aria-label="Previous" title="Previous">${ICO('chev-left')}</button><button class="cl-ib" data-cal="next" aria-label="Next" title="Next">${ICO('chev-right')}</button></span><span class="cl-title"><h1>${esc(fW(mref,{month:'long',year:'numeric'}))}</h1>${cal.view==='month'?'':`<span class="cl-wk">${cal.view==='day'?esc(fW(r.from,{weekday:'long',day:'numeric'})):'Week '+calIsoWeek(r.from+DAY)}</span>`}</span>${cal.busy?'<span class="cl-sync">Syncing…</span>':''}</div>
     <div class="cl-mid">${pill}</div>
@@ -3951,7 +3955,7 @@ function notetakerCard(){
    <p class="hint" style="margin:0">Zoom app: “system audio” records everything your computer plays, so pause music and videos during the call. Let people know you’re taking notes.</p>
    ${rec.err?`<div class="callout" style="margin-top:12px"><span class="ci">${ICO('alert')}</span><span>${esc(rec.err)}</span></div>`:''}</section>`;
 }
-function recMeetFromEvent(k){const ev=(cal.list||[]).find(x=>x.k===k)||pm.list.find(x=>x.k===k)||nextMeet();if(!ev||ev.k!==k&&k)return null;return {mode:!ev.meet&&/zoom\.us/i.test((ev.loc||'')+' '+(ev.desc||''))?'zoom':'meet',title:ev.t,when:fW(ev.s,{weekday:'short',month:'short',day:'numeric'})+', '+wT(ev.s),people:(ev.att||[]).filter(a=>!a.res&&!a.self).map(a=>a.name||a.email).slice(0,20)}}
+function recMeetFromEvent(k){const ev=(cal.list||[]).find(x=>x.k===k)||pm.list.find(x=>x.k===k)||nextMeet();if(!ev||ev.k!==k&&k)return null;return {mode:/zoom\.us/i.test((ev.meet||'')+' '+(ev.loc||'')+' '+(ev.desc||''))?'zoom':'meet',title:ev.t,when:fW(ev.s,{weekday:'short',month:'short',day:'numeric'})+', '+wT(ev.s),people:(ev.att||[]).filter(a=>!a.res&&!a.self).map(a=>a.name||a.email).slice(0,20)}}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-rec]');if(!a)return;const k=a.dataset.rec;
   if(k==='start'){const mt=a.dataset.k?recMeetFromEvent(a.dataset.k):null;recStart(mt,a.dataset.mode||mt?.mode||'meet')}
   else if(k==='stop')recStop();
