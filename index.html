@@ -1037,6 +1037,13 @@ input.jt[type=time]{width:116px}
 .mem-in{flex:1;min-width:0;height:32px;border:1px solid var(--input);background:var(--bg);border-radius:var(--r);padding:0 10px;font:inherit;font-size:var(--fs-sm);color:var(--text);outline:none}
 .mem-in:focus-visible{border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in oklab,var(--ring) 50%,transparent)}
 .mem-sc{flex:none;width:130px}
+.jb-learn{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:10px 12px;border-radius:var(--r);border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));background:color-mix(in srgb,var(--accent) 7%,transparent);font-size:var(--fs-sm)}
+.jb-learn>.i{width:16px;height:16px;flex:none;margin-top:1px}
+.jb-lb{flex:1;min-width:0;line-height:1.5}
+.jb-la{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.jb-rule{display:flex;align-items:center;gap:8px;margin-top:6px;padding:6px 8px;border-radius:var(--r-sm);background:var(--bg);border:1px solid var(--line)}
+.jb-rule span{flex:1;min-width:0}
+.jb-learning{display:inline-flex;align-items:center;gap:5px}.jb-learning .i{width:12px;height:12px}
 .jb-remember{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:var(--fs-sm);color:var(--muted);cursor:pointer}
 .jb-remember input{width:auto}
 /* ===== Interview helper ===== */
@@ -2366,7 +2373,37 @@ const JSTAT_L=Object.fromEntries(JSTAT.map(x=>[x[0],x]));
 state.jobs=state.jobs||{busy:false,ctl:null,err:'',post:'',qs:'',sel:null,rev:'',showQ:false,showProfile:false};
 function jprof(){let x=get('jprofile');if(!x){x={id:'jprofile',kind:'jsettings',text:'',from:'',created:Date.now(),updated:Date.now()};state.items.set('jprofile',x)}return x}
 const jobsAll=()=>[...state.items.values()].filter(x=>x.kind==='job').sort((a,b)=>(b.created||0)-(a.created||0));
-function jobPrompt(post,qs,prev,ask){const P=jprof();
+/* Style learning: the emails he actually sent (with his edits) shape new drafts; edits can become memory rules */
+function jobExamples(exceptId){const rank={offer:0,interview:1,applied:2};
+  return jobsAll().filter(j=>j.id!==exceptId&&(j.sentBody||(rank[j.status]!==undefined&&j.body)))
+    .sort((a,b)=>(rank[a.status]??3)-(rank[b.status]??3)||(b.sentAt||b.appliedAt||b.created||0)-(a.sentAt||a.appliedAt||a.created||0)).slice(0,4)}
+const jWords=t=>String(t||'').toLowerCase().match(/[a-z0-9$%+.,']+/g)||[];
+function jEdited(j){if(!j.aiBody||!j.sentBody)return false;const a=jWords(j.aiBody),b=jWords(j.sentBody);if(!b.length)return false;
+  const bag=new Map();a.forEach(w=>bag.set(w,(bag.get(w)||0)+1));let changed=0;b.forEach(w=>{const n=bag.get(w)||0;if(n)bag.set(w,n-1);else changed++});
+  const removed=[...bag.values()].reduce((s,n)=>s+n,0);return (changed+removed)/Math.max(a.length,b.length)>0.08}
+function jMarkSent(j){j.sentBody=j.body||'';j.sentAt=Date.now();if(jEdited(j)&&!j.learned)j.learn='ready';touch(j,false)}
+async function jLearn(id){const j=get(id);const J=state.jobs;if(!j||J.learnBusy)return;
+  if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings();return}
+  J.learnBusy=id;J.err='';render();
+  try{const r=await aiJson(`Umair asked Claude to draft a job application email, then edited it before sending. Compare the two and work out his lasting preferences, so future drafts need fewer edits.
+
+CLAUDE'S DRAFT:
+"""
+${String(j.aiBody||'').slice(0,6000)}
+"""
+
+WHAT HE ACTUALLY SENT:
+"""
+${String(j.sentBody||'').slice(0,6000)}
+"""
+
+Return 1 to 4 short, general rules for future job emails, written as instructions (e.g. "Keep the email under 130 words", "Don't open with 'I came across your job post'", "Mention availability to start within 2 weeks"). Only rules that would apply to other jobs too; skip one-off fixes specific to this company or typo fixes. If his edits were only minor, return an empty list.
+Reply with JSON only: {"rules":[""]}`,{maxTokens:800});
+    j.rules=(Array.isArray(r?.rules)?r.rules:[]).map(x=>String(x).replace(/\s+/g,' ').trim().slice(0,240)).filter(x=>x.length>3).slice(0,4);
+    j.learn=j.rules.length?'rules':'none';touch(j,false)}
+  catch(e){J.err=e?.code==='cancelled'?'':errCopy(e)}
+  J.learnBusy=false;render()}
+function jobPrompt(post,qs,prev,ask){const P=jprof();const ex=prev?[]:jobExamples();
   return `You write job applications for the person whose profile is below. Write as him, in first person.
 
 HIS PROFILE (CV, case studies, proof points, preferences and rules; follow its rules exactly):
@@ -2374,7 +2411,12 @@ HIS PROFILE (CV, case studies, proof points, preferences and rules; follow its r
 ${P.text.slice(0,30000)}
 """
 
-${prev?`YOUR PREVIOUS DRAFT:
+${ex.length?`EMAILS HE ACTUALLY SENT BEFORE (after his own edits; the first ones led to interviews or offers if any did). Match their tone, length, structure and way of phrasing things. Don't copy facts that don't fit this job:
+${ex.map((x,i)=>`--- Example ${i+1}: ${[x.role,x.company].filter(Boolean).join(' at ')}${x.status==='interview'||x.status==='offer'?' (got an '+x.status+')':''}
+${String(x.sentBody||x.body).slice(0,1600)}`).join('\n')}
+---
+
+`:''}${prev?`YOUR PREVIOUS DRAFT:
 ${JSON.stringify({to:prev.to,subject:prev.subject,body:prev.body,answers:prev.answers||[]})}
 
 HIS CHANGE REQUEST: ${ask}
@@ -2423,8 +2465,8 @@ async function jobWrite(reviseId){
   const ctl=new AbortController();Object.assign(J,{busy:reviseId?'rev':'new',ctl,err:''});render();
   try{const r=jClean(await aiJson(jobPrompt(post,qs,prev,ask),{signal:ctl.signal,maxTokens:6000}));
     if(!r.body)throw {code:'empty'};
-    if(prev){Object.assign(prev,{subject:r.subject||prev.subject,body:r.body,to:r.to||prev.to,answers:r.answers.length?r.answers:prev.answers,flags:r.flags,caseStudy:r.caseStudy||prev.caseStudy});touch(prev,false);J.rev='';toast('Draft updated')}
-    else{const j=create({kind:'job',title:[r.role,r.company].filter(Boolean).join(' · ')||'Job application',...r,post,qs,status:'draft'});J.sel=j.id;J.post='';J.qs='';J.showQ=false;toast('Email ready')}
+    if(prev){Object.assign(prev,{aiBody:r.body,learn:'',learned:false,subject:r.subject||prev.subject,body:r.body,to:r.to||prev.to,answers:r.answers.length?r.answers:prev.answers,flags:r.flags,caseStudy:r.caseStudy||prev.caseStudy});touch(prev,false);J.rev='';toast('Draft updated')}
+    else{const j=create({kind:'job',title:[r.role,r.company].filter(Boolean).join(' · ')||'Job application',...r,aiBody:r.body,post,qs,status:'draft'});J.sel=j.id;J.post='';J.qs='';J.showQ=false;toast('Email ready')}
   }catch(e){J.err=e?.code==='cancelled'?'':e?.code==='empty'?'Claude didn’t return an email. Try again.':errCopy(e)}
   J.busy=false;J.ctl=null;render()}
 function gmailUrl(j){const from=(jprof().from||'').trim();
@@ -2444,6 +2486,11 @@ V.jobs=()=>{const J=state.jobs;const P=jprof();const all=jobsAll();const sel=J.s
     <div class="jb-acts"><button class="btn" data-jb="copy" data-id="${esc(sel.id)}">${ICO('clipboard')}Copy</button>
      <a class="btn primary" href="${esc(gmailUrl(sel))}" target="_blank" rel="noopener" data-jb="gmail" data-id="${esc(sel.id)}">${ICO('external')}Send via Gmail</a>
      <span class="jb-sp"></span><button class="btn ghost" data-jb="del" data-id="${esc(sel.id)}">${ICO('trash')}Delete</button></div>
+    ${sel.learn==='ready'||sel.learn==='rules'||sel.learn==='none'||state.jobs.learnBusy===sel.id?`<div class="jb-learn">${ICO('bulb')}<div class="jb-lb">${
+      state.jobs.learnBusy===sel.id?'<span class="tp-spin"></span> Comparing Claude’s draft with what you sent…'
+      :sel.learn==='ready'?`<b>You edited this email before sending.</b> Claude can learn from your changes so future emails need fewer edits.<div class="jb-la"><button class="btn" data-jb="learn" data-id="${esc(sel.id)}">${ICO('sparkle')}Learn from my edits</button><button class="btn ghost" data-jb="learnno" data-id="${esc(sel.id)}">Not now</button></div>`
+      :sel.learn==='rules'?`<b>Rules Claude noticed from your edits.</b> Save the ones you agree with to your Claude memory:${(sel.rules||[]).map((x,i)=>`<div class="jb-rule"><span>${esc(x)}</span><button class="mini" data-jb="rule" data-id="${esc(sel.id)}" data-i="${i}">Save</button></div>`).join('')}<div class="jb-la"><button class="btn" data-jb="rulesall" data-id="${esc(sel.id)}">Save all</button><button class="btn ghost" data-jb="learnno" data-id="${esc(sel.id)}">Dismiss</button></div>`
+      :`Your edits were small, so there’s nothing new to learn here.<div class="jb-la"><button class="btn ghost" data-jb="learnno" data-id="${esc(sel.id)}">OK</button></div>`}</div></div>`:''}
     ${(sel.answers||[]).length?`<div class="jb-ans"><div class="jb-sh">Form answers</div>${sel.answers.map((x,i)=>`<div class="jb-qa"><div class="jb-q">${esc(x.q)}</div><div class="jb-a">${esc(x.a)}</div><button class="mini" data-jb="copya" data-id="${esc(sel.id)}" data-i="${i}">Copy</button></div>`).join('')}</div>`:''}
     <div class="jb-rev"><input class="jb-in" id="jb-rev" value="${esc(J.rev)}" placeholder="Ask for changes: shorter, mention Shopify, more about leading a team…" ${busy?'disabled':''}>
      <button class="btn" data-jb="revise" data-id="${esc(sel.id)}" ${busy?'disabled':''}>${busy==='rev'?'<span class="tp-spin"></span>Rewriting…':ICO('sparkle')+'Rewrite'}</button></div>
@@ -2457,7 +2504,7 @@ V.jobs=()=>{const J=state.jobs;const P=jprof();const all=jobsAll();const sel=J.s
    <textarea class="jb-post-in" id="jb-post" placeholder="Paste the job post here (title, responsibilities, requirements, how to apply)…" ${busy==='new'?'disabled':''}>${esc(J.post)}</textarea>
    ${J.showQ?`<textarea class="jb-qs" id="jb-qs" placeholder="Paste the application form questions, one per line…">${esc(J.qs)}</textarea>`:''}
    <div class="jb-acts">${J.showQ?'':`<button class="btn ghost" data-jb="showq">${ICO('plus')}Form questions</button>`}<span class="jb-sp"></span>
-    ${busy==='new'?`<button class="btn" data-jb="cancel">Cancel</button><button class="btn primary" disabled><span class="tp-spin"></span>Writing…</button>`:`<span class="hint">Ctrl+Enter</span><button class="btn primary" data-jb="write">${ICO('sparkle')}Write email</button>`}</div>
+    ${busy==='new'?`<button class="btn" data-jb="cancel">Cancel</button><button class="btn primary" disabled><span class="tp-spin"></span>Writing…</button>`:`${(()=>{const n=jobExamples().length;return n?`<span class="hint jb-learning" title="New emails match the style of the emails you actually sent">${ICO('bulb')}Matching your style from ${n} sent email${n>1?'s':''}</span>`:''})()}<span class="hint">Ctrl+Enter</span><button class="btn primary" data-jb="write">${ICO('sparkle')}Write email</button>`}</div>
   </section>
   ${draft}
   <section class="jb-card jb-list"><div class="jb-sh">Applications <span class="count">${all.length}</span><span class="jb-stats">${['applied','interview','offer'].map(k=>cnt(k)?`${chip(cnt(k)+' '+JSTAT_L[k][1].toLowerCase(),JSTAT_L[k][2])}`:'').join('')}</span></div>
@@ -2475,9 +2522,13 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-jb]');if(!
   else if(k==='cancel')J.ctl?.abort();
   else if(k==='showq'){J.showQ=true;render();$('#jb-qs')?.focus()}
   else if(k==='open'){if(e.target.closest('select'))return;J.sel=a.dataset.id;J.rev='';render();scrollTo({top:0,behavior:'smooth'})}
-  else if(k==='copy'&&j){navigator.clipboard?.writeText(j.body||'').then(()=>toast('Email copied'),()=>toast('Couldn’t copy'))}
+  else if(k==='copy'&&j){jMarkSent(j);setTimeout(render,300);navigator.clipboard?.writeText(j.body||'').then(()=>toast('Email copied'),()=>toast('Couldn’t copy'))}
   else if(k==='copya'&&j){const x=(j.answers||[])[+a.dataset.i];if(x)navigator.clipboard?.writeText(x.a).then(()=>toast('Answer copied'),()=>toast('Couldn’t copy'))}
-  else if(k==='gmail'&&j){if(!j.status||j.status==='draft'){j.status='applied';j.appliedAt=Date.now();touch(j,false);setTimeout(render,300);toast('Marked as applied. Attach your CV and case study in Gmail')}}
+  else if(k==='gmail'&&j){jMarkSent(j);if(!j.status||j.status==='draft'){j.status='applied';j.appliedAt=Date.now();touch(j,false);toast('Marked as applied. Attach your CV and case study in Gmail')}setTimeout(render,300)}
+  else if(k==='learn'&&j)jLearn(j.id);
+  else if(k==='rule'&&j){const x=(j.rules||[])[+a.dataset.i];if(x&&memAdd(x,'jobs','jobs-edits'))toast('Saved to Claude memory');j.rules=(j.rules||[]).filter((_,i)=>i!==+a.dataset.i);if(!j.rules.length){j.learn='';j.learned=true}touch(j,false);render()}
+  else if(k==='rulesall'&&j){let n=0;(j.rules||[]).forEach(x=>{if(memAdd(x,'jobs','jobs-edits'))n++});j.rules=[];j.learn='';j.learned=true;touch(j,false);render();toast(n?`Saved ${n} rule${n>1?'s':''} to Claude memory`:'Already in memory')}
+  else if(k==='learnno'&&j){j.learn='';j.rules=[];j.learned=true;touch(j,false);render()}
   else if(k==='del'&&j){if(state.delArm!==j.id){state.delArm=j.id;a.innerHTML=ICO('trash')+'Click again to delete';return}state.delArm=null;removeItem(j.id);if(J.sel===j.id)J.sel=null;render();toast('Application deleted')}
 });
 document.addEventListener('input',e=>{const t=e.target,J=state.jobs;
