@@ -1035,6 +1035,37 @@ input.jt[type=time]{width:116px}
 .jb-prof summary .i{width:16px;height:16px;color:var(--muted)}
 .jb-prof .hint{margin:10px 0 8px}
 .jb-ptext{width:100%;min-height:260px;resize:vertical;border:1px solid var(--input);background:var(--bg);border-radius:var(--r);padding:10px 12px;margin-bottom:8px;font:inherit;font-size:var(--fs-sm);line-height:1.5;color:var(--text);outline:none}
+/* ===== Interview helper ===== */
+.iv-card{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--card);padding:12px;margin-bottom:12px}
+.iv-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.iv-lbl{font-size:var(--fs-sm);color:var(--muted)}
+.iv-job{flex:1;min-width:200px}
+.iv-notes{width:100%;height:32px;margin-top:8px;border:1px solid var(--input);background:var(--bg);border-radius:var(--r);padding:0 10px;font:inherit;font-size:var(--fs-sm);color:var(--text);outline:none}
+.iv-ask{display:flex;gap:6px}
+.iv-in{flex:1;min-width:0;height:48px;border:1px solid var(--input);background:var(--bg);border-radius:var(--r-lg);padding:0 14px;font:inherit;font-size:var(--fs-lg);color:var(--text);outline:none}
+.iv-in:focus-visible,.iv-notes:focus-visible{border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in oklab,var(--ring) 50%,transparent)}
+.iv-ask .btn{height:48px;width:52px;padding:0;justify-content:center;border-radius:var(--r-lg)}
+.iv-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.iv-cur{margin-top:14px;padding:14px 16px;border-radius:var(--r-lg);background:var(--bg);border:1px solid var(--line)}
+.iv-q{font-size:var(--fs-sm);color:var(--muted);margin-bottom:6px}
+.iv-cur .iv-say{font-size:var(--fs-xl);line-height:1.5;font-weight:500;letter-spacing:-.005em}
+.iv-wait{display:flex;align-items:center;gap:10px;color:var(--muted)}
+.iv-pts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.iv-pts span{font-size:var(--fs-sm);font-weight:600;padding:3px 10px;border-radius:var(--r-pill);background:color-mix(in srgb,var(--accent) 12%,transparent);border:1px solid var(--line)}
+.iv-empty{margin:14px 2px 2px;color:var(--faint);font-size:var(--fs-sm)}
+.iv-sh{display:flex;align-items:center;gap:8px;font-weight:600;font-size:var(--fs-md);margin-bottom:8px}
+.iv-sh .mini{margin-left:auto}
+.iv-h{padding:10px 2px;border-top:1px solid var(--line)}
+.iv-h .iv-say{font-size:var(--fs-md);line-height:1.55;color:var(--text)}
+.iv-h .iv-pts span{font-size:var(--fs-xs);padding:2px 8px}
+.iv-blk{padding:8px 0;border-top:1px solid var(--line)}
+.iv-blk b{display:block;font-size:var(--fs-sm);color:var(--muted);font-weight:600;margin-bottom:4px}
+.iv-blk p{margin:0;line-height:1.55}
+.iv-blk ul{margin:0;padding-left:18px;line-height:1.55}
+.iv-lq{padding:4px 0}
+.iv-lq summary{cursor:pointer;font-weight:500}
+.iv-lq p{margin:4px 0 6px 14px;color:var(--text);line-height:1.55}
+.iv-watch b{color:var(--orange,#d97706)}
 /* ===== Meeting notetaker ===== */
 .nt-start{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
 .nt-opt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);transition:transform .2s var(--ease),border-color .2s,box-shadow .2s}
@@ -1408,7 +1439,7 @@ const RCOLORS={Doc:'green',Sheet:'blue',Report:'purple',Audit:'red',Tool:'orange
 const CCOL={blue:'#2f80ed',purple:'#8e5cc8',red:'#d44c47',orange:'#e07b2a',green:'#2e9d5b',teal:'#1f9e9e',pink:'#d1569b',yellow:'#c9971c',gray:'#8a8984'};
 const KLABEL={task:'Task',project:'Project',area:'Company',resource:'Resource',note:'Note',inbox:'Inbox',habit:'Habit'};
 const KICON={task:'<svg class=i aria-hidden=true><use href=#i-check-square></use></svg>',project:'<svg class=i aria-hidden=true><use href=#i-globe></use></svg>',area:'<svg class=i aria-hidden=true><use href=#i-building></use></svg>',resource:'<svg class=i aria-hidden=true><use href=#i-library></use></svg>',note:'<svg class=i aria-hidden=true><use href=#i-note></use></svg>',inbox:'<svg class=i aria-hidden=true><use href=#i-inbox></use></svg>',habit:'<svg class=i aria-hidden=true><use href=#i-check-circle></use></svg>'};
-const NAV=[['home','<svg class=i aria-hidden=true><use href=#i-home></use></svg>','Home'],['myday','<svg class=i aria-hidden=true><use href=#i-sun></use></svg>','My Day'],['calendar','<svg class=i aria-hidden=true><use href=#i-calendar></use></svg>','Calendar'],['notetaker','<svg class=i aria-hidden=true><use href=#i-mic></use></svg>','Notetaker'],['claude','<svg class=i aria-hidden=true><use href=#i-sparkle></use></svg>','My Claude'],['habits','<svg class=i aria-hidden=true><use href=#i-leaf></use></svg>','Habits'],['gym','<svg class=i aria-hidden=true><use href=#i-dumbbell></use></svg>','Gym'],['food','<svg class=i aria-hidden=true><use href=#i-utensils></use></svg>','Food'],['jobs','<svg class=i aria-hidden=true><use href=#i-briefcase></use></svg>','Jobs'],['inbox','<svg class=i aria-hidden=true><use href=#i-inbox></use></svg>','Inbox'],['tasks','<svg class=i aria-hidden=true><use href=#i-check-square></use></svg>','Tasks'],['projects','<svg class=i aria-hidden=true><use href=#i-globe></use></svg>','Projects'],['companies','<svg class=i aria-hidden=true><use href=#i-building></use></svg>','Companies'],['resources','<svg class=i aria-hidden=true><use href=#i-library></use></svg>','Resources'],['notes','<svg class=i aria-hidden=true><use href=#i-note></use></svg>','Notes'],['archive','<svg class=i aria-hidden=true><use href=#i-archive></use></svg>','Archive']];
+const NAV=[['home','<svg class=i aria-hidden=true><use href=#i-home></use></svg>','Home'],['myday','<svg class=i aria-hidden=true><use href=#i-sun></use></svg>','My Day'],['calendar','<svg class=i aria-hidden=true><use href=#i-calendar></use></svg>','Calendar'],['notetaker','<svg class=i aria-hidden=true><use href=#i-mic></use></svg>','Notetaker'],['claude','<svg class=i aria-hidden=true><use href=#i-sparkle></use></svg>','My Claude'],['habits','<svg class=i aria-hidden=true><use href=#i-leaf></use></svg>','Habits'],['gym','<svg class=i aria-hidden=true><use href=#i-dumbbell></use></svg>','Gym'],['food','<svg class=i aria-hidden=true><use href=#i-utensils></use></svg>','Food'],['jobs','<svg class=i aria-hidden=true><use href=#i-briefcase></use></svg>','Jobs'],['interview','<svg class=i aria-hidden=true><use href=#i-chat></use></svg>','Interview'],['inbox','<svg class=i aria-hidden=true><use href=#i-inbox></use></svg>','Inbox'],['tasks','<svg class=i aria-hidden=true><use href=#i-check-square></use></svg>','Tasks'],['projects','<svg class=i aria-hidden=true><use href=#i-globe></use></svg>','Projects'],['companies','<svg class=i aria-hidden=true><use href=#i-building></use></svg>','Companies'],['resources','<svg class=i aria-hidden=true><use href=#i-library></use></svg>','Resources'],['notes','<svg class=i aria-hidden=true><use href=#i-note></use></svg>','Notes'],['archive','<svg class=i aria-hidden=true><use href=#i-archive></use></svg>','Archive']];
 
 /* ---------- state ---------- */
 const state={items:new Map(),ready:false,route:'home',taskTab:'today',coFilter:'all',noteFilter:'All',resFilter:'All',jdate:null,drawer:null,palSel:0,delArm:null};
@@ -2455,6 +2486,97 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;
   if(e.target.id==='jb-post'&&(e.ctrlKey||e.metaKey)){e.preventDefault();jobWrite()}
   else if(e.target.id==='jb-rev'&&!e.isComposing){e.preventDefault();jobWrite(state.jobs.sel)}});
 
+/* ---------- Interview helper: type a few words of the question, get a short answer in your voice ---------- */
+state.iv=state.iv||{busy:false,ctl:null,err:'',q:'',notes:'',prepBusy:false};
+const IV_FAST='claude-haiku-5-5';
+const IV_CHIPS=['Tell me about yourself','Why are you leaving?','Biggest SEO win','Salary expectation','Your weakness','How do you handle a traffic drop?','Questions for us?'];
+function ivSess(){let x=get('ivsess');if(!x){x={id:'ivsess',kind:'ivsession',job:'',notes:'',prep:null,log:[],created:Date.now(),updated:Date.now()};state.items.set('ivsess',x)}return x}
+function ivJob(){const S=ivSess();const j=S.job&&get(S.job);return j&&j.kind==='job'?j:null}
+function ivContext(){const S=ivSess();const j=ivJob();const P=jprof();
+  return `CANDIDATE PROFILE (this is you; use only these facts):
+"""
+${String(P.text||'').slice(0,24000)}
+"""
+${j?`THE JOB YOU'RE INTERVIEWING FOR: ${[j.role,j.company,j.location].filter(Boolean).join(' · ')}
+JOB POST:
+"""
+${String(j.post||'').slice(0,8000)}
+"""`:'(No specific job selected.)'}
+${S.notes?`NOTES ABOUT THIS INTERVIEW: ${S.notes.slice(0,2000)}`:''}`}
+async function ivPrep(){
+  const I=state.iv;const S=ivSess();if(I.prepBusy)return;
+  if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings();return}
+  if(!jprof().text.trim()){I.err='Add your profile on the Jobs page first, so answers use your real experience.';render();return}
+  const ctl=new AbortController();Object.assign(I,{prepBusy:true,ctl,err:''});render();
+  try{const r=await aiJson(`${ivContext()}
+
+Prepare a one-screen interview cheat sheet for this candidate. Write everything in first person, the way he would say it out loud: plain, confident, natural spoken English, short sentences. Use only facts from his profile. No em dashes.
+- "pitch": a 30-second "tell me about yourself" (60 to 80 words), tailored to this job.
+- "questions": the 8 questions this interviewer is most likely to ask for this role, each with a short answer to say (2 to 4 sentences, with a specific number or example from his profile where it fits).
+- "story": his single best case study for this role as 3 to 4 short lines: situation, what he did, result with numbers.
+- "ask": 4 smart questions he can ask them.
+- "watch": up to 3 things to be careful about (e.g. a requirement he doesn't fully meet, and how to answer it honestly).
+Reply with JSON only: {"pitch":"","questions":[{"q":"","a":""}],"story":["",""],"ask":[""],"watch":[""]}`,{signal:ctl.signal,maxTokens:5000});
+    const arr=x=>(Array.isArray(x)?x:[]).map(v=>String(v).replace(/\s*—\s*/g,', ').slice(0,600)).filter(Boolean);
+    S.prep={pitch:String(r?.pitch||'').replace(/\s*—\s*/g,', ').slice(0,1500),questions:(Array.isArray(r?.questions)?r.questions:[]).map(x=>({q:String(x?.q||'').slice(0,300),a:String(x?.a||'').replace(/\s*—\s*/g,', ').slice(0,1200)})).filter(x=>x.q&&x.a).slice(0,12),story:arr(r?.story).slice(0,6),ask:arr(r?.ask).slice(0,6),watch:arr(r?.watch).slice(0,4),for:S.job,at:Date.now()};
+    touch(S,false);toast('Cheat sheet ready')}
+  catch(e){I.err=e?.code==='cancelled'?'':errCopy(e)}
+  I.prepBusy=false;I.ctl=null;render();setTimeout(()=>$('#iv-q')?.focus(),0)}
+async function ivAsk(cue){
+  const I=state.iv;const S=ivSess();cue=String(cue||I.q||'').trim();if(!cue||I.busy)return;
+  if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings();return}
+  if(!jprof().text.trim()){I.err='Add your profile on the Jobs page first, so answers use your real experience.';render();return}
+  const ctl=new AbortController();Object.assign(I,{busy:true,ctl,err:'',q:''});const entry={id:uid(),cue,at:Date.now(),say:'',points:[]};S.log=[entry,...(S.log||[])].slice(0,60);render();
+  const recent=(S.log||[]).slice(1,6).map(x=>`Q: ${x.cue}\nA: ${x.say}`).join('\n');
+  try{const r=await aiJson(`${ivContext()}
+${S.prep?.pitch?`HIS PREPARED INTRO: ${S.prep.pitch}`:''}
+${recent?`EARLIER IN THIS INTERVIEW (don't repeat the same example unless asked):\n${recent}`:''}
+
+He is in a live interview. He typed a few words describing what the interviewer just asked: "${cue.slice(0,500)}"
+Work out the real question, then give him what to say.
+- "q": the question as the interviewer most likely asked it (one line).
+- "say": what he says, in first person, natural spoken English: 2 to 4 short sentences (max 70 words), confident and specific, with one concrete number or example from his profile when it helps. No em dashes. Use only facts from his profile; if he lacks something, answer honestly and pivot to the closest real experience.
+- "points": 2 or 3 very short reminders to glance at (key numbers, names, tools), each under 8 words.
+Reply with JSON only: {"q":"","say":"","points":[""]}`,{signal:ctl.signal,maxTokens:700,model:sampleFn?undefined:IV_FAST});
+    entry.q=String(r?.q||'').slice(0,300);entry.say=String(r?.say||'').replace(/\s*—\s*/g,', ').slice(0,1200);entry.points=(Array.isArray(r?.points)?r.points:[]).map(x=>String(x).slice(0,120)).filter(Boolean).slice(0,4);
+    if(!entry.say)throw {code:'empty'}}
+  catch(e){S.log=(S.log||[]).filter(x=>x.id!==entry.id);I.q=cue;I.err=e?.code==='cancelled'?'':e?.code==='empty'?'No answer came back. Press Enter to try again.':errCopy(e)}
+  touch(S,false);I.busy=false;I.ctl=null;render();setTimeout(()=>{const q=$('#iv-q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}},0)}
+V.interview=()=>{const I=state.iv;const S=ivSess();const jobs=jobsAll();const j=ivJob();const P=S.prep&&S.prep.for===S.job?S.prep:null;
+  const log=S.log||[];const cur=log[0];const prev=log.slice(1,8);
+  const ans=x=>`<div class="iv-q">${esc(x.q||x.cue)}</div>${x.say?`<div class="iv-say">${esc(x.say)}</div>${x.points?.length?`<div class="iv-pts">${x.points.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}`:`<div class="iv-say iv-wait"><span class="tp-spin"></span>Thinking…</div>`}`;
+  return `<div class="page narrow iv-page"><div class="ph-emoji">${ICO('chat')}</div><h1>Interview</h1>
+  <p class="sub">Type what they're asking in a few words and press Enter. You get a short answer in your own voice. Use it as prompts, and say it in your own words.</p>
+  ${I.err?`<div class="callout" style="margin-bottom:12px"><span class="ci">${ICO('alert')}</span><span>${esc(I.err)}</span></div>`:''}
+  <section class="iv-card iv-setup"><div class="iv-row"><label class="iv-lbl" for="iv-job">Job</label>
+    <select class="btn iv-job" id="iv-job"><option value="">No specific job</option>${jobs.map(x=>`<option value="${esc(x.id)}"${S.job===x.id?' selected':''}>${esc([x.company,x.role].filter(Boolean).join(' · ')||'Job')}</option>`).join('')}</select>
+    <button class="btn" data-iv="prep" ${I.prepBusy?'disabled':''}>${I.prepBusy?'<span class="tp-spin"></span>Preparing…':ICO('sparkle')+(P?'Re-prepare':'Prepare cheat sheet')}</button></div>
+   <input class="iv-notes" id="iv-notes" value="${esc(S.notes||'')}" placeholder="Notes (optional): who's interviewing, which round, what they focus on…"></section>
+  <section class="iv-card iv-live"><div class="iv-ask"><input id="iv-q" class="iv-in" value="${esc(I.q)}" placeholder="What are they asking? e.g. why leaving current job" autocomplete="off" ${I.busy?'disabled':''}>
+    <button class="btn primary" data-iv="ask" ${I.busy?'disabled':''}>${I.busy?'<span class="tp-spin"></span>':ICO('arrow-right')}</button></div>
+   <div class="iv-chips">${IV_CHIPS.map((c,i)=>`<button class="fchip" data-iv="chip" data-i="${i}">${esc(c)}</button>`).join('')}</div>
+   ${cur?`<div class="iv-cur">${ans(cur)}</div>`:`<p class="iv-empty">Answers show here, large enough to glance at while you talk.</p>`}</section>
+  ${prev.length?`<section class="iv-card iv-hist"><div class="iv-sh">Earlier answers<button class="mini" data-iv="clear">Clear</button></div>${prev.map(x=>`<div class="iv-h">${ans(x)}</div>`).join('')}</section>`:''}
+  ${P?`<section class="iv-card iv-sheet"><div class="iv-sh">Cheat sheet${j?` · ${esc(j.company||'')}`:''}</div>
+    ${P.pitch?`<div class="iv-blk"><b>Tell me about yourself</b><p>${esc(P.pitch)}</p></div>`:''}
+    ${P.story.length?`<div class="iv-blk"><b>Your best story for this role</b><ul>${P.story.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+    ${P.questions.length?`<div class="iv-blk"><b>Likely questions</b>${P.questions.map(x=>`<details class="iv-lq"><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`).join('')}</div>`:''}
+    ${P.ask.length?`<div class="iv-blk"><b>Ask them</b><ul>${P.ask.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+    ${P.watch.length?`<div class="iv-blk iv-watch"><b>Careful with</b><ul>${P.watch.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+   </section>`:''}
+  </div>`};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-iv]');if(!a)return;const k=a.dataset.iv;
+  if(k==='ask')ivAsk();else if(k==='prep')ivPrep();
+  else if(k==='chip')ivAsk(IV_CHIPS[+a.dataset.i]);
+  else if(k==='clear'){const S=ivSess();S.log=(S.log||[]).slice(0,1);touch(S,false);render()}});
+document.addEventListener('input',e=>{if(e.target.id==='iv-q')state.iv.q=e.target.value});
+document.addEventListener('change',e=>{const t=e.target;const S=ivSess();
+  if(t.id==='iv-job'){S.job=t.value;S.log=[];touch(S,false);render()}
+  else if(t.id==='iv-notes'){S.notes=t.value.trim();touch(S,false)}});
+document.addEventListener('keydown',e=>{if(e.target.id!=='iv-q')return;
+  if(e.key==='Enter'&&!e.isComposing){e.preventDefault();ivAsk()}
+  else if(e.key==='Escape'){e.preventDefault();e.target.value='';state.iv.q=''}});
+
 /* ---------- Ask Claude ---------- */
 let sampleFn;// undefined = still checking, null = unavailable
 (async()=>{try{sampleFn=window.claude?await claude.use('sample'):null}catch(e){sampleFn=null}if(state.route==='claude')render()})();
@@ -2464,12 +2586,12 @@ const getKey=()=>{try{return localStorage.getItem(AK)||''}catch(e){return''}};
 const getModel=()=>{try{return localStorage.getItem(AM)||MODELS[0][0]}catch(e){return MODELS[0][0]}};
 const aiReady=()=>!!(sampleFn||getKey());
 function parseLoose(t){t=String(t||'').trim();try{return JSON.parse(t)}catch(e){}const f=t.match(/```(?:json)?\s*([\s\S]*?)```/);if(f){try{return JSON.parse(f[1])}catch(e){}}const a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));if(a>=0&&b>a){try{return JSON.parse(t.slice(a,b+1))}catch(e){}}throw {code:'invalid_json',text:t}}
-async function apiJson(input,{signal,maxTokens=8000}={}){
+async function apiJson(input,{signal,maxTokens=8000,model}={}){
   const key=getKey();if(!key)throw {code:'no_key'};
   const turns=typeof input==='string'?[{role:'user',content:input}]:input;const msgs=[];
   turns.forEach(t=>{const last=msgs[msgs.length-1];if(last&&last.role===t.role)last.content+='\n\n'+t.content;else msgs.push({role:t.role,content:t.content})});
   let r;try{r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal,headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-    body:JSON.stringify({model:getModel(),max_tokens:maxTokens,system:'Your reply is parsed by a program. Reply with only the JSON value requested, no other text.',messages:msgs})})}
+    body:JSON.stringify({model:model||getModel(),max_tokens:maxTokens,system:'Your reply is parsed by a program. Reply with only the JSON value requested, no other text.',messages:msgs})})}
   catch(e){if(e&&e.name==='AbortError')throw {code:'cancelled'};throw {code:'network'}}
   let data=null;try{data=await r.json()}catch(e){}
   if(!r.ok){const m=data?.error?.message||'';throw {code:r.status===401||r.status===403?'bad_key':r.status===429?'rate_limited':r.status===529||r.status>=500?'overloaded':r.status===400&&/credit/i.test(m)?'no_credit':'api_error',message:m}}
@@ -2477,7 +2599,7 @@ async function apiJson(input,{signal,maxTokens=8000}={}){
   if(data?.stop_reason==='max_tokens')throw {code:'invalid_json',text};
   return parseLoose(text);
 }
-function aiJson(input,opts){return sampleFn?sampleFn.json(input,opts):apiJson(input,{signal:opts&&opts.signal,maxTokens:opts&&opts.maxTokens})}
+function aiJson(input,opts){return sampleFn?sampleFn.json(input,opts):apiJson(input,{signal:opts&&opts.signal,maxTokens:opts&&opts.maxTokens,model:opts&&opts.model})}
 const TP_RULES=`The prompt is what Umair will paste into a fresh Claude chat to get the task done, so it must stand on its own:
 - Address Claude directly ("You are helping me…"). Umair is an experienced technical SEO, so skip SEO basics.
 - Say who it is for: the company, the client/project and its website.
