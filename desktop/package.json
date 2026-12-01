@@ -1,0 +1,41 @@
+{
+  "name": "second-brain-desktop",
+  "productName": "Second Brain",
+  "version": "1.0.1",
+  "description": "Second Brain for Windows: tray app with its own reminders and a notetaker that records PC sound",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.umairxalii.secondbrain",
+    "productName": "Second Brain",
+    "files": [
+      "main.js",
+      "preload.js",
+      "icon.png"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Second Brain",
+      "runAfterFinish": true
+    },
+    "electronDist": "node_modules/electron/dist"
+  }
+}

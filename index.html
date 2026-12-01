@@ -1234,6 +1234,12 @@ input[type=time].dp-empty:not(:focus)::-webkit-datetime-edit{color:var(--faint)}
 .tk-foot .tk-set{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .tk-foot .tk-set:hover{background:color-mix(in srgb,var(--accent) 90%,var(--bg))}
 @media (prefers-reduced-motion:reduce){.tk{animation:none}}
+.desk-si{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;padding:24px}
+.desk-si-c{max-width:440px;text-align:center}
+.desk-si-c .ph-emoji{margin:0 auto 14px}
+.desk-si-c h2{font-size:var(--fs-2xl);letter-spacing:-.02em;margin:0 0 8px}
+.desk-si-c p{color:var(--muted);margin:0 0 18px}
+.desk-si-c .desk-si-msg{margin:14px 0 0;min-height:1.4em;font-size:var(--fs-sm)}
 </style>
 </head>
 <body>
@@ -2276,10 +2282,13 @@ const NT_DEF={namaz:{on:true,lead:10},office:{on:true,in:'10:00',out:'19:00',day
 const NT_VIDEO=/https:\/\/(?:[\w-]+\.)?(?:zoom\.us\/(?:j|my|w)\/|teams\.microsoft\.com\/l\/meetup-join\/|meet\.google\.com\/)[^\s"'<>)\]]+/i;
 const NT_DAYS=[[1,'Mon'],[2,'Tue'],[3,'Wed'],[4,'Thu'],[5,'Fri'],[6,'Sat'],[7,'Sun']];
 state.nt={busy:'',err:'',sub:undefined,synced:0};
-const ntSupported=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+/* Desktop app (Electron): reminders are shown by the app itself, not by Chrome's push service */
+const DESK=window.sbDesktop&&window.sbDesktop.isDesktop?window.sbDesktop:null;
+const NT_DESK='second-brain-desk-nt',NT_SHOWN='second-brain-desk-shown';
+const ntSupported=()=>DESK?true:'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 const ntLs=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
 state.nt.accs=undefined;
-const ntOnHere=()=>ntSupported()&&Notification.permission==='granted'&&state.nt.sub===true;
+const ntOnHere=()=>DESK?ntLs(NT_DESK)==='1':ntSupported()&&Notification.permission==='granted'&&state.nt.sub===true;
 function nset(){let x=get('nset');if(!x){x={id:'nset',kind:'nsettings',...JSON.parse(JSON.stringify(NT_DEF)),created:Date.now(),updated:Date.now()};state.items.set('nset',x)}
   ['namaz','office','meet'].forEach(k=>{x[k]={...NT_DEF[k],...(x[k]||{})}});return x}
 function ntId(){let id=ntLs(NT_ID);if(!id||!/^[A-Za-z0-9_-]{20,64}$/.test(id)){const b=crypto.getRandomValues(new Uint8Array(24));id=btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');ntLs(NT_ID,id)}return id}
@@ -2289,6 +2298,7 @@ async function ntPost(path,body){
   let r;try{r=await fetch(CAL_WORKER+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body||{})})}catch(e){throw {code:'network'}}
   const j=await r.json().catch(()=>({}));if(!r.ok)throw {code:j.error||'http_'+r.status,message:j.error_description||''};return j}
 async function ntSub(create){
+  if(DESK){if(create)ntLs(NT_DESK,'1');state.nt.sub=ntLs(NT_DESK)==='1';return state.nt.sub?{desk:true}:null}
   if(!ntSupported())return null;
   const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
   if(create){const {key}=await ntPost('/push/key');
@@ -2311,6 +2321,7 @@ function ntAccounts(){const S=nset();if(!S.meet.on)return [];return calStore().a
 async function ntStatus(){try{const j=await ntPost('/push/status',{id:ntId()});state.nt.accs=j.accounts||[]}catch(e){state.nt.accs=null}if(state.route==='notifications')render()}
 function ntCachedMeetings(){try{return (JSON.parse(ntLs(NT_MEET)||'null')||{}).list||[]}catch(e){return []}}
 async function ntSync(force){
+  if(DESK){deskTick();return}
   if(!state.ready||!ntSupported()||Notification.permission!=='granted'||!CAL_WORKER||state.nt.syncing)return;
   state.nt.syncing=true;
   try{const sub=await ntSub(false);if(!sub)return;
@@ -2326,11 +2337,12 @@ let ntT=0;const ntSoon=()=>{clearTimeout(ntT);ntT=setTimeout(()=>ntSync(true),70
 function ntErr(e){const c=e&&e.code;return c==='push_not_configured'?'setup':c==='network'?'Couldn’t reach the reminder service. Check your internet.':c==='not_registered'?'This PC isn’t registered yet. Click Turn on notifications.':(e&&e.message)||(e&&e.name==='NotAllowedError'?'Chrome blocked notifications for this site.':'Something went wrong setting up notifications.')}
 async function ntTurnOn(){
   if(!ntSupported())return;state.nt.busy='on';state.nt.err='';render();
+  if(DESK){try{await ntSub(true);if(nset().meet.on)await ntMeetings().catch(()=>{});deskTick();toast('Notifications are on for this PC')}finally{state.nt.busy='';render()}return}
   try{const p=await Notification.requestPermission();if(p!=='granted'){state.nt.err=p==='denied'?'':'Notifications weren’t allowed. Click Turn on again and choose Allow.';return}
     await ntSub(true);await ntSync(true);if(!state.nt.err)toast('Notifications are on for this PC')}
   catch(e){state.nt.err=ntErr(e)}finally{state.nt.busy='';render()}}
-async function ntTest(){state.nt.busy='test';render();try{await ntSync(false);const r=await ntPost('/push/test',{id:ntId()});toast(r.ok?'Test sent. It should pop up in a few seconds':'The push service refused the test ('+r.status+'). Try turning notifications off and on.')}catch(e){state.nt.err=ntErr(e)}finally{state.nt.busy='';render()}}
-async function ntOff(){state.nt.busy='off';render();try{const sub=await ntSub(false);if(sub)await sub.unsubscribe();await ntPost('/push/off',{id:ntId()}).catch(()=>{});ntLs(NT_SIG,null);state.nt.sub=false;toast('Notifications are off for this PC')}catch(e){state.nt.err=ntErr(e)}finally{state.nt.busy='';render()}}
+async function ntTest(){if(DESK){DESK.notify({title:'Test reminder',body:'Reminders from Second Brain are working.',sticky:false});toast('Test sent');return}state.nt.busy='test';render();try{await ntSync(false);const r=await ntPost('/push/test',{id:ntId()});toast(r.ok?'Test sent. It should pop up in a few seconds':'The push service refused the test ('+r.status+'). Try turning notifications off and on.')}catch(e){state.nt.err=ntErr(e)}finally{state.nt.busy='';render()}}
+async function ntOff(){if(DESK){ntLs(NT_DESK,null);state.nt.sub=false;ntQ.clear();toast('Notifications are off for this PC');render();return}state.nt.busy='off';render();try{const sub=await ntSub(false);if(sub)await sub.unsubscribe();await ntPost('/push/off',{id:ntId()}).catch(()=>{});ntLs(NT_SIG,null);state.nt.sub=false;toast('Notifications are off for this PC')}catch(e){state.nt.err=ntErr(e)}finally{state.nt.busy='';render()}}
 // The next reminders, worked out here the same way the reminder service does (Pakistan time).
 function ntUpcoming(hours=24){
   const R=ntRules();const now=Date.now(),end=now+hours*3600e3;const out=[];const d0=wDay(toW(now));
@@ -2343,12 +2355,12 @@ function ntUpcoming(hours=24){
 const ntClock=at=>{const w=toW(at);const t=Math.round((w-wDay(w))/6e4);return (wDay(w)===wDay(toW(Date.now()))?'':'Tomorrow ')+fmtClock(t)};
 const ntSw=(on,k,label)=>`<button type="button" class="nt-switch ${on?'on':''}" role="switch" aria-checked="${on}" aria-label="${esc(label)}" data-nt="tog" data-k="${k}"><i></i></button>`;
 V.notifications=()=>{
-  const S=nset();const sup=ntSupported();const perm=sup?Notification.permission:'unsupported';
+  const S=nset();const sup=ntSupported();const perm=DESK?'granted':sup?Notification.permission:'unsupported';
   if(sup&&state.nt.sub===undefined)ntSub(false).then(()=>{if(state.route==='notifications')render()});
   const on=perm==='granted'&&state.nt.sub===true;const busy=state.nt.busy;
   const jt=(get('hset')||{}).jamaat||{};const jset=PRAYERS.filter(([k])=>jt[k]);
   const meet=ntCachedMeetings();const accs=calStore().accounts.filter(calLive).length;
-  if(on&&state.nt.accs===undefined){state.nt.accs=null;ntStatus()}
+  if(on&&!DESK&&state.nt.accs===undefined){state.nt.accs=null;ntStatus()}
   const bg=(state.nt.accs||[]);const bgOk=bg.filter(a=>a.ok).length;const bgBad=bg.filter(a=>a.err&&a.err!=='pending');
   const meetLine=!accs?'Connect Google Calendar on the <a class="lnk" href="#calendar">Calendar</a> page first.'
     :bgOk?`Checked every 10 minutes, even when the app is closed (${bgOk} account${bgOk===1?'':'s'}). Reminders come with a Join button for Meet, Zoom and Teams.`
@@ -2357,6 +2369,7 @@ V.notifications=()=>{
   const leadOpts=(v,list)=>list.map(n=>`<option value="${n}"${+v===n?' selected':''}>${n?n+' min before':'At the time'}</option>`).join('');
   const status=!sup?{t:'This browser can’t show notifications',d:'Open the app in Chrome to get reminders.',ic:'bell-off',cls:'off'}
     :perm==='denied'?{t:'Blocked in Chrome',d:'Click the icon to the left of the address bar → Site settings → Notifications → Allow. Then reload this page.',ic:'bell-off',cls:'warn'}
+    :on&&DESK?{t:'On for this PC',d:'Reminders come from the Second Brain app, even with its window closed (it keeps running in the tray).',ic:'bell',cls:'on'}
     :on?{t:'On for this PC',d:`Reminders pop up even when the app is closed.${state.nt.synced?' Schedule updated '+(Date.now()-state.nt.synced<9e4?'just now':Math.round((Date.now()-state.nt.synced)/6e4)+' min ago')+'.':''}`,ic:'bell',cls:'on'}
     :{t:'Off on this PC',d:'Turn them on to get namaz, office and meeting reminders here.',ic:'bell-off',cls:'off'};
   const up=on?ntUpcoming(24).slice(0,8):[];
@@ -2379,13 +2392,19 @@ V.notifications=()=>{
 
   ${on?`<section class="nt-card"><h3>Coming up <span class="hs">next 24 hours</span></h3>${up.length?`<div class="nt-up">${up.map(x=>`<div class="nt-ur"><span class="nt-ut">${esc(ntClock(x.at))}</span><span class="nt-ui">${ICO(x.kind)}</span><span class="nt-ux"><b>${esc(x.title)}</b><span>${esc(x.body)}</span></span>${x.join?`<span class="chip plain">Join</span>`:''}</div>`).join('')}</div>`:'<p class="nt-none">Nothing in the next 24 hours.</p>'}</section>`:''}
 
+  ${DESK?`<section class="nt-card"><h3>Get them through Do Not Disturb</h3>
+   <ol class="nt-steps">
+    <li><b>Let only Second Brain through.</b> Windows Settings → System → Notifications → <i>Set priority notifications</i> → <i>Add apps</i> → pick <i>Second Brain</i>. You can now remove <i>Google Chrome</i> from that list.</li>
+    <li><b>Avoid double reminders.</b> If you turned reminders on in Chrome before, open the site in Chrome once more → Notifications → <i>Turn off</i>.</li>
+    <li><b>Check it.</b> Click <i>Send a test</i> above. Clicking a meeting reminder opens its Join link.</li>
+   </ol></section></div>`:`
   <section class="nt-card"><h3>Get them through Do Not Disturb</h3>
    <ol class="nt-steps">
     <li><b>Keep Chrome running in the background.</b> Paste <code>chrome://settings/system</code> into Chrome’s address bar and turn on <i>Continue running background apps when Google Chrome is closed</i>. Reminders then arrive even with the app and Chrome closed.</li>
     <li><b>Allow Chrome in Windows.</b> Windows Settings → System → Notifications → make sure <i>Google Chrome</i> (and <i>Second Brain</i>, if it’s listed) is on.</li>
     <li><b>Let it through Do not disturb.</b> Same page → <i>Set priority notifications</i> → <i>Add apps</i> → pick <i>Google Chrome</i> (or <i>Second Brain</i>). Priority apps still pop up during Do not disturb, the way Notion does.</li>
     <li><b>Check it.</b> Click <i>Send a test</i> above.</li>
-   </ol></section></div>`;
+   </ol></section></div>`}`;
 };
 document.addEventListener('click',e=>{const a=e.target.closest('[data-nt]');if(!a)return;const k=a.dataset.nt;
   if(k==='on')ntTurnOn();else if(k==='test')ntTest();else if(k==='off')ntOff();
@@ -2395,6 +2414,19 @@ document.addEventListener('change',e=>{const el=e.target;const f=el.dataset?.ntf
   S[g][k]=el.type==='checkbox'?el.checked:el.tagName==='SELECT'?+el.value:el.value;touch(S,false);render();ntSoon()});
 // keep the reminder service up to date while the app is open (meetings refresh every 10 minutes)
 setInterval(()=>ntSync(false),60e3);setTimeout(()=>ntSync(false),5e3);
+/* Desktop app: every 15 s, show any reminder whose time has just come (worked out here with ntUpcoming, same rules as the reminder service) */
+const ntQ=new Map();
+function deskTick(){
+  if(!DESK||!state.ready||ntLs(NT_DESK)!=='1')return;
+  let m=null;try{m=JSON.parse(ntLs(NT_MEET)||'null')}catch(e){}
+  if(nset().meet.on&&(!m||Date.now()-m.at>10*6e4)&&!state.nt.deskBusy){state.nt.deskBusy=true;ntMeetings().catch(()=>{}).finally(()=>{state.nt.deskBusy=false})}
+  const now=Date.now();let shown=[];try{shown=JSON.parse(ntLs(NT_SHOWN)||'[]')}catch(e){}
+  for(const [k,x] of ntQ){if(x.at>now||now-x.at>5*6e4||shown.includes(k))continue;shown.push(k);
+    DESK.notify({title:x.title,body:x.body+(x.join?' · click to join':''),join:x.join||'',sticky:x.kind!=='briefcase'})}
+  const keep=[...ntQ].filter(([k,x])=>x.at>now);ntQ.clear();keep.forEach(([k,x])=>ntQ.set(k,x));
+  ntUpcoming(2).forEach(x=>ntQ.set(x.at+'|'+x.title,x));
+  ntLs(NT_SHOWN,JSON.stringify(shown.slice(-100)))}
+if(DESK)setInterval(deskTick,15e3);
 
 /* ---------- Claude side panel: one conversation per page / client ---------- */
 state.cp={open:false,busy:false,ctl:null,err:'',sel:{},draft:'',key:''};
@@ -2852,6 +2884,11 @@ async function calFinish(acc,hint){
   }catch(e){cal.err='Signed in, but couldn’t read the calendars: '+calErrMsg(e);render()}
 }
 function calAuth(hint){
+  if(DESK&&DESK.signIn){cal.err='';toast('Opening Google sign-in in your browser…');
+    DESK.signIn(hint||'').then(r=>{
+      if(r&&r.token)calFinish({token:String(r.token),exp:+r.exp||Date.now()+3e6,scope:String(r.scope||''),rt:String(r.rt||'')},hint||'');
+      else if(r&&r.error&&r.error!=='cancelled'){cal.err=r.error==='timeout'?'Sign-in timed out. Click Connect again and finish signing in within 10 minutes.':'Couldn’t finish signing in: '+r.error;render()}
+    }).catch(()=>{});return}
   if(!window.google?.accounts?.oauth2){gisReady().catch(()=>{});toast('Google sign-in is still loading — try again in a second');return}
   const ok=r=>{if(r.error){cal.err='Google sign-in failed: '+(r.error_description||r.error);render();return false}if(!google.accounts.oauth2.hasGrantedAnyScope(r,GS_READ)){cal.err='Calendar access wasn’t allowed. Click Connect again and tick the calendar permissions.';render();return false}return true};
   const errcb=e=>{if(e&&e.type==='popup_failed_to_open'){cal.err='The Google popup was blocked. Allow popups for this site, then try again.';render()}};
@@ -2868,6 +2905,32 @@ function calAuth(hint){
     callback:r=>{if(!ok(r))return;calFinish({token:r.access_token,exp:Date.now()+((+r.expires_in||3600)-120)*1000,scope:r.scope||''},hint)}})
     .requestAccessToken({prompt:hint?'':'select_account',login_hint:hint||undefined});
 }
+/* Desktop app sign-in hand-off. The app opens this page in the normal browser with ?desk=PORT.NONCE.
+   We sign in to Google here, then post the result straight to the app on this PC (127.0.0.1 only). */
+setTimeout(()=>{
+  const qs=new URLSearchParams(location.search);const m=/^(\d{2,5})\.([A-Za-z0-9_-]{16,64})$/.exec(qs.get('desk')||'');if(!m)return;
+  const port=m[1],nonce=m[2],hint=(qs.get('hint')||'').slice(0,200);
+  const box=document.createElement('div');box.className='desk-si';
+  box.innerHTML=`<div class="desk-si-c"><div class="ph-emoji">${ICO('calendar')}</div><h2>Connect Google Calendar to the Second Brain app</h2>
+    <p>Google doesn’t allow signing in inside desktop apps, so this one step happens here in your browser. The connection is then sent straight to the app on this PC.</p>
+    <button class="btn primary" id="desk-si-go">Continue with Google</button><p class="desk-si-msg" id="desk-si-msg" role="status"></p></div>`;
+  document.body.appendChild(box);gisReady().catch(()=>{});
+  const msg=t=>{const el=document.getElementById('desk-si-msg');if(el)el.textContent=t};
+  const send=data=>{const f=document.createElement('form');f.method='POST';f.action=`http://127.0.0.1:${port}/done`;
+    [['nonce',nonce],['data',JSON.stringify(data)]].forEach(([n,v])=>{const i=document.createElement('input');i.type='hidden';i.name=n;i.value=v;f.appendChild(i)});document.body.appendChild(f);f.submit()};
+  box.addEventListener('click',e=>{if(!e.target.closest('#desk-si-go'))return;
+    if(!window.google?.accounts?.oauth2){msg('Google sign-in is still loading. Try again in a second.');return}
+    google.accounts.oauth2.initCodeClient({client_id:GCID,scope:GS_READ+' '+GS_EV,include_granted_scopes:true,ux_mode:'popup',select_account:!hint,login_hint:hint||undefined,
+      error_callback:x=>msg(x&&x.type==='popup_failed_to_open'?'The Google popup was blocked. Allow popups for this site, then try again.':'Sign-in was closed. Click Continue with Google to try again.'),
+      callback:async r=>{if(r.error){msg('Google sign-in failed: '+(r.error_description||r.error));return}
+        if(!google.accounts.oauth2.hasGrantedAnyScope(r,GS_READ)){msg('Calendar access wasn’t allowed. Try again and tick the calendar permissions.');return}
+        msg('Finishing sign-in…');
+        try{const x=await fetch(CAL_WORKER+'/exchange',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:r.code})});const j=await x.json().catch(()=>({}));
+          if(!x.ok||!j.access_token)throw new Error(j.error_description||j.error||('sign-in helper error '+x.status));
+          msg('Sending to the Second Brain app…');
+          send({token:j.access_token,exp:Date.now()+((+j.expires_in||3600)-120)*1000,scope:j.scope||r.scope||'',rt:j.refresh_token||''})}
+        catch(err){msg('Couldn’t finish signing in: '+(err.message||'unknown error'))}}}).requestCode()})
+},0);
 function htmlText(h){if(!h)return'';h=String(h);if(!/[<&]/.test(h))return h;try{const d=new DOMParser().parseFromString(h.replace(/<br\s*\/?>/gi,'\n').replace(/<\/(p|div|li)>/gi,'\n'),'text/html');return (d.body.textContent||'').replace(/\n{3,}/g,'\n\n').trim()}catch(e){return h.replace(/<[^>]+>/g,'')}}
 function calParse(e,c,acc){
   if(e.status==='cancelled'||e.eventType==='workingLocation')return null;
@@ -3231,7 +3294,7 @@ const recTranscript=segs=>(segs||[]).map(x=>`[${recClock(x.at)}] ${x.text}`).joi
 function recPrompt(){const m=rec.meet;const last=rec.segs.length?rec.segs[rec.segs.length-1].text.slice(-200):'';
   return [m?.title?`Meeting: ${m.title}.`:'',m?.people?.length?`People: ${m.people.slice(0,8).join(', ')}.`:'','Transcript of a work call in Roman Urdu and English, written in Latin letters only. Acha suno, yeh kaam aaj khatam karna hai. Main dekh ke batata hoon, phir baat karte hain. Okay, sounds good.','Topics: SEO, website, Google Search Console, Core Web Vitals, keywords, content, client.',last].filter(Boolean).join(' ').slice(0,700)}
 const HALLU=/^(thank you( (so much|very much))?|thanks( for watching)?|you|bye|okay|subtitles? by.*|please subscribe.*|\.+)[.!\s]*$/i;
-async function recStart(meet,mode){mode=mode==='zoom'?'zoom':'meet';
+async function recStart(meet,mode){mode=DESK?'desk':mode==='zoom'?'zoom':'meet';
   if(rec.on||rec.starting)return;
   if(!CAL_WORKER){toast('The notetaker needs the sign-in helper set up first');return}
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder||!navigator.mediaDevices.getDisplayMedia){rec.err='This browser can’t record meetings. Use Chrome on a computer.';render();return}
@@ -3240,6 +3303,8 @@ async function recStart(meet,mode){mode=mode==='zoom'?'zoom':'meet';
   let tab=null,mic=null;
   try{tab=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:mode==='zoom'?'monitor':'browser'},audio:{suppressLocalAudioPlayback:false},preferCurrentTab:false,selfBrowserSurface:'exclude',surfaceSwitching:'include',systemAudio:'include',monitorTypeSurfaces:'include'})}catch(e){tab=null}
   const how=mode==='zoom'?'For the Zoom app: in Chrome’s picker choose “Entire screen”, click your screen, and switch on “Also share system audio”.':'For Google Meet: in Chrome’s picker choose your Meet tab and keep “Also share tab audio” switched on.';
+  if(DESK&&tab)tab.getVideoTracks().forEach(t=>t.stop());
+  if(DESK&&(!tab||!tab.getAudioTracks().length)){tab?.getTracks().forEach(t=>t.stop());rec.starting=false;rec.err='Couldn’t capture your PC’s sound. Close Second Brain from the tray (right-click → Quit), open it again and retry.';render();return}
   if(!tab||!tab.getAudioTracks().length){tab?.getTracks().forEach(t=>t.stop());rec.starting=false;rec.err=(tab?'The meeting was shared without its sound, so nothing would be recorded. ':'Nothing was shared, so the notetaker didn’t start. ')+how;render();return}
   try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){mic=null}
   rec.tabAudio=true;rec.mode=mode;rec.warn=mic?'':'Your microphone is blocked, so only the other people are being recorded. Allow the microphone for this site to include your own voice.';
@@ -3252,7 +3317,7 @@ async function recStart(meet,mode){mode=mode==='zoom'?'zoom':'meet';
   Object.assign(rec,{on:true,starting:false,finishing:false,t0:Date.now(),meet:meet||null,mic,tab,ctx,dest,proc,peak:0,queue:[],busy:false,segs:[],skipped:0,failed:0,
     mime:['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'].find(t=>MediaRecorder.isTypeSupported(t))||''});
   recSaveDraft();recNewRecorder();clearInterval(rec.tick);rec.tick=setInterval(recPaint,1000);
-  toast(mode==='zoom'?'Notetaker started: recording Zoom and you':'Notetaker started: recording the Meet and you');render();
+  toast(mode==='desk'?'Notetaker started: recording your PC’s sound and you':mode==='zoom'?'Notetaker started: recording Zoom and you':'Notetaker started: recording the Meet and you');render();
 }
 function recNewRecorder(){
   const mr=new MediaRecorder(rec.dest.stream,rec.mime?{mimeType:rec.mime,audioBitsPerSecond:32000}:{});
@@ -3306,13 +3371,18 @@ function recPaint(){
 function recLiveHtml(){
   const segs=rec.segs.slice(-30);
   return `${rec.warn?`<div class="callout nt-warn"><span class="ci">${ICO('alert')}</span><span>${esc(rec.warn)}</span></div>`:''}${rec.err?`<p class="hint" style="color:var(--red)">${esc(rec.err)}</p>`:''}
-  <div class="nt-stat"><i class="${rec.on?'live':''}"></i><b>${rec.on?'Recording · '+recClock(Date.now()-rec.t0):'Finishing…'}</b><span>${rec.mode==='zoom'?'Zoom app sound':'Google Meet tab'}${rec.mic?' + your mic':''} · ${rec.segs.length} transcribed${rec.queue.length?' · '+rec.queue.length+' waiting':''}${rec.skipped?' · '+rec.skipped+' silent skipped':''}</span>${rec.on?`<button class="btn primary" data-rec="stop">${ICO('check-circle')}Stop &amp; make notes</button>`:''}</div>
+  <div class="nt-stat"><i class="${rec.on?'live':''}"></i><b>${rec.on?'Recording · '+recClock(Date.now()-rec.t0):'Finishing…'}</b><span>${rec.mode==='desk'?'PC sound':rec.mode==='zoom'?'Zoom app sound':'Google Meet tab'}${rec.mic?' + your mic':''} · ${rec.segs.length} transcribed${rec.queue.length?' · '+rec.queue.length+' waiting':''}${rec.skipped?' · '+rec.skipped+' silent skipped':''}</span>${rec.on?`<button class="btn primary" data-rec="stop">${ICO('check-circle')}Stop &amp; make notes</button>`:''}</div>
   <div class="nt-feed">${segs.length?segs.map(s=>`<p><em>${recClock(s.at)}</em>${esc(s.text)}</p>`).join(''):'<p class="hint">The transcript appears here about every 30 seconds while people talk.</p>'}</div>`;
 }
 function notetakerCard(){
-  if(rec.on||rec.finishing)return `<section class="nt-card"><div class="nt-h">${ICO('video')}<b>${rec.mode==='zoom'?'Zoom meeting':'Google Meet'}</b>${rec.meet?.title?`<span class="chip plain">${esc(rec.meet.title)}</span>`:''}</div><div id="nt-live">${recLiveHtml()}</div></section>`;
+  if(rec.on||rec.finishing)return `<section class="nt-card"><div class="nt-h">${ICO('video')}<b>${rec.mode==='desk'?'Meeting':rec.mode==='zoom'?'Zoom meeting':'Google Meet'}</b>${rec.meet?.title?`<span class="chip plain">${esc(rec.meet.title)}</span>`:''}</div><div id="nt-live">${recLiveHtml()}</div></section>`;
   const d=recDraft();
   if(d&&d.segs?.length)return `<section class="nt-card"><div class="nt-h">${ICO('alert')}<b>Unfinished recording</b>${d.meet?.title?`<span class="chip plain">${esc(d.meet.title)}</span>`:''}</div><p class="hint" style="margin:0 0 10px">${d.segs.length} transcribed part${d.segs.length===1?'':'s'} from ${esc(new Date(d.t0).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'}))} weren’t turned into notes.</p><div class="crow"><button class="btn primary" data-rec="recover">Make notes from it</button><button class="btn ghost" data-rec="discard">Discard</button></div></section>`;
+  if(DESK)return `<section class="nt-card"><p class="nt-lead">Join your meeting first (Zoom, Meet, Teams, anything), then start:</p>
+   <div class="nt-start"><button class="nt-opt" data-rec="start" data-mode="desk"><span class="nt-oi">${ICO('mic')}</span><b>Start recording</b><span>Records what your PC plays plus your mic. No screen sharing.</span></button></div>
+   <ol class="nt-steps"><li>The transcript builds here about every 30 seconds. You can close this window; it keeps recording from the tray.</li><li>Click <b>Stop &amp; make notes</b> when the meeting ends.</li></ol>
+   <p class="hint" style="margin:0">It records everything your PC plays, so pause music and videos during the call. Let people know you’re taking notes.</p>
+   ${rec.err?`<div class="callout" style="margin-top:12px"><span class="ci">${ICO('alert')}</span><span>${esc(rec.err)}</span></div>`:''}</section>`;
   return `<section class="nt-card"><p class="nt-lead">Join your meeting first, then choose where it’s happening:</p>
    <div class="nt-start">
     <button class="nt-opt" data-rec="start" data-mode="meet"><span class="nt-oi">${ICO('video')}</span><b>Google Meet</b><span>Chrome asks what to share: pick your <b>Meet tab</b> and keep <b>Also share tab audio</b> on.</span></button>
