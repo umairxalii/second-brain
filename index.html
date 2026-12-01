@@ -1234,6 +1234,12 @@ input[type=time].dp-empty:not(:focus)::-webkit-datetime-edit{color:var(--faint)}
 .tk-foot .tk-set{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .tk-foot .tk-set:hover{background:color-mix(in srgb,var(--accent) 90%,var(--bg))}
 @media (prefers-reduced-motion:reduce){.tk{animation:none}}
+.desk-si{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;padding:24px}
+.desk-si-c{max-width:440px;text-align:center}
+.desk-si-c .ph-emoji{margin:0 auto 14px}
+.desk-si-c h2{font-size:var(--fs-2xl);letter-spacing:-.02em;margin:0 0 8px}
+.desk-si-c p{color:var(--muted);margin:0 0 18px}
+.desk-si-c .desk-si-msg{margin:14px 0 0;min-height:1.4em;font-size:var(--fs-sm)}
 </style>
 </head>
 <body>
@@ -2874,6 +2880,11 @@ async function calFinish(acc,hint){
   }catch(e){cal.err='Signed in, but couldn’t read the calendars: '+calErrMsg(e);render()}
 }
 function calAuth(hint){
+  if(DESK&&DESK.signIn){cal.err='';toast('Opening Google sign-in in your browser…');
+    DESK.signIn(hint||'').then(r=>{
+      if(r&&r.token)calFinish({token:String(r.token),exp:+r.exp||Date.now()+3e6,scope:String(r.scope||''),rt:String(r.rt||'')},hint||'');
+      else if(r&&r.error&&r.error!=='cancelled'){cal.err=r.error==='timeout'?'Sign-in timed out. Click Connect again and finish signing in within 10 minutes.':'Couldn’t finish signing in: '+r.error;render()}
+    }).catch(()=>{});return}
   if(!window.google?.accounts?.oauth2){gisReady().catch(()=>{});toast('Google sign-in is still loading — try again in a second');return}
   const ok=r=>{if(r.error){cal.err='Google sign-in failed: '+(r.error_description||r.error);render();return false}if(!google.accounts.oauth2.hasGrantedAnyScope(r,GS_READ)){cal.err='Calendar access wasn’t allowed. Click Connect again and tick the calendar permissions.';render();return false}return true};
   const errcb=e=>{if(e&&e.type==='popup_failed_to_open'){cal.err='The Google popup was blocked. Allow popups for this site, then try again.';render()}};
@@ -2890,6 +2901,32 @@ function calAuth(hint){
     callback:r=>{if(!ok(r))return;calFinish({token:r.access_token,exp:Date.now()+((+r.expires_in||3600)-120)*1000,scope:r.scope||''},hint)}})
     .requestAccessToken({prompt:hint?'':'select_account',login_hint:hint||undefined});
 }
+/* Desktop app sign-in hand-off. The app opens this page in the normal browser with ?desk=PORT.NONCE.
+   We sign in to Google here, then post the result straight to the app on this PC (127.0.0.1 only). */
+setTimeout(()=>{
+  const qs=new URLSearchParams(location.search);const m=/^(\d{2,5})\.([A-Za-z0-9_-]{16,64})$/.exec(qs.get('desk')||'');if(!m)return;
+  const port=m[1],nonce=m[2],hint=(qs.get('hint')||'').slice(0,200);
+  const box=document.createElement('div');box.className='desk-si';
+  box.innerHTML=`<div class="desk-si-c"><div class="ph-emoji">${ICO('calendar')}</div><h2>Connect Google Calendar to the Second Brain app</h2>
+    <p>Google doesn’t allow signing in inside desktop apps, so this one step happens here in your browser. The connection is then sent straight to the app on this PC.</p>
+    <button class="btn primary" id="desk-si-go">Continue with Google</button><p class="desk-si-msg" id="desk-si-msg" role="status"></p></div>`;
+  document.body.appendChild(box);gisReady().catch(()=>{});
+  const msg=t=>{const el=document.getElementById('desk-si-msg');if(el)el.textContent=t};
+  const send=data=>{const f=document.createElement('form');f.method='POST';f.action=`http://127.0.0.1:${port}/done`;
+    [['nonce',nonce],['data',JSON.stringify(data)]].forEach(([n,v])=>{const i=document.createElement('input');i.type='hidden';i.name=n;i.value=v;f.appendChild(i)});document.body.appendChild(f);f.submit()};
+  box.addEventListener('click',e=>{if(!e.target.closest('#desk-si-go'))return;
+    if(!window.google?.accounts?.oauth2){msg('Google sign-in is still loading. Try again in a second.');return}
+    google.accounts.oauth2.initCodeClient({client_id:GCID,scope:GS_READ+' '+GS_EV,include_granted_scopes:true,ux_mode:'popup',select_account:!hint,login_hint:hint||undefined,
+      error_callback:x=>msg(x&&x.type==='popup_failed_to_open'?'The Google popup was blocked. Allow popups for this site, then try again.':'Sign-in was closed. Click Continue with Google to try again.'),
+      callback:async r=>{if(r.error){msg('Google sign-in failed: '+(r.error_description||r.error));return}
+        if(!google.accounts.oauth2.hasGrantedAnyScope(r,GS_READ)){msg('Calendar access wasn’t allowed. Try again and tick the calendar permissions.');return}
+        msg('Finishing sign-in…');
+        try{const x=await fetch(CAL_WORKER+'/exchange',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:r.code})});const j=await x.json().catch(()=>({}));
+          if(!x.ok||!j.access_token)throw new Error(j.error_description||j.error||('sign-in helper error '+x.status));
+          msg('Sending to the Second Brain app…');
+          send({token:j.access_token,exp:Date.now()+((+j.expires_in||3600)-120)*1000,scope:j.scope||r.scope||'',rt:j.refresh_token||''})}
+        catch(err){msg('Couldn’t finish signing in: '+(err.message||'unknown error'))}}}).requestCode()})
+},0);
 function htmlText(h){if(!h)return'';h=String(h);if(!/[<&]/.test(h))return h;try{const d=new DOMParser().parseFromString(h.replace(/<br\s*\/?>/gi,'\n').replace(/<\/(p|div|li)>/gi,'\n'),'text/html');return (d.body.textContent||'').replace(/\n{3,}/g,'\n\n').trim()}catch(e){return h.replace(/<[^>]+>/g,'')}}
 function calParse(e,c,acc){
   if(e.status==='cancelled'||e.eventType==='workingLocation')return null;

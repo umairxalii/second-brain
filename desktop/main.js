@@ -12,6 +12,7 @@ const APP_ORIGIN = new URL(APP_URL).origin;
 const APP_PATH = new URL(APP_URL).pathname;
 const ICON = path.join(__dirname, 'icon.png');
 
+if (process.env.SB_USER_DATA) app.setPath('userData', process.env.SB_USER_DATA); // test runs only: keep them apart from the installed app
 app.setAppUserModelId('com.umairxalii.secondbrain'); // must match "appId" in package.json, so Windows names notifications "Second Brain"
 if (!app.requestSingleInstanceLock()) { app.quit(); return; }
 
@@ -85,6 +86,47 @@ ipcMain.on('sb:notify', (e, o) => {
   live.add(n); n.show();
 });
 ipcMain.on('sb:show', e => { if (fromApp(e)) showWin(); });
+
+// Google sign-in. Google blocks sign-in inside desktop apps, so:
+// 1. open the Second Brain site in the normal browser with ?desk=PORT.NONCE
+// 2. the person signs in there; the page posts the result to a one-time listener on 127.0.0.1:PORT
+// 3. the listener checks the NONCE, passes the result to the app window and shuts down.
+const http = require('http');
+const crypto = require('crypto');
+const DONE_HTML = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Signed in</title>
+<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0b0b;color:#eee;font:16px system-ui,sans-serif;text-align:center">
+<div><h2 style="margin:0 0 8px">Google Calendar is connected</h2><p style="color:#999;margin:0">You can close this tab and go back to the Second Brain app.</p></div>`;
+let pendingSignIn = null;
+ipcMain.handle('sb:signin', (e, hint) => {
+  if (!fromApp(e)) return null;
+  if (pendingSignIn) pendingSignIn.cancel();
+  return new Promise(resolve => {
+    const nonce = crypto.randomBytes(24).toString('base64url');
+    let done = false, timer = null;
+    const srv = http.createServer((req, res) => {
+      if (req.method !== 'POST' || req.url !== '/done') { res.writeHead(404); res.end(); return; }
+      let body = '';
+      req.on('data', c => { body += c; if (body.length > 65536) req.destroy(); });
+      req.on('end', () => {
+        const p = new URLSearchParams(body);
+        if (p.get('nonce') !== nonce) { res.writeHead(403, { 'content-type': 'text/plain; charset=utf-8' }); res.end('This sign-in link has expired. Start again from the Second Brain app.'); return; }
+        let d = null; try { d = JSON.parse(p.get('data') || ''); } catch (err) {}
+        res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(DONE_HTML);
+        showWin(); finish(d && typeof d === 'object' && d.token ? { token: d.token, exp: d.exp, scope: d.scope, rt: d.rt } : { error: 'nothing was received' });
+      });
+    });
+    const finish = v => { if (done) return; done = true; clearTimeout(timer); try { srv.close(); } catch (err) {} pendingSignIn = null; resolve(v); };
+    srv.on('error', () => finish({ error: 'couldn’t open the sign-in listener' }));
+    srv.listen(0, '127.0.0.1', () => {
+      const u = new URL(APP_URL);
+      u.searchParams.set('desk', srv.address().port + '.' + nonce);
+      if (hint) u.searchParams.set('hint', String(hint).slice(0, 200));
+      if (process.env.SB_TEST_SIGNIN) console.log('SIGNIN_URL ' + u.href); else shell.openExternal(u.href);
+    });
+    timer = setTimeout(() => finish({ error: 'timeout' }), 10 * 60 * 1000);
+    pendingSignIn = { cancel: () => finish({ error: 'cancelled' }) };
+  });
+});
 
 app.on('second-instance', showWin);
 app.on('before-quit', () => { quitting = true; });
