@@ -476,6 +476,31 @@ button.fab{border:0;cursor:pointer;font:inherit;font-weight:600;font-size:var(--
 .mt-sec ul{margin:0;padding-left:18px}
 /* ===== Claude prompt per task ===== */
 .tp{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--secondary);padding:12px 14px;margin:16px 0 14px}
+.tu{margin:22px 0 4px}
+.tu-h{display:flex;align-items:center;gap:8px;font-size:var(--fs-md);margin-bottom:10px;min-height:28px}
+.tu-h b{font-weight:600}.tu-h .i{width:16px;height:16px;color:var(--muted)}
+.tu-sub{color:var(--faint);font-size:var(--fs-sm);margin-left:4px}
+.tu-new{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--card);padding:10px;display:grid;gap:8px}
+.tu-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tu-new .tu-date{width:160px;flex:none;min-height:30px;font-weight:400}
+.tu-quick{display:flex;gap:4px;flex-wrap:wrap}
+.tu-text{width:100%;min-height:58px;resize:vertical;border:1px solid var(--input);background:var(--bg);border-radius:var(--r);padding:8px 10px;font:inherit;font-size:var(--fs-md);line-height:1.5;color:var(--text);outline:none}
+.tu-text:focus-visible{border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in oklab,var(--ring) 50%,transparent)}
+.tu-act{display:flex;align-items:center;justify-content:flex-end;gap:10px}
+.tu-act .hint{margin:0;font-size:var(--fs-xs)}
+.tu-act .btn{min-height:30px}
+.tu-list{list-style:none;margin:14px 0 0;padding:0 0 0 6px;display:grid}
+.tu-it{position:relative;display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;padding:0 0 14px}
+.tu-it:not(:last-child)::before{content:'';position:absolute;left:4px;top:14px;bottom:0;width:1px;background:var(--line)}
+.tu-dot{width:9px;height:9px;border-radius:50%;background:var(--faint);margin-top:6px}
+.tu-it:first-child .tu-dot{background:var(--accent)}
+.tu-d{font-size:var(--fs-sm);color:var(--muted);display:flex;align-items:center;gap:6px}
+.tu-t{font-size:var(--fs-md);line-height:1.55;white-space:pre-wrap;word-break:break-word;margin-top:2px}
+.tu-del{opacity:0;transition:opacity .15s}
+.tu-it:hover .tu-del,.tu-del:focus-visible{opacity:1}
+@media (hover:none){.tu-del{opacity:1}}
+.dsc-h{margin-top:22px}
+.body-area.dsc{border:1px solid var(--line);border-radius:var(--r-lg);padding:10px 12px;font-size:var(--fs-md);background:var(--card)}
 .tp-h{display:flex;align-items:center;gap:8px;font-size:var(--fs-md);margin-bottom:10px;min-height:32px}
 .tp-h b{font-weight:600}
 .tp-acts{margin-left:auto;display:flex;gap:6px}
@@ -1772,8 +1797,10 @@ function renderDrawer(){
   <div class="dr-in" data-item="${esc(it.id)}">
    <textarea class="dr-title" rows="1" id="dr-title" data-field="title" placeholder="Untitled">${esc(it.title||'')}</textarea>
    <div class="props">${props}</div>
+   ${k==='task'?tuSection(it):''}
    ${k==='task'?tpSection(it):''}
-   <textarea class="body-area" id="dr-body" data-field="body" placeholder="${k==='note'?'Write your note… put the key takeaway at the top.':'Add details…'}" style="min-height:260px">${esc(it.body||'')}</textarea>
+   ${k==='task'?`<div class="tu-h dsc-h">${ICO('note')}<b>Description</b><span class="tu-sub">Background, links and details for this task</span></div>`:''}
+   <textarea class="body-area ${k==='task'?'dsc':''}" id="dr-body" data-field="body" placeholder="${k==='note'?'Write your note… put the key takeaway at the top.':k==='task'?'Add background, links or details…':'Add details…'}" style="min-height:${k==='task'?140:260}px">${esc(it.body||'')}</textarea>
    <div class="pct" style="margin-top:20px">Created ${esc(fmtDate(iso(new Date(it.created||Date.now()))))} · Edited ${esc(fmtDate(iso(new Date(it.updated||Date.now()))))}</div>
   </div>`;
   d.classList.add('open');$('#scrim').classList.add('open');
@@ -2215,7 +2242,7 @@ function brainContext(){
   return JSON.stringify({today:t,weekday:DOW[n.getDay()],timeNow:pad(n.getHours())+':'+pad(n.getMinutes()),
     companies:companies().map(c=>({id:c.id,name:c.title,dailyHoursTarget:+c.dailyHours||undefined,role:c.role||undefined})),
     projects:projects().filter(p=>p.status!=='done').map(p=>({id:p.id,name:p.title,companyId:p.area||undefined,status:p.status,site:p.site||undefined,goal:p.goal||undefined})),
-    openTasks:openTasks().sort(sortTasks).slice(0,150).map(x=>({id:x.id,title:x.title,companyId:coIdOf(x)||undefined,projectId:x.project||undefined,due:x.due||undefined,priority:x.priority||undefined,estHours:x.est?+x.est:undefined,status:x.status,myDay:x.myDay||undefined})),
+    openTasks:openTasks().sort(sortTasks).slice(0,150).map(x=>({id:x.id,title:x.title,companyId:coIdOf(x)||undefined,projectId:x.project||undefined,due:x.due||undefined,priority:x.priority||undefined,estHours:x.est?+x.est:undefined,status:x.status,myDay:x.myDay||undefined,lastUpdate:tuLast(x)})),
     todayPlan:{blocks:(j.blocks||[]).map(b=>({start:b.start,end:b.end,companyId:b.co,focus:b.focus})),log:(j.log||[]).map(r=>({what:r.what,companyId:rowCo(r),hours:+r.hours||0})),wins:j.wins||undefined,blockers:j.blockers||undefined,tomorrow:j.tomorrow||undefined},
     inbox:live('inbox').slice(0,40).map(i=>i.title),
     habitsToday:(()=>{const h=hGet(t);return {prayers:h?.prayers||{},quranPages:+h?.quran?.pages||0,gym:gymDone(h)}})(),
@@ -2458,7 +2485,7 @@ function cpCtx(){
   if(r.startsWith('item-')){const it=get(r.slice(5));
     if(it&&it.kind==='project'){const co=get(it.area);const ts=live('task').filter(t=>t.project===it.id);
       const notes=live('note').filter(n=>n.project===it.id).sort((a,b)=>(b.created||0)-(a.created||0)).slice(0,5);
-      const data={openTasks:ts.filter(t=>t.status!=='done').sort(sortTasks).map(t=>({id:t.id,title:t.title,status:t.status,due:t.due||undefined,priority:t.priority||undefined})),
+      const data={openTasks:ts.filter(t=>t.status!=='done').sort(sortTasks).map(t=>({id:t.id,title:t.title,status:t.status,due:t.due||undefined,priority:t.priority||undefined,updates:tuList(t).slice(0,5).map(u=>u.date+': '+u.text.slice(0,300))})),
         recentlyDone:ts.filter(t=>t.status==='done').sort((a,b)=>(b.doneAt||0)-(a.doneAt||0)).slice(0,10).map(t=>t.title),
         recentNotes:notes.map(n=>({title:n.title,type:n.ntype||'Note',excerpt:String(n.body||'').slice(0,1500)}))};
       return {key:'p-'+it.id,label:(it.emoji||'🌐')+' '+(it.title||'Untitled'),sub:co?.title||'Client',
@@ -2704,6 +2731,31 @@ function applyMeeting(){
 /* ---------- Claude prompt per task ---------- */
 state.tp={busy:'',err:'',ctl:null};
 function tpCopy(text){if(!text)return;const ok=()=>toast('Prompt copied. Paste it into Claude');try{navigator.clipboard.writeText(text).then(ok,()=>showCopy(text))}catch(e){showCopy(text)}}
+/* ---------- Task updates: a dated log of what happened (sent for QA, client feedback, …) ---------- */
+const TU_QUICK=['Sent to client for review','Waiting on client','Client feedback received','Fixes done'];
+state.tu=state.tu||{};
+const tuList=t=>(Array.isArray(t.updates)?t.updates:[]).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.at||0)-(a.at||0));
+function tuSection(t){const list=tuList(t);const d=state.tu[t.id]||{};
+  return `<section class="tu" aria-label="Updates"><div class="tu-h">${ICO('clipboard')}<b>Updates</b>${list.length?`<span class="count">${list.length}</span>`:''}<span class="tu-sub">What happened, and when</span></div>
+   <div class="tu-new"><div class="tu-row"><input type="date" id="tu-date" class="btn tu-date" value="${esc(d.date||today())}" aria-label="Date of this update">
+     <div class="tu-quick">${TU_QUICK.map((q,i)=>`<button type="button" class="fchip" data-tu="quick" data-i="${i}">${esc(q)}</button>`).join('')}</div></div>
+    <textarea id="tu-text" class="tu-text" rows="2" placeholder="What happened? e.g. Sent the Ads page copy to the client for QA">${esc(d.text||'')}</textarea>
+    <div class="tu-act"><span class="hint">Ctrl+Enter to add</span><button type="button" class="btn primary" data-tu="add" data-id="${esc(t.id)}">${ICO('plus')}Add update</button></div></div>
+   ${list.length?`<ol class="tu-list">${list.map(u=>`<li class="tu-it"><span class="tu-dot"></span><div class="tu-b"><div class="tu-d">${esc(longDate(u.date))}${u.date===today()?' <span class="chip plain">Today</span>':''}</div><div class="tu-t">${esc(u.text)}</div></div>
+     <button type="button" class="cl-ib sm tu-del" data-tu="del" data-id="${esc(t.id)}" data-u="${esc(u.id)}" aria-label="Delete this update" title="Delete">${ICO('x')}</button></li>`).join('')}</ol>`:''}</section>`}
+function tuAdd(id){const t=get(id);if(!t)return;const tx=$('#tu-text');const text=(tx?.value||'').trim();if(!text){tx?.focus();return}
+  const date=validDate($('#tu-date')?.value)||today();
+  t.updates=[...(Array.isArray(t.updates)?t.updates:[]),{id:uid(),date,text:text.slice(0,2000),at:Date.now()}];touch(t,false);
+  state.tu[id]={date:today(),text:''};renderDrawer();render();toast('Update added');setTimeout(()=>$('#tu-text')?.focus(),0)}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-tu]');if(!a)return;const k=a.dataset.tu;const id=state.drawer;
+  if(k==='add')tuAdd(a.dataset.id);
+  else if(k==='quick'){const tx=$('#tu-text');if(tx){tx.value=TU_QUICK[+a.dataset.i]+(tx.value.trim()?': '+tx.value.trim():': ');tx.focus();tx.setSelectionRange(tx.value.length,tx.value.length)}}
+  else if(k==='del'){const t=get(a.dataset.id);if(!t)return;t.updates=(t.updates||[]).filter(u=>u.id!==a.dataset.u);touch(t,false);renderDrawer();render();toast('Update deleted')}});
+// keep what's typed if the drawer re-renders (e.g. after changing the status)
+document.addEventListener('input',e=>{if(!state.drawer)return;if(e.target.id==='tu-text'||e.target.id==='tu-date'){state.tu[state.drawer]={date:$('#tu-date')?.value||today(),text:$('#tu-text')?.value||''}}});
+document.addEventListener('change',e=>{if(state.drawer&&e.target.id==='tu-date')state.tu[state.drawer]={date:e.target.value||today(),text:$('#tu-text')?.value||''}});
+document.addEventListener('keydown',e=>{if(e.target.id==='tu-text'&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();tuAdd(state.drawer)}});
+const tuLast=t=>{const u=tuList(t)[0];return u?u.date+': '+u.text.slice(0,200):undefined};
 function tpSection(t){const busy=state.tp.busy===t.id;
   return `<section class="tp" aria-label="Claude prompt"><div class="tp-h">${ICO('sparkle')}<b>Claude prompt</b>
     <span class="tp-acts">${t.prompt&&!busy?`<button class="btn ghost" data-tp="gen" data-id="${esc(t.id)}" title="Write it again from the latest context">Rewrite</button><button class="btn" data-tp="copy" data-id="${esc(t.id)}">Copy prompt</button>`:''}</span></div>
