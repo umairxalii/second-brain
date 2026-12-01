@@ -13,7 +13,8 @@ const APP_PATH = new URL(APP_URL).pathname;
 const ICON = path.join(__dirname, 'icon.png');
 
 if (process.env.SB_USER_DATA) app.setPath('userData', process.env.SB_USER_DATA); // test runs only: keep them apart from the installed app
-app.setAppUserModelId('com.umairxalii.secondbrain'); // must match "appId" in package.json, so Windows names notifications "Second Brain"
+const APP_ID = process.env.SB_USER_DATA ? 'com.umairxalii.secondbrain.test' : 'com.umairxalii.secondbrain'; // test runs get their own ID so Windows doesn't mix up their icon with the real app's
+app.setAppUserModelId(APP_ID); // must match "appId" in package.json, so Windows names notifications "Second Brain"
 if (!app.requestSingleInstanceLock()) { app.quit(); return; }
 
 // Google refuses sign-in from browsers that call themselves "Electron"; present as plain Chrome instead.
@@ -54,6 +55,8 @@ function createWindow() {
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: false, spellcheck: true },
   });
   win.removeMenu();
+  // Tell the taskbar to use this app's own brain icon (stops Windows showing a remembered Electron icon instead).
+  if (process.platform === 'win32' && app.isPackaged) win.setAppDetails({ appId: APP_ID, appIconPath: process.execPath, appIconIndex: 0, relaunchCommand: '"' + process.execPath + '"', relaunchDisplayName: 'Second Brain' });
   loadFresh();
   // No internet at start-up: try again every 15 seconds.
   win.webContents.on('did-fail-load', (e, code, desc, url, isMain) => { if (isMain && code !== -3) setTimeout(loadFresh, 15000); });
