@@ -23,7 +23,8 @@ let win = null, tray = null, quitting = false;
 const startHidden = process.argv.includes('--hidden');
 const isApp = url => { try { const u = new URL(url); return u.origin === APP_ORIGIN && u.pathname.startsWith(APP_PATH); } catch (e) { return false; } };
 const isGoogleSignIn = url => { try { const u = new URL(url); return u.protocol === 'https:' && (u.hostname === 'accounts.google.com' || u.hostname.endsWith('.google.com')); } catch (e) { return false; } };
-const openOutside = url => { try { const u = new URL(url); if (u.protocol === 'https:' || u.protocol === 'http:' || u.protocol === 'mailto:') shell.openExternal(u.href); } catch (e) {} };
+// Links opened outside the app: web pages, email, and the Zoom / Teams apps (zoommtg: opens Zoom directly)
+const openOutside = url => { try { const u = new URL(url); if (['https:', 'http:', 'mailto:', 'zoommtg:', 'msteams:'].includes(u.protocol)) shell.openExternal(u.href); } catch (e) {} };
 
 function showWin() { if (!win) return; if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
 
@@ -98,7 +99,7 @@ ipcMain.on('sb:notify', (e, o) => {
     title: String(o.title || 'Second Brain').slice(0, 120), body: String(o.body || '').slice(0, 300),
     icon: ICON, silent: false, timeoutType: o.sticky ? 'never' : 'default',
   });
-  const join = typeof o.join === 'string' && /^https:\/\//.test(o.join) ? o.join : '';
+  const join = typeof o.join === 'string' && /^(https|zoommtg|msteams):\/\//.test(o.join) ? o.join : '';
   const copy = typeof o.copy === 'string' ? o.copy.slice(0, 1000) : ''; // check-in message, ready to paste
   n.on('click', () => { if (copy) clipboard.writeText(copy); if (join) openOutside(join); else showWin(); live.delete(n); });
   n.on('close', () => live.delete(n));
