@@ -202,6 +202,22 @@ h2 .h-act{margin-left:auto}
 .nt-day{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:var(--r-pill);padding:3px 10px;font:inherit;font-size:var(--fs-sm);cursor:pointer}
 .nt-day:hover{background:var(--hover)}
 .nt-day.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.ck-list{display:grid;gap:8px;margin:0 0 14px 50px}
+.ck-list.off{opacity:.55}
+.ck{display:grid;gap:6px;padding:10px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--bg)}
+.ck-l1,.ck-l2{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ck-l1 .ck-name{flex:1 1 0;min-width:110px}
+.ck-l1 input[type=time]{width:126px}
+.ck-l1 select[data-ck=type]{width:122px}
+.ck-l1 select[data-ck=app]{width:142px}
+.ck-sp{width:4px}
+.ck-in{cursor:text;text-align:left;font-weight:400}
+.ck-f{display:flex;align-items:center;gap:6px;flex:1 1 220px;min-width:0;color:var(--muted)}
+.ck-f .i{width:14px;height:14px;flex:none}
+.ck-f input{flex:1;min-width:0}
+.ck-foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ck-foot .hint{margin:0;font-size:var(--fs-sm)}
+@media (max-width:700px){.ck-list{margin-left:0}}
 .nt-chk{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-sm);color:var(--text);margin-top:6px;cursor:pointer;width:max-content}
 .nt-chk input{width:auto;margin:0;accent-color:var(--text)}
 .nt-switch{position:relative;width:38px;height:22px;border-radius:var(--r-pill);border:0;background:var(--input);cursor:pointer;padding:0;align-self:start;margin-top:7px;transition:background var(--dur-2) var(--ease);flex:none}
@@ -2288,6 +2304,12 @@ async function sendChat(text){
 /* ---------- Notifications: namaz, office and meeting reminders (pushed by the sign-in helper) ---------- */
 const NT_ID='second-brain-push-id',NT_MEET='second-brain-push-meet',NT_SIG='second-brain-push-sig',NT_KEY='second-brain-push-key';
 const NT_DEF={namaz:{on:true,lead:10},office:{on:true,in:'10:00',out:'19:00',days:[1,2,3,4,5]},meet:{on:true,lead:10,start:true}};
+/* Check-ins: one reminder per company message (Slack / Google Chat). Clicking it opens the group with the message copied. */
+const CK_APPS={slack:'Slack',gchat:'Google Chat',teams:'Teams',other:'Other'};
+const CK_DEF=[{id:'lc-in',name:'Lavish Cars',type:'in',at:'11:00',app:'slack',url:'',msg:'Signing in',on:true},
+  {id:'lc-out',name:'Lavish Cars',type:'out',at:'20:00',app:'slack',url:'',msg:'Signing out',on:true},
+  {id:'dw-in',name:'Dream Warrior',type:'in',at:'18:00',app:'gchat',url:'',msg:'Checking in',on:true},
+  {id:'bw-in',name:'Bitwaves',type:'in',at:'19:00',app:'gchat',url:'',msg:'Good morning everyone!',on:true}];
 const NT_VIDEO=/https:\/\/(?:[\w-]+\.)?(?:zoom\.us\/(?:j|my|w)\/|teams\.microsoft\.com\/l\/meetup-join\/|meet\.google\.com\/)[^\s"'<>)\]]+/i;
 const NT_DAYS=[[1,'Mon'],[2,'Tue'],[3,'Wed'],[4,'Thu'],[5,'Fri'],[6,'Sat'],[7,'Sun']];
 state.nt={busy:'',err:'',sub:undefined,synced:0};
@@ -2299,7 +2321,8 @@ const ntLs=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===nu
 state.nt.accs=undefined;
 const ntOnHere=()=>DESK?ntLs(NT_DESK)==='1':ntSupported()&&Notification.permission==='granted'&&state.nt.sub===true;
 function nset(){let x=get('nset');if(!x){x={id:'nset',kind:'nsettings',...JSON.parse(JSON.stringify(NT_DEF)),created:Date.now(),updated:Date.now()};state.items.set('nset',x)}
-  ['namaz','office','meet'].forEach(k=>{x[k]={...NT_DEF[k],...(x[k]||{})}});return x}
+  ['namaz','office','meet'].forEach(k=>{x[k]={...NT_DEF[k],...(x[k]||{})}});
+  if(!Array.isArray(x.checks))x.checks=JSON.parse(JSON.stringify(CK_DEF));return x}
 function ntId(){let id=ntLs(NT_ID);if(!id||!/^[A-Za-z0-9_-]{20,64}$/.test(id)){const b=crypto.getRandomValues(new Uint8Array(24));id=btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');ntLs(NT_ID,id)}return id}
 const ntBytes=s=>{const b=atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4));return Uint8Array.from(b,c=>c.charCodeAt(0))};
 async function ntPost(path,body){
@@ -2317,7 +2340,8 @@ async function ntSub(create){
   state.nt.sub=!!sub;return sub}
 function ntRules(){const S=nset();const j=(get('hset')||{}).jamaat||{};
   return {namaz:{on:!!S.namaz.on,lead:+S.namaz.lead||0,times:Object.fromEntries(PRAYERS.map(([k])=>[k,j[k]||'']).filter(x=>x[1]))},
-    office:{on:!!S.office.on,in:S.office.in||'',out:S.office.out||'',days:S.office.days||[]},
+    office:{on:false,in:'',out:'',days:S.office.days||[]},
+    checks:{on:!!S.office.on,days:S.office.days||[],list:S.checks.filter(c=>c.on&&/^\d{2}:\d{2}$/.test(c.at||'')).map(c=>({name:String(c.name||'').trim()||'Work',type:c.type==='out'?'out':'in',at:c.at,app:CK_APPS[c.app]?c.app:'other',url:/^https:\/\//.test(c.url||'')?c.url:'',msg:String(c.msg||'')}))},
     meet:{on:!!S.meet.on,lead:+S.meet.lead||0,start:!!S.meet.start}}}
 async function ntMeetings(){
   const st=calStore();const now=Date.now(),to=now+7*DAY;const out=[];const tmin=enc(new Date(now).toISOString()),tmax=enc(new Date(to).toISOString());
@@ -2358,7 +2382,8 @@ function ntUpcoming(hours=24){
   const hm=t=>{const m=/^(\d{2}):(\d{2})$/.exec(t||'');return m?(+m[1])*60+(+m[2]):null};
   for(let i=0;i<2;i++){const wd=d0+i*DAY;const dow=((new Date(wd).getUTCDay()+6)%7)+1;
     if(R.namaz.on)PRAYERS.forEach(([k,l])=>{const t=hm(R.namaz.times[k]);if(t===null)return;out.push({at:fromW(wd+(t-R.namaz.lead)*6e4),kind:'mosque',title:R.namaz.lead?`${l} jamaat in ${R.namaz.lead} min`:`${l} jamaat now`,body:`Jamaat at ${fmtClock(t)}`})});
-    if(R.office.on&&R.office.days.includes(dow)){const a=hm(R.office.in),b=hm(R.office.out);if(a!==null)out.push({at:fromW(wd+a*6e4),kind:'briefcase',title:'Time to check in',body:'Office check-in'});if(b!==null)out.push({at:fromW(wd+b*6e4),kind:'briefcase',title:'Time to check out',body:'Office check-out'})}}
+    if(R.checks.on&&R.checks.days.includes(dow))R.checks.list.forEach(c=>{const t=hm(c.at);if(t===null)return;
+      out.push({at:fromW(wd+t*6e4),kind:'briefcase',title:`${c.type==='out'?'Check out':'Check in'} · ${c.name}`,body:`${CK_APPS[c.app]}${c.msg?' · “'+c.msg+'”':''}`,join:c.url,copy:c.msg,chat:true,sticky:true})})}
   if(R.meet.on)ntCachedMeetings().forEach(m=>{if(R.meet.lead)out.push({at:m.at-R.meet.lead*6e4,kind:'video',title:m.title,body:`Starts in ${R.meet.lead} min`,join:m.url});if(R.meet.start)out.push({at:m.at,kind:'video',title:'Starting now: '+m.title,body:'Meeting starts',join:m.url})});
   return out.filter(x=>x.at>now&&x.at<end).sort((a,b)=>a.at-b.at)}
 const ntClock=at=>{const w=toW(at);const t=Math.round((w-wDay(w))/6e4);return (wDay(w)===wDay(toW(Date.now()))?'':'Tomorrow ')+fmtClock(t)};
@@ -2382,7 +2407,7 @@ V.notifications=()=>{
     :on?{t:'On for this PC',d:`Reminders pop up even when the app is closed.${state.nt.synced?' Schedule updated '+(Date.now()-state.nt.synced<9e4?'just now':Math.round((Date.now()-state.nt.synced)/6e4)+' min ago')+'.':''}`,ic:'bell',cls:'on'}
     :{t:'Off on this PC',d:'Turn them on to get namaz, office and meeting reminders here.',ic:'bell-off',cls:'off'};
   const up=on?ntUpcoming(24).slice(0,8):[];
-  return `<div class="page narrow"><div class="ph-emoji">${ICO('bell')}</div><h1>Notifications</h1><p class="sub">Namaz, office and meeting reminders on this PC, even when the app is closed.</p>
+  return `<div class="page narrow"><div class="ph-emoji">${ICO('bell')}</div><h1>Notifications</h1><p class="sub">Namaz, check-in and meeting reminders on this PC, even when the app is closed.</p>
   <section class="nt-card nt-status ${status.cls}"><span class="nt-st-ic">${ICO(status.ic)}</span><div class="nt-st-t"><b>${status.t}</b><span>${status.d}</span></div>
    <div class="nt-st-a">${!sup||perm==='denied'?'':on?`<button class="btn" data-nt="test" ${busy?'disabled':''}>${busy==='test'?'Sending…':'Send a test'}</button><button class="btn ghost" data-nt="off" ${busy?'disabled':''}>Turn off</button>`:`<button class="btn primary" data-nt="on" ${busy?'disabled':''}>${ICO('bell')} ${busy==='on'?'Turning on…':'Turn on notifications'}</button>`}</div></section>
   ${state.nt.err==='setup'?`<div class="callout" style="margin-bottom:16px"><span class="ci">${ICO('alert')}</span><span><b>The reminder service isn’t set up yet.</b> In Cloudflare, bind a KV namespace named <code>PUSH</code> to the sign-in helper Worker, add a Cron Trigger <code>* * * * *</code>, and deploy the latest Worker code. Then click Turn on again.</span></div>`
@@ -2391,15 +2416,26 @@ V.notifications=()=>{
   <section class="nt-card"><h3>Reminders</h3>
    <div class="nt-row"><span class="nt-ic">${ICO('mosque')}</span><div class="nt-tx"><b>Namaz</b><span>${jset.length?`Before each jamaat · ${jset.map(([k,l])=>`${l} ${fmtClock(toMin(jt[k]))}`).join(' · ')}`:'Add your jamaat times on the <a class="lnk" href="#habits">Habits</a> page first.'}</span></div>
     <div class="nt-ctl"><select class="btn" data-ntf="namaz.lead" aria-label="When to remind">${leadOpts(S.namaz.lead,[0,5,10,15,20,30])}</select></div>${ntSw(S.namaz.on,'namaz','Namaz reminders')}</div>
-   <div class="nt-row"><span class="nt-ic">${ICO('briefcase')}</span><div class="nt-tx"><b>Office check-in &amp; check-out</b><span>A reminder at your start and end time on office days.</span>
-     <div class="nt-days" role="group" aria-label="Office days">${NT_DAYS.map(([d,l])=>`<button type="button" class="nt-day ${S.office.days.includes(d)?'on':''}" data-nt="day" data-d="${d}" aria-pressed="${S.office.days.includes(d)}">${l}</button>`).join('')}</div></div>
-    <div class="nt-ctl nt-times"><input type="time" class="btn" data-ntf="office.in" value="${esc(S.office.in)}" aria-label="Check-in time">${ICO('arrow-right')}<input type="time" class="btn" data-ntf="office.out" value="${esc(S.office.out)}" aria-label="Check-out time"></div>${ntSw(S.office.on,'office','Office reminders')}</div>
+   <div class="nt-row"><span class="nt-ic">${ICO('briefcase')}</span><div class="nt-tx"><b>Check-ins</b><span>A reminder at each company’s check-in and check-out time. Click it to open the group chat with your message already copied: just paste and send.</span>
+     <div class="nt-days" role="group" aria-label="Check-in days">${NT_DAYS.map(([d,l])=>`<button type="button" class="nt-day ${S.office.days.includes(d)?'on':''}" data-nt="day" data-d="${d}" aria-pressed="${S.office.days.includes(d)}">${l}</button>`).join('')}</div></div>
+    <div class="nt-ctl"></div>${ntSw(S.office.on,'office','Check-in reminders')}</div>
+   <div class="ck-list ${S.office.on?'':'off'}">${S.checks.map((c,i)=>`<div class="ck">
+     <div class="ck-l1"><input class="btn ck-in ck-name" data-ck="name" data-i="${i}" value="${esc(c.name)}" placeholder="Company" aria-label="Company">
+      <select class="btn" data-ck="type" data-i="${i}" aria-label="Check in or out"><option value="in"${c.type!=='out'?' selected':''}>Check in</option><option value="out"${c.type==='out'?' selected':''}>Check out</option></select>
+      <input type="time" class="btn" data-ck="at" data-i="${i}" value="${esc(c.at)}" aria-label="Time">
+      <select class="btn" data-ck="app" data-i="${i}" aria-label="Chat app">${Object.entries(CK_APPS).map(([k,l])=>`<option value="${k}"${c.app===k?' selected':''}>${l}</option>`).join('')}</select>
+      <span class="ck-sp"></span>${ntSw(c.on,'ck-'+i,(c.name||'Check-in')+' reminder')}<button type="button" class="cl-ib sm" data-ck-del="${i}" aria-label="Remove" title="Remove">${ICO('trash')}</button></div>
+     <div class="ck-l2"><label class="ck-f">${ICO('link')}<input class="btn ck-in" data-ck="url" data-i="${i}" value="${esc(c.url)}" placeholder="Paste the group chat link" aria-label="Group chat link"></label>
+      <label class="ck-f">${ICO('chat')}<input class="btn ck-in" data-ck="msg" data-i="${i}" value="${esc(c.msg)}" placeholder="Message to send" aria-label="Message"></label></div>
+     ${c.url&&!/^https:\/\//.test(c.url)?`<span class="nt-warn">${ICO('alert')}<span>That link should start with https://</span></span>`:''}</div>`).join('')}
+     <div class="ck-foot"><button type="button" class="btn" data-ck-add>${ICO('plus')}Add check-in</button>
+      <span class="hint"><b>Slack:</b> right-click the channel → Copy → Copy link. <b>Google Chat:</b> open the group in the browser and copy the address.</span></div></div>
    <div class="nt-row"><span class="nt-ic">${ICO('video')}</span><div class="nt-tx"><b>Meetings</b><span>${meetLine}</span>${meetWarn}
      <label class="nt-chk"><input type="checkbox" data-ntf="meet.start" ${S.meet.start?'checked':''}> Also when it starts</label></div>
     <div class="nt-ctl"><select class="btn" data-ntf="meet.lead" aria-label="When to remind">${leadOpts(S.meet.lead,[0,1,5,10,15,30])}</select></div>${ntSw(S.meet.on,'meet','Meeting reminders')}</div>
   </section>
 
-  ${on?`<section class="nt-card"><h3>Coming up <span class="hs">next 24 hours</span></h3>${up.length?`<div class="nt-up">${up.map(x=>`<div class="nt-ur"><span class="nt-ut">${esc(ntClock(x.at))}</span><span class="nt-ui">${ICO(x.kind)}</span><span class="nt-ux"><b>${esc(x.title)}</b><span>${esc(x.body)}</span></span>${x.join?`<span class="chip plain">Join</span>`:''}</div>`).join('')}</div>`:'<p class="nt-none">Nothing in the next 24 hours.</p>'}</section>`:''}
+  ${on?`<section class="nt-card"><h3>Coming up <span class="hs">next 24 hours</span></h3>${up.length?`<div class="nt-up">${up.map(x=>`<div class="nt-ur"><span class="nt-ut">${esc(ntClock(x.at))}</span><span class="nt-ui">${ICO(x.kind)}</span><span class="nt-ux"><b>${esc(x.title)}</b><span>${esc(x.body)}</span></span>${x.join?`<span class="chip plain">${x.chat?'Open chat':'Join'}</span>`:''}</div>`).join('')}</div>`:'<p class="nt-none">Nothing in the next 24 hours.</p>'}</section>`:''}
 
   ${DESK?`<section class="nt-card"><h3>Get them through Do Not Disturb</h3>
    <ol class="nt-steps">
@@ -2417,8 +2453,15 @@ V.notifications=()=>{
 };
 document.addEventListener('click',e=>{const a=e.target.closest('[data-nt]');if(!a)return;const k=a.dataset.nt;
   if(k==='on')ntTurnOn();else if(k==='test')ntTest();else if(k==='off')ntOff();
+  else if(k==='tog'&&a.dataset.k.startsWith('ck-')){const S=nset();const c=S.checks[+a.dataset.k.slice(3)];if(c){c.on=!c.on;touch(S,false);render();ntSoon()}}
   else if(k==='tog'){const S=nset();S[a.dataset.k].on=!S[a.dataset.k].on;touch(S,false);render();ntSoon()}
   else if(k==='day'){const S=nset();const d=+a.dataset.d;const ds=new Set(S.office.days);ds.has(d)?ds.delete(d):ds.add(d);S.office.days=[...ds].sort();touch(S,false);render();ntSoon()}});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-ck-add],[data-ck-del]');if(!a)return;const S=nset();
+  if(a.hasAttribute('data-ck-add'))S.checks=[...S.checks,{id:uid(),name:'',type:'in',at:'10:00',app:'gchat',url:'',msg:'',on:true}];
+  else S.checks=S.checks.filter((c,i)=>i!==+a.dataset.ckDel);
+  touch(S,false);render();ntSoon();if(a.hasAttribute('data-ck-add'))setTimeout(()=>{const l=document.querySelectorAll('.ck-name');l[l.length-1]?.focus()},0)});
+document.addEventListener('change',e=>{const el=e.target;const f=el.dataset?.ck;if(!f)return;const S=nset();const c=S.checks[+el.dataset.i];if(!c)return;
+  c[f]=f==='url'?el.value.trim():el.value;touch(S,false);render();ntSoon()});
 document.addEventListener('change',e=>{const el=e.target;const f=el.dataset?.ntf;if(!f)return;const [g,k]=f.split('.');const S=nset();
   S[g][k]=el.type==='checkbox'?el.checked:el.tagName==='SELECT'?+el.value:el.value;touch(S,false);render();ntSoon()});
 // keep the reminder service up to date while the app is open (meetings refresh every 10 minutes)
@@ -2431,7 +2474,7 @@ function deskTick(){
   if(nset().meet.on&&(!m||Date.now()-m.at>10*6e4)&&!state.nt.deskBusy){state.nt.deskBusy=true;ntMeetings().catch(()=>{}).finally(()=>{state.nt.deskBusy=false})}
   const now=Date.now();let shown=[];try{shown=JSON.parse(ntLs(NT_SHOWN)||'[]')}catch(e){}
   for(const [k,x] of ntQ){if(x.at>now||now-x.at>5*6e4||shown.includes(k))continue;shown.push(k);
-    DESK.notify({title:x.title,body:x.body+(x.join?' · click to join':''),join:x.join||'',sticky:x.kind!=='briefcase'})}
+    DESK.notify({title:x.title,body:x.body+(x.chat?(x.join?' · click to open the chat'+(x.copy?' (message copied)':''):''):x.join?' · click to join':''),join:x.join||'',copy:x.chat&&x.join?x.copy||'':'',sticky:x.sticky!==undefined?x.sticky:x.kind!=='briefcase'})}
   const keep=[...ntQ].filter(([k,x])=>x.at>now);ntQ.clear();keep.forEach(([k,x])=>ntQ.set(k,x));
   ntUpcoming(2).forEach(x=>ntQ.set(x.at+'|'+x.title,x));
   ntLs(NT_SHOWN,JSON.stringify(shown.slice(-100)))}
