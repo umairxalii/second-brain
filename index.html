@@ -959,6 +959,22 @@ a.lnk:hover{text-decoration:none;background-size:100% 1px}
   .cl-month .cl-mg{height:70vh;flex:none}
   .cl-next{display:none}
 }
+/* ===== Narrow, tall windows (e.g. a portrait second monitor, ~1080 px wide) ===== */
+/* page icon sits beside the title instead of above it: more room for content on every page */
+.page>.ph-emoji:has(+h1){float:left;width:42px;height:42px;margin:3px 14px 0 0}
+.page>.ph-emoji:has(+h1)+h1{line-height:48px;margin:0 0 8px}
+.page>.ph-emoji:has(+h1)+h1+*{clear:both}
+input.jt[type=time]{width:116px}
+@media (min-width:901px) and (max-width:1400px){.page{padding:24px 36px 110px}}
+@media (max-width:1400px){
+  .md-grid{grid-template-columns:minmax(0,1fr);gap:8px}
+  .board{grid-template-columns:repeat(4,minmax(150px,1fr))}
+}
+@media (max-width:1300px){
+  .cl-wrap:not(.noside){grid-template-columns:232px minmax(0,1fr)}
+  .cl-wrap.haspanel,.cl-wrap.noside.haspanel{grid-template-columns:minmax(0,1fr) 320px}
+  .cl-wrap.haspanel .cl-side{display:none}
+}
 /* ===== Meeting notetaker ===== */
 .nt-start{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
 .nt-opt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);transition:transform .2s var(--ease),border-color .2s,box-shadow .2s}
@@ -1637,7 +1653,7 @@ V.myday=()=>{
    <div class="bar"><i style="width:${ref?Math.min(100,Math.round(s.log/ref*100)):0}%;background:${coColor(c.id)}"></i></div></div>`}).join('')}</div>
   <div class="totals"><span>Total planned <b>${fmtH(totPlan)} h</b></span><span>Total logged <b>${fmtH(totLog)} h</b></span><span class="hint" style="margin:0">Targets are set on each company’s page.</span></div>
 
-  <div class="grid2" style="margin-top:6px">
+  <div class="grid2 md-grid" style="margin-top:6px">
    <div>
     <h2><svg class=i aria-hidden=true><use href=#i-check-circle></use></svg> Today’s tasks <span class="count">${tasks.filter(x=>x.status!=='done').length} open · ${fmtH(tasks.filter(x=>x.status!=='done').reduce((s,x)=>s+(+x.est||0),0))} h est.</span></h2>
     <div class="list">${groupByCo(tasks,x=>taskRow(x,{myday:1}).replace('<span class="meta">',`<span class="acts"><button class="mini" data-action="unmyday" data-id="${esc(x.id)}" title="Remove from My Day">✕</button></span><span class="meta">`))||'<div class="empty">No tasks picked yet. Add from suggestions below or type one.</div>'}
@@ -2941,9 +2957,11 @@ document.addEventListener('change',async e=>{if(e.target.id!=='bk-file')return;c
   try{const j=JSON.parse(await f.text());if(!j||!Array.isArray(j.items))throw 0;restorePending={name:f.name,items:j.items,deleted:j.deleted||{}};}catch(err){restorePending=null;toast('That isn’t a Second Brain backup file')}openBackup()});
 /* ---------- Calendar (Google) ---------- */
 const GCID='866829463248-64s5kvv0qnnk26ncgnmqd711fv1tp47m.apps.googleusercontent.com';
+let calRz=0;window.addEventListener('resize',()=>{clearTimeout(calRz);calRz=setTimeout(()=>{if(state.route==='calendar')render()},150)});
 const CAL_WORKER='https://secondbrainauth.ua201386.workers.dev';// sign-in helper URL (Cloudflare Worker); empty = reconnect hourly
 const GS_READ='https://www.googleapis.com/auth/calendar.readonly',GS_EV='https://www.googleapis.com/auth/calendar.events';
-const CK='second-brain-cal',CKC='second-brain-cal-cache2',CKZ='second-brain-cal-zones',CKS='second-brain-cal-side',HH=48,TZ='Asia/Karachi',DAY=864e5;
+const CK='second-brain-cal',CKC='second-brain-cal-cache2',CKZ='second-brain-cal-zones',CKS='second-brain-cal-side',TZ='Asia/Karachi',DAY=864e5;
+let HH=48; // pixels per hour in Day/Week view; resized so the whole day fits the window (see V.calendar)
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 try{localStorage.removeItem('second-brain-cal-cache')}catch(e){}
 const cal={view:'',anchor:0,mini:0,busy:false,err:'',events:{},loadedKey:'',list:[],scrollTop:null,side:lsGet(CKS)!=='0',panel:'',selK:'',draft:null,saving:false,confirmDel:false,showAll:false,drag:null,suppressUntil:0,pendingRender:false,convRef:null,convQ:'',convMsg:''};
@@ -3306,6 +3324,7 @@ function nextMeet(){const n=nowW();const st=calStore();const on=new Set();st.acc
   const pool=[...cal.list,...(cal.events['week:'+wWeek(n)]||calCache()['week:'+wWeek(n)]||[])];
   return pool.filter(e=>!e.ad&&e.e>n&&e.s-n<12*36e5&&e.me!=='declined'&&on.has(e.acc+'\n'+e.cid)).sort((a,b)=>a.s-b.s)[0]}
 V.calendar=()=>{
+  const sideOn=innerWidth<=1300?!!cal.sideN:cal.side;
   if(!cal.view){cal.view=innerWidth<700?'day':'week';cal.anchor=nowW()}
   setTimeout(()=>{gisReady().catch(()=>{})},0);
   const st=calStore();const r=calRange();const key=calKey(r);
@@ -3316,7 +3335,7 @@ V.calendar=()=>{
   const nx=nextMeet();const n=nowW();
   const pill=nx?`<div class="cl-next ${nx.s<=n?'is-live':''}"><i class="${nx.s<=n?'live':''}"></i><span class="cl-when">${nx.s<=n?`Now · until ${esc(wT(nx.e))}`:`${esc(wT(nx.s))} · in ${esc(durTxt(nx.s-n))}`}</span><button class="cl-nt" data-cal="openx" data-k="${esc(nx.k)}" title="${esc(nx.t)}">${esc(nx.t)}</button><span class="cl-nx-a">${nx.meet?`<a class="btn primary" href="${esc(withUser(nx.meet,nx.acc))}" target="_blank" rel="noopener">${ICO('video')}Join</a>`:''}${rec.on?'':`<button class="btn" data-rec="start" data-k="${esc(nx.k)}" title="Start the meeting notetaker">${ICO('mic')}Notes</button>`}</span></div>`:'';
   const bar=`<div class="cl-bar">
-    <div class="cl-l"><button class="cl-ib" data-cal="side" aria-label="${cal.side?'Hide':'Show'} calendar sidebar" title="${cal.side?'Hide':'Show'} sidebar">${ICO('panel-left')}</button><button class="btn" data-cal="today">Today</button><span class="cl-nav"><button class="cl-ib" data-cal="prev" aria-label="Previous" title="Previous">${ICO('chev-left')}</button><button class="cl-ib" data-cal="next" aria-label="Next" title="Next">${ICO('chev-right')}</button></span><span class="cl-title"><h1>${esc(fW(mref,{month:'long',year:'numeric'}))}</h1>${cal.view==='month'?'':`<span class="cl-wk">${cal.view==='day'?esc(fW(r.from,{weekday:'long',day:'numeric'})):'Week '+calIsoWeek(r.from+DAY)}</span>`}</span>${cal.busy?'<span class="cl-sync">Syncing…</span>':''}</div>
+    <div class="cl-l"><button class="cl-ib" data-cal="side" aria-label="${sideOn?'Hide':'Show'} calendar sidebar" title="${sideOn?'Hide':'Show'} sidebar">${ICO('panel-left')}</button><button class="btn" data-cal="today">Today</button><span class="cl-nav"><button class="cl-ib" data-cal="prev" aria-label="Previous" title="Previous">${ICO('chev-left')}</button><button class="cl-ib" data-cal="next" aria-label="Next" title="Next">${ICO('chev-right')}</button></span><span class="cl-title"><h1>${esc(fW(mref,{month:'long',year:'numeric'}))}</h1>${cal.view==='month'?'':`<span class="cl-wk">${cal.view==='day'?esc(fW(r.from,{weekday:'long',day:'numeric'})):'Week '+calIsoWeek(r.from+DAY)}</span>`}</span>${cal.busy?'<span class="cl-sync">Syncing…</span>':''}</div>
     <div class="cl-mid">${pill}</div>
     <div class="cl-r"><button class="cl-ib" data-cal="new" aria-label="New event" title="New event (N)">${ICO('pencil')}</button><div class="ai-switch">${[['day','Day'],['week','Week'],['month','Month']].map(([v,l])=>`<button class="${cal.view===v?'on':''}" data-cal="view" data-v="${v}">${l}</button>`).join('')}</div><button class="cl-ib ${cal.panel==='conv'?'on':''}" data-cal="conv" aria-label="Time converter" title="Time converter" aria-pressed="${cal.panel==='conv'}">${ICO('clock')}</button>${st.accounts.length?`<button class="cl-ib" data-cal="refresh" aria-label="Refresh" title="Refresh">${ICO('repeat')}</button>`:''}</div></div>`;
   const err=cal.err?`<div class="callout cl-err"><span class="ci">${ICO('alert')}</span><span>${esc(cal.err)}</span><button class="cl-ib sm" data-cal="dismiss" aria-label="Dismiss">${ICO('x')}</button></div>`:'';
@@ -3324,8 +3343,11 @@ V.calendar=()=>{
   const panel=cal.panel==='event'?evPanel(sel):cal.panel==='new'&&cal.draft?newPanel():cal.panel==='conv'?convPanel():'';
   const main=!st.accounts.length?`<section class="cl-main cl-empty"><div class="ph-emoji">${ICO('calendar')}</div><h2>All your calendars in one view</h2><p>Connect each Google account you use, work and personal. Meetings from every account show here in Pakistan time, colour-coded by calendar.</p><button class="btn primary" data-cal="connect">${ICO('plus')}Connect Google account</button><p class="hint">When Google asks, tick both calendar permissions so you can reply to invites and create events from here. Add each account as a test user in Google Cloud first (Audience → Test users).</p></section>`
     :cal.view==='month'?monthGrid(r,all):weekGrid(r,all);
-  setTimeout(()=>{const s=document.querySelector('.cl-scroll');if(!s)return;if(cal.scrollTop==null){const h=new Date(nowW()).getUTCHours();cal.scrollTop=Math.max(0,(n>=r.from&&n<r.to?h-2:8))*HH}s.scrollTop=cal.scrollTop},0);
-  return `<div class="page cl-page">${bar}${err}<div class="cl-wrap ${cal.side&&st.accounts.length?'':'noside'} ${panel?'haspanel':''}">${cal.side&&st.accounts.length?sideView(r):''}${main}${panel?`<aside class="cl-panel">${panel}</aside>`:''}</div></div>`;
+  setTimeout(()=>{const s=document.querySelector('.cl-scroll');if(!s)return;
+    // fit all 24 hours without scrolling (between 30 and 64 px per hour; very short windows still scroll)
+    if(cal.view!=='month'){const extra=s.scrollHeight-24*HH;const fit=Math.max(30,Math.min(64,Math.floor((s.clientHeight-Math.max(0,extra))/24)));if(fit!==HH&&state.route==='calendar'){HH=fit;render();return}}
+    if(cal.scrollTop==null){const h=new Date(nowW()).getUTCHours();cal.scrollTop=Math.max(0,(n>=r.from&&n<r.to?h-2:8))*HH}s.scrollTop=cal.scrollTop},0);
+  return `<div class="page cl-page">${bar}${err}<div class="cl-wrap ${sideOn&&st.accounts.length?'':'noside'} ${panel?'haspanel':''}">${sideOn&&st.accounts.length?sideView(r):''}${main}${panel?`<aside class="cl-panel">${panel}</aside>`:''}</div></div>`;
 };
 /* events */
 document.addEventListener('scroll',e=>{if(e.target?.classList?.contains('cl-scroll'))cal.scrollTop=e.target.scrollTop},true);
@@ -3338,7 +3360,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-cal]');if(
   else if(k==='view'){cal.view=a.dataset.v;cal.mini=0;render()}
   else if(k==='goto'){cal.anchor=+a.dataset.w;if(a.dataset.v)cal.view=a.dataset.v;render()}
   else if(k==='mm'){cal.mini=wAddMonths(cal.mini||wMonth(cal.anchor),+a.dataset.d);render()}
-  else if(k==='side'){cal.side=!cal.side;lsSet(CKS,cal.side?'1':'0');render()}
+  else if(k==='side'){if(innerWidth<=1300){cal.sideN=!cal.sideN}else{cal.side=!cal.side;lsSet(CKS,cal.side?'1':'0')}render()}
   else if(k==='refresh'){if(!calStore().accounts.some(calLive)){toast('Reconnect an account first');return}calLoad(true)}
   else if(k==='open'||k==='openx'){if(Date.now()<cal.suppressUntil)return;if(k==='openx'){const ev=nextMeet();if(ev&&ev.k===a.dataset.k){cal.anchor=ev.s;if(cal.view==='month')cal.view='week'}}cal.selK=a.dataset.k;cal.panel='event';cal.showAll=false;cal.confirmDel=false;render()}
   else if(k==='close'){cal.panel='';cal.selK='';cal.draft=null;cal.confirmDel=false;render()}
