@@ -4,7 +4,7 @@ contextBridge.exposeInMainWorld('sbDesktop', {
   isDesktop: true,
   notify: o => ipcRenderer.send('sb:notify', {
     title: String(o && o.title || ''), body: String(o && o.body || ''),
-    join: String(o && o.join || ''), sticky: !!(o && o.sticky),
+    join: String(o && o.join || ''), copy: String(o && o.copy || ''), sticky: !!(o && o.sticky),
   }),
   show: () => ipcRenderer.send('sb:show'),
   signIn: hint => ipcRenderer.invoke('sb:signin', String(hint || '')),

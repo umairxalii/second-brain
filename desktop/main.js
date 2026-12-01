@@ -4,7 +4,7 @@
 //  - reminders shown as "Second Brain" notifications (so only this app needs to be allowed through Do Not Disturb)
 //  - meeting recording of the PC's sound without Chrome's screen-share picker
 // The app's pages and data still come from the website, so merged pull requests update it automatically.
-const { app, BrowserWindow, Tray, Menu, Notification, shell, session, desktopCapturer, ipcMain, nativeImage } = require('electron');
+const { app, BrowserWindow, Tray, Menu, Notification, shell, session, desktopCapturer, ipcMain, nativeImage, clipboard } = require('electron');
 const path = require('path');
 
 const APP_URL = process.env.SB_URL || 'https://umairxalii.github.io/second-brain/';
@@ -99,7 +99,8 @@ ipcMain.on('sb:notify', (e, o) => {
     icon: ICON, silent: false, timeoutType: o.sticky ? 'never' : 'default',
   });
   const join = typeof o.join === 'string' && /^https:\/\//.test(o.join) ? o.join : '';
-  n.on('click', () => { if (join) openOutside(join); else showWin(); live.delete(n); });
+  const copy = typeof o.copy === 'string' ? o.copy.slice(0, 1000) : ''; // check-in message, ready to paste
+  n.on('click', () => { if (copy) clipboard.writeText(copy); if (join) openOutside(join); else showWin(); live.delete(n); });
   n.on('close', () => live.delete(n));
   live.add(n); n.show();
 });
