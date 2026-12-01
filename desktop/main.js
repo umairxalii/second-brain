@@ -101,7 +101,9 @@ ipcMain.on('sb:notify', (e, o) => {
   });
   const join = typeof o.join === 'string' && /^(https|zoommtg|msteams):\/\//.test(o.join) ? o.join : '';
   const copy = typeof o.copy === 'string' ? o.copy.slice(0, 1000) : ''; // check-in message, ready to paste
-  n.on('click', () => { if (copy) clipboard.writeText(copy); if (join) openOutside(join); else showWin(); live.delete(n); });
+  // Standalone: clicking or closing a notification never brings the app window forward.
+  // A click only joins the meeting / opens the chat (and copies the check-in message) when there is one.
+  n.on('click', () => { if (copy) clipboard.writeText(copy); if (join) openOutside(join); live.delete(n); });
   n.on('close', () => live.delete(n));
   live.add(n); n.show();
 });
@@ -148,7 +150,9 @@ ipcMain.handle('sb:signin', (e, hint) => {
   });
 });
 
-app.on('second-instance', showWin);
+// Opening the app again shows the window, except when Windows starts it from an old notification
+// in the notification centre (it passes -Embedding or a ToastActivated flag): that stays in the background.
+app.on('second-instance', (e, argv) => { if (!argv.some(x => /^-Embedding$|toastactivated|AppNotificationActivated/i.test(x))) showWin(); });
 app.on('before-quit', () => { quitting = true; });
 app.on('window-all-closed', e => { /* stay in the tray */ });
 
