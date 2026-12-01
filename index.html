@@ -101,6 +101,18 @@ h2 .h-act{margin-left:auto}
 .title-input{font-size:var(--fs-5xl);font-weight:700;letter-spacing:-.02em;border:0;background:transparent;width:100%;padding:0;outline:none;margin:0 0 6px}
 .emoji-input{font-size:50px;width:80px;border:0;background:transparent;outline:none;padding:0;line-height:1.1;border-radius:var(--r)}
 .emoji-input:hover{background:var(--hover)}
+.ph-head{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.ph-head .emoji-input{flex:none;width:1.4em;text-align:center;font-size:var(--fs-4xl,40px);line-height:1.15}
+.ph-head .title-input{margin:0;min-width:0;flex:1}
+.body-area.brief{min-height:150px}
+.row .tw{display:flex;flex-direction:column;gap:1px;white-space:normal}
+.row .tw .tt,.row .tw .tu-ln{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .tu-ln{font-size:var(--fs-sm);color:var(--muted)}
+.pm-when{flex:none;font-size:var(--fs-sm);color:var(--muted);font-variant-numeric:tabular-nums;min-width:124px}
+.pm-now{color:var(--red);font-weight:600}
+.pm-row{cursor:default}
+.pm-row .pm-btn{min-height:26px;padding:0 10px;font-size:var(--fs-sm)}
+.pm-row .pm-btn .i{width:14px;height:14px}
 .btn{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--card);font-weight:500;font-size:var(--fs-md);color:var(--text);white-space:nowrap;text-decoration:none}
 .btn:hover{background:var(--hover)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-strong)}
@@ -1450,7 +1462,8 @@ function taskRow(t,opt={}){
   return `<div class="row ${done?'done':''}" data-open="${esc(t.id)}">
     <button class="check ${done?'on':t.status==='doing'?'doing':''}" data-action="toggle" data-id="${esc(t.id)}" aria-label="${done?'Mark not done':'Mark done'}">✓</button>
     ${t.priority?`<span class="prio ${esc(t.priority)}" title="${esc(PRIO[t.priority]?.[0]||'')} priority"></span>`:''}
-    <span class="t">${esc(t.title||'Untitled')}</span>
+    ${(()=>{const u=opt.upd&&!done&&Array.isArray(t.updates)&&t.updates.length?tuList(t)[0]:null;
+      return u?`<span class="t tw"><span class="tt">${esc(t.title||'Untitled')}</span><span class="tu-ln" title="${esc(u.text)}">${esc(fmtDate(u.date))} · ${esc(u.text)}</span></span>`:`<span class="t">${esc(t.title||'Untitled')}</span>`})()}
     ${opt.myday||done?'':`<span class="acts"><button class="mini ${md?'on':''}" data-action="myday" data-id="${esc(t.id)}">${md?'<svg class=i aria-hidden=true><use href=#i-sun></use></svg> In My Day':'<svg class=i aria-hidden=true><use href=#i-sun></use></svg> My Day'}</button></span>`}
     <span class="meta">${t.prompt&&!done?`<button class="mini tp-chip" data-tp="copy" data-id="${esc(t.id)}" title="Copy the Claude prompt for this task">${ICO('sparkle')} Prompt</button>`:''}${t.est?chip(fmtH(+t.est)+' h','plain'):''}${t.status==='doing'?chip('In progress','blue'):''}${opt.noCtx?'':`<span class="hide-m">${ctxChip(t)}</span>`}${dueChip(t)}</span></div>`;
 }
@@ -1753,8 +1766,8 @@ function renderItemPage(id){
   const notes=live('note').filter(inScope).sort(byTitle);
   const res=live('resource').filter(inScope).sort(byTitle);
   const pr=progress(id);
-  const head=`<div data-item="${esc(id)}"><input class="emoji-input" id="pe-${esc(id)}" data-field="emoji" value="${esc(it.emoji||(isP?'🌐':'🏢'))}" maxlength="4" aria-label="Icon">
-   <input class="title-input" id="pt-${esc(id)}" data-field="title" value="${esc(it.title||'')}" placeholder="${isP?'Project name':'Company name'}">`;
+  const head=`<div data-item="${esc(id)}"><div class="ph-head"><input class="emoji-input" id="pe-${esc(id)}" data-field="emoji" value="${esc(it.emoji||(isP?'🌐':'🏢'))}" maxlength="4" aria-label="Icon">
+   <input class="title-input" id="pt-${esc(id)}" data-field="title" value="${esc(it.title||'')}" placeholder="${isP?'Project name':'Company name'}"></div>`;
   let props;
   if(isP){const u=safeUrl(it.site);props=`<div class="props">
     <div class="pk"><svg class=i aria-hidden=true><use href=#i-building></use></svg> Company</div><div class="pv"><select data-field="area">${coOpts(it.area)}</select></div>
@@ -1771,10 +1784,12 @@ function renderItemPage(id){
     <div class="pk"><svg class=i aria-hidden=true><use href=#i-chart></use></svg> This week</div><div class="pv" style="padding-left:6px">${fmtH(weekHours(id))} h logged</div></div>`}
   const projList=!isP?`<h2><svg class=i aria-hidden=true><use href=#i-globe></use></svg> Projects<button class="btn ghost h-act" data-action="newproject" data-co="${esc(id)}"><svg class=i aria-hidden=true><use href=#i-plus></use></svg> New project</button></h2><div>${projects().filter(p=>p.area===id).sort((a,b)=>(a.status==='done')-(b.status==='done')||byTitle(a,b)).map(p=>projRow(p)).join('')||'<div class="empty">No projects yet. Add each website or engagement you handle here.</div>'}</div>`:'';
   return `<div class="page narrow">${head}${props}
-   <textarea class="body-area" id="pb-${esc(id)}" data-field="body" placeholder="${isP?'Brief, plan, access details, client rules, decisions…':'Who you work with, how they like things, recurring duties…'}">${esc(it.body||'')}</textarea></div>
+   <div class="tu-h dsc-h">${ICO('note')}<b>${isP?'Brief':'About'}</b><span class="tu-sub">${isP?'Plan, access details, client rules, decisions':'Who you work with, how they like things, recurring duties'}</span></div>
+   <textarea class="body-area dsc brief" id="pb-${esc(id)}" data-field="body" placeholder="${isP?'Brief, plan, access details, client rules, decisions…':'Who you work with, how they like things, recurring duties…'}">${esc(it.body||'')}</textarea></div>
+   ${isP?pmSection(it):''}
    ${projList}
    <h2><svg class=i aria-hidden=true><use href=#i-check-square></use></svg> Tasks <span class="count">${open.length} open</span></h2>
-   <div class="list">${isP?open.map(t=>taskRow(t,{noCtx:1})).join(''):open.map(t=>taskRow(t)).join('')}${addTaskRow('pg-'+id,isP?id:'',isP?it.area||'':id)}</div>
+   <div class="list">${isP?open.map(t=>taskRow(t,{noCtx:1,upd:1})).join(''):open.map(t=>taskRow(t,{upd:1})).join('')}${addTaskRow('pg-'+id,isP?id:'',isP?it.area||'':id)}</div>
    ${done.length?`<details style="margin-top:8px"><summary style="cursor:pointer;color:var(--muted);font-size:13px">Completed · ${done.length}</summary><div class="list">${done.map(t=>taskRow(t,{noCtx:isP})).join('')}</div></details>`:''}
    <h2><svg class=i aria-hidden=true><use href=#i-note></use></svg> Notes <span class="count">${notes.length}</span><button class="btn ghost h-act" data-action="newnote" data-${isP?'project':'co'}="${esc(id)}"><svg class=i aria-hidden=true><use href=#i-plus></use></svg> New</button></h2>
    <div class="list">${notes.map(n=>`<div class="row" data-open="${esc(n.id)}"><span>${n.pinned?'<svg class=i aria-hidden=true><use href=#i-pin></use></svg>':'<svg class=i aria-hidden=true><use href=#i-note></use></svg>'}</span><span class="t">${esc(n.title||'Untitled')}</span><span class="meta">${chip(n.ntype||'Note',NCOLORS[n.ntype]||'gray')}</span></div>`).join('')||'<div class="empty">No notes yet.</div>'}</div>
@@ -2940,6 +2955,33 @@ const calLive=a=>!!(a&&((a.token&&a.exp>Date.now())||(a.rt&&CAL_WORKER)));
 const canWrite=a=>calLive(a)&&String(a.scope||'').includes(GS_EV);
 const accOf=em=>calStore().accounts.find(a=>a.email===em);
 const calUrl=u=>/^https:\/\//i.test(String(u||''))?String(u):'';
+/* ---------- Project page: upcoming meetings with this client ---------- */
+const pm={at:0,list:[],busy:false};
+async function pmLoad(){
+  if(pm.busy)return;const st=calStore();if(!st.accounts.some(calLive))return;pm.busy=true;
+  const now=Date.now(),to=now+7*DAY;const out=[];const tmin=enc(new Date(now).toISOString()),tmax=enc(new Date(to).toISOString());
+  try{await Promise.all(st.accounts.filter(calLive).map(async acc=>{try{await Promise.all((acc.calendars||[]).filter(c=>c.on).map(async c=>{
+    const j=await gapi(acc,`calendars/${enc(c.id)}/events?singleEvents=true&orderBy=startTime&maxResults=250&timeMin=${tmin}&timeMax=${tmax}`);
+    (j.items||[]).forEach(e=>{const x=calParse(e,c,acc);if(x&&!x.ad&&x.me!=='declined'&&x.ei>now)out.push(x)})}))}catch(e){}}))}finally{pm.busy=false}
+  const seen=new Set();pm.list=out.sort((a,b)=>a.si-b.si).filter(x=>!seen.has(x.k)&&seen.add(x.k));pm.at=Date.now();
+  if(state.route.startsWith('item-'))render()}
+function pmMatch(p,x){
+  const name=String(p.title||'').toLowerCase().trim();const squash=name.replace(/[^a-z0-9]/g,'');
+  let dom='';try{dom=new URL(safeUrl(p.site)||'https://x.invalid').hostname.replace(/^www\./,'')}catch(e){}
+  if(dom==='x.invalid')dom='';
+  const hay=(x.t+' '+x.loc+' '+x.desc).toLowerCase();
+  if(name.length>=3&&(hay.includes(name)||(squash.length>=5&&hay.replace(/[^a-z0-9]/g,'').includes(squash))))return true;
+  if(dom&&(hay.includes(dom)||(x.att||[]).some(a=>String(a.email||'').toLowerCase().endsWith('@'+dom))))return true;
+  return false}
+function pmSection(p){
+  const st=calStore();if(!st.accounts.some(calLive))return '';
+  if(Date.now()-pm.at>10*6e4&&!pm.busy)setTimeout(pmLoad,0);
+  const list=pm.list.filter(x=>pmMatch(p,x)).slice(0,6);const n=Date.now();
+  return `<h2>${ICO('video')} Upcoming meetings <span class="count">${pm.at?list.length:''}</span></h2>
+   <div class="list">${list.map(x=>`<div class="row pm-row"><span>${ICO('video')}</span>
+     <span class="pm-when">${x.si<=n?'<b class="pm-now">Now</b>':esc(fW(x.s,{weekday:'short',day:'numeric',month:'short'}))+' · '+esc(wT(x.s))}</span>
+     <span class="t">${esc(x.t)}</span><span class="meta">${x.meet?`<a class="btn primary pm-btn" href="${esc(withUser(x.meet,x.acc))}" target="_blank" rel="noopener" data-stop="1">${ICO('video')}Join</a>`:''}${rec.on?'':`<button class="btn pm-btn" data-rec="start" data-k="${esc(x.k)}" title="Start the meeting notetaker">${ICO('mic')}Notes</button>`}</span></div>`).join('')
+     ||`<div class="empty">${pm.at?`No calls with ${esc(p.title||'this client')} in the next 7 days.`:'Checking your calendar…'}</div>`}</div>`}
 const withUser=(u,em)=>u?u+(u.includes('?')?'&':'?')+'authuser='+encodeURIComponent(em):'';
 const enc=encodeURIComponent;
 /* time zones: "wall" ms = the clock time in a zone, stored as if it were UTC */
@@ -3518,7 +3560,7 @@ function notetakerCard(){
    <p class="hint" style="margin:0">Zoom app: “system audio” records everything your computer plays, so pause music and videos during the call. Let people know you’re taking notes.</p>
    ${rec.err?`<div class="callout" style="margin-top:12px"><span class="ci">${ICO('alert')}</span><span>${esc(rec.err)}</span></div>`:''}</section>`;
 }
-function recMeetFromEvent(k){const ev=(cal.list||[]).find(x=>x.k===k)||nextMeet();if(!ev||ev.k!==k&&k)return null;return {mode:!ev.meet&&/zoom\.us/i.test((ev.loc||'')+' '+(ev.desc||''))?'zoom':'meet',title:ev.t,when:fW(ev.s,{weekday:'short',month:'short',day:'numeric'})+', '+wT(ev.s),people:(ev.att||[]).filter(a=>!a.res&&!a.self).map(a=>a.name||a.email).slice(0,20)}}
+function recMeetFromEvent(k){const ev=(cal.list||[]).find(x=>x.k===k)||pm.list.find(x=>x.k===k)||nextMeet();if(!ev||ev.k!==k&&k)return null;return {mode:!ev.meet&&/zoom\.us/i.test((ev.loc||'')+' '+(ev.desc||''))?'zoom':'meet',title:ev.t,when:fW(ev.s,{weekday:'short',month:'short',day:'numeric'})+', '+wT(ev.s),people:(ev.att||[]).filter(a=>!a.res&&!a.self).map(a=>a.name||a.email).slice(0,20)}}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-rec]');if(!a)return;const k=a.dataset.rec;
   if(k==='start'){const mt=a.dataset.k?recMeetFromEvent(a.dataset.k):null;recStart(mt,a.dataset.mode||mt?.mode||'meet')}
   else if(k==='stop')recStop();
