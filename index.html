@@ -409,6 +409,23 @@ h1,.title-input{font-weight:650;letter-spacing:-.025em}
 .ribbon .pm{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;border-radius:var(--r-xs);background:var(--faint);z-index:2}
 .ribbon .pm.masjid{background:var(--p-masjid)}.ribbon .pm.home{background:var(--p-home)}.ribbon .pm.qaza{background:var(--p-qaza)}.ribbon .pm.missed{background:var(--p-missed)}
 .ribbon .now{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--red);z-index:3}
+.ribbon.has-mt{height:56px}
+.ribbon.has-mt .seg{top:5px;bottom:auto;height:21px}
+.ribbon .mt{position:absolute;top:30px;height:21px;border-radius:var(--r-sm);background:color-mix(in srgb,var(--mc) 22%,var(--card));border:1px solid color-mix(in srgb,var(--mc) 55%,transparent);box-shadow:inset 3px 0 0 var(--mc);color:var(--text);font-size:var(--fs-xs);font-weight:600;padding:0 6px 0 8px;display:flex;align-items:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-decoration:none;z-index:1;min-width:6px}
+.ribbon .mt:hover{background:color-mix(in srgb,var(--mc) 32%,var(--card))}
+.ribbon .mt.past{opacity:.5}
+.ribbon.mt-only .mt{top:6px;height:auto;bottom:6px}
+.hm-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.hm-it{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 4px 0 10px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--card);font-size:var(--fs-sm);color:var(--muted);max-width:100%}
+.hm-it>i{width:7px;height:7px;border-radius:50%;background:var(--mc);flex:none}
+.hm-it>b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hm-it>span{color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:6px}
+.hm-it.past{opacity:.55}
+.hm-it.live{border-color:color-mix(in srgb,var(--red) 55%,var(--line))}
+.hm-it.live>i{background:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 25%,transparent)}
+.hm-it .btn.hm-join{min-height:0;height:22px;padding:0 9px;gap:5px;border-radius:var(--r-pill);font-size:var(--fs-xs);font-weight:600}
+.hm-it .hm-join .i{width:12px;height:12px}
+.ribbon .mt.live{border-color:var(--red);box-shadow:inset 3px 0 0 var(--red)}
 .plabels,.rticks{position:relative;height:18px;font-size:var(--fs-xs);color:var(--faint)}
 .plabels{height:20px;margin-top:4px}
 .plabels span,.rticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
@@ -1562,17 +1579,34 @@ const V={};
 function jamaat(){const j=(get('hset')||{}).jamaat||{};return (typeof PRAYERS!=='undefined'?PRAYERS:[]).map(([k,l])=>({k,l,m:toMin(j[k]),t:j[k]})).filter(x=>x.m!==null)}
 function ribbon(d,blocks,opt={}){
   const jm=jamaat();const hd=typeof hGet==='function'?hGet(d):null;
-  let lo=8*60,hi=22*60;blocks.forEach(b=>{const a=toMin(b.start),e=toMin(b.end);if(a!==null)lo=Math.min(lo,a);if(e!==null)hi=Math.max(hi,e)});jm.forEach(p=>{lo=Math.min(lo,p.m-15);hi=Math.max(hi,p.m+15)});
+  const meets=opt.meets||[];
+  let lo=8*60,hi=22*60;blocks.forEach(b=>{const a=toMin(b.start),e=toMin(b.end);if(a!==null)lo=Math.min(lo,a);if(e!==null)hi=Math.max(hi,e)});meets.forEach(m=>{lo=Math.min(lo,m.a);hi=Math.max(hi,m.b)});jm.forEach(p=>{lo=Math.min(lo,p.m-15);hi=Math.max(hi,p.m+15)});
   lo=Math.max(0,Math.floor(lo/60)*60);hi=Math.min(24*60,Math.ceil(hi/60)*60);const span=hi-lo;const pc=m=>((m-lo)/span*100).toFixed(2)+'%';
   const nowM=new Date().getHours()*60+new Date().getMinutes();
   const segs=blocks.map(b=>{const a=toMin(b.start),e=toMin(b.end);if(a===null||e===null||e<=a)return'';return `<div class="seg" style="left:${pc(a)};width:${((e-a)/span*100).toFixed(2)}%;background:${coColor(b.co)}" title="${esc(fmtClock(a))}–${esc(fmtClock(e))} ${esc(get(b.co)?.title||'')}${b.focus?': '+esc(b.focus):''}">${esc(get(b.co)?.title||b.focus||'')}</div>`}).join('');
   const pms=jm.map(p=>{const st=hd?.prayers?.[p.k]||'';return `<div class="pm ${st}" style="left:${pc(p.m)}" title="${esc(p.l)} jamaat ${esc(fmtClock(p.m))}${st?' — '+st:''}"></div>`}).join('');
+  const mts=meets.map(m=>{const past=d===today()&&m.b<=nowM,live=d===today()&&m.a<=nowM&&m.b>nowM;
+    return `<a class="mt ${past?'past':''} ${live?'live':''}" href="#calendar" style="left:${pc(m.a)};width:${((m.b-m.a)/span*100).toFixed(2)}%;--mc:${esc(m.c||'var(--accent)')}" title="${esc(fmtClock(m.a))}–${esc(fmtClock(m.b))} ${esc(m.t)}">${esc(m.t)}</a>`}).join('');
   const now=d===today()&&nowM>=lo&&nowM<=hi?`<div class="now" style="left:${pc(nowM)}"></div>`:'';
   const ticks=[];for(let m=lo;m<=hi;m+=(span>14*60?180:120))ticks.push(`<span style="left:${pc(m)}">${esc(fmtClock(m))}</span>`);
-  return `<div class="ribbon-wrap"><div class="ribbon" style="--hrs:${span/60}">${segs}${pms}${now}</div>
+  return `<div class="ribbon-wrap"><div class="ribbon ${meets.length?(blocks.length?'has-mt':'mt-only'):''}" style="--hrs:${span/60}">${segs}${mts}${pms}${now}</div>
    ${jm.length?`<div class="plabels">${jm.map(p=>`<span class="${hd?.prayers?.[p.k]||''}" style="left:${pc(p.m)}">${esc(p.l)}</span>`).join('')}</div>`:''}
-   <div class="rticks">${ticks.join('')}</div></div>`;
+   <div class="rticks">${ticks.join('')}</div>
+   ${meets.length&&opt.list?(()=>{const isT=d===today();const nextI=isT?meets.findIndex(m=>m.b>nowM):-1;
+     return `<div class="hm-list">${meets.map((m,i)=>{const past=isT&&m.b<=nowM,live=isT&&m.a<=nowM&&m.b>nowM;
+       return `<span class="hm-it ${past?'past':''} ${live?'live':''}" style="--mc:${esc(m.c||'var(--accent)')}"><i></i><b>${live?'Now':esc(fmtClock(m.a))}</b><span>${esc(m.t)}</span>${i===nextI&&m.join?`<a class="btn primary hm-join" href="${esc(m.join)}" target="_blank" rel="noopener">${ICO('video')}Join</a>`:''}</span>`}).join('')}</div>`})():''}</div>`;
 }
+const hm={at:0,list:[],busy:false};
+async function hmLoad(){
+  if(hm.busy)return;const st=calStore();if(!st.accounts.some(calLive))return;hm.busy=true;
+  const d0=wDay(toW(Date.now()));const tmin=enc(new Date(fromW(d0)).toISOString()),tmax=enc(new Date(fromW(d0+DAY)).toISOString());const out=[];
+  try{await Promise.all(st.accounts.filter(calLive).map(async acc=>{try{await Promise.all((acc.calendars||[]).filter(c=>c.on).map(async c=>{
+    const j=await gapi(acc,`calendars/${enc(c.id)}/events?singleEvents=true&orderBy=startTime&maxResults=100&timeMin=${tmin}&timeMax=${tmax}`);
+    (j.items||[]).forEach(e=>{const x=calParse(e,c,acc);if(x&&!x.ad&&x.me!=='declined'&&x.busy!==false)out.push(x)})}))}catch(e){}}))}finally{hm.busy=false}
+  const seen=new Set();
+  hm.list=out.sort((a,b)=>a.si-b.si).filter(x=>!seen.has(x.k)&&seen.add(x.k)).map(x=>({a:Math.max(0,Math.round((x.s-d0)/6e4)),b:Math.min(24*60,Math.round((x.e-d0)/6e4)),t:x.t,c:x.c,join:x.meet?withUser(x.meet,x.acc):''})).filter(m=>m.b>m.a);
+  hm.at=Date.now();hm.day=today();if(state.route==='home')render()}
+function homeMeets(){if((Date.now()-hm.at>10*6e4||hm.day!==today())&&!hm.busy)setTimeout(hmLoad,0);return hm.day===today()?hm.list:[]}
 V.home=()=>{
   const t=today();const h=new Date().getHours();
   const greet=h<5?'Working late':h<12?'Good morning':h<17?'Good afternoon':'Good evening';
@@ -1587,13 +1621,15 @@ V.home=()=>{
   const nowBits=[];
   if(cur)nowBits.push(`Now: <b>${esc(get(cur.co)?.title||'Focus block')}</b>${cur.focus?', '+esc(cur.focus):''} until ${esc(fmtClock(toMin(cur.end)))}.`);
   else if(next)nowBits.push(`Next block: <b>${esc(get(next.co)?.title||'Focus')}</b> at ${esc(fmtClock(toMin(next.start)))}.`);
+  {const ms=homeMeets();const liveM=ms.find(m=>m.a<=nowM&&m.b>nowM);const nextM=ms.find(m=>m.a>nowM);
+   if(liveM)nowBits.push(`In a meeting: <b>${esc(liveM.t)}</b> until ${esc(fmtClock(liveM.b))}.`);else if(nextM)nowBits.push(`Next meeting: <b>${esc(nextM.t)}</b> at ${esc(fmtClock(nextM.a))}.`)}
   if(nextP)nowBits.push(`${esc(nextP.l)} jamaat at <b>${esc(fmtClock(nextP.m))}</b>.`);
   if(!blocks.length)nowBits.push('No time blocks yet today.');
   return `<div class="page">
   <section class="hero" aria-label="Today">
    <div class="hero-top"><div><h1>${greet}, Umair</h1><p class="now-line">${esc(longDate(t))}. ${nowBits.join(' ')}</p></div>
     <div style="display:flex;gap:6px"><a class="btn" href="#myday">Open My Day</a>${aiReady()?'<button class="btn primary" data-action="askq" data-q="Plan my day: propose time blocks per company from now on, around my jamaat times, and pick the tasks I should do today."><svg class=i aria-hidden=true><use href=#i-sparkle></use></svg> Plan my day</button>':''}</div></div>
-   ${ribbon(t,blocks)}
+   ${ribbon(t,blocks,{meets:homeMeets(),list:1})}
    ${jm.length?'':'<p class="hint" style="margin:6px 0 0">Add your masjid’s jamaat times on the <a class="lnk" href="#habits">Habits</a> page to see them on this timeline.</p>'}
    <div class="statline">
     <a href="#myday"><b>${mdOpen.length}</b>left in My Day</a>
