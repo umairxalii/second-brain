@@ -16,6 +16,11 @@
 // title/time/join link of your upcoming meetings, and (so it can check your calendars
 // while the app is closed) each connected Google account's long-term key, encrypted
 // with a key derived from GOOGLE_CLIENT_SECRET. Nothing else.
+//
+// Sync between devices (PC, desktop app, phone):
+//   Create a D1 database and bind it to this Worker with the variable name SYNC.
+// The app encrypts every item on the device before sending it, with a key made from your
+// sync code, so this Worker only ever stores scrambled data it cannot read.
 
 const GOOGLE_CLIENT_ID = '866829463248-64s5kvv0qnnk26ncgnmqd711fv1tp47m.apps.googleusercontent.com';
 const ALLOWED_ORIGINS = ['https://umairxalii.github.io', 'http://localhost:8000'];
@@ -36,6 +41,7 @@ export default {
     if (request.method !== 'POST') return reply({ error: 'method_not_allowed' }, 405, cors);
     if (new URL(request.url).pathname === '/transcribe') return transcribe(request, env, cors);
     if (new URL(request.url).pathname.startsWith('/push/')) return push(request, env, cors);
+    if (new URL(request.url).pathname.startsWith('/sync/')) return sync(request, env, cors);
     if (!env.GOOGLE_CLIENT_SECRET) return reply({ error: 'server_not_configured', error_description: 'Add the GOOGLE_CLIENT_SECRET secret in Cloudflare.' }, 500, cors);
 
     let body = {};
@@ -345,6 +351,51 @@ async function transcribe(request, env, cors) {
   const j = await g.json().catch(() => ({}));
   if (!g.ok) return reply({ error: (j.error && j.error.code) || 'groq_error', error_description: (j.error && j.error.message) || ('Groq error ' + g.status) }, g.status, cors);
   return reply({ text: j.text || '' }, 200, cors);
+}
+
+// ---------- Sync between devices ----------
+// One row per item: who it belongs to (a hash of the device's sync pass), the item's id, when it was last edited,
+// whether it was deleted, the encrypted item, and a server stamp (microseconds) that devices use to ask "what changed since".
+let syncReady = false;
+async function sync(request, env, cors) {
+  if (!env.SYNC) return reply({ error: 'sync_not_configured', error_description: 'Create a D1 database and bind it to this Worker as SYNC.' }, 500, cors);
+  let body = {};
+  try { body = await request.json(); } catch (e) { /* empty body */ }
+  const token = String(body.token || '');
+  if (!/^[A-Za-z0-9_-]{40,64}$/.test(token)) return reply({ error: 'bad_request' }, 400, cors);
+  const acct = b64u(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('sb-sync:' + token)));
+  if (!syncReady) {
+    await env.SYNC.batch([
+      env.SYNC.prepare("CREATE TABLE IF NOT EXISTS sync_items (acct TEXT NOT NULL, id TEXT NOT NULL, upd INTEGER NOT NULL, del INTEGER NOT NULL DEFAULT 0, data TEXT NOT NULL DEFAULT '', ts INTEGER NOT NULL, PRIMARY KEY (acct, id))"),
+      env.SYNC.prepare('CREATE INDEX IF NOT EXISTS sync_items_ts ON sync_items (acct, ts, id)'),
+    ]);
+    syncReady = true;
+  }
+  const path = new URL(request.url).pathname;
+  if (path === '/sync/push') {
+    const rows = Array.isArray(body.items) ? body.items : [];
+    if (!rows.length) return reply({ ok: true }, 200, cors);
+    if (rows.length > 200) return reply({ error: 'too_many' }, 400, cors);
+    const base = Date.now() * 1000;
+    const stmts = [];
+    for (const [i, x] of rows.entries()) {
+      const id = String(x && x.id || ''), upd = Math.floor(+(x && x.upd) || 0), del = !!(x && x.del), data = del ? '' : String(x && x.data || '');
+      if (!/^[\w\-.~:@+]{1,190}$/.test(id) || upd < 0 || upd > 1e14 || data.length > 1.95e6 || (!del && !data)) return reply({ error: 'bad_request' }, 400, cors);
+      stmts.push(env.SYNC.prepare('INSERT INTO sync_items (acct, id, upd, del, data, ts) VALUES (?1, ?2, ?3, ?4, ?5, ?6) ON CONFLICT (acct, id) DO UPDATE SET upd = excluded.upd, del = excluded.del, data = excluded.data, ts = excluded.ts WHERE excluded.upd >= sync_items.upd')
+        .bind(acct, id, upd, del ? 1 : 0, data, base + i));
+    }
+    await env.SYNC.batch(stmts);
+    return reply({ ok: true }, 200, cors);
+  }
+  if (path === '/sync/pull') {
+    const ts = Math.max(0, Math.floor(+body.ts || 0)), id = String(body.id || '').slice(0, 190);
+    const r = await env.SYNC.prepare('SELECT id, upd, del, data, ts FROM sync_items WHERE acct = ?1 AND (ts > ?2 OR (ts = ?2 AND id > ?3)) ORDER BY ts, id LIMIT 200').bind(acct, ts, id).all();
+    const all = r.results || [];
+    const items = []; let size = 0;
+    for (const x of all) { if (items.length && size + x.data.length > 8e6) break; items.push({ id: x.id, upd: x.upd, del: !!x.del, data: x.data, ts: x.ts }); size += x.data.length; }
+    return reply({ items, more: items.length < all.length || all.length === 200 }, 200, cors);
+  }
+  return reply({ error: 'bad_request' }, 400, cors);
 }
 
 function reply(obj, status, headers) {

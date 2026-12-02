@@ -1046,6 +1046,14 @@ input.jt[type=time]{width:116px}
 .jb-rule{display:flex;align-items:center;gap:8px;margin-top:6px;padding:6px 8px;border-radius:var(--r-sm);background:var(--bg);border:1px solid var(--line)}
 .jb-rule span{flex:1;min-width:0}
 .jb-learning{display:inline-flex;align-items:center;gap:5px}.jb-learning .i{width:12px;height:12px}
+.sy-add{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:8px 0 10px}
+.sy-qr{width:148px;height:148px;flex:none;background:#fff;border-radius:var(--r);padding:4px;display:grid;place-items:center}
+.sy-qr svg{width:100%;height:100%}
+.sy-side{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
+.sy-code{font-family:var(--mono,ui-monospace,monospace);font-size:15px;letter-spacing:.04em;word-break:break-all;user-select:all}
+.sy-chk{display:flex!important;gap:8px;align-items:flex-start;font-size:var(--fs-sm);margin:4px 0 8px;cursor:pointer;text-align:left}
+.sy-chk input{width:16px!important;height:16px;flex:none;margin:2px 0 0;padding:0}
+.sy-chk span{flex:1;min-width:0}
 .jb-remember{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:var(--fs-sm);color:var(--muted);cursor:pointer}
 .jb-remember input{width:auto}
 /* ===== Interview helper ===== */
@@ -1490,11 +1498,11 @@ const fmtClock=m=>{const h=Math.floor(m/60),mi=m%60;const ap=h>=12?'pm':'am';con
 
 /* ---------- persistence ---------- */
 const writing={},queued={},timers={};
-function persist(it){state.items.set(it.id,it);queued[it.id]=it;flush(it.id)}
+function persist(it){state.items.set(it.id,it);queued[it.id]=it;flush(it.id);syMark(it.id)}
 async function flush(id){if(writing[id])return;while(queued[id]){const it=queued[id];delete queued[id];writing[id]=true;try{await store.save(it)}catch(e){dbErr(e)}writing[id]=false}}
 function touch(it,debounce){it.updated=Date.now();state.items.set(it.id,it);clearTimeout(timers[it.id]);if(debounce){timers[it.id]=setTimeout(()=>{delete timers[it.id];persist(it)},550)}else{delete timers[it.id];persist(it)}}
 function create(data){const it={id:uid(),created:Date.now(),updated:Date.now(),...data};persist(it);return it}
-async function removeItem(id){state.items.delete(id);clearTimeout(timers[id]);delete timers[id];delete queued[id];try{await store.remove(id)}catch(e){dbErr(e)}}
+async function removeItem(id){syMark(id);state.items.delete(id);clearTimeout(timers[id]);delete timers[id];delete queued[id];try{await store.remove(id)}catch(e){dbErr(e)}}
 function dbErr(e){const c=e&&e.code;if(c==='quota_exceeded')toast('Storage is full — archive or delete old items.');else if(c==='revoked')setBanner('Access to your saved data was withdrawn for this view.');else if(c==='invalid_argument')toast('Couldn’t save — you may only have view access here.');else toast('Couldn’t save that change. Try again.')}
 function setBanner(t){const b=$('#banner');b.textContent=t||'';b.classList.toggle('on',!!t)}
 function ingest(docs){
@@ -1525,8 +1533,8 @@ function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('second-bra
 async function idbGet(k){try{const db=await idb();return await new Promise(res=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)})}catch(e){return null}}
 async function idbSet(k,v){try{const db=await idb();await new Promise(res=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=res})}catch(e){}}
 function mergeIn(items,deleted){let ch=false;
-  Object.entries(deleted||{}).forEach(([id,ts])=>{if(!tomb[id]||tomb[id]<ts)tomb[id]=ts;const l=state.items.get(id);if(l&&(l.updated||0)<=ts){state.items.delete(id);ch=true}});
-  (items||[]).forEach(it=>{if(!it||typeof it.id!=='string')return;if(tomb[it.id]&&tomb[it.id]>=(it.updated||0))return;const l=state.items.get(it.id);if(!l||(it.updated||0)>(l.updated||0)){state.items.set(it.id,it);ch=true}});
+  Object.entries(deleted||{}).forEach(([id,ts])=>{if(!tomb[id]||tomb[id]<ts)tomb[id]=ts;const l=state.items.get(id);if(l&&(l.updated||0)<=ts){state.items.delete(id);ch=true;syMark(id)}});
+  (items||[]).forEach(it=>{if(!it||typeof it.id!=='string')return;if(tomb[it.id]&&tomb[it.id]>=(it.updated||0))return;const l=state.items.get(it.id);if(!l||(it.updated||0)>(l.updated||0)){state.items.set(it.id,it);ch=true;syMark(it.id)}});
   return ch}
 const snapshotData=()=>({app:'umair-second-brain',version:2,savedAt:new Date().toISOString(),items:[...state.items.values()],deleted:tomb});
 function scheduleDump(){clearTimeout(dumpT);dumpT=setTimeout(dumpNow,400)}
@@ -1558,12 +1566,136 @@ function localMode(){
   try{JSON.parse(localStorage.getItem(LK)||'[]').forEach(i=>state.items.set(i.id,i));tomb=JSON.parse(localStorage.getItem(TK)||'{}')||{}}catch(e){}
   store={save:async()=>scheduleDump(),remove:async id=>{tomb[id]=Date.now();scheduleDump()}};
   if(!STANDALONE)setBanner('Offline mode — changes are kept on this device only.');
-  state.ready=true;render();
+  state.ready=true;render();syInit();
   if(STANDALONE){idbGet('fh').then(h=>{if(h)connectHandle(h,false);else renderSidebar()});
     const recheck=async()=>{if(fileHandle&&fileState==='ok'){try{const f=await fileHandle.getFile();if(f.lastModified>lastFileMod+50&&Date.now()-lastSaved>1500){if(await readFileIn()){render();toast('Updated from your data file')}}}catch(e){}}};
     window.addEventListener('focus',recheck);document.addEventListener('visibilitychange',()=>{if(!document.hidden)recheck()});setInterval(()=>{if(!document.hidden)recheck()},60000);
     window.addEventListener('beforeunload',()=>{if(dumpT){clearTimeout(dumpT);try{localStorage.setItem(LK,JSON.stringify([...state.items.values()]));localStorage.setItem(TK,JSON.stringify(tomb))}catch(e){}}});}
 }
+
+/* ---------- Sync between devices (Cloudflare, end-to-end encrypted) ----------
+   Every device that has the same sync code shows the same items. Each item is encrypted on the device with a key made
+   from the code before it leaves, so the Worker only stores scrambled data. The newest edit of an item wins; deletions sync too. */
+const SY_CODE='second-brain-sync-code',SY_CUR='second-brain-sync-cursor',SY_DIRTY='second-brain-sync-dirty',SY_KEYH='second-brain-sync-keyh',SY_KEYT='second-brain-sync-keyt',SY_NOKEY='second-brain-sync-nokey';
+const sy={busy:false,again:false,err:'',last:0,keys:null,dirty:new Set(),t:null,pend:false,big:''};
+try{JSON.parse(localStorage.getItem(SY_DIRTY)||'[]').forEach(id=>sy.dirty.add(id))}catch(e){}
+let syQuiet=false;
+const syLs=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return ''};
+const syCode=()=>syLs(SY_CODE);
+const syOn=()=>STANDALONE&&!!syCode();
+const syKeyOn=()=>syLs(SY_NOKEY)!=='1';
+const SY_ABC='abcdefghjkmnpqrstuvwxyz23456789';// no look-alike letters (i, l, o, 0, 1)
+function syNewCode(){const b=crypto.getRandomValues(new Uint8Array(24));return [...b].map(x=>SY_ABC[x%SY_ABC.length]).join('')}
+const syNorm=c=>String(c||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const syFmt=c=>c.replace(/(.{4})(?=.)/g,'$1-');
+const syLink=()=>location.origin+location.pathname+'#sync='+syCode();
+function syB64(buf){const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function syUnB64(s){const b=atob(String(s).replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-String(s).length%4)%4));const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+async function syKeysFor(code){const te=new TextEncoder();const base=await crypto.subtle.importKey('raw',te.encode(code),'HKDF',false,['deriveKey','deriveBits']);
+  const p=info=>({name:'HKDF',hash:'SHA-256',salt:te.encode('second-brain-sync'),info:te.encode(info)});
+  return {tok:syB64(await crypto.subtle.deriveBits(p('auth'),base,256)),key:await crypto.subtle.deriveKey(p('enc'),base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}}
+async function syGz(bytes,pack){const s=new Blob([bytes]).stream().pipeThrough(pack?new CompressionStream('gzip'):new DecompressionStream('gzip'));return new Uint8Array(await new Response(s).arrayBuffer())}
+async function syEnc(obj){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},sy.keys.key,await syGz(new TextEncoder().encode(JSON.stringify(obj)),true));return syB64(iv)+'.'+syB64(ct)}
+async function syDec(s){const [a,b]=String(s).split('.');const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:syUnB64(a)},sy.keys.key,syUnB64(b));return JSON.parse(new TextDecoder().decode(await syGz(pt,false)))}
+async function syHash(s){return syB64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))).slice(0,22)}
+async function syPost(path,body){if(!CAL_WORKER)throw {code:'no_worker'};let r;
+  try{r=await fetch(CAL_WORKER+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token:sy.keys.tok,...body})})}catch(e){throw {code:'network'}}
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw {code:j.error||'http_'+r.status,message:j.error_description||''};return j}
+const syErr=e=>{const c=e&&e.code;return c==='network'?'Couldn’t reach the sync service. It will try again.':c==='sync_not_configured'?'Sync isn’t set up in Cloudflare yet (the SYNC database is missing).':(e&&e.message)||'Sync failed ('+(c||'error')+'). It will try again.'};
+const syAgo=t=>{const s=Math.round((Date.now()-t)/1000);return s<10?'just now':s<60?s+' sec ago':s<3600?Math.round(s/60)+' min ago':new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};
+function sySaveDirty(){syLs(SY_DIRTY,JSON.stringify([...sy.dirty]))}
+function syMark(id){if(!syOn()||syQuiet)return;sy.dirty.add(id);sySaveDirty();clearTimeout(sy.t);sy.t=setTimeout(syRun,2500)}
+async function syRun(){
+  if(!syOn())return;if(sy.busy){sy.again=true;return}
+  sy.busy=true;sy.again=false;syPaint();
+  try{if(!sy.keys)sy.keys=await syKeysFor(syCode());await syPull();await syPush();sy.err='';sy.last=Date.now()}
+  catch(e){sy.err=syErr(e)}
+  sy.busy=false;syPaint();if(sy.again)setTimeout(syRun,300)}
+async function syPull(){
+  let cur={ts:0,id:''};try{cur=JSON.parse(syLs(SY_CUR)||'null')||cur}catch(e){}
+  const items=[],del={};let cfg=null;
+  for(let i=0;i<500;i++){const r=await syPost('/sync/pull',{ts:cur.ts,id:cur.id});const rows=r.items||[];
+    for(const x of rows){
+      if(x.id==='_cfg'){if(!x.del)cfg=x;continue}
+      if(x.del){del[x.id]=x.upd;continue}
+      try{const it=await syDec(x.data);if(it&&it.id===x.id)items.push(it)}catch(e){/* unreadable row: skip it */}}
+    if(rows.length){const l=rows[rows.length-1];cur={ts:l.ts,id:l.id}}
+    if(!r.more)break}
+  let ch=false;if(items.length||Object.keys(del).length){syQuiet=true;try{ch=mergeIn(items,del)}finally{syQuiet=false}}
+  if(cfg)await syApplyCfg(cfg);
+  syLs(SY_CUR,JSON.stringify({ts:Math.max(0,cur.ts-10e6),id:''}));// next time, re-read the last 10 seconds too, in case a slow save landed just behind
+  if(ch){scheduleDump();syRender()}}
+async function syPush(){
+  let batch=[],size=0,sent=[];
+  const send=async()=>{if(!batch.length)return;await syPost('/sync/push',{items:batch});
+    sent.forEach(([id,u])=>{const it=state.items.get(id);if((it?it.updated||0:tomb[id]||0)===u)sy.dirty.delete(id)});sySaveDirty();batch=[];size=0;sent=[]};
+  for(const id of [...sy.dirty]){const it=state.items.get(id);let row;
+    if(!/^[\w\-.~:@+]{1,190}$/.test(id)){sy.dirty.delete(id);continue}
+    if(it){row={id,upd:it.updated||0,data:await syEnc(it)};if(row.data.length>1.9e6){sy.dirty.delete(id);sy.big=it.title||'One item';continue}}
+    else if(tomb[id])row={id,upd:tomb[id],del:true};
+    else{sy.dirty.delete(id);continue}
+    if(batch.length>=100||size+(row.data||'').length>4e6)await send();
+    batch.push(row);size+=(row.data||'').length;sent.push([id,row.upd])}
+  await send();sySaveDirty();
+  if(syKeyOn()&&getKey()){const h=await syHash(getKey()+'|'+getModel());
+    if(h!==syLs(SY_KEYH)){const upd=Date.now();await syPost('/sync/push',{items:[{id:'_cfg',upd,data:await syEnc({ak:getKey(),am:getModel()})}]});syLs(SY_KEYH,h);syLs(SY_KEYT,String(upd))}}}
+async function syApplyCfg(c){if(!syKeyOn()||c.upd<=(+syLs(SY_KEYT)||0))return;let v=null;try{v=await syDec(c.data)}catch(e){}
+  if(!v||!v.ak)return;syLs(AK,v.ak);if(v.am)syLs(AM,v.am);syLs(SY_KEYH,await syHash(v.ak+'|'+getModel()));syLs(SY_KEYT,String(c.upd))}
+/* Don't redraw under someone who is typing: wait until they leave the field. */
+function syRender(){const a=document.activeElement;
+  if(a&&(a.isContentEditable||/^(TEXTAREA|INPUT|SELECT)$/.test(a.tagName))&&!$('#modal').contains(a)){if(!sy.pend){sy.pend=true;a.addEventListener('blur',()=>{sy.pend=false;setTimeout(syRender,50)},{once:true})}return}
+  render();if(state.drawer){if(!get(state.drawer))closeDrawer();else renderDrawer()}}
+const syHint=()=>sy.err?`${ICO('alert')} Sync: ${esc(sy.err)}`:`${ICO('repeat')} Synced across your devices${sy.last?' · '+syAgo(sy.last):''}`;
+function syPaint(){const s=document.getElementById('sy-st');if(s)s.innerHTML=syStatus();renderSidebar()}
+const syStatus=()=>sy.busy?'<span class="tp-spin"></span> Syncing…':sy.err?ICO('alert')+' '+esc(sy.err):ICO('check-circle')+' Sync is on'+(sy.last?' · last synced '+syAgo(sy.last):'')+(sy.big?` · “${esc(sy.big)}” is too big to sync`:'');
+async function syStart(code,mode){// mode: 'upload' = this device has my data, 'join' = replace this device's data with the synced data
+  code=syNorm(code);if(code.length!==24){toast('That sync code isn’t complete. It has 24 letters and numbers.');return false}
+  sy.keys=await syKeysFor(code);
+  if(mode==='join'){let r;try{r=await syPost('/sync/pull',{ts:0,id:''})}catch(e){toast(syErr(e));sy.keys=null;return false}
+    if(!(r.items||[]).length){toast('No synced data found for that code. Check it and try again.');sy.keys=null;return false}
+    await idbSet('before-sync',snapshotData());// a copy of what was on this device, just in case
+    state.items=new Map();tomb={}}
+  syLs(SY_CODE,code);syLs(SY_CUR,null);sy.err='';sy.big='';
+  sy.dirty=new Set(mode==='upload'?[...state.items.keys(),...Object.keys(tomb)]:[]);sySaveDirty();
+  if(mode==='upload')syLs(SY_KEYH,null);
+  await syRun();await dumpNow();render();return !sy.err}
+function syStop(){[SY_CODE,SY_CUR,SY_DIRTY,SY_KEYH,SY_KEYT].forEach(k=>syLs(k,null));sy.keys=null;sy.dirty=new Set();sy.err='';sy.last=0;renderSidebar()}
+function syAskJoin(code){const m=$('#modal');const has=[...state.items.values()].some(i=>KLABEL[i.kind]);
+  m.innerHTML=`<div class="pal" style="padding:20px;max-width:460px"><h2 style="margin-top:0">${ICO('repeat')} Link this device?</h2>
+  <p style="margin:0 0 8px">This device will show the same notes, tasks and settings as your other devices, and stay in sync with them.</p>
+  ${has?'<p class="hint" style="font-size:13px">What’s saved only on this device is replaced by your synced data. A copy of it is kept on this device.</p>':''}
+  <div class="crow" style="justify-content:flex-end;margin-top:14px"><button class="btn" data-sy="cancel">Not now</button><button class="btn primary" data-sy="join" data-code="${esc(code)}">Link and sync</button></div></div>`;m.classList.add('open')}
+function sySec(){
+  if(!syOn())return `<b>${ICO('repeat')} Sync between devices</b><p class="hint" style="font-size:13px">Keeps this PC, the desktop app and your phone showing the same data, through your Cloudflare Worker. Everything is encrypted on the device first, so Cloudflare only stores scrambled data.</p>
+   <div class="crow"><button class="btn primary" data-sy="start">Turn on sync with this device’s data</button></div>
+   <div class="crow"><input id="sy-code" class="btn" style="flex:1;min-width:220px;text-align:left;cursor:text" placeholder="Already on? Paste the sync code from your other device" autocomplete="off" spellcheck="false"><button class="btn" data-sy="joincode">Link</button></div><hr class="sep">`;
+  return `<b>${ICO('repeat')} Sync between devices</b><div class="callout" id="sy-st" style="margin:6px 0 10px">${syStatus()}</div>
+   <p class="hint" style="font-size:13px"><b>Add your phone:</b> scan this code with the phone’s camera, or open the phone link on the phone. Anyone with the link or the code can see your data, so only open it on your own devices.</p>
+   <div class="sy-add"><div id="sy-qr" class="sy-qr" role="img" aria-label="QR code that links your phone"></div><div class="sy-side"><span class="hint" style="margin:0">Sync code</span><div class="sy-code">${esc(syFmt(syCode()))}</div>
+   <div class="crow"><button class="btn" data-sy="copylink">${ICO('link')}Copy phone link</button><button class="btn" data-sy="copycode">${ICO('clipboard')}Copy code</button></div></div></div>
+   <label class="sy-chk"><input type="checkbox" data-sy="keychk" ${syKeyOn()?'checked':''}><span>Also sync my Claude API key (encrypted), so Claude works on the phone without pasting it again</span></label>
+   <div class="crow"><button class="btn" data-sy="now">${ICO('repeat')}Sync now</button><button class="btn danger" data-sy="off">Turn off on this device</button></div><hr class="sep">`}
+function syQr(){const el=document.getElementById('sy-qr');if(!el)return;
+  const draw=()=>{try{const q=qrcode(0,'M');q.addData(syLink());q.make();el.innerHTML=q.createSvgTag(4,2)}catch(e){el.textContent=''}};
+  if(window.qrcode)return draw();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';s.onload=draw;s.onerror=()=>{el.innerHTML='<span class="hint">Couldn’t load the QR code. Use Copy phone link instead.</span>'};document.head.appendChild(s)}
+document.addEventListener('click',async e=>{const a=e.target.closest('[data-sy]');if(!a||a.tagName==='INPUT')return;const k=a.dataset.sy;
+  if(k==='start'){a.disabled=true;a.innerHTML='<span class="tp-spin"></span> Uploading your data…';const ok=await syStart(syNewCode(),'upload');openBackup();toast(ok?'Sync is on. Now add your phone.':'Sync couldn’t start: '+sy.err)}
+  else if(k==='joincode'){const c=syNorm($('#sy-code')?.value);if(c.length!==24){toast('Paste the full sync code first');$('#sy-code')?.focus();return}syAskJoin(c)}
+  else if(k==='join'){a.disabled=true;a.innerHTML='<span class="tp-spin"></span> Linking…';const ok=await syStart(a.dataset.code,'join');if(ok){closeModal();toast('Linked. This device is now in sync.')}else{a.disabled=false;a.textContent='Try again'}}
+  else if(k==='cancel')closeModal();
+  else if(k==='copylink'){navigator.clipboard?.writeText(syLink());toast('Phone link copied. Open it only on your own phone')}
+  else if(k==='copycode'){navigator.clipboard?.writeText(syFmt(syCode()));toast('Sync code copied')}
+  else if(k==='now')syRun();
+  else if(k==='off'){if(a.dataset.arm!=='1'){a.dataset.arm='1';a.textContent='Click again to turn off';setTimeout(()=>{if(a.isConnected){a.dataset.arm='';a.textContent='Turn off on this device'}},4000);return}
+    syStop();openBackup();toast('Sync is off on this device. Your data stays here.')}});
+document.addEventListener('change',e=>{if(e.target.dataset?.sy!=='keychk')return;syLs(SY_NOKEY,e.target.checked?null:'1');if(e.target.checked){syLs(SY_KEYH,null);syRun()}});
+function syInit(){if(!STANDALONE)return;
+  const go=()=>{if(syOn()&&!document.hidden)syRun()};
+  window.addEventListener('focus',go);document.addEventListener('visibilitychange',go);window.addEventListener('online',go);
+  setInterval(()=>{if(syOn()&&(!document.hidden||Date.now()-sy.last>300000))syRun()},30000);// every 30 s while open, every 5 min in the background
+  const m=/^#sync=([A-Za-z0-9-]{24,40})$/.exec(location.hash||'');
+  if(m){history.replaceState(null,'',location.pathname+location.search+'#home');const c=syNorm(m[1]);if(c===syCode())toast('This device is already in sync');else if(c.length===24)syAskJoin(c)}
+  if(syOn())syRun()}
 
 /* ---------- bits ---------- */
 const chip=(t,c='')=>`<span class="chip ${c}">${esc(t)}</span>`;
@@ -1658,7 +1790,7 @@ function renderSidebar(){
   <div class="slabel tog ${sbOpen('cos')?'':'closed'}" data-action="sbsec" data-k="cos"><span class="chev">▾</span>Companies<button data-action="newco" title="Add company" aria-label="Add company"><svg class=i aria-hidden=true><use href=#i-plus></use></svg></button></div>
   ${!sbOpen('cos')?'':companies().map(c=>{const ps=projects().filter(p=>p.area===c.id&&p.status!=='done');const op=sbOpen('co-'+c.id);return `<a class="sbtn ${r==='item-'+c.id?'on':''}" href="#item-${esc(c.id)}">${ps.length?`<span class="cochev ${op?'':'closed'}" data-action="sbsec" data-k="co-${esc(c.id)}" title="${op?'Collapse':'Expand'} projects">▾</span>`:'<span class="cochev"></span>'}<span class="ic" style="width:12px">${coDot(c.id)}</span><span class="tx">${esc(c.title||'Untitled')}</span></a>
    ${!op?'':projects().filter(p=>p.area===c.id&&p.status!=='done').sort(byTitle).map(p=>`<a class="sbtn sbsub ${r==='item-'+p.id?'on':''}" href="#item-${esc(p.id)}"><span class="tx">${esc(p.emoji||'🌐')} ${esc(p.title||'Untitled')}</span><span class="ct" title="Open tasks">${openTasks().filter(x=>x.project===p.id).length||''}</span></a>`).join('')}`}).join('')||'<div class="empty" style="padding-left:8px">Add your first company</div>'}
-  <a class="sbtn ${r==='notifications'?'on':''}" href="#notifications" style="margin-top:10px"><span class="ic"><svg class=i aria-hidden=true><use href=#i-bell></use></svg></span>Notifications${ntOnHere()?'':'<span class="ct nt-off-dot" title="Off on this PC">Off</span>'}</a><button class="sbtn" data-action="backup"><span class="ic"><svg class=i aria-hidden=true><use href=#i-settings></use></svg></span>Settings &amp; data</button>${STANDALONE?`<div class="hint" style="padding:0 8px">${fileState==='ok'?'<svg class=i aria-hidden=true><use href=#i-save></use></svg> Auto-saving to '+esc(fileName):fileState==='needs'?'<svg class=i aria-hidden=true><use href=#i-alert></use></svg> Data file needs reconnecting':'<svg class=i aria-hidden=true><use href=#i-save></use></svg> Saved in this browser only, so link a data file in Settings'}</div>`:''}<div class="sfoot">Companies → Projects → Tasks<br>Plan in My Day · log hours per company</div>`;
+  <a class="sbtn ${r==='notifications'?'on':''}" href="#notifications" style="margin-top:10px"><span class="ic"><svg class=i aria-hidden=true><use href=#i-bell></use></svg></span>Notifications${ntOnHere()?'':'<span class="ct nt-off-dot" title="Off on this PC">Off</span>'}</a><button class="sbtn" data-action="backup"><span class="ic"><svg class=i aria-hidden=true><use href=#i-settings></use></svg></span>Settings &amp; data</button>${STANDALONE?`<div class="hint" style="padding:0 8px">${syOn()?syHint():fileState==='ok'?'<svg class=i aria-hidden=true><use href=#i-save></use></svg> Auto-saving to '+esc(fileName):fileState==='needs'?'<svg class=i aria-hidden=true><use href=#i-alert></use></svg> Data file needs reconnecting':'<svg class=i aria-hidden=true><use href=#i-save></use></svg> Saved in this browser only, so link a data file in Settings'}</div>`:''}<div class="sfoot">Companies → Projects → Tasks<br>Plan in My Day · log hours per company</div>`;
 }
 
 /* ---------- views ---------- */
@@ -3322,10 +3454,10 @@ let restorePending=null;
 function backupData(){return JSON.stringify({app:'umair-second-brain',version:1,exportedAt:new Date().toISOString(),items:[...state.items.values()]},null,1)}
 function openSettings(){openBackup()}
 function openBackup(){const m=$('#modal');const n=[...state.items.values()].filter(i=>KLABEL[i.kind]||i.kind==='journal').length;const key=getKey();
-  const dataSec=STANDALONE?`<b><svg class=i aria-hidden=true><use href=#i-save></use></svg> Data file</b><p class="hint" style="font-size:13px">Everything auto-saves to one file on your PC. Put it in a Google Drive or OneDrive folder and it syncs to your other PCs too.</p>
+  const dataSec=STANDALONE?sySec()+`<b><svg class=i aria-hidden=true><use href=#i-save></use></svg> Data file</b><p class="hint" style="font-size:13px">Everything auto-saves to one file on your PC. Put it in a Google Drive or OneDrive folder and it syncs to your other PCs too.</p>
    <div class="callout" style="margin:6px 0 10px">${fileState==='ok'?'<svg class=i aria-hidden=true><use href=#i-check-circle></use></svg> Auto-saving to <b>'+esc(fileName)+'</b>':fileState==='needs'?'<svg class=i aria-hidden=true><use href=#i-alert></use></svg> <b>'+esc(fileName)+'</b> needs permission again':'Not linked yet, so data is only in this browser.'}</div>
    <div class="crow">${fileState==='needs'?'<button class="btn primary" data-action="fhreconnect">Reconnect</button>':''}<button class="btn ${fileState==='none'?'primary':''}" data-action="fhcreate">Create new data file</button><button class="btn" data-action="fhopen">Open existing data file</button></div><hr class="sep">`:'';
-  const aiSec=STANDALONE||!sampleFn?`<b><svg class=i aria-hidden=true><use href=#i-sparkle></use></svg> Claude API key</b><p class="hint" style="font-size:13px">Lets “My Claude” work from this PC no matter which Claude account you’re signed into. Get a key at console.anthropic.com → API Keys. Billed per use on that Console account, separately from Claude subscriptions. The key is stored only in this browser on this PC, never in your data file or backups.</p>
+  const aiSec=STANDALONE||!sampleFn?`<b><svg class=i aria-hidden=true><use href=#i-sparkle></use></svg> Claude API key</b><p class="hint" style="font-size:13px">Lets “My Claude” work from this PC no matter which Claude account you’re signed into. Get a key at console.anthropic.com → API Keys. Billed per use on that Console account, separately from Claude subscriptions. The key is stored only in this browser on this PC, never in your data file or backups${syOn()&&syKeyOn()?', and copied to your other devices (encrypted) by Sync':''}.</p>
    <div class="crow"><input id="api-key" type="password" class="btn" style="flex:1;min-width:220px;text-align:left" placeholder="${key?'•••• saved (paste to replace)':'sk-ant-…'}" autocomplete="off"><select id="api-model" class="btn">${opts(MODELS,getModel())}</select></div>
    <div class="crow"><button class="btn primary" data-action="keysave">Save key</button>${key?'<button class="btn" data-action="keytest">Test</button><button class="btn danger" data-action="keydel">Remove key</button>':''}<span id="key-status" class="hint" style="margin:0"></span></div><hr class="sep">`:'';
   const ML=cmem().list;
@@ -3340,7 +3472,7 @@ function openBackup(){const m=$('#modal');const n=[...state.items.values()].filt
   ${restorePending?`<div class="crow"><button class="btn primary" data-action="bkrestore">Restore ${restorePending.items.length} items</button></div>`:''}
   <div id="bk-status" class="hint"></div>
   <hr class="sep"><p class="hint" style="font-size:13px;margin:0">Design system: colours, type, components and writing rules · <a class="lnk" href="design.html" target="_blank" rel="noopener">Open</a> · <a class="lnk" href="privacy.html" target="_blank" rel="noopener">Privacy policy</a></p>
-  <div style="text-align:right;margin-top:14px"><button class="btn" data-action="close">Close</button></div></div>`;m.classList.add('open')}
+  <div style="text-align:right;margin-top:14px"><button class="btn" data-action="close">Close</button></div></div>`;m.classList.add('open');syQr()}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-mem]');if(!a||a.tagName==='INPUT'||a.tagName==='SELECT')return;const k=a.dataset.mem;const M=cmem();
   if(k==='add'){const t=$('#mem-new');if(memAdd(t?.value,$('#mem-new-sc')?.value,'settings')){openBackup();toast('Claude will remember that');setTimeout(()=>$('#mem-new')?.focus(),0)}else t?.focus()}
   else if(k==='del'){M.list=M.list.filter(m=>m.id!==a.dataset.id);touch(M,false);openBackup();toast('Forgotten')}});
