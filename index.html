@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Umair's Second Brain</title>
 <meta name="theme-color" content="#0b0b0b">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -1054,6 +1054,92 @@ input.jt[type=time]{width:116px}
 .sy-chk{display:flex!important;gap:8px;align-items:flex-start;font-size:var(--fs-sm);margin:4px 0 8px;cursor:pointer;text-align:left}
 .sy-chk input{width:16px!important;height:16px;flex:none;margin:2px 0 0;padding:0}
 .sy-chk span{flex:1;min-width:0}
+.plabels.two{height:36px}
+.plabels span.low{top:16px}
+#tabbar,.tb-back,.tb-title{display:none}
+/* ===== Phone: app layout (bottom tabs, app bar, sheets) ===== */
+@media (max-width:760px){
+  html,body{overscroll-behavior-y:none}
+  body{-webkit-tap-highlight-color:transparent}
+  #main{padding-bottom:0}
+  #topbar{min-height:54px;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;gap:2px;border-bottom-color:transparent}
+  #topbar .tb-menu,#topbar .tb-home,#topbar .crumb{display:none!important}
+  #topbar .tb-lbl{display:none}
+  #topbar [data-action="search"]{width:44px;height:44px;padding:0;justify-content:center;border-radius:50%}
+  #topbar [data-action="search"] .i{width:20px;height:20px}
+  .tb-title{display:block;flex:1;min-width:0;padding:0 8px;font-size:19px;font-weight:650;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.on-item .tb-back{display:inline-flex;width:44px;height:44px;padding:0;justify-content:center;border-radius:50%}
+  body.on-item .tb-title{padding-left:0;font-size:16px;color:var(--muted);font-weight:550}
+  #tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:24;
+    background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  #tabbar a,#tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;padding:0;
+    background:none;border:0;font:inherit;font-size:11.5px;font-weight:550;color:var(--faint);text-decoration:none;cursor:pointer}
+  #tabbar .ti{display:grid;place-items:center;width:56px;height:30px;border-radius:999px;transition:background .15s}
+  #tabbar .i{width:21px;height:21px}
+  #tabbar .on{color:var(--text)}
+  #tabbar .on .ti{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+  .page{padding:6px 16px calc(150px + env(safe-area-inset-bottom))}
+  .page>.ph-emoji,.page>.ph-emoji+h1,.page>.ph-emoji+h1+p.sub{display:none!important}
+  .fab{width:54px;height:54px;padding:0!important;justify-content:center;border-radius:18px!important;right:16px;bottom:calc(78px + env(safe-area-inset-bottom))}
+  .fab .i{width:22px;height:22px}
+  .fab-l{display:none}
+  #toast{bottom:calc(84px + env(safe-area-inset-bottom));max-width:calc(100vw - 32px)}
+  #sidebar{display:none!important}
+  /* bottom sheet ("More") */
+  #modal.sheet{align-items:flex-end;padding:0}
+  .msheet{width:100%;max-height:86vh;overflow-y:auto;background:var(--card);border-radius:22px 22px 0 0;border-top:1px solid var(--line);
+    padding:8px 16px calc(18px + env(safe-area-inset-bottom));animation:sheetup .22s var(--ease) both}
+  @keyframes sheetup{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+  .ms-grab{width:40px;height:4px;border-radius:4px;background:var(--line);margin:4px auto 14px}
+  .ms-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 4px}
+  .ms-it{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 2px;border-radius:14px;color:var(--text);text-decoration:none;font-size:12px;text-align:center}
+  .ms-it.on,.ms-it:active{background:var(--hover)}
+  .ms-ic{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+  .ms-ic .i{width:21px;height:21px}
+  .ms-h{font-size:12px;font-weight:600;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;margin:16px 4px 6px}
+  .ms-cos{display:flex;flex-wrap:wrap;gap:6px}
+  .ms-co{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:1px solid var(--line);color:var(--text);text-decoration:none;font-size:14px}
+  .ms-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+  .ms-row .btn{justify-content:center;min-height:46px}
+  /* home */
+  .hero{padding:18px 16px!important;border-radius:20px!important}
+  .hero h1{font-size:27px!important}
+  .hero-top{flex-direction:column;align-items:stretch!important;gap:12px!important}
+  .hero-top>div:last-child{display:grid!important;grid-template-columns:1fr 1fr}
+  .hero-top>div:last-child .btn{justify-content:center}
+  .page>.capture+.hint,.capture~.hint{display:none}
+  /* lists, chips and tabs scroll sideways instead of wrapping or cutting off */
+  .filters{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;margin-left:-16px;margin-right:-16px;padding:0 16px 2px}
+  .filters::-webkit-scrollbar,.tabs::-webkit-scrollbar{display:none}
+  .filters .fchip{flex:none}
+  .tabs{scrollbar-width:none}
+  .tab{flex:none}
+  .kb-view{display:none!important}
+  .kb-bar{gap:0}
+  /* boards become stacked lists */
+  .board{grid-template-columns:1fr!important;overflow:visible}
+  /* item drawer: full screen, above the tab bar */
+  #drawer{width:100vw;z-index:27;padding-bottom:env(safe-area-inset-bottom)}
+  #scrim{z-index:26}
+  .tu-act .hint{display:none}
+  #cpanel{z-index:29;padding-bottom:env(safe-area-inset-bottom)}
+  .board>div:has(>.empty){display:none}
+  .ai-head .ai-id h1{display:none}
+  /* calendar: two tidy rows of controls */
+  .page.cl-page{padding:4px 12px 0}
+  .cl-bar{display:flex!important;flex-wrap:wrap;gap:8px!important;padding:0 0 8px}
+  .cl-l{width:100%;gap:4px}
+  .cl-l [data-cal="side"],.cl-mid{display:none!important}
+  .cl-title{margin-left:auto;flex-direction:column;align-items:flex-end;gap:0}
+  .cl-title h1{font-size:17px!important}
+  .cl-wk{font-size:12px}
+  .cl-r{width:100%;display:flex;align-items:center;gap:4px}
+  .cl-r .ai-switch{flex:1;display:grid;grid-template-columns:repeat(3,1fr)}
+  .cl-scroll{height:calc(100vh - 250px)!important}
+  .cl-panel.cl-pop{position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;width:100%!important;max-width:none!important;
+    max-height:82vh;border-radius:22px 22px 0 0!important;z-index:28;padding-bottom:env(safe-area-inset-bottom);animation:sheetup .22s var(--ease) both!important}
+}
 .jb-remember{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:var(--fs-sm);color:var(--muted);cursor:pointer}
 .jb-remember input{width:auto}
 /* ===== Interview helper ===== */
@@ -1437,16 +1523,17 @@ input[type=time].dp-empty:not(:focus)::-webkit-datetime-edit{color:var(--faint)}
 <div class="app">
   <nav id="sidebar" aria-label="Workspace"></nav>
   <main id="main">
-    <header id="topbar"><button class="btn ghost tb-menu" data-action="menu" aria-label="Show sidebar" title="Show sidebar (Ctrl+\\)"><svg class=i aria-hidden=true><use href=#i-menu></use></svg></button><a class="btn ghost tb-home" href="#home" aria-label="Go to Home"><svg class=i aria-hidden=true><use href=#i-home></use></svg> Home</a><span class="crumb" id="crumb"></span><button class="btn ghost" style="margin-left:auto" data-action="search" aria-label="Search"><svg class=i aria-hidden=true><use href=#i-search></use></svg> Search</button></header>
+    <header id="topbar"><button class="btn ghost tb-back" data-action="back" aria-label="Back"><svg class=i aria-hidden=true><use href=#i-chev-left></use></svg></button><span class="tb-title" id="tb-title"></span><button class="btn ghost tb-menu" data-action="menu" aria-label="Show sidebar" title="Show sidebar (Ctrl+\\)"><svg class=i aria-hidden=true><use href=#i-menu></use></svg></button><a class="btn ghost tb-home" href="#home" aria-label="Go to Home"><svg class=i aria-hidden=true><use href=#i-home></use></svg> Home</a><span class="crumb" id="crumb"></span><button class="btn ghost" style="margin-left:auto" data-action="search" aria-label="Search"><svg class=i aria-hidden=true><use href=#i-search></use></svg><span class="tb-lbl"> Search</span></button></header>
     <div id="banner"></div>
     <div id="view"><div class="loading">Loading your second brain…</div></div>
   </main>
 </div>
+<nav id="tabbar" aria-label="Main"></nav>
 <div id="scrim" data-action="close"></div>
 <aside id="drawer" aria-label="Item"></aside>
 <div id="modal"></div>
 <div id="toast"></div>
-<button type="button" class="fab" id="fab" data-cp="open" aria-label="Ask Claude about this page"><svg class=i aria-hidden=true><use href=#i-sparkle></use></svg> Ask Claude</button>
+<button type="button" class="fab" id="fab" data-cp="open" aria-label="Ask Claude about this page"><svg class=i aria-hidden=true><use href=#i-sparkle></use></svg><span class="fab-l"> Ask Claude</span></button>
 
 <script>
 /* ---------- constants ---------- */
@@ -1733,7 +1820,7 @@ const coPass=it=>state.coFilter==='all'||coIdOf(it)===state.coFilter;
 
 /* ---------- Tasks board (ClickUp-style columns) ---------- */
 const KB_COLS=[['todo','To do'],['doing','In progress'],['done','Done']];
-const taskView=()=>{try{return localStorage.getItem('second-brain-task-view')==='board'?'board':'list'}catch(e){return 'list'}};
+const taskView=()=>{if(matchMedia('(max-width:760px)').matches)return 'list';try{return localStorage.getItem('second-brain-task-view')==='board'?'board':'list'}catch(e){return 'list'}};
 state.kbClient='';state.kbAllDone=false;
 function kbClientSel(){const ps=projects().filter(p=>p.status!=='done'&&coPass(p)).sort(byTitle);if(state.kbClient&&!ps.some(p=>p.id===state.kbClient))state.kbClient='';
   return `<select class="btn" id="kb-client" aria-label="Client">${opts(ps.map(p=>[p.id,(p.emoji||'🌐')+' '+(p.title||'Untitled')]),state.kbClient,'All clients')}</select>`}
@@ -1809,7 +1896,7 @@ function ribbon(d,blocks,opt={}){
   const now=d===today()&&nowM>=lo&&nowM<=hi?`<div class="now" style="left:${pc(nowM)}"></div>`:'';
   const ticks=[];for(let m=lo;m<=hi;m+=(span>14*60?180:120))ticks.push(`<span style="left:${pc(m)}">${esc(fmtClock(m))}</span>`);
   return `<div class="ribbon-wrap"><div class="ribbon" style="--hrs:${span/60}">${segs}${mts}${pms}${now}</div>
-   ${jm.length?`<div class="plabels">${jm.map(p=>`<span class="${hd?.prayers?.[p.k]||''}" style="left:${pc(p.m)}">${esc(p.l)}</span>`).join('')}</div>`:''}
+   ${jm.length?(()=>{let last=-1e9,two=false;const gap=span*(opt.gap||.12);const L=jm.slice().sort((a,b)=>a.m-b.m).map(p=>{const low=p.m-last<gap;if(low)two=true;else last=p.m;return `<span class="${hd?.prayers?.[p.k]||''}${low?' low':''}" style="left:${pc(p.m)}">${esc(p.l)}</span>`});return `<div class="plabels${two?' two':''}">${L.join('')}</div>`})():''}
    <div class="rticks">${ticks.join('')}</div>
    ${meets.length&&opt.list?(()=>{const isT=d===today();const nextI=isT?meets.findIndex(m=>m.b>nowM):-1;
      return `<div class="hm-list">${meets.map((m,i)=>{const past=isT&&m.b<=nowM,live=isT&&m.a<=nowM&&m.b>nowM;
@@ -2255,7 +2342,7 @@ function showCopy(txt){const m=$('#modal');m.innerHTML=`<div class="pal" style="
 let palCache=[];
 function openCapture(){const m=$('#modal');m.innerHTML=`<div class="pal" style="padding:14px">${captureBox('cap-modal')}</div>`;m.classList.add('open');setTimeout(()=>$('#cap-modal').focus(),30)}
 function openPalette(){const m=$('#modal');state.palSel=0;m.innerHTML=`<div class="pal"><input id="pal-q" placeholder="Search tasks, projects, companies, notes… or jump to a page" autocomplete="off"><div class="res" id="pal-res"></div></div>`;m.classList.add('open');renderPal();setTimeout(()=>$('#pal-q').focus(),30)}
-function closeModal(){$('#modal').classList.remove('open');$('#modal').innerHTML=''}
+function closeModal(){$('#modal').classList.remove('open','sheet');$('#modal').innerHTML=''}
 $('#modal').addEventListener('mousedown',e=>{if(e.target.id==='modal')closeModal()});
 function palItems(){
   const q=($('#pal-q')?.value||'').trim().toLowerCase();
@@ -3498,12 +3585,14 @@ async function restoreBackup(){
 }
 document.addEventListener('click',e=>{const a=e.target.closest('[data-action]');if(!a)return;
   const ac=a.dataset.action;
+  if(ac==='more'){openMore();return}
+  if(ac==='back'){const r=state.route;const it=r.startsWith('item-')?get(r.slice(5)):null;location.hash=it&&it.kind==='project'&&it.area&&get(it.area)?'item-'+it.area:it&&it.kind==='project'?'projects':it&&it.kind==='area'?'companies':'home';return}
   if(ac==='install'&&installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;closeModal()});return}
   if(ac==='fhcreate')createDataFile();else if(ac==='fhopen')openDataFile();else if(ac==='fhreconnect'){if(fileHandle)connectHandle(fileHandle,true).then(()=>{if($('#modal').classList.contains('open'))openSettings()})}
   else if(ac==='keysave'){const v=($('#api-key').value||'').trim();try{if(v)localStorage.setItem(AK,v);localStorage.setItem(AM,$('#api-model').value)}catch(e){}toast(v?'API key saved on this PC':'Model saved');openSettings();render()}
   else if(ac==='keydel'){try{localStorage.removeItem(AK)}catch(e){}openSettings();render()}
   else if(ac==='keytest'){const st=$('#key-status');st.textContent='Testing…';apiJson('Reply with only this JSON: {"ok":true}',{maxTokens:50}).then(r=>{st.textContent=r&&r.ok?'✅ Key works':'Got a reply, but not the expected one'},e=>{st.textContent='❌ '+errCopy(e)})}
-  if(a.dataset.action==='backup'){openBackup()}else if(a.dataset.action==='bkdl'){downloadBackup()}else if(a.dataset.action==='bkrestore'){restoreBackup()}});
+  if(a.dataset.action==='backup'){$('#modal').classList.remove('sheet');openBackup()}else if(a.dataset.action==='bkdl'){downloadBackup()}else if(a.dataset.action==='bkrestore'){restoreBackup()}});
 document.addEventListener('change',async e=>{if(e.target.id!=='bk-file')return;const f=e.target.files&&e.target.files[0];if(!f)return;
   try{const j=JSON.parse(await f.text());if(!j||!Array.isArray(j.items))throw 0;restorePending={name:f.name,items:j.items,deleted:j.deleted||{}};}catch(err){restorePending=null;toast('That isn’t a Second Brain backup file')}openBackup()});
 /* ---------- Calendar (Google) ---------- */
@@ -3889,7 +3978,7 @@ function calPlacePop(){const pop=document.getElementById('cl-pop');const wrap=po
 document.addEventListener('pointerdown',e=>{if(state.route!=='calendar'||!cal.panel)return;const t=e.target;
   if(!(t instanceof Element)||t.closest('#cl-pop,[data-cal],.tk,.dp,#modal,#cpanel,#toast,#sidebar,#topbar,#fab'))return;
   e.preventDefault();e.stopPropagation();cal.panel='';cal.selK='';cal.draft=null;cal.confirmDel=false;render()},true);
-V.calendar=()=>{
+V.calendar=()=>{if(PHONE()&&!cal.phoneView){cal.phoneView=1;if(cal.view==='week')cal.view='day'}
   const sideOn=innerWidth<=1300?!!cal.sideN:cal.side;
   if(!cal.view){cal.view=innerWidth<700?'day':'week';cal.anchor=nowW()}
   setTimeout(()=>{gisReady().catch(()=>{})},0);
@@ -4170,7 +4259,22 @@ V.notetaker=()=>{
 /* ---------- render & routing ---------- */
 function captureFocus(){const a=document.activeElement;if(a&&a.id&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.closest('#view')&&!/^(date|time|number)$/.test(a.type)){let s=null,en=null;try{s=a.selectionStart;en=a.selectionEnd}catch(e){}return{id:a.id,v:a.value,s,en}}return null}
 function restoreFocus(k){if(!k)return;const el=document.getElementById(k.id);if(!el)return;el.value=k.v;el.focus();try{if(k.s!==null)el.setSelectionRange(k.s,k.en)}catch(e){}}
-function updateCrumb(){const r=state.route;const c=$('#crumb');if(!c)return;$('.tb-home')?.classList.toggle('on',r==='home');
+const PHONE=()=>matchMedia('(max-width:760px)').matches;
+const TABS=[['home','home','Home'],['myday','sun','My Day'],['calendar','calendar','Calendar'],['tasks','check-square','Tasks']];
+function renderTabbar(){const t=$('#tabbar');if(!t)return;const r=state.route;const inTabs=TABS.some(x=>x[0]===r);
+  t.innerHTML=TABS.map(([k,ic,l])=>`<a href="#${k}" class="${r===k?'on':''}" ${r===k?'aria-current="page"':''}><span class="ti">${ICO(ic)}</span>${l}</a>`).join('')+`<button type="button" class="${inTabs?'':'on'}" data-action="more" aria-haspopup="dialog"><span class="ti">${ICO('menu')}</span>More</button>`;
+  const tt=$('#tb-title');if(tt){let x='Second Brain';if(r.startsWith('item-')){const it=get(r.slice(5));x=it?(it.kind==='project'&&get(it.area)?get(it.area).title:it.kind==='area'?'Companies':'')||'':''}else{const n=NAV.find(y=>y[0]===r);if(n)x=n[2]}tt.textContent=x}
+  document.body.classList.toggle('on-item',r.startsWith('item-'))}
+/* "More": every other page, as a sheet from the bottom of the screen */
+function openMore(){const m=$('#modal');const r=state.route;const skip=new Set(TABS.map(x=>x[0]));
+  const cos=companies();
+  m.innerHTML=`<div class="msheet" role="dialog" aria-label="More"><div class="ms-grab"></div>
+   <div class="ms-grid">${NAV.filter(([k])=>!skip.has(k)).map(([k,ic,l])=>`<a href="#${k}" class="ms-it ${r===k?'on':''}" data-more-go><span class="ms-ic">${ic}</span><span>${esc(l)}</span></a>`).join('')}</div>
+   ${cos.length?`<div class="ms-h">Companies</div><div class="ms-cos">${cos.map(c=>`<a href="#item-${esc(c.id)}" class="ms-co" data-more-go>${coDot(c.id)}<span>${esc(c.title||'Untitled')}</span></a>`).join('')}</div>`:''}
+   <div class="ms-row"><a href="#notifications" class="btn" data-more-go>${ICO('bell')}Notifications</a><button class="btn" data-action="backup">${ICO('settings')}Settings &amp; data</button></div></div>`;
+  m.classList.add('open','sheet')}
+document.addEventListener('click',e=>{if(e.target.closest('[data-more-go]'))closeModal();else if(e.target.id==='modal'&&$('#modal').classList.contains('sheet'))closeModal()});
+function updateCrumb(){renderTabbar();const r=state.route;const c=$('#crumb');if(!c)return;$('.tb-home')?.classList.toggle('on',r==='home');
   let parts=[];if(r.startsWith('item-')){const it=get(r.slice(5));if(it){if(it.kind==='project'&&get(it.area))parts.push(`<a href="#item-${esc(it.area)}" style="text-decoration:none">${esc(get(it.area).title||'')}</a>`);else parts.push('<a href="#companies" style="text-decoration:none">Companies</a>');parts.push(esc(it.title||'Untitled'))}}
   else if(r!=='home'){const n=NAV.find(x=>x[0]===r);if(n)parts.push(esc(n[2]))}
   c.innerHTML=parts.map(x=>'<span class="sep">/</span>'+x).join('')}
