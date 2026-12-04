@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Umair's Second Brain</title>
-<meta name="theme-color" content="#0b0b0b">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f5f5f4;--side:#ececea;--text:#171717;--muted:#5c5c5a;--faint:#9a9a97;--line:#e2e2df;
@@ -1744,6 +1744,130 @@ input[type=time].dp-empty:not(:focus)::-webkit-datetime-edit{color:var(--faint)}
 .desk-si-c h2{font-size:var(--fs-2xl);letter-spacing:-.02em;margin:0 0 8px}
 .desk-si-c p{color:var(--muted);margin:0 0 18px}
 .desk-si-c .desk-si-msg{margin:14px 0 0;min-height:1.4em;font-size:var(--fs-sm)}
+/* ===== Apple layer (see DESIGN.md): soft grey page, white cards, one blue accent, rounder corners ===== */
+:root{
+  --font-sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",ui-sans-serif,"Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:"Geist Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  --bg:#f5f5f7;--side:#ececf0;--card:#ffffff;--text:#1d1d1f;--ink:#1d1d1f;--muted:#6e6e73;--faint:#86868b;
+  --line:#e5e5ea;--line-2:#d2d2d7;--input:#d2d2d7;--ring:#0071e3;--secondary:#e8e8ed;
+  --hover:rgba(0,0,0,.04);--active:rgba(0,0,0,.07);--field:#ffffff;
+  --accent:#0071e3;--accent-h:#0077ed;--on-accent:#ffffff;--sel:rgba(0,113,227,.12);
+  --red:#e30000;--green:#248a3d;--gold:#b25000;--warning:#b25000;--info:#0071e3;--prio-med:#c93400;
+  --c-gray:#e3e2e0;--t-gray:#32302c;--c-blue:#d3e5ef;--t-blue:#183347;--c-green:#dbeddb;--t-green:#1c3829;
+  --c-orange:#fadec9;--t-orange:#49290e;--c-red:#ffe2dd;--t-red:#5d1715;--c-purple:#e8deee;--t-purple:#412454;
+  --c-yellow:#fdecc8;--t-yellow:#402c1b;
+  --r-xs:5px;--r-sm:8px;--r:10px;--r-lg:14px;--r-xl:18px;
+  --shadow-xs:none;
+  --shadow-sm:0 1px 2px rgba(15,15,15,.04);
+  --shadow:0 0 0 1px rgba(15,15,15,.05),0 3px 6px rgba(15,15,15,.1),0 9px 24px rgba(15,15,15,.2);
+  --lift:0 4px 16px rgba(0,0,0,.06);
+  --sb:rgba(0,0,0,.16);--sb-h:rgba(0,0,0,.32);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#000000;--side:#1c1c1e;--card:#1c1c1e;--text:#f5f5f7;--ink:#f5f5f7;--muted:#a1a1a6;--faint:#86868b;
+  --line:#2c2c2e;--line-2:#3a3a3c;--input:#3a3a3c;--ring:#0a84ff;--secondary:#2c2c2e;
+  --hover:rgba(255,255,255,.06);--active:rgba(255,255,255,.1);--field:#1c1c1e;
+  --accent:#0a84ff;--accent-h:#409cff;--on-accent:#ffffff;--sel:rgba(10,132,255,.25);
+  --red:#ff453a;--green:#30d158;--gold:#ffd60a;--warning:#ff9f0a;--prio-med:#ff9f0a;
+  --c-gray:#454545;--t-gray:#e6e6e6;--c-blue:#28456c;--t-blue:#e6eef7;--c-green:#2b593f;--t-green:#e4f0e8;
+  --c-orange:#854c1d;--t-orange:#f8e9dc;--c-red:#6e3630;--t-red:#f8e4e1;--c-purple:#492f64;--t-purple:#eee6f5;
+  --c-yellow:#89632a;--t-yellow:#f8efdd;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.2);
+  --shadow:0 0 0 1px rgba(255,255,255,.06),0 3px 6px rgba(0,0,0,.3),0 9px 24px rgba(0,0,0,.45);
+  --lift:0 0 0 1px rgba(255,255,255,.06),0 4px 16px rgba(0,0,0,.4);
+  --sb:rgba(255,255,255,.16);--sb-h:rgba(255,255,255,.32);
+}}
+body{font-family:var(--font-sans);letter-spacing:0;font-feature-settings:"lnum","locl"}
+h1,.title-input,.dr-title,.ws span:not(.logo),.cos .cn,.hcard h3{font-family:var(--font-sans)}
+::selection{background:var(--sel)}
+/* page header: big plain icon + large bold title */
+.ph-emoji{width:auto;height:auto;border:0;background:none;border-radius:0;margin:0 0 6px;justify-content:start;place-items:start;color:var(--text)}
+.ph-emoji .i{width:44px;height:44px;stroke-width:1.4}
+h1{font-size:40px;font-weight:700;letter-spacing:-.025em;line-height:1.15;color:var(--ink)}
+.dr-title{color:var(--ink)}
+p.sub{color:var(--muted)}
+/* sidebar: warm grey, quiet labels, soft selected row, no coloured bar */
+#sidebar{background:var(--side);border-right:1px solid var(--line)}
+.sbtn{min-height:30px;border-radius:var(--r);font-size:14px;font-weight:500;color:color-mix(in srgb,var(--text) 82%,var(--side))}
+.sbtn .ic{color:var(--faint)}
+.sbtn:hover{background:var(--hover)}
+.sbtn.on{background:var(--active);color:var(--ink);font-weight:600}
+.sbtn.on .ic{color:var(--text)}
+#sidebar>.mo-ind{background:var(--active);box-shadow:none}
+.slabel{font-size:12px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--faint)}
+.ws .logo{border-radius:var(--r-sm)}
+/* top bar */
+#topbar{border-bottom-color:transparent;background:var(--bg)}
+/* buttons: pill-shaped; blue primary, quiet outline, borderless ghost */
+.btn{border-radius:var(--r);border:1px solid var(--line-2);background:var(--card);color:var(--text);box-shadow:none;font-weight:500}
+.btn:hover,.btn:active{background:var(--hover);border-color:var(--line-2);box-shadow:none}
+.btn.primary,.ai-send,.fab{background:var(--accent);color:var(--on-accent);border-color:transparent}
+.btn.primary:hover,.ai-send:hover,.fab:hover,.btn.primary:active,.ai-send:active,.fab:active{background:var(--accent-h);border-color:transparent}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.ghost:hover{background:var(--hover)}
+.btn.danger{background:var(--red);color:#fff}
+.btn.ghost.danger{background:transparent;color:var(--red)}
+.btn,.fchip{border-radius:var(--r-pill)}
+.mini,.seg button{border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--card);box-shadow:none}
+.mini.on{background:var(--sel);border-color:transparent;color:var(--accent)}
+.fab{border-radius:var(--r-pill);box-shadow:var(--lift)}
+@media (prefers-color-scheme:dark){.btn,.mini,.seg button{background:var(--field);border-color:var(--input)}.btn:hover,.mini:hover{background:rgba(255,255,255,.09)}.btn.primary{background:var(--accent);border-color:transparent}.btn.ghost{background:transparent;border-color:transparent}.btn.danger{background:var(--red)}}
+/* filter chips: soft grey pills, blue when chosen */
+.fchip{border:1px solid var(--line-2);border-radius:var(--r-pill);background:transparent;color:var(--text)}
+.fchip:hover{background:var(--hover);border-color:var(--line-2)}
+.fchip.on{background:var(--sel);border-color:transparent;color:var(--accent)}
+/* tags: small rounded labels (Notion's label palette) */
+.chip{border-radius:var(--r-xs);padding:0 6px;font-size:12px;font-weight:400;line-height:20px;border:0}
+.chip.plain,.chip.overdue{padding:0;border-radius:0}
+.chip.co{background:transparent;box-shadow:inset 0 0 0 1px var(--line-2)}
+/* tabs and switches */
+.tab{color:var(--muted)}
+.tab.on{color:var(--ink);border-bottom-color:var(--ink)}
+.tabs>.mo-ind{background:var(--ink)}
+.ai-switch{background:var(--secondary);border-radius:var(--r-lg)}
+.ai-switch button.on{background:var(--card);box-shadow:0 0 0 1px var(--line),0 1px 2px rgba(15,15,15,.06)}
+.ai-switch>.mo-ind{background:var(--card);border-radius:var(--r);box-shadow:0 0 0 1px var(--line),0 1px 2px rgba(15,15,15,.06)}
+#tabbar>.mo-ind{background:var(--sel)}
+#tabbar .on{color:var(--accent)}
+/* checkbox: round, blue when done */
+.check{border-radius:50%;border:1.5px solid color-mix(in srgb,var(--text) 45%,transparent);box-shadow:none;background:transparent}
+.check.on{background:var(--accent);border-color:var(--accent);color:#fff}
+/* inputs */
+.numin,.mt-text,.refl textarea,.composer textarea,.cv-ctl input,.ai-steps input,.cv-q{border:1px solid var(--input);background:var(--field);border-radius:var(--r);box-shadow:none}
+.capture,.ai-box{border:1px solid var(--line-2);border-radius:var(--r-lg);background:var(--card);box-shadow:var(--lift)}
+.cp-in:focus,.numin:focus,.mt-text:focus,.refl textarea:focus,.composer textarea:focus,.capture:focus-within,.ai-box:focus-within,.cv-q:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--sel)}
+:focus-visible{box-shadow:0 0 0 3px var(--sel)}
+/* cards: white on the grey page, no border needed */
+.card,.hcard,.cos,.stat,.mt-sec,.hero,.nt-card,.ai-card,.nt-opt,.ai-acts,.cl-main,.cl-panel,.nt-manual,.ai-steps li,.fd-card,.callout{border:1px solid var(--line);border-radius:var(--r-xl);background:var(--card);box-shadow:none}
+.card,.hero,.hcard,.capture{border-color:transparent}
+@media (prefers-color-scheme:dark){.card,.hero,.hcard,.capture{border-color:var(--line)}}
+.card:hover,.stat:hover,.ai-card:hover,.nt-opt:hover{background:var(--card);border-color:var(--line-2);box-shadow:var(--lift)}
+.hero::before{display:none}
+.callout{background:var(--secondary);border-color:transparent;border-radius:var(--r)}
+/* lists and tables: hover tint, hairline rows, grey header */
+.row:hover,.proj-row:hover,table.db tr.click:hover td{background:var(--hover)}
+table.db th{color:var(--muted);font-weight:500;font-size:13px}
+/* pop-ups, drawer, toast */
+#modal,#scrim,.cal-scrim,.cl-scrim{background:rgba(15,15,15,.6)}
+.pal,::picker(select){border:0;border-radius:var(--r-lg);background:var(--card);box-shadow:var(--shadow)}
+#drawer{background:var(--bg);border-left:0;box-shadow:var(--shadow)}
+#toast{background:var(--card);border:0;border-radius:var(--r-lg);box-shadow:var(--shadow)}
+#recbar{border:0;box-shadow:var(--shadow)}
+select:not(#_) option:hover,select:not(#_) option:focus-visible{background:var(--hover)}
+/* links */
+a.lnk,.jb-link{color:var(--accent)}
+/* phone */
+@media (max-width:760px){
+  #topbar{background:var(--bg)}
+  #tabbar{background:color-mix(in srgb,var(--bg) 92%,transparent);border-top-color:var(--line)}
+  #tabbar .on .ti{background:transparent}
+  .msheet{background:var(--card);border-top:0;box-shadow:var(--shadow)}
+  .ms-ic{background:var(--secondary);border:0;border-radius:var(--r-lg)}
+  .ms-it.on{background:var(--sel);color:var(--accent)}
+  .ms-h{text-transform:none;letter-spacing:0;font-size:13px;font-weight:500}
+  .hero{border-radius:var(--r-xl)!important}
+  .fab{border-radius:var(--r-pill)!important}
+}
 </style>
 </head>
 <body>
