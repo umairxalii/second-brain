@@ -1202,6 +1202,92 @@ input.jt[type=time]{width:116px}
 .cl-panel.cl-pop.placed{animation:mo-in .3s var(--spring-soft) both}
 #toast{transition:opacity .18s var(--out),transform .45s var(--spring)!important}
 @media (prefers-reduced-motion:reduce){.mo-ind{transition:none!important}.mo-pop,.check.mo-pop,.mo-row,.enter>*{animation:none!important}}
+/* ===== Animated icons: each icon has its own little move on hover (desktop) or tap (phone) ===== */
+svg.i.ia{animation:ia-pop .45s var(--out)}
+@keyframes ia-pop{30%{transform:scale(.82)}65%{transform:scale(1.15)}}
+@keyframes ia-ring{0%,100%{transform:none}15%{transform:rotate(16deg)}30%{transform:rotate(-14deg)}45%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}75%{transform:rotate(3deg)}}
+@keyframes ia-turn{from{transform:none}to{transform:rotate(90deg)}}
+@keyframes ia-turn180{from{transform:none}to{transform:rotate(180deg)}}
+@keyframes ia-seek{0%,100%{transform:none}35%{transform:translate(-2px,-2px) scale(1.12)}70%{transform:translate(1px,1px) rotate(-8deg)}}
+@keyframes ia-hop{0%,100%{transform:none}40%{transform:translateY(-3px) scaleY(1.05)}70%{transform:translateY(0) scaleY(.94)}}
+@keyframes ia-lift{0%,100%{transform:none}40%{transform:translateY(-3px) rotate(-12deg)}70%{transform:translateY(-1px) rotate(6deg)}}
+@keyframes ia-rock{0%,100%{transform:none}30%{transform:rotate(-20deg)}65%{transform:rotate(10deg)}}
+@keyframes ia-flip{0%,100%{transform:none}40%{transform:perspective(60px) rotateX(35deg) translateY(-1px)}}
+@keyframes ia-pulse{0%,100%{transform:none}35%{transform:scale(1.2)}65%{transform:scale(.92)}}
+@keyframes ia-twinkle{0%{transform:none}45%{transform:rotate(30deg) scale(1.25)}100%{transform:rotate(0) scale(1)}}
+@keyframes ia-sway{0%,100%{transform:none}25%{transform:rotate(-12deg)}55%{transform:rotate(8deg)}80%{transform:rotate(-3deg)}}
+@keyframes ia-wiggle{0%,100%{transform:none}20%{transform:rotate(-12deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(3deg)}}
+@keyframes ia-write{0%,100%{transform:none}25%{transform:rotate(-10deg) translateX(-1px)}50%{transform:rotate(6deg) translateX(1px)}75%{transform:rotate(-4deg)}}
+@keyframes ia-chat{0%,100%{transform:none}35%{transform:scale(1.15) rotate(-8deg)}65%{transform:scale(.96) rotate(3deg)}}
+@keyframes ia-drop{0%,100%{transform:none}40%{transform:translateY(3px)}70%{transform:translateY(-1px)}}
+@keyframes ia-press{0%,100%{transform:none}40%{transform:scale(.8)}}
+@keyframes ia-beat{0%,100%{transform:none}20%{transform:scale(1.2)}40%{transform:scale(.95)}60%{transform:scale(1.12)}}
+@keyframes ia-spin3d{from{transform:perspective(80px) rotateY(0)}to{transform:perspective(80px) rotateY(360deg)}}
+@keyframes ia-grow{0%,100%{transform:none}45%{transform:scaleY(1.18)}75%{transform:scaleY(.95)}}
+@keyframes ia-tilt{0%,100%{transform:none}40%{transform:rotate(-10deg) translateY(-1px)}70%{transform:rotate(4deg)}}
+@keyframes ia-right{0%,100%{transform:none}45%{transform:translateX(3px)}}
+@keyframes ia-left{0%,100%{transform:none}45%{transform:translateX(-3px)}}
+@keyframes ia-up{0%,100%{transform:none}45%{transform:translateY(-3px)}}
+@keyframes ia-out{0%,100%{transform:none}45%{transform:translate(2px,-2px)}}
+@keyframes ia-flicker{0%,100%{transform:none}25%{transform:scaleY(1.15) skewX(-4deg)}50%{transform:scaleY(.92) skewX(3deg)}75%{transform:scaleY(1.08)}}
+@keyframes ia-squeeze{0%,100%{transform:none}40%{transform:scaleX(.7)}70%{transform:scaleX(1.1)}}
+svg.i.ia:has(use[href="#i-bell"]){animation:ia-ring .7s var(--out);transform-origin:50% 8%}
+svg.i.ia:has(use[href="#i-bell-off"]){animation:ia-ring .7s var(--out);transform-origin:50% 8%}
+svg.i.ia:has(use[href="#i-settings"]){animation:ia-turn .6s var(--out);transform-origin:50% 50%}
+svg.i.ia:has(use[href="#i-sun"]){animation:ia-turn .6s var(--out);transform-origin:50% 50%}
+svg.i.ia:has(use[href="#i-repeat"]){animation:ia-turn180 .55s var(--out);transform-origin:50% 50%}
+svg.i.ia:has(use[href="#i-search"]){animation:ia-seek .6s var(--out);transform-origin:40% 40%}
+svg.i.ia:has(use[href="#i-home"]){animation:ia-hop .5s var(--out);transform-origin:50% 100%}
+svg.i.ia:has(use[href="#i-briefcase"]){animation:ia-hop .5s var(--out);transform-origin:50% 100%}
+svg.i.ia:has(use[href="#i-dumbbell"]){animation:ia-lift .6s var(--out);transform-origin:50% 50%}
+svg.i.ia:has(use[href="#i-moon"]){animation:ia-rock .7s var(--out);transform-origin:50% 50%}
+svg.i.ia:has(use[href="#i-calendar"]){animation:ia-flip .6s var(--out);transform-origin:50% 50%}
+svg.i.ia:has(use[href="#i-mic"]){animation:ia-pulse .6s var(--out);transform-origin:50% 50%}
+svg.i.ia:has(use[href="#i-video"]){animation:ia-pulse .6s var(--out);transform-origin:50% 50%}
+svg.i.ia:has(use[href="#i-sparkle"]){animation:ia-twinkle .7s var(--out);transform-origin:50% 50%}
+svg.i.ia:has(use[href="#i-star"]){animation:ia-twinkle .7s var(--out);transform-origin:50% 50%}
+svg.i.ia:has(use[href="#i-leaf"]){animation:ia-sway .8s var(--out);transform-origin:10% 90%}
+svg.i.ia:has(use[href="#i-utensils"]){animation:ia-wiggle .5s var(--out);transform-origin:50% 50%}
+svg.i.ia:has(use[href="#i-trash"]){animation:ia-wiggle .5s var(--out);transform-origin:50% 50%}
+svg.i.ia:has(use[href="#i-pencil"]){animation:ia-write .6s var(--out);transform-origin:10% 90%}
+svg.i.ia:has(use[href="#i-chat"]){animation:ia-chat .5s var(--out);transform-origin:20% 90%}
+svg.i.ia:has(use[href="#i-inbox"]){animation:ia-drop .5s var(--out);transform-origin:50% 50%}
+svg.i.ia:has(use[href="#i-archive"]){animation:ia-drop .5s var(--out);transform-origin:50% 50%}
+svg.i.ia:has(use[href="#i-download"]){animation:ia-drop .5s var(--out);transform-origin:50% 50%}
+svg.i.ia:has(use[href="#i-save"]){animation:ia-press .4s var(--out);transform-origin:50% 50%}
+svg.i.ia:has(use[href="#i-check-square"]){animation:ia-pop .45s var(--out);transform-origin:50% 50%}
+svg.i.ia:has(use[href="#i-check-circle"]){animation:ia-pop .45s var(--out);transform-origin:50% 50%}
+svg.i.ia:has(use[href="#i-heart"]){animation:ia-beat .6s var(--out);transform-origin:50% 50%}
+svg.i.ia:has(use[href="#i-globe"]){animation:ia-spin3d .8s var(--out);transform-origin:50% 50%}
+svg.i.ia:has(use[href="#i-building"]){animation:ia-grow .5s var(--out);transform-origin:50% 100%}
+svg.i.ia:has(use[href="#i-library"]){animation:ia-tilt .5s var(--out);transform-origin:50% 100%}
+svg.i.ia:has(use[href="#i-note"]){animation:ia-tilt .5s var(--out);transform-origin:50% 100%}
+svg.i.ia:has(use[href="#i-notebook"]){animation:ia-tilt .5s var(--out);transform-origin:50% 100%}
+svg.i.ia:has(use[href="#i-book-open"]){animation:ia-tilt .5s var(--out);transform-origin:50% 100%}
+svg.i.ia:has(use[href="#i-clipboard"]){animation:ia-tilt .5s var(--out);transform-origin:50% 100%}
+svg.i.ia:has(use[href="#i-file"]){animation:ia-tilt .5s var(--out);transform-origin:50% 100%}
+svg.i.ia:has(use[href="#i-plus"]){animation:ia-turn .45s var(--out);transform-origin:50% 50%}
+svg.i.ia:has(use[href="#i-x"]){animation:ia-turn .45s var(--out);transform-origin:50% 50%}
+svg.i.ia:has(use[href="#i-arrow-right"]){animation:ia-right .5s var(--out);transform-origin:50% 50%}
+svg.i.ia:has(use[href="#i-chev-right"]){animation:ia-right .5s var(--out);transform-origin:50% 50%}
+svg.i.ia:has(use[href="#i-external"]){animation:ia-out .5s var(--out);transform-origin:50% 50%}
+svg.i.ia:has(use[href="#i-chev-left"]){animation:ia-left .5s var(--out);transform-origin:50% 50%}
+svg.i.ia:has(use[href="#i-arrow-up"]){animation:ia-up .5s var(--out);transform-origin:50% 50%}
+svg.i.ia:has(use[href="#i-flame"]){animation:ia-flicker .6s var(--out);transform-origin:50% 100%}
+svg.i.ia:has(use[href="#i-clock"]){animation:ia-turn .6s var(--out);transform-origin:50% 50%}
+svg.i.ia:has(use[href="#i-timer"]){animation:ia-turn .6s var(--out);transform-origin:50% 50%}
+svg.i.ia:has(use[href="#i-hourglass"]){animation:ia-turn180 .6s var(--out);transform-origin:50% 50%}
+svg.i.ia:has(use[href="#i-menu"]){animation:ia-squeeze .45s var(--out);transform-origin:50% 50%}
+svg.i.ia:has(use[href="#i-pin"]){animation:ia-hop .5s var(--out);transform-origin:50% 100%}
+svg.i.ia:has(use[href="#i-map-pin"]){animation:ia-hop .5s var(--out);transform-origin:50% 100%}
+svg.i.ia:has(use[href="#i-link"]){animation:ia-rock .6s var(--out);transform-origin:50% 50%}
+svg.i.ia:has(use[href="#i-key"]){animation:ia-rock .6s var(--out);transform-origin:30% 70%}
+svg.i.ia:has(use[href="#i-mosque"]){animation:ia-hop .5s var(--out);transform-origin:50% 100%}
+svg.i.ia:has(use[href="#i-target"]){animation:ia-pulse .6s var(--out);transform-origin:50% 50%}
+svg.i.ia:has(use[href="#i-flag"]){animation:ia-sway .7s var(--out);transform-origin:15% 90%}
+svg.i.ia:has(use[href="#i-tag"]){animation:ia-rock .6s var(--out);transform-origin:20% 20%}
+svg.i.ia:has(use[href="#i-users"]){animation:ia-hop .5s var(--out);transform-origin:50% 100%}
+@media (prefers-reduced-motion:reduce){svg.i.ia{animation:none!important}}
 .jb-remember{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:var(--fs-sm);color:var(--muted);cursor:pointer}
 .jb-remember input{width:auto}
 /* ===== Interview helper ===== */
@@ -4380,12 +4466,21 @@ function moSlide(){
 /* On arriving at a page, list rows and cards appear one after another. */
 function moStagger(){if(MO_RM.matches)return;let n=0;document.querySelectorAll('#view .row,#view .kb-card,#view .card').forEach(el=>{if(n>=18||!el.offsetHeight)return;const r=el.getBoundingClientRect();if(r.top>innerHeight)return;
   el.style.animationDelay=(.12+n++*.035).toFixed(3)+'s';el.classList.add('mo-row');el.addEventListener('animationend',()=>{el.classList.remove('mo-row');el.style.animationDelay=''},{once:true})})}
+/* Animated icons: play the icon's move when you hover a button or menu item, tap it, or arrive on its page. */
+const IA_HOST='a,button,.sbtn,.tab,.fchip,[data-action],[role=button]';
+function iaPlay(svg){if(!svg||MO_RM.matches)return;svg.classList.remove('ia');void svg.getBoundingClientRect();svg.classList.add('ia');
+  clearTimeout(svg._ia);svg._ia=setTimeout(()=>svg.classList.remove('ia'),900)}
+const iaIcon=el=>el?.querySelector(':scope svg.i')||null;
+document.addEventListener('mouseover',e=>{if(!matchMedia('(hover:hover)').matches)return;const el=e.target.closest?.(IA_HOST);if(!el||el.contains(e.relatedTarget))return;iaPlay(iaIcon(el))});
+document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;iaPlay(iaIcon(e.target.closest?.(IA_HOST)))});
+let iaRoute='';function iaArrive(){if(state.route===iaRoute)return;const first=!iaRoute;iaRoute=state.route;if(first)return;
+  document.querySelectorAll('#sidebar .sbtn.on svg.i,#tabbar .on svg.i').forEach(iaPlay)}
 /* Remember which tick / switch / namaz button was pressed, and make the redrawn one pop. */
 const MO_POP='.check,.nt-switch,.seg button,input[type=checkbox]';
 function moKey(el){const at=[...el.attributes].filter(x=>x.name.startsWith('data-')||x.name==='id').map(x=>`[${x.name}="${CSS.escape(x.value)}"]`).join('');
   return at?el.tagName.toLowerCase()+'.'+el.classList[0]+at:''}
 document.addEventListener('click',e=>{const el=e.target.closest?.(MO_POP);if(el)moPop={el,key:moKey(el),t:Date.now()};requestAnimationFrame(moAfter)},true);
-function moAfter(){moSlide();
+function moAfter(){moSlide();iaArrive();
   if(moPop&&Date.now()-moPop.t<900&&!MO_RM.matches){const el=moPop.el.isConnected?moPop.el:moPop.key?document.querySelector(moPop.key):null;moPop=null;
     if(el){if(el.classList.contains('nt-switch')){el.classList.add('mo-flip');void el.offsetWidth;el.classList.remove('mo-flip')}
       el.classList.remove('mo-pop');void el.offsetWidth;el.classList.add('mo-pop');el.addEventListener('animationend',()=>el.classList.remove('mo-pop'),{once:true})}}}
