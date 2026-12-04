@@ -12,7 +12,7 @@
 //   1. Create a KV namespace and bind it to this Worker with the variable name PUSH.
 //   2. Add a Cron Trigger that runs every minute:  * * * * *
 // The Worker creates its own push signing keys and keeps them in that KV store.
-// It stores: this PC's push address, your reminder settings, jamaat times, the
+// It stores: each device's push address, your reminder settings, jamaat times, the
 // title/time/join link of your upcoming meetings, and (so it can check your calendars
 // while the app is closed) each connected Google account's long-term key, encrypted
 // with a key derived from GOOGLE_CLIENT_SECRET. Nothing else.
@@ -168,6 +168,12 @@ function cleanRules(r) {
     office: { on: !!(r.office && r.office.on), in: hm(r.office && r.office.in), out: hm(r.office && r.office.out),
       days: ((r.office && r.office.days) || []).map(Number).filter(d => d >= 1 && d <= 7).slice(0, 7) },
     meet: { on: !!(r.meet && r.meet.on), lead: lead(r.meet && r.meet.lead, 10), start: !!(r.meet && r.meet.start) },
+    // per-company check-ins: name, in/out, time, group chat link and the message to send
+    checks: { on: !!(r.checks && r.checks.on), days: ((r.checks && r.checks.days) || []).map(Number).filter(d => d >= 1 && d <= 7).slice(0, 7),
+      list: ((r.checks && Array.isArray(r.checks.list) && r.checks.list) || []).slice(0, 20).map(c => ({
+        name: String(c.name || 'Work').slice(0, 60), type: c.type === 'out' ? 'out' : 'in', at: hm(c.at),
+        app: String(c.app || '').slice(0, 20), url: /^https:\/\//.test(c.url || '') ? String(c.url).slice(0, 500) : '', msg: String(c.msg || '').slice(0, 300),
+      })).filter(c => c.at) },
   };
 }
 
@@ -275,20 +281,27 @@ function dueItems(dev, from, to) {
     if (R.namaz && R.namaz.on) PRAYERS.forEach(([k, l]) => {
       const t = R.namaz.times && R.namaz.times[k]; if (!t) return;
       if (hmShift(t, -R.namaz.lead) !== w.hm) return;
-      out.push({ id: 'n-' + k + '-' + w.date, kind: 'namaz', title: R.namaz.lead ? l + ' jamaat in ' + R.namaz.lead + ' min' : l + ' jamaat now',
-        body: 'Jamaat at ' + hm12(t) + '. Time to wrap up and make wudu.', url: './#habits', sticky: true });
+      out.push({ id: 'n-' + k + '-' + w.date, kind: 'namaz', prayer: k, date: w.date, at: m + R.namaz.lead * 60000,
+        title: R.namaz.lead ? l + ' · jamaat in ' + R.namaz.lead + ' min' : l + ' · jamaat now',
+        body: R.namaz.lead ? 'Jamaat at ' + hm12(t) + '. Time to wrap up and make wudu.' : 'Jamaat at ' + hm12(t) + '.', url: './#habits', sticky: true });
     });
     if (R.office && R.office.on && (R.office.days || []).includes(w.dow)) {
       if (R.office.in === w.hm) out.push({ id: 'o-in-' + w.date, kind: 'office', title: 'Time to check in', body: 'It’s ' + hm12(w.hm) + '. Check in for the office.', url: './#myday', sticky: true });
       if (R.office.out === w.hm) out.push({ id: 'o-out-' + w.date, kind: 'office', title: 'Time to check out', body: 'It’s ' + hm12(w.hm) + '. Wrap up and check out.', url: './#myday', sticky: true });
     }
+    if (R.checks && R.checks.on && (R.checks.days || []).includes(w.dow)) R.checks.list.forEach((c, i) => {
+      if (c.at !== w.hm) return;
+      const app = { slack: 'Slack', gchat: 'Google Chat', teams: 'Teams' }[c.app] || 'the group chat';
+      out.push({ id: 'c-' + i + '-' + c.type + '-' + w.date, kind: 'check', at: m, title: (c.type === 'out' ? 'Check out' : 'Check in') + ' · ' + c.name,
+        body: c.msg ? 'Send “' + c.msg + '” in ' + app + '.' : 'Time to ' + (c.type === 'out' ? 'check out' : 'check in') + ' on ' + app + '.', url: './#myday', join: c.url, sticky: true });
+    });
   }
   if (R.meet && R.meet.on) (dev.meetings || []).forEach(ev => {
     const pre = ev.at - R.meet.lead * 60000;
-    if (R.meet.lead && pre >= from && pre < to) out.push({ id: 'm-' + ev.id + '-pre', kind: 'meet', title: ev.title, body: 'Starts in ' + R.meet.lead + ' min · ' + at12(ev.at, tz), url: './#calendar', join: ev.url, sticky: true });
-    if (R.meet.start && ev.at >= from && ev.at < to) out.push({ id: 'm-' + ev.id + '-now', kind: 'meet', title: 'Starting now: ' + ev.title, body: at12(ev.at, tz) + (ev.url ? ' · click Join to open the call' : ''), url: './#calendar', join: ev.url, sticky: true });
+    if (R.meet.lead && pre >= from && pre < to) out.push({ id: 'm-' + ev.id + '-pre', kind: 'meet', at: ev.at, title: ev.title, body: 'In ' + R.meet.lead + ' min · ' + at12(ev.at, tz), url: './#calendar', join: ev.url, sticky: true });
+    if (R.meet.start && ev.at >= from && ev.at < to) out.push({ id: 'm-' + ev.id + '-now', kind: 'meet', at: ev.at, title: ev.title, body: 'Starting now · ' + at12(ev.at, tz), url: './#calendar', join: ev.url, sticky: true });
   });
-  if (dev.test && dev.test >= from - 60000 && dev.test < to) out.push({ id: 'test-' + dev.test, kind: 'test', title: 'Notifications are working', body: 'This is how your namaz, office and meeting reminders will look.', url: './#notifications' });
+  if (dev.test && dev.test >= from - 60000 && dev.test < to) out.push({ id: 'test-' + dev.test, kind: 'test', title: 'Notifications are working', body: 'Namaz, check-ins and meetings will arrive like this.', url: './#notifications' });
   return out;
 }
 
