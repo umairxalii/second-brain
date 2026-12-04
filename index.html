@@ -1325,6 +1325,47 @@ svg.i.ia:has(use[href="#i-users"]){animation:ia-hop .5s var(--out);transform-ori
   body.printing-cv #cv-print{display:block}
   #cv-print .cvdoc{page:cv;padding:0;width:auto;min-height:0}
 }
+/* ===== Job tracker ===== */
+.jb-tabs{margin-bottom:14px}
+.jt-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.jt-stat{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--card);padding:10px 12px}
+.jt-stat b{display:block;font-size:22px;font-weight:650;line-height:1.1}
+.jt-stat span{font-size:var(--fs-xs);color:var(--muted)}
+.jt-stat.warn b{color:var(--orange,#d97706)}
+.jt-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.jt-table{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--card);overflow:hidden}
+.jt-row{display:grid;grid-template-columns:minmax(0,1fr) 64px 86px 92px 112px;gap:10px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+.jt-row:last-child{border-bottom:0}
+.jt-row:hover{background:var(--hover)}
+.jt-head{cursor:default;font-size:var(--fs-xs);color:var(--faint);text-transform:uppercase;letter-spacing:.05em;padding-top:7px;padding-bottom:7px}
+.jt-head:hover{background:none}
+.jt-co b{font-weight:600}.jt-co div{font-size:var(--fs-sm);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jt-sub{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px;align-items:center}
+.jt-note{font-size:var(--fs-xs);color:var(--muted);display:inline-flex;gap:4px;align-items:center}
+.jt-note .i{width:12px;height:12px}
+.jt-cv{font-size:var(--fs-sm)}
+.jt-cv button{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;border:1px solid color-mix(in srgb,var(--green,#16a34a) 40%,transparent);background:color-mix(in srgb,var(--green,#16a34a) 12%,transparent);color:var(--text);font:inherit;font-size:var(--fs-xs);cursor:pointer}
+.jt-cv .none{color:var(--faint)}
+.jt-dt,.jt-wait{font-size:var(--fs-sm);color:var(--muted)}
+.jt-wait.late{color:var(--orange,#d97706);font-weight:600}
+.jt-row select{width:100%}
+.jt-empty{padding:26px 12px;text-align:center;color:var(--muted)}
+.jb-fu,.jb-iv{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.jb-iv-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.jb-iv-row input{height:34px}
+@media (max-width:760px){
+  .jt-stats{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -16px 12px;padding:0 16px}
+  .jt-stats::-webkit-scrollbar,.jt-filters::-webkit-scrollbar{display:none}
+  .jt-stat{flex:none;min-width:108px}
+  .jt-filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px 10px;padding:0 16px}
+  .jt-filters .fchip{flex:none}
+  .jt-head,.jt-row .nil{display:none}
+  .jt-row{grid-template-columns:auto auto auto minmax(0,1fr);column-gap:10px;row-gap:8px}
+  .jt-co{grid-column:1/-1}
+  .jt-cv,.jt-dt,.jt-wait{font-size:var(--fs-xs)}
+  .jt-dt:before{content:'Applied '}
+  .jt-row select{grid-column:4;justify-self:end;width:auto;min-width:118px}
+}
 .jb-remember{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:var(--fs-sm);color:var(--muted);cursor:pointer}
 .jb-remember input{width:auto}
 /* ===== Interview helper ===== */
@@ -2780,7 +2821,7 @@ document.addEventListener('keydown',e=>{if(e.target.id==='fd-text'&&e.key==='Ent
 
 /* ---------- Jobs: paste a job post, get a ready-to-send application email ----------
    The profile (CV, case studies, rules) is saved only in this app, never in the code. */
-const JSTAT=[['draft','Drafted','gray'],['applied','Applied','blue'],['interview','Interview','purple'],['offer','Offer','green'],['rejected','Rejected','red'],['skipped','Skipped','gray']];
+const JSTAT=[['draft','Drafted','gray'],['applied','Applied','blue'],['interview','Interview','purple'],['offer','Offer','green'],['rejected','Rejected','red'],['noreply','No reply','gray'],['skipped','Skipped','gray']];
 const JSTAT_L=Object.fromEntries(JSTAT.map(x=>[x[0],x]));
 state.jobs=state.jobs||{busy:false,ctl:null,err:'',post:'',qs:'',sel:null,rev:'',showQ:false,showProfile:false};
 function jprof(){let x=get('jprofile');if(!x){x={id:'jprofile',kind:'jsettings',text:'',from:'',created:Date.now(),updated:Date.now()};state.items.set('jprofile',x)}return x}
@@ -3004,6 +3045,76 @@ function cvCard(sel){const J=state.jobs;const c=sel.cv;const busy=J.cvBusy===sel
     <button class="btn ghost" data-jb="cv" data-id="${esc(sel.id)}" ${J.cvBusy?'disabled':''}>${ICO('repeat')}Make again</button></div>
    <div class="jb-rev"><input class="jb-in" id="jb-cvrev" value="${esc(J.cvRev||'')}" placeholder="Ask for CV changes: more about team leadership, put Shopify in skills…" ${busy?'disabled':''}>
     <button class="btn" data-jb="cvrevise" data-id="${esc(sel.id)}" ${J.cvBusy?'disabled':''}>${busy?'<span class="tp-spin"></span>Updating…':ICO('sparkle')+'Update CV'}</button></div></div>`}
+/* ---------- Job tracker: where he applied, whether he heard back, follow-ups and interviews ---------- */
+const JT_LATE=14;const JT_HEARD=new Set(['interview','offer','rejected']);
+const jDays=t=>t?Math.max(0,Math.floor((Date.now()-t)/864e5)):0;
+function jSetStatus(j,st){j.status=st;if(st!=='draft'&&st!=='skipped'&&!j.appliedAt)j.appliedAt=Date.now();if(JT_HEARD.has(st)&&!j.heardAt)j.heardAt=Date.now();touch(j,false)}
+const jLate=j=>j.status==='applied'&&jDays(j.appliedAt)>=JT_LATE&&(!j.followedAt||jDays(j.followedAt)>=7);
+const jIvTxt=v=>{const d=new Date(String(v)+':00Z');return isNaN(d)?'':d.toLocaleString('en-GB',{timeZone:'UTC',weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true})};
+const JT_F=[['all','All',()=>true],['waiting','Waiting',j=>j.status==='applied'],['heard','Heard back',j=>JT_HEARD.has(j.status)],['interview','Interviews',j=>j.status==='interview'||j.status==='offer'],['closed','Closed',j=>['rejected','noreply','skipped'].includes(j.status)],['draft','Not applied yet',j=>(j.status||'draft')==='draft']];
+function jTracker(all){const J=state.jobs;const f=JT_F.find(x=>x[0]===J.jf)||JT_F[0];
+  const applied=all.filter(j=>j.status&&j.status!=='draft'&&j.status!=='skipped').length;const heard=all.filter(j=>JT_HEARD.has(j.status)).length;
+  const ints=all.filter(j=>j.status==='interview'||j.status==='offer'||j.ivAt).length;const offers=all.filter(j=>j.status==='offer').length;const late=all.filter(jLate).length;
+  const rows=all.filter(j=>f[2]({...j,status:j.status||'draft'}));
+  const stat=(n,l,c='')=>`<div class="jt-stat ${c}"><b>${n}</b><span>${l}</span></div>`;
+  return `<div class="jt-stats">${stat(applied,'Applied')}${stat(heard,`Heard back${applied?' ('+Math.round(heard/applied*100)+'%)':''}`)}${stat(ints,'Interviews')}${stat(offers,'Offers')}${stat(late,`Waiting ${JT_LATE}+ days`,late?'warn':'')}</div>
+  <div class="jt-filters">${JT_F.map(([k,l,fn])=>`<button class="fchip ${f[0]===k?'on':''}" data-jb="jf" data-k="${k}">${l} <span class="count">${all.filter(j=>fn({...j,status:j.status||'draft'})).length}</span></button>`).join('')}</div>
+  <div class="jt-table"><div class="jt-row jt-head"><span>Company · role</span><span>CV</span><span>Applied</span><span>Waiting</span><span>Status</span></div>
+  ${rows.length?rows.map(j=>{const st=j.status||'draft';const d=jDays(j.appliedAt);
+    const wait=st==='draft'||st==='skipped'?'—':JT_HEARD.has(st)&&j.heardAt?`Replied in ${jDays(j.appliedAt)-jDays(j.heardAt)}d`:st==='applied'?`${d} day${d===1?'':'s'}`:'—';
+    const quick=st==='draft'?`<button class="mini" data-jb="qst" data-st="applied" data-id="${esc(j.id)}">Mark applied</button>`
+      :st==='applied'?`<button class="mini" data-jb="qst" data-st="interview" data-id="${esc(j.id)}">Interview</button><button class="mini" data-jb="qst" data-st="rejected" data-id="${esc(j.id)}">Rejected</button><button class="mini" data-jb="qst" data-st="noreply" data-id="${esc(j.id)}">No reply</button>${jLate(j)?`<button class="mini" data-jb="fuopen" data-id="${esc(j.id)}">${ICO('chat')}Follow up</button>`:''}`:'';
+    const notes=[j.ivAt?`<span class="jt-note">${ICO('calendar')}${esc(jIvTxt(j.ivAt))}</span>`:'',j.followedAt?`<span class="jt-note">${ICO('chat')}Followed up ${jDays(j.followedAt)}d ago</span>`:''].join('');
+    return `<div class="jt-row" data-jb="open" data-id="${esc(j.id)}"><div class="jt-co"><b>${esc(j.company||'Unknown company')}</b><div>${esc([j.role,j.location,j.pay].filter(Boolean).join(' · '))}</div>${quick||notes?`<div class="jt-sub">${quick}${notes}</div>`:''}</div>
+     <span class="jt-cv ${j.cv?'':'nil'}">${j.cv?`<button data-jb="cvopen" data-id="${esc(j.id)}" title="${esc(cvFile(j))}.pdf">${ICO('file')}CV</button>`:'<span class="none">—</span>'}</span>
+     <span class="jt-dt ${j.appliedAt&&st!=='draft'?'':'nil'}">${j.appliedAt&&st!=='draft'?esc(fmtDate(iso(new Date(j.appliedAt)))):'Not yet'}</span>
+     <span class="jt-wait ${jLate(j)?'late':''} ${wait==='—'?'nil':''}">${wait}</span>
+     <select class="btn jb-st" data-jb="status" data-id="${esc(j.id)}" aria-label="Status">${JSTAT.map(([k,l])=>`<option value="${k}"${st===k?' selected':''}>${l}</option>`).join('')}</select></div>`}).join('')
+   :`<div class="jt-empty">${all.length?'Nothing here.':'Applications you write on the Apply tab show up here, so you can track replies.'}</div>`}</div>`}
+/* Follow-up email for a job that went quiet */
+async function jFollow(id){const j=get(id);const J=state.jobs;if(!j||J.fuBusy)return;
+  if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings();return}
+  J.fuBusy=id;J.err='';render();
+  try{const r=await aiJson(`Write a short, polite follow-up email for a job application he sent ${jDays(j.appliedAt)} days ago and hasn't heard back on. Write as him, first person.
+
+HIS PROFILE (for his signature, proof points and rules):
+"""
+${jprof().text.slice(0,12000)}
+"""
+
+THE APPLICATION HE SENT: ${[j.role,j.company].filter(Boolean).join(' at ')}
+Subject: ${j.subject||''}
+"""
+${String(j.sentBody||j.body||'').slice(0,4000)}
+"""
+
+Rules: plain text for Gmail, no markdown, no em dashes. Start with "Hello," on its own line. 60 to 90 words before the signature. Mention the role and roughly when he applied, restate in one line the single strongest reason he fits, ask whether there is any update and offer to share anything else they need. Warm, confident, never pushy or apologetic. End with his signature block exactly as in his profile.
+"subject": "Re: " followed by the original subject, if there was one; otherwise "Following up: <role> application".
+Reply with JSON only: {"subject":"","body":""}`,{maxTokens:1500});
+    const body=String(r?.body||'').replace(/\s*—\s*/g,', ').replace(/\r/g,'').trim();if(!body)throw {code:'empty'};
+    j.fu={subject:String(r?.subject||'').trim().slice(0,300)||('Re: '+(j.subject||'')),body:body.slice(0,4000),at:Date.now()};touch(j,false);toast('Follow-up ready')}
+  catch(e){J.err=e?.code==='empty'?'Claude didn’t return a follow-up. Try again.':errCopy(e)}
+  J.fuBusy=false;render()}
+function jFuCard(sel){const J=state.jobs;const st=sel.status||'draft';if(!sel.fu&&st!=='applied'&&st!=='noreply')return '';
+  const d=jDays(sel.appliedAt);
+  if(!sel.fu)return `<div class="jb-fu"><div class="jb-sh">${ICO('chat')}Follow-up</div><p class="jb-cv-intro">${sel.appliedAt?`Applied ${d} day${d===1?'':'s'} ago${d>=JT_LATE?' with no reply yet. A short, polite follow-up often gets an answer.':'. Most teams reply within two weeks; a follow-up is suggested after '+JT_LATE+' days.'}`:'Not marked as applied yet.'}</p>
+    <div class="jb-acts"><button class="btn ${d>=JT_LATE?'primary':''}" data-jb="fu" data-id="${esc(sel.id)}" ${J.fuBusy?'disabled':''}>${J.fuBusy===sel.id?'<span class="tp-spin"></span>Writing…':ICO('sparkle')+'Draft a follow-up'}</button></div></div>`;
+  return `<div class="jb-fu" id="jb-fu"><div class="jb-sh">${ICO('chat')}Follow-up${sel.followedAt?`<span class="hint" style="margin-left:auto">Sent ${jDays(sel.followedAt)}d ago</span>`:''}</div>
+    <label class="jb-f"><span>Subject</span><input class="jb-in" data-fu="subject" data-id="${esc(sel.id)}" value="${esc(sel.fu.subject)}"></label>
+    <textarea class="jb-body" data-fu="body" data-id="${esc(sel.id)}" aria-label="Follow-up email">${esc(sel.fu.body)}</textarea>
+    <div class="jb-acts"><a class="btn primary" href="${esc(gmailUrl({to:sel.to,subject:sel.fu.subject,body:sel.fu.body}))}" target="_blank" rel="noopener" data-jb="fusend" data-id="${esc(sel.id)}">${ICO('external')}Send via Gmail</a>
+     <button class="btn" data-jb="fucopy" data-id="${esc(sel.id)}">${ICO('clipboard')}Copy</button><span class="jb-sp"></span><button class="btn ghost" data-jb="fu" data-id="${esc(sel.id)}" ${J.fuBusy?'disabled':''}>${J.fuBusy===sel.id?'<span class="tp-spin"></span>Writing…':ICO('repeat')+'Write again'}</button></div></div>`}
+/* Interview date: on the job, on the Google Calendar, and a shortcut to the Interview helper */
+function jIvCard(sel){if(sel.status!=='interview'&&sel.status!=='offer'&&!sel.ivAt)return '';
+  return `<div class="jb-iv"><div class="jb-sh">${ICO('calendar')}Interview</div><div class="jb-iv-row">
+    <input type="datetime-local" class="jb-in" id="jb-ivat" data-id="${esc(sel.id)}" value="${esc(sel.ivAt||'')}" aria-label="Interview date and time (Pakistan time)">
+    <button class="btn" data-jb="ivcal" data-id="${esc(sel.id)}" ${sel.ivAt?'':'disabled'}>${ICO('calendar')}Add to Calendar</button>
+    <button class="btn" data-jb="ivprep" data-id="${esc(sel.id)}">${ICO('chat')}Prepare in Interview</button></div>
+    ${sel.ivAt?`<p class="hint" style="margin:6px 0 0">${esc(jIvTxt(sel.ivAt))}, Pakistan time.${sel.cv?' The Interview helper will use the CV you sent them.':''}</p>`:''}</div>`}
+function jIvCal(j){if(!j?.ivAt)return;const s=Date.parse(j.ivAt+':00Z');if(isNaN(s))return;
+  cal.anchor=s;cal.view=PHONE()?'day':'week';location.hash='calendar';
+  setTimeout(()=>{if(!calStore().accounts.length){toast('Connect your Google Calendar first');return}calNew(s,s+3600e3);
+    Object.assign(cal.draft,{title:`Interview: ${[j.role,j.company].filter(Boolean).join(' at ')}`,meet:false,desc:[j.applyHow,j.to?'Contact: '+j.to:''].filter(Boolean).join('\n')});render()},80)}
 function gmailUrl(j){const from=(jprof().from||'').trim();
   const q=new URLSearchParams({view:'cm',fs:'1',to:j.to||'',su:j.subject||'',body:j.body||''});
   return 'https://mail.google.com/mail/?'+(from?'authuser='+encodeURIComponent(from)+'&':'')+q.toString().replace(/\+/g,'%20')}
@@ -3031,30 +3142,38 @@ V.jobs=()=>{const J=state.jobs;const P=jprof();const all=jobsAll();const sel=J.s
     <div class="jb-rev"><input class="jb-in" id="jb-rev" value="${esc(J.rev)}" placeholder="Ask for changes: shorter, mention Shopify, more about leading a team…" ${busy?'disabled':''}>
      <button class="btn" data-jb="revise" data-id="${esc(sel.id)}" ${busy?'disabled':''}>${busy==='rev'?'<span class="tp-spin"></span>Rewriting…':ICO('sparkle')+'Rewrite'}</button></div>
     <label class="jb-remember"><input type="checkbox" id="jb-remember" ${J.remember?'checked':''}> Also remember this for future emails</label>
+    ${jIvCard(sel)}${jFuCard(sel)}
     <details class="jb-post"><summary>Job post</summary><div>${esc(sel.post||'')}</div></details>
    </section>`:'';
   return `<div class="page narrow jb-page"><div class="ph-emoji">${ICO('briefcase')}</div><h1>Jobs</h1>
   <p class="sub">Paste a job post. Claude writes a personalised email from your profile, ready to send from Gmail, and can tailor your CV to the job.</p>
   ${J.err?`<div class="callout" style="margin-bottom:14px"><span class="ci">${ICO('alert')}</span><span>${esc(J.err)}</span></div>`:''}
-  <section class="jb-card">
+  <div class="tabs jb-tabs" role="tablist"><button class="tab ${J.tab!=='track'?'on':''}" data-jb="tab" data-k="apply" role="tab" aria-selected="${J.tab!=='track'}">Apply</button><button class="tab ${J.tab==='track'?'on':''}" data-jb="tab" data-k="track" role="tab" aria-selected="${J.tab==='track'}">Tracker <span class="count">${all.length}</span></button></div>
+  ${J.tab==='track'?jTracker(all):`<section class="jb-card">
    <textarea class="jb-post-in" id="jb-post" placeholder="Paste the job post here (title, responsibilities, requirements, how to apply)…" ${busy==='new'?'disabled':''}>${esc(J.post)}</textarea>
    ${J.showQ?`<textarea class="jb-qs" id="jb-qs" placeholder="Paste the application form questions, one per line…">${esc(J.qs)}</textarea>`:''}
    <div class="jb-acts">${J.showQ?'':`<button class="btn ghost" data-jb="showq">${ICO('plus')}Form questions</button>`}<span class="jb-sp"></span>
     ${busy==='new'?`<button class="btn" data-jb="cancel">Cancel</button><button class="btn primary" disabled><span class="tp-spin"></span>Writing…</button>`:`${(()=>{const n=jobExamples().length;return n?`<span class="hint jb-learning" title="New emails match the style of the emails you actually sent">${ICO('bulb')}Matching your style from ${n} sent email${n>1?'s':''}</span>`:''})()}<span class="hint">Ctrl+Enter</span><button class="btn primary" data-jb="write">${ICO('sparkle')}Write email</button>`}</div>
   </section>
   ${draft}
-  <section class="jb-card jb-list"><div class="jb-sh">Applications <span class="count">${all.length}</span><span class="jb-stats">${['applied','interview','offer'].map(k=>cnt(k)?`${chip(cnt(k)+' '+JSTAT_L[k][1].toLowerCase(),JSTAT_L[k][2])}`:'').join('')}</span></div>
-   ${all.length?all.map(j=>`<div class="row jb-row ${sel&&sel.id===j.id?'on':''}" data-jb="open" data-id="${esc(j.id)}"><span class="t"><b>${esc(j.company||'Unknown company')}</b> · ${esc(j.role||'')}</span>
-     <span class="meta">${j.pay?`<span class="jb-pay">${esc(j.pay)}</span>`:''}<span class="jb-date">${esc(fmtDate(iso(new Date(j.appliedAt||j.created))))}</span>${chip(JSTAT_L[j.status||'draft'][1],JSTAT_L[j.status||'draft'][2])}</span></div>`).join(''):'<div class="empty">Applications you write here are saved in this list, with their status.</div>'}
-  </section>
   <details class="jb-card jb-prof" ${J.showProfile||!P.text.trim()?'open':''}><summary>${ICO('users')}<b>Your profile</b><span>${P.text.trim()?`${Math.round(P.text.length/100)/10}k characters saved`:'Not set up yet'}</span></summary>
    <p class="hint">Your CV, case studies with numbers, contact line and rules (tone, format, target pay). Saved only in this app on this PC, never in the code.</p>
    <textarea class="jb-ptext" id="jb-ptext" placeholder="Paste your profile here…">${esc(P.text)}</textarea>
    <label class="jb-f"><span>Name on CV files</span><input class="jb-in" id="jb-cvname" value="${esc(P.cvName||'')}" placeholder="How your name appears in CV file names, e.g. First Last"></label>
    <label class="jb-f"><span>Send from</span><input class="jb-in" id="jb-from" value="${esc(P.from||'')}" placeholder="The Gmail address to send from (if you have several Google accounts)"></label>
-  </details></div>`};
+  </details>`}</div>`};
 document.addEventListener('click',e=>{const a=e.target.closest('[data-jb]');if(!a)return;const k=a.dataset.jb,J=state.jobs;const j=a.dataset.id?get(a.dataset.id):null;
   if(k==='write')jobWrite();
+  else if(k==='tab'){J.tab=a.dataset.k;render()}
+  else if(k==='jf'){J.jf=a.dataset.k;render()}
+  else if(k==='qst'&&j){jSetStatus(j,a.dataset.st);render();toast(a.dataset.st==='interview'?'Nice! Add the interview date on the job':'Updated')}
+  else if(k==='cvopen'&&j){J.sel=j.id;J.tab='apply';render();setTimeout(()=>document.querySelector('.jb-cv')?.scrollIntoView({behavior:'smooth',block:'start'}),60)}
+  else if(k==='fuopen'&&j){J.sel=j.id;J.tab='apply';render();if(!j.fu)jFollow(j.id);setTimeout(()=>document.querySelector('.jb-fu')?.scrollIntoView({behavior:'smooth',block:'start'}),60)}
+  else if(k==='fu'&&j)jFollow(j.id);
+  else if(k==='fusend'&&j){j.followedAt=Date.now();touch(j,false);setTimeout(render,300)}
+  else if(k==='fucopy'&&j){navigator.clipboard?.writeText(j.fu?.body||'').then(()=>{toast('Follow-up copied');j.followedAt=Date.now();touch(j,false)},()=>toast('Couldn’t copy'))}
+  else if(k==='ivcal'&&j)jIvCal(j);
+  else if(k==='ivprep'&&j){const S=ivSess();S.job=j.id;touch(S,false);location.hash='interview'}
   else if(k==='cv')cvMake(a.dataset.id);
   else if(k==='cvrevise')cvMake(a.dataset.id,true);
   else if(k==='cvcancel')J.cvCtl?.abort();
@@ -3062,10 +3181,10 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-jb]');if(!
   else if(k==='revise')jobWrite(a.dataset.id);
   else if(k==='cancel')J.ctl?.abort();
   else if(k==='showq'){J.showQ=true;render();$('#jb-qs')?.focus()}
-  else if(k==='open'){if(e.target.closest('select'))return;J.sel=a.dataset.id;J.rev='';render();scrollTo({top:0,behavior:'smooth'})}
+  else if(k==='open'){if(e.target.closest('select'))return;J.sel=a.dataset.id;J.tab='apply';J.rev='';render();scrollTo({top:0,behavior:'smooth'})}
   else if(k==='copy'&&j){jMarkSent(j);setTimeout(render,300);navigator.clipboard?.writeText(j.body||'').then(()=>toast('Email copied'),()=>toast('Couldn’t copy'))}
   else if(k==='copya'&&j){const x=(j.answers||[])[+a.dataset.i];if(x)navigator.clipboard?.writeText(x.a).then(()=>toast('Answer copied'),()=>toast('Couldn’t copy'))}
-  else if(k==='gmail'&&j){jMarkSent(j);if(!j.status||j.status==='draft'){j.status='applied';j.appliedAt=Date.now();touch(j,false);toast('Marked as applied. Attach your CV and case study in Gmail')}setTimeout(render,300)}
+  else if(k==='gmail'&&j){jMarkSent(j);if(!j.status||j.status==='draft'){jSetStatus(j,'applied');toast('Marked as applied. Attach your CV and case study in Gmail')}setTimeout(render,300)}
   else if(k==='learn'&&j)jLearn(j.id);
   else if(k==='rule'&&j){const x=(j.rules||[])[+a.dataset.i];if(x&&memAdd(x,'jobs','jobs-edits'))toast('Saved to Claude memory');j.rules=(j.rules||[]).filter((_,i)=>i!==+a.dataset.i);if(!j.rules.length){j.learn='';j.learned=true}touch(j,false);render()}
   else if(k==='rulesall'&&j){let n=0;(j.rules||[]).forEach(x=>{if(memAdd(x,'jobs','jobs-edits'))n++});j.rules=[];j.learn='';j.learned=true;touch(j,false);render();toast(n?`Saved ${n} rule${n>1?'s':''} to Claude memory`:'Already in memory')}
@@ -3074,6 +3193,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-jb]');if(!
 });
 document.addEventListener('input',e=>{const t=e.target,J=state.jobs;
   if(t.id==='jb-post')J.post=t.value;else if(t.id==='jb-qs')J.qs=t.value;else if(t.id==='jb-rev')J.rev=t.value;else if(t.id==='jb-cvrev')J.cvRev=t.value;
+  else if(t.dataset?.fu){const j=get(t.dataset.id);if(j?.fu){j.fu[t.dataset.fu]=t.value;touch(j,true);const g=document.querySelector(`[data-jb="fusend"][data-id="${CSS.escape(j.id)}"]`);if(g)g.href=gmailUrl({to:j.to,subject:j.fu.subject,body:j.fu.body})}}
   else if(t.dataset?.jf){const j=get(t.dataset.id);if(j){j[t.dataset.jf]=t.value;touch(j,true);const g=document.querySelector(`[data-jb="gmail"][data-id="${CSS.escape(j.id)}"]`);if(g)g.href=gmailUrl(j)}}
   if(t.id==='jb-body')autosize(t)});
 document.addEventListener('change',e=>{const t=e.target;
@@ -3081,7 +3201,8 @@ document.addEventListener('change',e=>{const t=e.target;
   else if(t.id==='jb-ptext'){const P=jprof();P.text=t.value;touch(P,false);render();toast('Profile saved')}
   else if(t.id==='jb-cvname'){const P=jprof();P.cvName=t.value.replace(/[\\/:*?"<>|]+/g,' ').trim().slice(0,60);touch(P,false);render()}
   else if(t.id==='jb-from'){const P=jprof();P.from=t.value.trim();touch(P,false);render()}
-  else if(t.dataset?.jb==='status'){const j=get(t.dataset.id);if(j){j.status=t.value;if(t.value==='applied'&&!j.appliedAt)j.appliedAt=Date.now();touch(j,false);render()}}});
+  else if(t.dataset?.jb==='status'){const j=get(t.dataset.id);if(j){jSetStatus(j,t.value);render()}}
+  else if(t.id==='jb-ivat'){const j=get(t.dataset.id);if(j){j.ivAt=t.value;if(t.value&&j.status!=='offer')jSetStatus(j,'interview');else touch(j,false);render()}}});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;
   if(e.target.id==='jb-post'&&(e.ctrlKey||e.metaKey)){e.preventDefault();jobWrite()}
   else if(e.target.id==='jb-rev'&&!e.isComposing){e.preventDefault();jobWrite(state.jobs.sel)}
@@ -3103,6 +3224,8 @@ JOB POST:
 """
 ${String(j.post||'').slice(0,8000)}
 """`:'(No specific job selected.)'}
+${j?.cv?.cv?`THE CV YOU SENT THEM (tailored for this job; they have read this, so stay consistent with it):
+${JSON.stringify({headline:j.cv.cv.headline,summary:j.cv.cv.summary,experience:j.cv.cv.experience.map(e=>({title:e.title,company:e.company,dates:e.dates,bullets:e.bullets})),skills:j.cv.cv.skills})}`:''}
 ${S.notes?`NOTES ABOUT THIS INTERVIEW: ${S.notes.slice(0,2000)}`:''}`}
 async function ivPrep(){
   const I=state.iv;const S=ivSess();if(I.prepBusy)return;
