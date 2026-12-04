@@ -1,0 +1,271 @@
+package io.github.umairxalii.secondbrain;
+
+import android.app.AlarmManager;
+import android.app.PendingIntent;
+import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProvider;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Bundle;
+import android.util.SizeF;
+import android.view.View;
+import android.widget.RemoteViews;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.format.TextStyle;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * "Today" widget: date + 7-day strip, an "Up next" card, and a scrolling list of today's meetings and
+ * jamaat times (then tomorrow's). Data comes from the reminder service; the widget redraws itself
+ * around each event and refreshes the data every 15 minutes or so.
+ */
+public class AgendaWidget extends AppWidgetProvider {
+    static final String ACTION_TICK = "io.github.umairxalii.secondbrain.TICK";
+    static final String ACTION_REFRESH = "io.github.umairxalii.secondbrain.REFRESH";
+    private static final long STALE = 15 * 60_000L;
+    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH);
+    private static final int[][] WEEK = {
+            {R.id.w0, R.id.w0_l, R.id.w0_n, R.id.w0_dot}, {R.id.w1, R.id.w1_l, R.id.w1_n, R.id.w1_dot},
+            {R.id.w2, R.id.w2_l, R.id.w2_n, R.id.w2_dot}, {R.id.w3, R.id.w3_l, R.id.w3_n, R.id.w3_dot},
+            {R.id.w4, R.id.w4_l, R.id.w4_n, R.id.w4_dot}, {R.id.w5, R.id.w5_l, R.id.w5_n, R.id.w5_dot},
+            {R.id.w6, R.id.w6_l, R.id.w6_n, R.id.w6_dot}};
+
+    @Override
+    public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
+        drawAll(c);
+        refreshIfStale(c, false);
+    }
+
+    @Override
+    public void onAppWidgetOptionsChanged(Context c, AppWidgetManager m, int id, Bundle o) { drawAll(c); }
+
+    @Override
+    public void onReceive(Context c, Intent i) {
+        super.onReceive(c, i);
+        String a = i.getAction();
+        if (ACTION_TICK.equals(a) || Intent.ACTION_TIME_CHANGED.equals(a) || Intent.ACTION_TIMEZONE_CHANGED.equals(a)) {
+            drawAll(c);
+            refreshIfStale(c, false);
+        } else if (ACTION_REFRESH.equals(a)) {
+            refreshIfStale(c, true);
+        }
+    }
+
+    @Override
+    public void onDisabled(Context c) {
+        ((AlarmManager) c.getSystemService(Context.ALARM_SERVICE)).cancel(tickIntent(c));
+    }
+
+    /** Fetch new data in the background (within the 10 s a receiver is allowed), then redraw. */
+    private void refreshIfStale(Context c, boolean force) {
+        if (!Agenda.paired(c)) return;
+        long age = System.currentTimeMillis() - Agenda.prefs(c).getLong("at", 0);
+        if (!force && age < STALE) return;
+        final PendingResult done = goAsync();
+        new Thread(() -> {
+            try { Agenda.fetch(c); drawAll(c); } finally { done.finish(); }
+        }).start();
+    }
+
+    static void update(Context c) { c.sendBroadcast(new Intent(c, AgendaWidget.class).setAction(ACTION_REFRESH)); }
+
+    static void drawAll(Context c) {
+        AppWidgetManager m = AppWidgetManager.getInstance(c);
+        int[] ids = m.getAppWidgetIds(new ComponentName(c, AgendaWidget.class));
+        if (ids.length == 0) return;
+        Agenda.Data d = Agenda.load(c);
+        for (int id : ids) {
+            Map<SizeF, RemoteViews> sizes = new HashMap<>();
+            sizes.put(new SizeF(110f, 110f), build(c, d, R.layout.widget_small));
+            sizes.put(new SizeF(250f, 170f), build(c, d, R.layout.widget_agenda));
+            m.updateAppWidget(id, new RemoteViews(sizes));
+        }
+        scheduleNext(c, d);
+    }
+
+    // ---------- drawing ----------
+
+    private static RemoteViews build(Context c, Agenda.Data d, int layout) {
+        RemoteViews v = new RemoteViews(c.getPackageName(), layout);
+        ZoneId z = ZoneId.systemDefault();
+        long now = System.currentTimeMillis();
+        LocalDate today = LocalDate.now(z);
+        String todayS = today.toString();
+
+        v.setTextViewText(R.id.date_wd, today.getDayOfWeek().getDisplayName(TextStyle.SHORT, Locale.ENGLISH).toUpperCase(Locale.ENGLISH));
+        v.setTextViewText(R.id.date_num, String.valueOf(today.getDayOfMonth()));
+        v.setOnClickPendingIntent(R.id.date_box, openApp(c, "#home", 1));
+
+        if (!Agenda.paired(c)) {
+            hero(v, c, c.getString(R.string.hero_setup_label), c.getString(R.string.hero_setup_title), c.getString(R.string.hero_setup_sub), c.getColor(R.color.accent), false);
+            v.setOnClickPendingIntent(R.id.hero, PendingIntent.getActivity(c, 2, new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+            if (layout == R.layout.widget_agenda) { week(v, c, d, today); list(v, c, new ArrayList<>(), todayS, now); }
+            return v;
+        }
+        if (d == null) {
+            String err = Agenda.error(c);
+            hero(v, c, "TODAY", err.isEmpty() ? "Loading your day…" : "Can’t load your day", err.isEmpty() ? "One moment" : "Tap to try again", c.getColor(R.color.accent), false);
+            v.setOnClickPendingIntent(R.id.hero, refreshIntent(c));
+            if (layout == R.layout.widget_agenda) { week(v, c, null, today); list(v, c, new ArrayList<>(), todayS, now); }
+            return v;
+        }
+
+        // Up next: what's on now, else the next thing today or tomorrow
+        Agenda.Item cur = null, next = null;
+        for (Agenda.Item it : d.items) {
+            if (!it.day.equals(todayS) && !it.day.equals(today.plusDays(1).toString())) continue;
+            if (it.at <= now && now < it.end && cur == null) cur = it;
+            if (it.at > now && next == null) next = it;
+        }
+        Agenda.Item h = cur != null ? cur : next;
+        if (h == null) {
+            hero(v, c, "TODAY", "All clear", "Nothing else today", c.getColor(R.color.accent), false);
+            v.setOnClickPendingIntent(R.id.hero, openApp(c, "#calendar", 3));
+        } else {
+            boolean tomorrow = !h.day.equals(todayS);
+            String label = h == cur ? "NOW" : tomorrow ? "TOMORROW" : "UP NEXT";
+            String title = h.isMeeting() ? h.title : h.title + " jamaat";
+            String sub = h == cur
+                    ? (h.isMeeting() ? "Until " + time(h.end, z) + (h.url.isEmpty() ? "" : " · Tap to join") : "Jamaat now")
+                    : (tomorrow ? time(h.at, z) : relative(h.at - now) + " · " + time(h.at, z)) + (h.isMeeting() && !h.url.isEmpty() ? " · Video call" : "");
+            hero(v, c, label, title, sub, color(c, h), h == cur);
+            boolean joinable = h.isMeeting() && !h.url.isEmpty() && h.at - now < 15 * 60_000L;
+            v.setOnClickPendingIntent(R.id.hero, joinable ? openUrl(c, h.url, 4) : openApp(c, h.isMeeting() ? "#calendar" : "#habits", 4));
+        }
+
+        if (layout == R.layout.widget_agenda) {
+            week(v, c, d, today);
+            list(v, c, d.items, todayS, now);
+            v.setOnClickPendingIntent(R.id.refresh, refreshIntent(c));
+        }
+        return v;
+    }
+
+    private static void hero(RemoteViews v, Context c, String label, String title, String sub, int color, boolean live) {
+        v.setTextViewText(R.id.hero_label, label);
+        v.setTextColor(R.id.hero_label, color);
+        v.setTextViewText(R.id.hero_title, title);
+        v.setTextViewText(R.id.hero_sub, sub);
+        v.setInt(R.id.hero_bar, "setColorFilter", color);
+        v.setViewVisibility(R.id.hero_live, live ? View.VISIBLE : View.GONE);
+        v.setInt(R.id.hero_live, "setColorFilter", color);
+    }
+
+    private static void week(RemoteViews v, Context c, Agenda.Data d, LocalDate today) {
+        for (int i = 0; i < 7; i++) {
+            LocalDate day = today.plusDays(i);
+            int[] w = WEEK[i];
+            v.setTextViewText(w[1], day.getDayOfWeek().getDisplayName(TextStyle.NARROW, Locale.ENGLISH));
+            v.setTextViewText(w[2], String.valueOf(day.getDayOfMonth()));
+            int n = 0;
+            if (d != null) { int k = d.days.indexOf(day.toString()); if (k >= 0) n = d.dayMeetings.get(k); }
+            v.setViewVisibility(w[3], n > 0 && i > 0 ? View.VISIBLE : View.INVISIBLE);
+            if (i == 0) {
+                v.setInt(w[2], "setBackgroundResource", R.drawable.today_circle);
+                v.setTextColor(w[2], Color.WHITE);
+                v.setTextColor(w[1], c.getColor(R.color.accent));
+            }
+            v.setOnClickPendingIntent(w[0], openApp(c, "#calendar", 10 + i));
+        }
+    }
+
+    private static void list(RemoteViews v, Context c, List<Agenda.Item> items, String todayS, long now) {
+        ZoneId z = ZoneId.systemDefault();
+        RemoteViews.RemoteCollectionItems.Builder b = new RemoteViews.RemoteCollectionItems.Builder().setHasStableIds(true).setViewTypeCount(2);
+        int firstUpcoming = -1, pos = 0;
+        boolean tomorrowHeader = false;
+        for (Agenda.Item it : items) {
+            boolean isToday = it.day.equals(todayS);
+            if (!isToday && it.at < now) continue; // yesterday's leftovers
+            if (!isToday && !tomorrowHeader) {
+                RemoteViews hd = new RemoteViews(c.getPackageName(), R.layout.widget_row_header);
+                hd.setTextViewText(R.id.row_header, "Tomorrow");
+                b.addItem(-1, hd);
+                tomorrowHeader = true;
+                pos++;
+            }
+            RemoteViews r = new RemoteViews(c.getPackageName(), R.layout.widget_row);
+            boolean past = it.end <= now, live = it.at <= now && now < it.end;
+            r.setTextViewText(R.id.row_time, time(it.at, z));
+            r.setTextViewText(R.id.row_title, it.isMeeting() ? it.title : it.title + " jamaat");
+            String sub = it.isMeeting()
+                    ? (live ? "Now · until " + time(it.end, z) : "Until " + time(it.end, z)) + (it.url.isEmpty() ? "" : " · Video call")
+                    : (live ? "Jamaat now" : "Jamaat");
+            r.setTextViewText(R.id.row_sub, sub);
+            if (live) r.setTextColor(R.id.row_sub, color(c, it));
+            r.setInt(R.id.row_bar, "setColorFilter", color(c, it));
+            r.setFloat(R.id.row, "setAlpha", past ? 0.42f : 1f);
+            r.setViewVisibility(R.id.row_video, it.isMeeting() && !it.url.isEmpty() ? View.VISIBLE : View.GONE);
+            String target = it.isMeeting() && !it.url.isEmpty() && !past ? it.url : Agenda.APP + (it.isMeeting() ? "#calendar" : "#habits");
+            r.setOnClickFillInIntent(R.id.row, new Intent().setData(Uri.parse(target)));
+            b.addItem((it.kind + it.at + it.title).hashCode() & 0x7fffffffL, r);
+            if (firstUpcoming < 0 && !past) firstUpcoming = pos;
+            pos++;
+        }
+        v.setRemoteAdapter(R.id.list, b.build());
+        v.setEmptyView(R.id.list, R.id.empty);
+        v.setTextViewText(R.id.empty, Agenda.paired(c) ? "Nothing on today" : "Not connected yet");
+        v.setPendingIntentTemplate(R.id.list, PendingIntent.getActivity(c, 20, new Intent(c, OpenActivity.class), PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+        // start the list at the first event that hasn't finished, keeping one finished one above it for context
+        if (firstUpcoming > 0) v.setScrollPosition(R.id.list, Math.max(0, firstUpcoming - 1));
+    }
+
+    // ---------- helpers ----------
+
+    static int color(Context c, Agenda.Item it) {
+        if (!it.isMeeting()) return c.getColor(R.color.namaz);
+        try { if (it.color.matches("^#[0-9a-fA-F]{6}$")) return Color.parseColor(it.color); } catch (Exception ignored) { }
+        return c.getColor(R.color.accent);
+    }
+
+    static String time(long ms, ZoneId z) { return TIME.format(Instant.ofEpochMilli(ms).atZone(z)); }
+
+    static String relative(long ms) {
+        long min = Math.max(0, Math.round(ms / 60000.0));
+        if (min < 1) return "Now";
+        if (min < 60) return "In " + min + " min";
+        long h = min / 60, m = min % 60;
+        return "In " + h + " h" + (m > 0 ? " " + m + " min" : "");
+    }
+
+    private static PendingIntent openApp(Context c, String hash, int req) { return openUrl(c, Agenda.APP + hash, req); }
+
+    private static PendingIntent openUrl(Context c, String url, int req) {
+        Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        return PendingIntent.getActivity(c, req, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    private static PendingIntent refreshIntent(Context c) {
+        return PendingIntent.getBroadcast(c, 30, new Intent(c, AgendaWidget.class).setAction(ACTION_REFRESH), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    private static PendingIntent tickIntent(Context c) {
+        return PendingIntent.getBroadcast(c, 31, new Intent(c, AgendaWidget.class).setAction(ACTION_TICK), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    /** Next redraw: every 5 min when something starts within the hour (for "In 12 min"), at each start/end, at midnight, else in 15 min. */
+    private static void scheduleNext(Context c, Agenda.Data d) {
+        long now = System.currentTimeMillis();
+        long next = now + STALE;
+        if (d != null) for (Agenda.Item it : d.items) {
+            if (it.at > now) next = Math.min(next, it.at);
+            if (it.end > now) next = Math.min(next, it.end);
+            if (it.at > now && it.at - now < 3600_000L) next = Math.min(next, now + 5 * 60_000L);
+        }
+        long midnight = LocalDate.now().plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli();
+        next = Math.min(next, midnight + 1000);
+        next = Math.max(next, now + 60_000L);
+        ((AlarmManager) c.getSystemService(Context.ALARM_SERVICE)).setAndAllowWhileIdle(AlarmManager.RTC, next, tickIntent(c));
+    }
+}

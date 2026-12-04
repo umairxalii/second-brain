@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Second Brain Widget</string>
+    <string name="widget_name">Today</string>
+    <string name="widget_desc">Today’s meetings and jamaat times, with what’s up next</string>
+    <string name="hero_setup_label">SET UP</string>
+    <string name="hero_setup_title">Connect your widget</string>
+    <string name="hero_setup_sub">Tap to open the set-up screen</string>
+    <string name="title">Today widget</string>
+    <string name="intro">Your meetings and jamaat times on the home screen, with what’s up next.</string>
+    <string name="status_on">Connected</string>
+    <string name="status_on_sub">The widget updates by itself every few minutes.</string>
+    <string name="status_paired">Connecting…</string>
+    <string name="status_off">Not connected</string>
+    <string name="status_off_sub">In Second Brain, open More → Notifications and tap Connect widget.</string>
+    <string name="checking">Checking…</string>
+    <string name="connect">Paste widget code</string>
+    <string name="reconnect">Paste a new widget code</string>
+    <string name="add">Add widget to home screen</string>
+    <string name="open_app">Open Second Brain</string>
+    <string name="connected_toast">Widget connected</string>
+    <string name="bad_link">That link didn’t work. Tap Connect widget in Second Brain again.</string>
+    <string name="paste_help">Copy the widget code in Second Brain (More → Notifications) first, then tap here.</string>
+    <string name="err_not_paired">The code isn’t recognised. In Second Brain, make sure notifications are on, then tap Connect widget again.</string>
+    <string name="err_network">Can’t reach the service. Check your internet; it will retry by itself.</string>
+    <string name="err_service">The service had a problem. It will retry by itself.</string>
+    <string name="add_manually">Long-press your home screen → Widgets → Second Brain Widget.</string>
+    <string name="help_title">How it works</string>
+    <string name="help">• Tap a meeting to join the call, or a jamaat time to open Namaz.\n• Tap the date to open Second Brain.\n• Resize the widget to show more or less.\n• Meetings come from the Google calendars connected in Second Brain on this phone.</string>
+</resources>

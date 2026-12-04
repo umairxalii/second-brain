@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Same palette as the app's Apple style (DESIGN.md): light -->
+<resources>
+    <color name="w_bg">#FFFFFF</color>
+    <color name="w_card">#F2F2F7</color>
+    <color name="text">#1D1D1F</color>
+    <color name="sub">#6E6E73</color>
+    <color name="faint">#8E8E93</color>
+    <color name="accent">#0071E3</color>
+    <color name="namaz">#248A3D</color>
+    <color name="app_bg">#F5F5F7</color>
+    <color name="line">#E5E5EA</color>
+    <color name="icon_bg">#0B0B0B</color>
+</resources>
