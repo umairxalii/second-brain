@@ -1291,6 +1291,8 @@ svg.i.ia:has(use[href="#i-users"]){animation:ia-hop .5s var(--out);transform-ori
 /* ===== Tailored CV: one Letter page, in the layout of his own CV ===== */
 .jb-cv{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .jb-cv .jb-sh .hint{font-weight:400;margin-left:auto}
+.jb-cvdir{margin:2px 0 8px}
+.jb-link{background:none;border:0;padding:0;font:inherit;color:var(--accent);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .jb-cv-intro{font-size:var(--fs-sm);color:var(--muted);margin:0 0 10px}
 .jb-kw{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
 .jb-kw span{font-size:var(--fs-xs);padding:2px 8px;border-radius:999px;border:1px solid var(--line)}
@@ -3020,6 +3022,20 @@ function cvPrint(j){if(!j?.cv)return;let host=document.getElementById('cv-print'
   const t=document.title;document.title=cvFile(j);document.body.classList.add('printing-cv');
   const done=()=>{document.body.classList.remove('printing-cv');document.title=t;host.innerHTML=''};
   addEventListener('afterprint',done,{once:true});setTimeout(()=>{window.print();setTimeout(()=>{if(document.body.classList.contains('printing-cv')&&!matchMedia('print').matches)done()},1500)},60)}
+/* Desktop app: save the PDF straight into his CV folder (no dialog after the first time) */
+const cvDesk=()=>!!(DESK&&DESK.saveCV);
+function cvDocHTML(j){const css=[...document.styleSheets].flatMap(sh=>{try{return [...sh.cssRules]}catch(e){return []}})
+    .filter(r=>r.selectorText&&/\.cv(doc|-)/.test(r.selectorText)&&!/cv-prev|cv-print/.test(r.selectorText)).map(r=>r.cssText).join('\n');
+  return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(cvFile(j))}</title><style>${css}
+@page{size:letter;margin:.45in .55in}html,body{margin:0;background:#fff}.cvdoc{padding:0!important;width:auto!important;min-height:0!important}</style></head><body>${cvHTML(j.cv.cv).replace('<div class="cvdoc">',`<div class="cvdoc" style="--s:${j._cvS||1}">`)}</body></html>`}
+const cvDirShort=d=>d?'…\\'+String(d).split(/[\\/]/).filter(Boolean).slice(-2).join('\\'):'';
+setTimeout(()=>{if(DESK&&DESK.cvFolder)DESK.cvFolder(false).then(d=>{state.jobs.cvDir=d||'';if(state.route==='jobs')render()}).catch(()=>{})},0);
+async function cvSave(j){const J=state.jobs;if(!j?.cv||J.cvSaving)return;J.cvSaving=j.id;J.err='';render();
+  try{const r=await DESK.saveCV(cvDocHTML(j),cvFile(j));
+    if(r?.path){j.cvPath=r.path;j.cvSavedAt=Date.now();touch(j,false);J.cvDir=r.dir||J.cvDir;toast('Saved in '+cvDirShort(r.dir))}
+    else if(r?.error){J.err=r.error}}
+  catch(e){J.err='Couldn’t save the PDF. Try again.'}
+  J.cvSaving=false;render()}
 async function cvMake(id,revise){const j=get(id);const J=state.jobs;if(!j||J.cvBusy)return;
   if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings();return}
   if(!jprof().text.trim()){J.showProfile=true;J.err='Paste your CV into your profile first (below), so Claude has your real CV to tailor.';render();return}
@@ -3041,8 +3057,10 @@ function cvCard(sel){const J=state.jobs;const c=sel.cv;const busy=J.cvBusy===sel
    ${c.keywords.length?`<div class="jb-kw">${c.keywords.map(k=>`<span class="${k.have?'have':'miss'}" title="${k.have?'On your CV':'Not in your CV or profile'}">${esc(k.k)}</span>`).join('')}</div>`:''}
    ${c.changes.length?`<details class="jb-chg"><summary>What changed from your usual CV</summary><ul>${c.changes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}
    <div class="cv-prev" data-id="${esc(sel.id)}">${cvHTML(c.cv)}</div>
-   <div class="jb-acts"><button class="btn primary" data-jb="cvpdf" data-id="${esc(sel.id)}">${ICO('download')}Save as PDF</button><span class="hint" style="align-self:center">${esc(cvFile(sel))}.pdf</span><span class="jb-sp"></span>
+   <div class="jb-acts">${cvDesk()?`<button class="btn primary" data-jb="cvsave" data-id="${esc(sel.id)}" ${J.cvSaving?'disabled':''}>${J.cvSaving===sel.id?'<span class="tp-spin"></span>Saving…':ICO('download')+'Save PDF to folder'}</button>${sel.cvPath&&sel.cvSavedAt?`<button class="btn" data-jb="cvshow" data-id="${esc(sel.id)}">${ICO('external')}Show in folder</button>`:''}`
+      :`<button class="btn primary" data-jb="cvpdf" data-id="${esc(sel.id)}">${ICO('download')}Save as PDF</button>`}<span class="hint" style="align-self:center">${esc(cvFile(sel))}.pdf</span><span class="jb-sp"></span>
     <button class="btn ghost" data-jb="cv" data-id="${esc(sel.id)}" ${J.cvBusy?'disabled':''}>${ICO('repeat')}Make again</button></div>
+   ${cvDesk()?`<p class="hint jb-cvdir">${J.cvDir?`Saves to ${esc(cvDirShort(J.cvDir))}${sel.cvSavedAt?` · last saved ${esc(fmtDate(iso(new Date(sel.cvSavedAt))))}`:''} · <button class="jb-link" data-jb="cvdir">Change folder</button>`:'The first time you save, you pick the folder for your tailored CVs (for example CV and other › CV as Per Job).'}</p>`:''}
    <div class="jb-rev"><input class="jb-in" id="jb-cvrev" value="${esc(J.cvRev||'')}" placeholder="Ask for CV changes: more about team leadership, put Shopify in skills…" ${busy?'disabled':''}>
     <button class="btn" data-jb="cvrevise" data-id="${esc(sel.id)}" ${J.cvBusy?'disabled':''}>${busy?'<span class="tp-spin"></span>Updating…':ICO('sparkle')+'Update CV'}</button></div></div>`}
 /* ---------- Job tracker: where he applied, whether he heard back, follow-ups and interviews ---------- */
@@ -3178,6 +3196,9 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-jb]');if(!
   else if(k==='cvrevise')cvMake(a.dataset.id,true);
   else if(k==='cvcancel')J.cvCtl?.abort();
   else if(k==='cvpdf'&&j)cvPrint(j);
+  else if(k==='cvsave'&&j)cvSave(j);
+  else if(k==='cvshow'&&j)DESK?.showCV?.(j.cvPath);
+  else if(k==='cvdir')DESK?.cvFolder?.(true).then(d=>{if(d){J.cvDir=d;toast('CVs will be saved in '+cvDirShort(d))}render()});
   else if(k==='revise')jobWrite(a.dataset.id);
   else if(k==='cancel')J.ctl?.abort();
   else if(k==='showq'){J.showQ=true;render();$('#jb-qs')?.focus()}

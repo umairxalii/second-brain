@@ -112,6 +112,45 @@ ipcMain.on('sb:notify', (e, o) => {
 });
 ipcMain.on('sb:show', e => { if (fromApp(e)) showWin(); });
 
+// Tailored CVs: the page sends a finished CV; it is turned into a PDF here and saved straight into
+// the folder he picked once (remembered in this app's settings file, never in the code).
+const fs = require('fs');
+const { dialog } = require('electron');
+const settingsFile = () => path.join(app.getPath('userData'), 'desktop-settings.json');
+const readSettings = () => { try { return JSON.parse(fs.readFileSync(settingsFile(), 'utf8')) || {}; } catch (e) { return {}; } };
+const saveSettings = o => { try { fs.writeFileSync(settingsFile(), JSON.stringify({ ...readSettings(), ...o }, null, 1)); } catch (e) {} };
+const cvDirNow = () => { const d = readSettings().cvDir; return d && fs.existsSync(d) ? d : ''; };
+async function pickCvDir() {
+  const r = await dialog.showOpenDialog(win, { title: 'Choose the folder for your tailored CVs', defaultPath: cvDirNow() || app.getPath('desktop'), buttonLabel: 'Save CVs here', properties: ['openDirectory', 'createDirectory'] });
+  if (r.canceled || !r.filePaths[0]) return '';
+  saveSettings({ cvDir: r.filePaths[0] }); return r.filePaths[0];
+}
+ipcMain.handle('sb:cvfolder', async (e, choose) => (!fromApp(e) ? '' : choose ? pickCvDir() : cvDirNow()));
+ipcMain.handle('sb:savecv', async (e, o) => {
+  if (!fromApp(e) || !o || typeof o.html !== 'string' || o.html.length > 2e6) return { error: 'Nothing to save.' };
+  const name = String(o.name || 'CV').replace(/[\\/:*?"<>|\x00-\x1f]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/[. ]+$/, '').slice(0, 120) || 'CV';
+  const dir = cvDirNow() || await pickCvDir();
+  if (!dir) return { cancelled: true };
+  // a hidden window with scripts off: it only lays out the CV for the PDF
+  const pdfWin = new BrowserWindow({ show: false, webPreferences: { javascript: false, sandbox: true, contextIsolation: true } });
+  pdfWin.webContents.on('will-navigate', ev => ev.preventDefault());
+  try {
+    await pdfWin.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(o.html));
+    const pdf = await pdfWin.webContents.printToPDF({ pageSize: 'Letter', printBackground: true, preferCSSPageSize: true });
+    const file = path.join(dir, name + '.pdf');
+    fs.writeFileSync(file, pdf);
+    return { path: file, dir };
+  } catch (err) {
+    return { error: err && err.code === 'EBUSY' ? 'That PDF is open in another program. Close it and save again.' : 'Couldn’t save the PDF: ' + String(err && err.message || err).slice(0, 200) };
+  } finally { pdfWin.destroy(); }
+});
+// "Show in folder": only for files inside the CV folder
+ipcMain.on('sb:showcv', (e, file) => {
+  if (!fromApp(e)) return; const dir = cvDirNow(); if (!dir) return;
+  const f = path.resolve(String(file || ''));
+  if (f.startsWith(dir + path.sep) && fs.existsSync(f)) shell.showItemInFolder(f); else shell.openPath(dir);
+});
+
 // Google sign-in. Google blocks sign-in inside desktop apps, so:
 // 1. open the Second Brain site in the normal browser with ?desk=PORT.NONCE
 // 2. the person signs in there; the page posts the result to a one-time listener on 127.0.0.1:PORT
