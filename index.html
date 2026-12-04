@@ -1140,6 +1140,56 @@ input.jt[type=time]{width:116px}
   .cl-panel.cl-pop{position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;width:100%!important;max-width:none!important;
     max-height:82vh;border-radius:22px 22px 0 0!important;z-index:28;padding-bottom:env(safe-area-inset-bottom);animation:sheetup .22s var(--ease) both!important}
 }
+/* ===== Motion, in the style of Animate UI: springy entrances, quicker exits, transform + opacity only ===== */
+:root{--spring:cubic-bezier(.34,1.5,.64,1);--spring-soft:cubic-bezier(.22,1.18,.36,1);--out:cubic-bezier(.16,1,.3,1);--in:cubic-bezier(.4,0,1,1)}
+/* a highlight that slides from the old choice to the new one */
+.mo-host:not(#tabbar){position:relative}
+.mo-host{isolation:isolate}
+.mo-ind{position:absolute;left:0;z-index:-1;pointer-events:none;will-change:transform;transition:transform .42s var(--spring-soft),width .42s var(--spring-soft)}
+.mo-ind.no-anim{transition:none!important}
+.ai-switch.mo-host>button.on{background:transparent!important;box-shadow:none!important}
+.ai-switch>.mo-ind{top:3px;bottom:3px;border-radius:var(--r-sm);background:var(--card);box-shadow:0 0 0 1px var(--line),0 1px 3px rgba(0,0,0,.08)}
+.tabs.mo-host>.tab.on{border-bottom-color:transparent!important}
+.tabs>.mo-ind{bottom:0;height:2px;border-radius:2px;background:var(--accent)}
+#tabbar.mo-host>.on .ti{background:transparent!important}
+#tabbar>.mo-ind{top:6px;height:30px;border-radius:999px;background:color-mix(in srgb,var(--accent) 22%,transparent)}
+/* ticks, switches and namaz buttons pop when changed */
+@keyframes mo-pop{0%{transform:scale(1)}30%{transform:scale(.8)}65%{transform:scale(1.14)}100%{transform:scale(1)}}
+.mo-pop{animation:mo-pop .45s var(--out)}
+.mo-done{transition:opacity .35s var(--out) .1s;opacity:.45}
+.mo-done .rt,.mo-done b{text-decoration:line-through}
+.check{transition:background-color .18s var(--out),border-color .18s var(--out),color .18s var(--out)}
+.nt-switch i{transition:transform .42s var(--spring),background-color .2s}
+.nt-switch.mo-flip,.nt-switch.mo-flip i{transition:none!important}
+.nt-switch.mo-flip:not(.on) i{transform:translateX(16px)}
+.nt-switch.on.mo-flip i{transform:none}
+/* presses */
+.fab,.cl-ib,.sbtn,.ms-it,.ms-co,#tabbar a,#tabbar button,.tab,.ai-switch button{transition:transform .14s var(--out),background-color .15s,color .15s,box-shadow .15s,border-color .15s}
+.fab:active{transform:scale(.94)}
+.cl-ib:active,.sbtn:active,.ms-it:active,.ms-co:active,.ai-switch button:active,.tab:active{transform:scale(.96)}
+#tabbar a:active .ti,#tabbar button:active .ti{transform:scale(.9)}
+#tabbar .ti{transition:transform .2s var(--spring),background-color .2s}
+/* panels: glide in, leave quickly */
+#drawer{transition:transform .2s var(--in)}
+#drawer.open{transition:transform .46s var(--out)}
+.cx{transition:transform .2s var(--in),visibility 0s .2s!important}
+.cx.open{transition:transform .46s var(--out)!important}
+#scrim{transition:opacity .22s var(--out)}
+@keyframes mo-in{from{opacity:0;transform:translateY(10px) scale(.965)}to{opacity:1;transform:none}}
+@keyframes mo-out{to{opacity:0;transform:translateY(6px) scale(.98)}}
+@keyframes mo-fade{from{opacity:0}}
+@keyframes mo-fade-out{to{opacity:0}}
+#modal.open{animation:mo-fade .2s var(--out)}
+#modal.open>*{animation:mo-in .32s var(--spring-soft) both}
+#modal.closing{animation:mo-fade-out .15s var(--in) forwards;pointer-events:none}
+#modal.closing>*{animation:mo-out .15s var(--in) forwards}
+@keyframes mo-sheet{from{transform:translateY(100%)}to{transform:none}}
+@keyframes mo-sheet-out{to{transform:translateY(100%)}}
+#modal.sheet.open>.msheet{animation:mo-sheet .42s var(--out) both}
+#modal.sheet.closing>.msheet{animation:mo-sheet-out .2s var(--in) forwards}
+.cl-panel.cl-pop.placed{animation:mo-in .3s var(--spring-soft) both}
+#toast{transition:opacity .18s var(--out),transform .45s var(--spring)!important}
+@media (prefers-reduced-motion:reduce){.mo-ind{transition:none!important}.mo-pop{animation:none}}
 .jb-remember{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:var(--fs-sm);color:var(--muted);cursor:pointer}
 .jb-remember input{width:auto}
 /* ===== Interview helper ===== */
@@ -2231,7 +2281,11 @@ function capture(text){
   if(kind==='project'){data.status='planning';data.emoji='🌐'}
   create(data);render();toast((kind==='inbox'?'Captured to Inbox':'Added to '+KLABEL[kind]+'s')+(co?' · '+get(co).title:''));
 }
-function toggleTask(id){const t=get(id);if(!t)return;setField(id,'status',t.status==='done'?'todo':'done',false);render();if(state.drawer===id)renderDrawer()}
+function toggleTask(id){const t=get(id);if(!t)return;const finish=t.status!=='done';
+  const go=()=>{setField(id,'status',finish?'done':'todo',false);render();if(state.drawer===id)renderDrawer()};
+  /* ticking a task off: the tick pops and the row fades for a moment before the list updates */
+  const btn=finish&&!MO_RM.matches?document.querySelector(`.check[data-action="toggle"][data-id="${CSS.escape(id)}"]`):null;
+  if(btn){moPop=null;btn.classList.add('on','mo-pop');btn.closest('.row,.kb-card,.kb-title')?.classList.add('mo-done');setTimeout(go,420)}else go()}
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1900)}
 function newCompany(){const n=companies().length;const cols=Object.keys(CCOL);const it=create({kind:'area',title:'',emoji:'🏢',color:cols[n%cols.length],order:n});location.hash='item-'+it.id;setTimeout(()=>document.getElementById('pt-'+it.id)?.focus(),60)}
 
@@ -2342,7 +2396,8 @@ function showCopy(txt){const m=$('#modal');m.innerHTML=`<div class="pal" style="
 let palCache=[];
 function openCapture(){const m=$('#modal');m.innerHTML=`<div class="pal" style="padding:14px">${captureBox('cap-modal')}</div>`;m.classList.add('open');setTimeout(()=>$('#cap-modal').focus(),30)}
 function openPalette(){const m=$('#modal');state.palSel=0;m.innerHTML=`<div class="pal"><input id="pal-q" placeholder="Search tasks, projects, companies, notes… or jump to a page" autocomplete="off"><div class="res" id="pal-res"></div></div>`;m.classList.add('open');renderPal();setTimeout(()=>$('#pal-q').focus(),30)}
-function closeModal(){$('#modal').classList.remove('open','sheet');$('#modal').innerHTML=''}
+function closeModal(){const m=$('#modal');if(!m.classList.contains('open')||MO_RM.matches){m.classList.remove('open','sheet','closing');m.innerHTML='';return}
+  if(m.classList.contains('closing'))return;m.classList.add('closing');clearTimeout(m._moT);m._moT=setTimeout(()=>{if(!m.classList.contains('closing'))return;m.classList.remove('open','sheet','closing');m.innerHTML=''},m.classList.contains('sheet')?200:150)}
 $('#modal').addEventListener('mousedown',e=>{if(e.target.id==='modal')closeModal()});
 function palItems(){
   const q=($('#pal-q')?.value||'').trim().toLowerCase();
@@ -4287,12 +4342,45 @@ function render(){
   else if(r.startsWith('item-'))html=renderItemPage(r.slice(5));
   else html=(V[r]||V.home)();
   $('#view').innerHTML=html;
-  {const ek=state.ready?state.route:'';if(ek&&ek!==lastEnter){lastEnter=ek;$('#view').firstElementChild?.classList.add('enter')}}
-  restoreFocus(keep);
+  {const ek=state.ready?state.route:'';if(ek&&ek!==lastEnter){lastEnter=ek;$('#view').firstElementChild?.classList.add('enter');if(ek==='home')requestAnimationFrame(moCount)}}
+  restoreFocus(keep);requestAnimationFrame(moAfter);
   $('#fab').style.display=state.route==='claude'||state.route==='calendar'||state.cp?.open?'none':'';
   updateCrumb();
 }
 function route(){let h=(location.hash||'').slice(1);if(h==='journal'||h==='areas')h=h==='journal'?'myday':'companies';const prev=state.route;state.route=h&&(V[h]||h.startsWith('item-'))?h:'home';if(state.route==='myday'&&prev!=='myday')state.jdate=today();if((state.route==='habits'||state.route==='gym')&&prev!=='habits'&&prev!=='gym')state.hdate=today();if(state.drawer){state.drawer=null;$('#drawer').classList.remove('open');$('#scrim').classList.remove('open')}$('#sidebar').classList.remove('open');render();if(prev!==state.route)$('#main').scrollTop=0}
+/* ---------- Motion (Animate UI style) ---------- */
+const MO_RM=matchMedia('(prefers-reduced-motion: reduce)');
+const moLast=new Map();let moPop=null;
+/* Sliding highlight: the page is redrawn on every change, so remember where each highlight was and glide from there. */
+function moSlide(){
+  [['.ai-switch','button.on'],['.tabs','.tab.on'],['#tabbar','.on']].forEach(([sel,on])=>document.querySelectorAll(sel).forEach((host,i)=>{
+    const a=host.querySelector(':scope>'+on);let ind=host.querySelector(':scope>.mo-ind');
+    if(!a||!a.offsetWidth){if(ind){ind.remove();host.classList.remove('mo-host')}return}
+    const fresh=!ind;if(fresh){ind=document.createElement('i');ind.className='mo-ind';ind.setAttribute('aria-hidden','true');host.prepend(ind);host.classList.add('mo-host')}
+    let x=a.offsetLeft,w=a.offsetWidth;if(host.id==='tabbar'){x+=w/2-28;w=56}
+    const key=sel+'#'+i+'@'+(host.closest('[id]')?.id||'')+':'+state.route;const prev=moLast.get(key)||moLast.get(sel+'#'+i+'@'+(host.closest('[id]')?.id||''));
+    moLast.set(key,{x,w});moLast.set(sel+'#'+i+'@'+(host.closest('[id]')?.id||''),{x,w});
+    const put=q=>{ind.style.width=q.w+'px';ind.style.transform=`translateX(${q.x}px)`};
+    if(fresh&&prev&&!MO_RM.matches&&(Math.abs(prev.x-x)>1||Math.abs(prev.w-w)>1)){ind.classList.add('no-anim');put(prev);void ind.offsetWidth;ind.classList.remove('no-anim')}
+    else if(fresh){ind.classList.add('no-anim');put({x,w});void ind.offsetWidth;ind.classList.remove('no-anim')}
+    put({x,w})}))}
+/* Remember which tick / switch / namaz button was pressed, and make the redrawn one pop. */
+const MO_POP='.check,.nt-switch,.seg button,input[type=checkbox]';
+function moKey(el){const at=[...el.attributes].filter(x=>x.name.startsWith('data-')||x.name==='id').map(x=>`[${x.name}="${CSS.escape(x.value)}"]`).join('');
+  return at?el.tagName.toLowerCase()+'.'+el.classList[0]+at:''}
+document.addEventListener('click',e=>{const el=e.target.closest?.(MO_POP);if(el)moPop={el,key:moKey(el),t:Date.now()};requestAnimationFrame(moAfter)},true);
+function moAfter(){moSlide();
+  if(moPop&&Date.now()-moPop.t<900&&!MO_RM.matches){const el=moPop.el.isConnected?moPop.el:moPop.key?document.querySelector(moPop.key):null;moPop=null;
+    if(el){if(el.classList.contains('nt-switch')){el.classList.add('mo-flip');void el.offsetWidth;el.classList.remove('mo-flip')}
+      el.classList.remove('mo-pop');void el.offsetWidth;el.classList.add('mo-pop');el.addEventListener('animationend',()=>el.classList.remove('mo-pop'),{once:true})}}}
+/* Home numbers count up when you arrive on the page. */
+function moCount(){if(MO_RM.matches)return;document.querySelectorAll('.statline b').forEach(b=>{const m=/^(\d+(?:\.\d+)?)(.*)$/.exec(b.textContent);if(!m||+m[1]===0)return;
+  const n=+m[1],dec=(m[1].split('.')[1]||'').length,rest=m[2],t0=performance.now(),D=750;
+  const step=t=>{if(!b.isConnected)return;const k=Math.min(1,(t-t0)/D),v=n*(1-Math.pow(1-k,3));b.textContent=v.toFixed(dec)+rest;if(k<1)requestAnimationFrame(step)};
+  b.textContent=(0).toFixed(dec)+rest;requestAnimationFrame(step)})}
+/* Pop-ups and sheets leave quickly instead of vanishing. */
+(()=>{const m=document.getElementById('modal');if(!m)return;new MutationObserver(()=>{if(m.classList.contains('closing')){m.classList.remove('closing');clearTimeout(m._moT)}}).observe(m,{childList:true})})();
+window.addEventListener('resize',()=>requestAnimationFrame(moSlide));
 window.addEventListener('hashchange',route);
 applyCollapsed();
 route();
