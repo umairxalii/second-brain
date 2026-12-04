@@ -3594,6 +3594,7 @@ const NT_DESK='second-brain-desk-nt',NT_SHOWN='second-brain-desk-shown';
 const ntSupported=()=>DESK?true:'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 const ntLs=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
 state.nt.accs=undefined;
+const NT_DEV=/Android|iPhone|iPad/i.test(navigator.userAgent)?'phone':'PC';
 const ntOnHere=()=>DESK?ntLs(NT_DESK)==='1':ntSupported()&&Notification.permission==='granted'&&state.nt.sub===true;
 function nset(){let x=get('nset');if(!x){x={id:'nset',kind:'nsettings',...JSON.parse(JSON.stringify(NT_DEF)),created:Date.now(),updated:Date.now()};state.items.set('nset',x)}
   ['namaz','office','meet'].forEach(k=>{x[k]={...NT_DEF[k],...(x[k]||{})}});
@@ -3642,15 +3643,15 @@ async function ntSync(force){
   }catch(e){state.nt.err=ntErr(e)}
   finally{state.nt.syncing=false;if(state.route==='notifications')render()}}
 let ntT=0;const ntSoon=()=>{clearTimeout(ntT);ntT=setTimeout(()=>ntSync(true),700)};
-function ntErr(e){const c=e&&e.code;return c==='push_not_configured'?'setup':c==='network'?'Couldn’t reach the reminder service. Check your internet.':c==='not_registered'?'This PC isn’t registered yet. Click Turn on notifications.':(e&&e.message)||(e&&e.name==='NotAllowedError'?'Chrome blocked notifications for this site.':'Something went wrong setting up notifications.')}
+function ntErr(e){const c=e&&e.code;return c==='push_not_configured'?'setup':c==='network'?'Couldn’t reach the reminder service. Check your internet.':c==='not_registered'?'This '+NT_DEV+' isn’t registered yet. Click Turn on notifications.':(e&&e.message)||(e&&e.name==='NotAllowedError'?'Chrome blocked notifications for this site.':'Something went wrong setting up notifications.')}
 async function ntTurnOn(){
   if(!ntSupported())return;state.nt.busy='on';state.nt.err='';render();
-  if(DESK){try{await ntSub(true);if(nset().meet.on)await ntMeetings().catch(()=>{});deskTick();toast('Notifications are on for this PC')}finally{state.nt.busy='';render()}return}
+  if(DESK){try{await ntSub(true);if(nset().meet.on)await ntMeetings().catch(()=>{});deskTick();toast('Notifications are on for this '+NT_DEV+'')}finally{state.nt.busy='';render()}return}
   try{const p=await Notification.requestPermission();if(p!=='granted'){state.nt.err=p==='denied'?'':'Notifications weren’t allowed. Click Turn on again and choose Allow.';return}
-    await ntSub(true);await ntSync(true);if(!state.nt.err)toast('Notifications are on for this PC')}
+    await ntSub(true);await ntSync(true);if(!state.nt.err)toast('Notifications are on for this '+NT_DEV+'')}
   catch(e){state.nt.err=ntErr(e)}finally{state.nt.busy='';render()}}
 async function ntTest(){if(DESK){DESK.notify({title:'Test reminder',body:'Reminders from Second Brain are working.',sticky:false});toast('Test sent');return}state.nt.busy='test';render();try{await ntSync(false);const r=await ntPost('/push/test',{id:ntId()});toast(r.ok?'Test sent. It should pop up in a few seconds':'The push service refused the test ('+r.status+'). Try turning notifications off and on.')}catch(e){state.nt.err=ntErr(e)}finally{state.nt.busy='';render()}}
-async function ntOff(){if(DESK){ntLs(NT_DESK,null);state.nt.sub=false;ntQ.clear();toast('Notifications are off for this PC');render();return}state.nt.busy='off';render();try{const sub=await ntSub(false);if(sub)await sub.unsubscribe();await ntPost('/push/off',{id:ntId()}).catch(()=>{});ntLs(NT_SIG,null);state.nt.sub=false;toast('Notifications are off for this PC')}catch(e){state.nt.err=ntErr(e)}finally{state.nt.busy='';render()}}
+async function ntOff(){if(DESK){ntLs(NT_DESK,null);state.nt.sub=false;ntQ.clear();toast('Notifications are off for this '+NT_DEV+'');render();return}state.nt.busy='off';render();try{const sub=await ntSub(false);if(sub)await sub.unsubscribe();await ntPost('/push/off',{id:ntId()}).catch(()=>{});ntLs(NT_SIG,null);state.nt.sub=false;toast('Notifications are off for this '+NT_DEV+'')}catch(e){state.nt.err=ntErr(e)}finally{state.nt.busy='';render()}}
 // The next reminders, worked out here the same way the reminder service does (Pakistan time).
 function ntUpcoming(hours=24){
   const R=ntRules();const now=Date.now(),end=now+hours*3600e3;const out=[];const d0=wDay(toW(now));
@@ -3678,11 +3679,11 @@ V.notifications=()=>{
   const leadOpts=(v,list)=>list.map(n=>`<option value="${n}"${+v===n?' selected':''}>${n?n+' min before':'At the time'}</option>`).join('');
   const status=!sup?{t:'This browser can’t show notifications',d:'Open the app in Chrome to get reminders.',ic:'bell-off',cls:'off'}
     :perm==='denied'?{t:'Blocked in Chrome',d:'Click the icon to the left of the address bar → Site settings → Notifications → Allow. Then reload this page.',ic:'bell-off',cls:'warn'}
-    :on&&DESK?{t:'On for this PC',d:'Reminders come from the Second Brain app, even with its window closed (it keeps running in the tray).',ic:'bell',cls:'on'}
-    :on?{t:'On for this PC',d:`Reminders pop up even when the app is closed.${state.nt.synced?' Schedule updated '+(Date.now()-state.nt.synced<9e4?'just now':Math.round((Date.now()-state.nt.synced)/6e4)+' min ago')+'.':''}`,ic:'bell',cls:'on'}
-    :{t:'Off on this PC',d:'Turn them on to get namaz, office and meeting reminders here.',ic:'bell-off',cls:'off'};
+    :on&&DESK?{t:'On for this '+NT_DEV+'',d:'Reminders come from the Second Brain app, even with its window closed (it keeps running in the tray).',ic:'bell',cls:'on'}
+    :on?{t:'On for this '+NT_DEV+'',d:`Reminders pop up even when the app is closed.${state.nt.synced?' Schedule updated '+(Date.now()-state.nt.synced<9e4?'just now':Math.round((Date.now()-state.nt.synced)/6e4)+' min ago')+'.':''}`,ic:'bell',cls:'on'}
+    :{t:'Off on this '+NT_DEV+'',d:'Turn them on to get namaz, office and meeting reminders here.',ic:'bell-off',cls:'off'};
   const up=on?ntUpcoming(24).slice(0,8):[];
-  return `<div class="page narrow"><div class="ph-emoji">${ICO('bell')}</div><h1>Notifications</h1><p class="sub">Namaz, check-in and meeting reminders on this PC, even when the app is closed.</p>
+  return `<div class="page narrow"><div class="ph-emoji">${ICO('bell')}</div><h1>Notifications</h1><p class="sub">Namaz, check-in and meeting reminders on this ${NT_DEV}, even when the app is closed.</p>
   <section class="nt-card nt-status ${status.cls}"><span class="nt-st-ic">${ICO(status.ic)}</span><div class="nt-st-t"><b>${status.t}</b><span>${status.d}</span></div>
    <div class="nt-st-a">${!sup||perm==='denied'?'':on?`<button class="btn" data-nt="test" ${busy?'disabled':''}>${busy==='test'?'Sending…':'Send a test'}</button><button class="btn ghost" data-nt="off" ${busy?'disabled':''}>Turn off</button>`:`<button class="btn primary" data-nt="on" ${busy?'disabled':''}>${ICO('bell')} ${busy==='on'?'Turning on…':'Turn on notifications'}</button>`}</div></section>
   ${state.nt.err==='setup'?`<div class="callout" style="margin-bottom:16px"><span class="ci">${ICO('alert')}</span><span><b>The reminder service isn’t set up yet.</b> In Cloudflare, bind a KV namespace named <code>PUSH</code> to the sign-in helper Worker, add a Cron Trigger <code>* * * * *</code>, and deploy the latest Worker code. Then click Turn on again.</span></div>`
@@ -4869,7 +4870,14 @@ function updateCrumb(){renderTabbar();const r=state.route;const c=$('#crumb');if
   else if(r!=='home'){const n=NAV.find(x=>x[0]===r);if(n)parts.push(esc(n[2]))}
   c.innerHTML=parts.map(x=>'<span class="sep">/</span>'+x).join('')}
 let lastEnter='';
+/* A namaz notification's Masjid / Home button opens the app with ?pray=<prayer>.<where>.<date>: mark it, then tidy the address. */
+let prayQ=new URLSearchParams(location.search).get('pray');
+function prayFromNote(){if(!prayQ||!state.ready)return;const [k,v,d]=prayQ.split('.');prayQ=null;
+  try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
+  const P=PRAYERS.find(x=>x[0]===k);if(!P||!['masjid','home'].includes(v)||!/^\d{4}-\d{2}-\d{2}$/.test(d||''))return;
+  const h=hEntry(d);h.prayers={...h.prayers,[k]:v};touch(h,false);toast(`${P[1]} marked: ${v==='masjid'?'Masjid':'Home'}`)}
 function render(){
+  if(prayQ&&state.ready){prayFromNote()}
   const keep=captureFocus();
   renderSidebar();
   let html;const r=state.route;

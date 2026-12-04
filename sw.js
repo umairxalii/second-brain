@@ -1,6 +1,6 @@
 // Network-first: always try the latest version from GitHub, fall back to the cached copy offline.
-const CACHE = 'second-brain-v3';
-self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html', './manifest.webmanifest', './icon-192.png', './logo.svg']).catch(() => {}))); });
+const CACHE = 'second-brain-v4';
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html', './manifest.webmanifest', './icon-192.png', './logo.svg', './notify/badge.png', './notify/n-namaz.png', './notify/n-check.png', './notify/n-meet.png', './notify/n-bell.png']).catch(() => {}))); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
   const req = e.request;
@@ -13,6 +13,15 @@ self.addEventListener('fetch', e => {
 // The push carries no content: it just wakes this worker, which asks the sign-in helper what is due right now.
 const WORKER = 'https://secondbrainauth.ua201386.workers.dev';
 const PUSH_CACHE = 'sb-push';
+// How each kind of reminder looks: picture on the right, vibration pattern (the status-bar badge is the same for all)
+const LOOK = {
+  namaz: { icon: 'notify/n-namaz.png', vibrate: [300, 120, 300] },
+  check: { icon: 'notify/n-check.png', vibrate: [150] },
+  office: { icon: 'notify/n-check.png', vibrate: [150] },
+  meet: { icon: 'notify/n-meet.png', vibrate: [90, 60, 90, 60, 90] },
+};
+const look = k => LOOK[k] || { icon: 'notify/n-bell.png', vibrate: [150] };
+const BADGE = 'notify/badge.png';
 async function pushGet(k, d) { try { const r = await (await caches.open(PUSH_CACHE)).match('/__' + k); return r ? await r.json() : d; } catch (e) { return d; } }
 async function pushSet(k, v) { await (await caches.open(PUSH_CACHE)).put('/__' + k, new Response(JSON.stringify(v))); }
 
@@ -25,13 +34,15 @@ self.addEventListener('push', e => e.waitUntil((async () => {
   } catch (err) { /* offline: fall through to the generic reminder */ }
   const shown = await pushGet('shown', []);
   const fresh = items.filter(x => !shown.includes(x.id));
-  if (!items.length) return self.registration.showNotification('Second Brain', { body: 'You have a reminder. Open the app to see it.', icon: 'icon-192.png', badge: 'icon-192.png', tag: 'sb-generic' });
+  if (!items.length) return self.registration.showNotification('Second Brain', { body: 'You have a reminder. Tap to open the app.', icon: look('').icon, badge: BADGE, tag: 'sb-generic' });
   for (const x of fresh) {
     await self.registration.showNotification(x.title, {
-      body: x.body, icon: 'icon-192.png', badge: 'icon-192.png', tag: x.id, renotify: true,
-      requireInteraction: !!x.sticky, timestamp: Date.now(),
-      data: { url: x.url || './#home', join: x.join || '' },
-      actions: x.join ? [{ action: 'join', title: 'Join' }, { action: 'open', title: 'Open app' }] : [],
+      body: x.body, icon: look(x.kind).icon, badge: BADGE, vibrate: look(x.kind).vibrate, tag: x.id, renotify: true,
+      requireInteraction: !!x.sticky, timestamp: x.at || Date.now(),
+      data: { url: x.url || './#home', join: x.join || '', kind: x.kind || '', prayer: x.prayer || '', date: x.date || '' },
+      actions: x.kind === 'namaz' && x.prayer ? [{ action: 'masjid', title: 'Masjid' }, { action: 'home', title: 'Home' }]
+        : x.kind === 'check' && x.join ? [{ action: 'join', title: 'Open chat' }, { action: 'open', title: 'Open app' }]
+        : x.join ? [{ action: 'join', title: 'Join' }, { action: 'open', title: 'Open app' }] : [],
     });
   }
   await pushSet('shown', [...shown, ...fresh.map(x => x.id)].slice(-300));
@@ -42,7 +53,11 @@ self.addEventListener('notificationclick', e => {
   const d = e.notification.data || {};
   e.waitUntil((async () => {
     if (e.action === 'join' && d.join) return self.clients.openWindow(d.join);
-    const url = new URL(d.url || './#home', self.registration.scope).href;
+    // a check-in reminder: tapping it opens the group chat straight away
+    if (!e.action && d.kind === 'check' && d.join) return self.clients.openWindow(d.join);
+    // namaz: Masjid / Home buttons open the app, which marks that prayer for that day
+    const pray = (e.action === 'masjid' || e.action === 'home') && d.prayer ? '?pray=' + encodeURIComponent(d.prayer + '.' + e.action + '.' + d.date) : '';
+    const url = new URL(pray ? pray + '#habits' : d.url || './#home', self.registration.scope).href;
     const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     const w = wins.find(c => c.url.startsWith(self.registration.scope));
     if (w) { await w.focus(); try { await w.navigate(url); } catch (err) { /* keep the current page */ } return; }
