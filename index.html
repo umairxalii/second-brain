@@ -1744,6 +1744,10 @@ input[type=time].dp-empty:not(:focus)::-webkit-datetime-edit{color:var(--faint)}
 .desk-si-c h2{font-size:var(--fs-2xl);letter-spacing:-.02em;margin:0 0 8px}
 .desk-si-c p{color:var(--muted);margin:0 0 18px}
 .desk-si-c .desk-si-msg{margin:14px 0 0;min-height:1.4em;font-size:var(--fs-sm)}
+/* Notifications: widget card */
+.nt-widget h3{display:flex;align-items:center;gap:8px}
+.nt-widget .hint{margin:6px 0 12px}
+.nt-wrow{display:flex;gap:8px;flex-wrap:wrap}
 /* ===== Apple layer (see DESIGN.md): soft grey page, white cards, one blue accent, rounder corners ===== */
 :root{
   --font-sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",ui-sans-serif,"Segoe UI",Helvetica,Arial,sans-serif;
@@ -3577,7 +3581,7 @@ async function sendChat(text){
   render();scrollChat();
 }
 /* ---------- Notifications: namaz, office and meeting reminders (pushed by the sign-in helper) ---------- */
-const NT_ID='second-brain-push-id',NT_MEET='second-brain-push-meet',NT_SIG='second-brain-push-sig',NT_KEY='second-brain-push-key';
+const NT_WTOK='second-brain-widget-code',NT_ID='second-brain-push-id',NT_MEET='second-brain-push-meet',NT_SIG='second-brain-push-sig',NT_KEY='second-brain-push-key';
 const NT_DEF={namaz:{on:true,lead:10},office:{on:true,in:'10:00',out:'19:00',days:[1,2,3,4,5]},meet:{on:true,lead:10,start:true}};
 /* Check-ins: one reminder per company message (Slack / Google Chat). Clicking it opens the group with the message copied. */
 const CK_APPS={slack:'Slack',gchat:'Google Chat',teams:'Teams',other:'Other'};
@@ -3624,10 +3628,25 @@ async function ntMeetings(){
   await Promise.all(st.accounts.filter(calLive).map(async acc=>{try{await Promise.all((acc.calendars||[]).filter(c=>c.on).map(async c=>{
     const j=await gapi(acc,`calendars/${enc(c.id)}/events?singleEvents=true&orderBy=startTime&maxResults=250&timeMin=${tmin}&timeMax=${tmax}`);
     (j.items||[]).forEach(e=>{const x=calParse(e,c,acc);if(x&&!x.ad&&x.me!=='declined'&&x.busy&&x.si>now)out.push(x)})}))}catch(e){}}));
-  const seen=new Set();const vid=x=>x.meet||((x.loc+' '+x.desc).match(NT_VIDEO)||[''])[0];const list=out.sort((a,b)=>a.si-b.si).filter(x=>!seen.has(x.k)&&seen.add(x.k)).slice(0,300).map(x=>({id:x.k.slice(0,120),at:x.si,title:x.t,url:vid(x),acc:x.acc}));
+  const seen=new Set();const vid=x=>x.meet||((x.loc+' '+x.desc).match(NT_VIDEO)||[''])[0];const list=out.sort((a,b)=>a.si-b.si).filter(x=>!seen.has(x.k)&&seen.add(x.k)).slice(0,300).map(x=>({id:x.k.slice(0,120),at:x.si,end:x.ei,title:x.t,url:vid(x),acc:x.acc,c:/^#[0-9a-fA-F]{6}$/.test(x.c||'')?x.c:''}));
   ntLs(NT_MEET,JSON.stringify({at:Date.now(),list}));return list}
 function ntAccounts(){const S=nset();if(!S.meet.on)return [];return calStore().accounts.filter(a=>a.rt).map(a=>({email:a.email,rt:a.rt,cals:(a.calendars||[]).filter(c=>c.on).map(c=>c.id)}))}
 async function ntStatus(){try{const j=await ntPost('/push/status',{id:ntId()});state.nt.accs=j.accounts||[]}catch(e){state.nt.accs=null}if(state.route==='notifications')render()}
+function ntCalColors(){const o={};calStore().accounts.forEach(a=>(a.calendars||[]).forEach(c=>{if(c.on&&/^#[0-9a-fA-F]{6}$/.test(c.color||''))o[c.id]=c.color}));return o}
+/* Home-screen widget (Android app): pair it with this phone's reminders using a private, read-only code */
+const NT_WPKG='io.github.umairxalii.secondbrain';
+const ntAndroid=()=>/Android/i.test(navigator.userAgent);
+function ntWidgetCode(){let t=ntLs(NT_WTOK);if(!t||!/^[A-Za-z0-9_-]{32,64}$/.test(t)){const b=crypto.getRandomValues(new Uint8Array(30));t=btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');ntLs(NT_WTOK,t)}return t}
+async function ntWidgetConnect(){const t=ntWidgetCode();state.nt.busy='widget';render();
+  try{await ntSync(true)}finally{state.nt.busy='';render()}
+  if(state.nt.err){toast('Couldn’t reach the reminder service. Try again.');return}
+  location.href=`intent://pair?code=${encodeURIComponent(t)}&svc=${encodeURIComponent(CAL_WORKER)}#Intent;scheme=sbwidget;package=${NT_WPKG};end`}
+function ntWidgetCard(on){if(!ntAndroid()||DESK)return '';
+  return `<section class="nt-card nt-widget"><h3>${ICO('calendar')} Home-screen widget</h3>
+   <p class="hint">Today’s meetings and jamaat times on your home screen. Install the Second Brain Widget app first, then connect it here.</p>
+   ${on?`<div class="nt-wrow"><button class="btn primary" data-nt="widget" ${state.nt.busy?'disabled':''}>${state.nt.busy==='widget'?'Connecting…':ntLs(NT_WTOK)?'Reconnect widget':'Connect widget'}</button>
+     <button class="btn ghost" data-nt="wcopy">Copy widget code</button></div>`
+   :'<p class="hint"><b>Turn on notifications above first:</b> the widget reads the same schedule.</p>'}</section>`}
 function ntCachedMeetings(){try{return (JSON.parse(ntLs(NT_MEET)||'null')||{}).list||[]}catch(e){return []}}
 async function ntSync(force){
   if(DESK){deskTick();return}
@@ -3636,8 +3655,8 @@ async function ntSync(force){
   try{const sub=await ntSub(false);if(!sub)return;
     let m=null;try{m=JSON.parse(ntLs(NT_MEET)||'null')}catch(e){}
     const list=force||!m||Date.now()-m.at>10*6e4?await ntMeetings():m.list;
-    const body={id:ntId(),subscription:sub.toJSON(),tz:TZ,rules:ntRules(),meetings:list,accounts:ntAccounts()};
-    const sig=JSON.stringify([body.rules,body.meetings,body.subscription.endpoint,body.accounts]);let last={};try{last=JSON.parse(ntLs(NT_SIG)||'{}')}catch(e){}
+    const body={id:ntId(),subscription:sub.toJSON(),tz:TZ,rules:ntRules(),meetings:list,accounts:ntAccounts(),wtok:ntLs(NT_WTOK)||'',calColors:ntCalColors()};
+    const sig=JSON.stringify([body.rules,body.meetings,body.subscription.endpoint,body.accounts,body.wtok,body.calColors]);let last={};try{last=JSON.parse(ntLs(NT_SIG)||'{}')}catch(e){}
     if(!force&&last.sig===sig&&Date.now()-last.at<6*3600e3){state.nt.synced=last.at;return}
     await ntPost('/push/sync',body);ntLs(NT_SIG,JSON.stringify({sig,at:Date.now()}));state.nt.synced=Date.now();state.nt.err='';if(state.route==='notifications')ntStatus();
   }catch(e){state.nt.err=ntErr(e)}
@@ -3711,6 +3730,7 @@ V.notifications=()=>{
     <div class="nt-ctl"><select class="btn" data-ntf="meet.lead" aria-label="When to remind">${leadOpts(S.meet.lead,[0,1,5,10,15,30])}</select></div>${ntSw(S.meet.on,'meet','Meeting reminders')}</div>
   </section>
 
+  ${ntWidgetCard(on)}
   ${on?`<section class="nt-card"><h3>Coming up <span class="hs">next 24 hours</span></h3>${up.length?`<div class="nt-up">${up.map(x=>`<div class="nt-ur"><span class="nt-ut">${esc(ntClock(x.at))}</span><span class="nt-ui">${ICO(x.kind)}</span><span class="nt-ux"><b>${esc(x.title)}</b><span>${esc(x.body)}</span></span>${x.join?`<span class="chip plain">${x.chat?'Open chat':'Join'}</span>`:''}</div>`).join('')}</div>`:'<p class="nt-none">Nothing in the next 24 hours.</p>'}</section>`:''}
 
   ${DESK?`<section class="nt-card"><h3>Get them through Do Not Disturb</h3>
@@ -3729,6 +3749,8 @@ V.notifications=()=>{
 };
 document.addEventListener('click',e=>{const a=e.target.closest('[data-nt]');if(!a)return;const k=a.dataset.nt;
   if(k==='on')ntTurnOn();else if(k==='test')ntTest();else if(k==='off')ntOff();
+  else if(k==='widget')ntWidgetConnect();
+  else if(k==='wcopy'){navigator.clipboard.writeText(CAL_WORKER+'#'+ntWidgetCode()).then(()=>{toast('Widget code copied. Paste it in the widget app.');ntSoon()},()=>toast('Couldn’t copy. Try again.'))}
   else if(k==='tog'&&a.dataset.k.startsWith('ck-')){const S=nset();const c=S.checks[+a.dataset.k.slice(3)];if(c){c.on=!c.on;touch(S,false);render();ntSoon()}}
   else if(k==='tog'){const S=nset();S[a.dataset.k].on=!S[a.dataset.k].on;touch(S,false);render();ntSoon()}
   else if(k==='day'){const S=nset();const d=+a.dataset.d;const ds=new Set(S.office.days);ds.has(d)?ds.delete(d):ds.add(d);S.office.days=[...ds].sort();touch(S,false);render();ntSoon()}});

@@ -27,6 +27,8 @@ const ALLOWED_ORIGINS = ['https://umairxalii.github.io', 'http://localhost:8000'
 
 export default {
   async fetch(request, env) {
+    // The phone widget (a native Android app, so no web Origin) reads today's agenda with its private widget code.
+    if (new URL(request.url).pathname === '/widget/today' && request.method === 'POST') return widget(request, env);
     const origin = request.headers.get('Origin') || '';
     if (!ALLOWED_ORIGINS.includes(origin)) return new Response('Forbidden', { status: 403 });
 
@@ -122,10 +124,15 @@ async function push(request, env, cors) {
       tz: typeof body.tz === 'string' && body.tz.length < 60 ? body.tz : 'Asia/Karachi',
       rules: cleanRules(body.rules),
       meetings: (Array.isArray(body.meetings) ? body.meetings : []).slice(0, 300).map(m => ({
-        id: String(m.id || '').slice(0, 120), at: +m.at || 0, title: String(m.title || 'Meeting').slice(0, 200), url: /^https:\/\//.test(m.url || '') ? String(m.url).slice(0, 500) : '', acc: String(m.acc || '').slice(0, 200),
+        id: String(m.id || '').slice(0, 120), at: +m.at || 0, end: +m.end || 0, title: String(m.title || 'Meeting').slice(0, 200), url: /^https:\/\//.test(m.url || '') ? String(m.url).slice(0, 500) : '', acc: String(m.acc || '').slice(0, 200),
+        c: /^#[0-9a-fA-F]{6}$/.test(m.c || '') ? m.c : '',
       })).filter(m => m.at > Date.now() - 3600000),
       accounts,
       test: old.test || 0,
+      // home-screen widget: its private code, and each calendar's colour so meetings match the app
+      wtok: /^[A-Za-z0-9_-]{32,64}$/.test(body.wtok || '') ? body.wtok : '',
+      cc: Object.fromEntries(Object.entries(body.calColors && typeof body.calColors === 'object' ? body.calColors : {}).slice(0, 50)
+        .filter(([k, v]) => typeof k === 'string' && k.length < 200 && /^#[0-9a-fA-F]{6}$/.test(v || ''))),
     };
     // forget calendars of accounts that were disconnected in the app
     const keep = new Set(accounts.map(a => a.email));
@@ -238,7 +245,8 @@ async function refreshMeetings(id, acc, env) {
         const vid = ((e.conferenceData && e.conferenceData.entryPoints) || []).find(p => p.entryPointType === 'video');
         const found = String(e.location || '').match(VIDEO) || String(e.description || '').replace(/&amp;/g, '&').match(VIDEO);
         const url = e.hangoutLink || (vid && vid.uri) || (found && found[0]) || '';
-        list.push({ id: ((e.iCalUID || e.id) + '|' + at).slice(0, 120), at, title: String(e.summary || '(No title)').slice(0, 200), url: /^https:\/\//.test(url) ? url.slice(0, 500) : '' });
+        const end = Date.parse((e.end && e.end.dateTime) || '');
+        list.push({ id: ((e.iCalUID || e.id) + '|' + at).slice(0, 120), at, end: isFinite(end) && end > at ? end : at + 1800000, cal, title: String(e.summary || '(No title)').slice(0, 200), url: /^https:\/\//.test(url) ? url.slice(0, 500) : '' });
       });
     }
     const seen = new Set();
@@ -303,6 +311,38 @@ function dueItems(dev, from, to) {
   });
   if (dev.test && dev.test >= from - 60000 && dev.test < to) out.push({ id: 'test-' + dev.test, kind: 'test', title: 'Notifications are working', body: 'Namaz, check-ins and meetings will arrive like this.', url: './#notifications' });
   return out;
+}
+
+// ---------- Home-screen widget ----------
+// Today's and tomorrow's agenda (meetings + jamaat times) for the device whose widget code matches, plus a
+// 7-day strip with how many meetings each day has. Read-only: the code can't change or delete anything.
+async function widget(request, env) {
+  const out = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+  if (!env.PUSH) return out({ error: 'push_not_configured' }, 500);
+  let body = {}; try { body = await request.json(); } catch (e) { /* empty body */ }
+  const tok = String(body.token || '');
+  if (!/^[A-Za-z0-9_-]{32,64}$/.test(tok)) return out({ error: 'bad_request' }, 400);
+  const devs = await loadDevices(env);
+  const id = Object.keys(devs).find(k => devs[k].wtok === tok);
+  if (!id) return out({ error: 'not_paired' }, 404);
+  const dev = devs[id]; const tz = dev.tz || 'Asia/Karachi'; const now = Date.now(); const cc = dev.cc || {};
+  const days = []; for (let i = 0; i < 7; i++) days.push(wall(now + i * 864e5, tz).date);
+  const items = [];
+  (await meetingsFor(id, dev, env)).forEach(m => {
+    const d = wall(m.at, tz).date; if (!days.includes(d)) return;
+    items.push({ kind: 'meet', day: d, at: m.at, end: m.end || m.at + 1800000, title: m.title, url: m.url || '', color: m.c || cc[m.cal] || '' });
+  });
+  const T = (dev.rules && dev.rules.namaz && dev.rules.namaz.times) || {};
+  days.slice(0, 2).forEach(d => PRAYERS.forEach(([k, l]) => { if (!T[k]) return; const at = atWall(d, T[k], tz); items.push({ kind: 'namaz', day: d, at, end: at + 900000, title: l, prayer: k }); }));
+  items.sort((a, b) => a.at - b.at);
+  return out({ tz, now, days: days.map(d => ({ date: d, meetings: items.filter(x => x.day === d && x.kind === 'meet').length })), items: items.filter(x => x.day === days[0] || x.day === days[1]) });
+}
+// 'YYYY-MM-DD' + 'HH:MM' on the wall clock of tz -> time in ms
+function atWall(date, hm, tz) {
+  const [y, mo, d] = date.split('-').map(Number); const [h, mi] = hm.split(':').map(Number);
+  const guess = Date.UTC(y, mo - 1, d, h, mi); const w = wall(guess, tz);
+  const [wy, wmo, wd] = w.date.split('-').map(Number); const [wh, wmi] = w.hm.split(':').map(Number);
+  return guess - (Date.UTC(wy, wmo - 1, wd, wh, wmi) - guess);
 }
 
 async function loadDevices(env) { try { return JSON.parse(await env.PUSH.get('devices') || '{}') || {}; } catch (e) { return {}; } }

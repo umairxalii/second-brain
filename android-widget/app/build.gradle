@@ -1,0 +1,27 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'io.github.umairxalii.secondbrain'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'io.github.umairxalii.secondbrain'
+        minSdk 31          // Android 12+: scrolling lists and rounded corners in widgets
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
