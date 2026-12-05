@@ -1,11 +1,13 @@
 // Network-first: always try the latest version from GitHub, fall back to the cached copy offline.
-const CACHE = 'second-brain-v4';
+const CACHE = 'second-brain-v5';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html', './manifest.webmanifest', './icon-192.png', './logo.svg', './notify/badge.png', './notify/n-namaz.png', './notify/n-check.png', './notify/n-meet.png', './notify/n-bell.png']).catch(() => {}))); });
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('second-brain-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
-  e.respondWith(fetch(req).then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return res; })
+  // the app page itself always asks GitHub "has this changed?" (no 10-minute browser cache), so updates show on the next open
+  const page = req.mode === 'navigate' || /\/(index\.html)?$/.test(new URL(req.url).pathname);
+  e.respondWith((page ? fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(req)).then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return res; })
     .catch(() => caches.match(req).then(r => r || caches.match('./index.html'))));
 });
 
