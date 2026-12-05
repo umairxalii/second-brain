@@ -1050,6 +1050,11 @@ input.jt[type=time]{width:116px}
 .jb-prof summary span{color:var(--muted);font-size:var(--fs-sm);margin-left:auto}
 .jb-prof summary .i{width:16px;height:16px;color:var(--muted)}
 .jb-prof .hint{margin:10px 0 8px}
+.jb-up{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 10px;padding:10px;border:1px dashed var(--line-2,var(--line));border-radius:var(--r)}
+.jb-up .hint{margin:0;flex:1;min-width:180px}
+.jb-files{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.jb-fchip{display:inline-flex;align-items:center;gap:6px;padding-right:2px}
+.jb-fchip em{font-style:normal;color:var(--faint);font-size:var(--fs-xs)}
 .jb-ptext{width:100%;min-height:260px;resize:vertical;border:1px solid var(--input);background:var(--bg);border-radius:var(--r);padding:10px 12px;margin-bottom:8px;font:inherit;font-size:var(--fs-sm);line-height:1.5;color:var(--text);outline:none}
 .mem-list{display:grid;gap:6px;margin:6px 0 8px}
 .mem-it{display:flex;gap:6px;align-items:center}
@@ -3362,11 +3367,16 @@ V.jobs=()=>{const J=state.jobs;const P=jprof();const all=jobsAll();const sel=J.s
   ${draft}
   <details class="jb-card jb-prof" ${J.showProfile||!P.text.trim()?'open':''}><summary>${ICO('users')}<b>Your profile</b><span>${P.text.trim()?`${Math.round(P.text.length/100)/10}k characters saved`:'Not set up yet'}</span></summary>
    <p class="hint">Your CV, case studies with numbers, contact line and rules (tone, format, target pay). Saved only in this app on this PC, never in the code.</p>
+   <div class="jb-up"><button class="btn" data-jb="upload" ${state.jobs.reading?'disabled':''}>${state.jobs.reading?'<span class="tp-spin"></span>Reading…':ICO('file')+'Upload files'}</button><input type="file" id="jb-file" multiple accept=".pdf,.docx,.txt,.md,.csv,.rtf,.doc" hidden>
+    <span class="hint">CV, case studies, portfolio: PDF, Word (.docx) or text. You can also drop files here. Their text is added below.</span></div>
+   ${(P.files||[]).length?`<div class="jb-files">${P.files.map((f,i)=>`<span class="chip plain jb-fchip">${ICO('file')}${esc(f.name)}<em>${f.chars>=1000?Math.round(f.chars/100)/10+'k':f.chars} chars</em><button class="cl-ib sm" data-jb="unfile" data-i="${i}" aria-label="Remove ${esc(f.name)} from the profile" title="Remove this file’s text from the profile">${ICO('x')}</button></span>`).join('')}</div>`:''}
    <textarea class="jb-ptext" id="jb-ptext" placeholder="Paste your profile here…">${esc(P.text)}</textarea>
    <label class="jb-f"><span>Name on CV files</span><input class="jb-in" id="jb-cvname" value="${esc(P.cvName||'')}" placeholder="How your name appears in CV file names, e.g. First Last"></label>
    <label class="jb-f"><span>Send from</span><input class="jb-in" id="jb-from" value="${esc(P.from||'')}" placeholder="The Gmail address to send from (if you have several Google accounts)"></label>
   </details>`}</div>`};
 document.addEventListener('click',e=>{const a=e.target.closest('[data-jb]');if(!a)return;const k=a.dataset.jb,J=state.jobs;const j=a.dataset.id?get(a.dataset.id):null;
+  if(k==='upload'){$('#jb-file')?.click();return}
+  if(k==='unfile'){jbUnfile(+a.dataset.i);return}
   if(k==='write')jobWrite();
   else if(k==='tab'){J.tab=a.dataset.k;render()}
   else if(k==='jf'){J.jf=a.dataset.k;render()}
@@ -4173,6 +4183,29 @@ async function readTranscript(file){
   if(/\.(pdf|doc)$/i.test(name))throw new Error('That file type isn’t supported — paste the text instead.');
   let t=await file.text();if(/\.(vtt|srt)$/i.test(name))t=t.replace(/^WEBVTT.*$/m,'').split(/\r?\n/).filter(l=>!/^\d+$/.test(l.trim())&&!/-->/.test(l)).join('\n').replace(/\n{2,}/g,'\n').trim();return t;
 }
+/* Jobs profile: read uploaded CVs / case studies (PDF, Word, text) and add their text to the profile.
+   Everything happens in this browser; the files themselves aren't stored or sent anywhere. */
+let pdfjsP=null;
+function loadPdfJs(){if(!pdfjsP)pdfjsP=import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs').then(m=>{m.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';return m}).catch(()=>{pdfjsP=null;throw new Error('Couldn’t load the PDF reader. Check your internet and try again.')});return pdfjsP}
+async function readDocText(file){const name=file.name||'';
+  if(/\.pdf$/i.test(name)||file.type==='application/pdf'){const pdfjs=await loadPdfJs();const doc=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;const pages=[];
+    for(let i=1;i<=doc.numPages;i++){const tc=await (await doc.getPage(i)).getTextContent();let line='';const out=[];tc.items.forEach(it=>{line+=it.str||'';if(it.hasEOL){out.push(line);line=''}});if(line)out.push(line);pages.push(out.join('\n'))}
+    const t=pages.join('\n\n').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();if(!t)throw new Error(name+' has no readable text (it looks like a scanned image). Export it as a text PDF or Word file.');return t}
+  if(/\.docx$/i.test(name)){await loadMammoth();return (await window.mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()})).value.replace(/\n{3,}/g,'\n\n').trim()}
+  if(/\.doc$/i.test(name))throw new Error(name+' is an old Word format. In Word, use Save As → .docx or PDF, then upload that.');
+  if(/\.rtf$/i.test(name))return (await file.text()).replace(/\par[d]?/g,'\n').replace(/\{\*?\[^{}]+\}|[{}]|\[a-z]+-?\d* ?/gi,'').replace(/\n{3,}/g,'\n\n').trim();
+  return (await file.text()).trim()}
+async function jbAddFiles(files){files=[...(files||[])];if(!files.length)return;const J=state.jobs,P=jprof();J.reading=true;render();let added=0;
+  for(const f of files){try{if(f.size>25e6)throw new Error(f.name+' is over 25 MB.');const t=await readDocText(f);
+      P.text=(P.text.trim()?P.text.trim()+'\n\n':'')+'=== From: '+f.name+' ===\n'+t;P.files=[...(P.files||[]).filter(x=>x.name!==f.name),{name:f.name,chars:t.length,at:Date.now()}];added++}
+    catch(e){toast(e.message||('Couldn’t read '+f.name))}}
+  J.reading=false;if(added){J.showProfile=true;touch(P,false);toast(added>1?`Added ${added} files to your profile`:`Added ${files.length===1?files[0].name:'1 file'} to your profile`)}render()}
+// remove one uploaded file's section ("=== From: name ===" up to the next one) from the profile text
+function jbUnfile(i){const P=jprof();const f=(P.files||[])[i];if(!f)return;const mark='=== From: '+f.name+' ===';const at=P.text.indexOf(mark);
+  if(at>=0){const nx=P.text.indexOf('\n=== From: ',at+mark.length);P.text=(P.text.slice(0,at)+(nx>=0?P.text.slice(nx+1):'')).replace(/\n{3,}/g,'\n\n').trim()}
+  P.files=P.files.filter((_,k)=>k!==i);touch(P,false);render();toast('Removed '+f.name+' from your profile')}
+document.addEventListener('change',e=>{if(e.target.id==='jb-file'){jbAddFiles(e.target.files);e.target.value=''}});
+['dragover','drop'].forEach(ev=>document.addEventListener(ev,e=>{const z=e.target.closest?.('.jb-prof');if(!z||!e.dataTransfer?.types?.includes('Files'))return;e.preventDefault();if(ev==='drop')jbAddFiles(e.dataTransfer.files)}));
 function loadMammoth(){return new Promise((res,rej)=>{if(window.mammoth)return res();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/mammoth@1.13.0/mammoth.browser.min.js';s.onload=()=>res();s.onerror=()=>rej(new Error('Couldn’t load the Word reader — paste the text instead.'));document.head.appendChild(s)})}
 async function takeFile(f){if(!f)return;const m=state.mt;m.reading=true;m.err='';render();try{m.text=await readTranscript(f);m.file=f.name;m.res=null}catch(e){m.err=e.message||'Couldn’t read that file — paste the text instead.'}m.reading=false;render()}
 document.addEventListener('click',e=>{
