@@ -6,7 +6,7 @@
     android:gravity="center_vertical"
     android:orientation="vertical"
     android:padding="2dp">
-    <LinearLayout android:id="@+id/m_next" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/glass_panel"
+    <LinearLayout android:id="@+id/m_next" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/glass_panel" android:backgroundTint="#5C000000"
         android:orientation="vertical" android:padding="14dp">
         <TextView android:id="@+id/m_label" style="@style/WText" android:fontFamily="sans-serif-medium" android:letterSpacing="0.06" android:text="UP NEXT"
             android:textColor="#64D2FF" android:textSize="11sp" />

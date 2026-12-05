@@ -47,6 +47,10 @@ public class NamazWidget extends AgendaWidget {
         long now = System.currentTimeMillis();
         LocalDate today = LocalDate.now(z);
         DateTimeFormatter hm = DateTimeFormatter.ofPattern(DateFormat.is24HourFormat(c) ? "H:mm" : "h:mm", Locale.ENGLISH);
+        int op = Agenda.opacity(c);
+        glass(v, R.id.n_tile, op);
+        if (layout == R.layout.namaz_tall) glass(v, R.id.n_chips, op);
+        if (layout == R.layout.namaz_wide || layout == R.layout.namaz_tall || layout == R.layout.namaz_square) { glass(v, R.id.n_ic1, op); glass(v, R.id.n_ic2, op); }
 
         // date lines
         String day = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.ENGLISH).format(today);

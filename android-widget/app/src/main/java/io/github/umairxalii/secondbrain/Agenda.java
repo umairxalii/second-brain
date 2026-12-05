@@ -72,6 +72,10 @@ final class Agenda {
 
     static int hijriAdjust(Context c) { return Math.max(-2, Math.min(2, prefs(c).getInt("hijri_adj", 0))); }
 
+    /** How dark the widgets' glass is, 0–100 %. 30 is the original look. */
+    static final int OPACITY_DEFAULT = 30;
+    static int opacity(Context c) { return Math.max(0, Math.min(100, prefs(c).getInt("opacity", OPACITY_DEFAULT))); }
+
     static String place(Context c) { return prefs(c).getString("place", "").trim(); }
 
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }

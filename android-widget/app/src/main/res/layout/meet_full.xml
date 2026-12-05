@@ -16,7 +16,7 @@
         <ImageView android:id="@+id/m_refresh" android:layout_width="30dp" android:layout_height="30dp" android:contentDescription="Refresh" android:padding="7dp"
             android:src="@drawable/ic_refresh" android:tint="#FFFFFF" />
     </LinearLayout>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/glass"
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/m_week" android:layout_marginTop="8dp" android:background="@drawable/glass" android:backgroundTint="#4D000000"
         android:orientation="horizontal" android:paddingTop="8dp" android:paddingBottom="6dp">
         <LinearLayout android:id="@+id/w0" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal"
             android:orientation="vertical">
@@ -75,8 +75,8 @@
                 android:visibility="invisible" android:importantForAccessibility="no" />
         </LinearLayout>
     </LinearLayout>
-    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_marginTop="8dp" android:layout_weight="1"
-        android:background="@drawable/glass_panel" android:clipToOutline="true" android:paddingStart="12dp" android:paddingEnd="12dp">
+    <FrameLayout android:id="@+id/m_panel" android:layout_width="match_parent" android:layout_height="0dp" android:layout_marginTop="8dp" android:layout_weight="1"
+        android:background="@drawable/glass_panel" android:backgroundTint="#5C000000" android:clipToOutline="true" android:paddingStart="12dp" android:paddingEnd="12dp">
         <ListView android:id="@+id/m_list" android:layout_width="match_parent" android:layout_height="match_parent" android:divider="@null" android:dividerHeight="0dp"
             android:paddingTop="4dp" android:paddingBottom="4dp" android:clipToPadding="false" android:scrollbars="none" />
         <TextView android:id="@+id/m_empty" style="@style/WText.Sub" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center"

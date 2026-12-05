@@ -23,6 +23,8 @@
     <string name="add">Add Namaz times widget</string>
     <string name="add_meet">Add Meetings widget</string>
     <string name="add_today">Add Today widget (both together)</string>
+    <string name="look_title">Widget background</string>
+    <string name="look_help">Slide left to see more of your wallpaper, right for darker tiles that are easier to read. Applies to all widgets.</string>
     <string name="namaz_settings">Namaz widget</string>
     <string name="place_label">Place shown on the widget</string>
     <string name="place_hint">e.g. your town, district</string>
