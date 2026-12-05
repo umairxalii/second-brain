@@ -5053,6 +5053,22 @@ function moCount(){if(MO_RM.matches)return;document.querySelectorAll('.statline 
 (()=>{const m=document.getElementById('modal');if(!m)return;new MutationObserver(()=>{if(m.classList.contains('closing')){m.classList.remove('closing');clearTimeout(m._moT)}}).observe(m,{childList:true})})();
 window.addEventListener('resize',()=>requestAnimationFrame(moSlide));
 window.addEventListener('hashchange',route);
+/* ===== Back (phone back swipe, Android back button, browser Back) closes the open pop-up first =====
+   While a pop-up is open we add one extra step to the history. Back removes that step and closes the pop-up
+   instead of leaving the page. Closing it another way (✕, tapping outside) quietly removes the step again. */
+const ovTop=()=>{const m=$('#modal');return m&&m.classList.contains('open')&&!m.classList.contains('closing')?'modal':state.cp?.open?'cp':document.querySelector('.cl-sheet')?'calside':state.route==='calendar'&&cal.panel?'calpanel':state.drawer?'drawer':''};
+function ovClose(k){if(k==='modal')closeModal();else if(k==='cp')cpClose();else if(k==='calside'){cal.sideN=false;render()}else if(k==='calpanel'){cal.panel='';cal.selK='';cal.draft=null;cal.confirmDel=false;render()}else if(k==='drawer')closeDrawer()}
+let ovPushed=false,ovSkip=false,ovRaf=0;
+function ovSync(){const open=!!ovTop();
+  if(open&&!ovPushed){history.pushState({sbov:1},'',location.href);ovPushed=true}
+  else if(!open&&ovPushed){ovPushed=false;if(history.state?.sbov){ovSkip=true;history.back()}}}
+window.addEventListener('popstate',e=>{
+  if(ovSkip){ovSkip=false;return}
+  if(ovPushed){ovPushed=false;const k=ovTop();if(k){ovClose(k);setTimeout(ovSync,0)}return}
+  if(e.state?.sbov&&!ovTop()){ovSkip=true;history.back()} // a leftover step from a pop-up that closed by opening a page: skip it
+});
+window.addEventListener('hashchange',()=>{ovPushed=false});
+new MutationObserver(()=>{if(!ovRaf)ovRaf=requestAnimationFrame(()=>{ovRaf=0;ovSync()})}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
 applyCollapsed();
 route();
 initStore();
