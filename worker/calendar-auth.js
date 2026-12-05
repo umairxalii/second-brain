@@ -128,6 +128,12 @@ async function push(request, env, cors) {
         c: /^#[0-9a-fA-F]{6}$/.test(m.c || '') ? m.c : '',
       })).filter(m => m.at > Date.now() - 3600000),
       accounts,
+      // personal to-do reminders (the app sends the next 7 days), and any "Snooze 1 hr" from a notification
+      todos: (Array.isArray(body.todos) ? body.todos : []).slice(0, 200).map(x => ({
+        id: String(x.id || '').slice(0, 80), tid: String(x.tid || '').slice(0, 40), date: /^\d{4}-\d{2}-\d{2}$/.test(x.date || '') ? x.date : '',
+        at: Math.floor((+x.at || 0) / 60000) * 60000, title: String(x.title || 'To-do').slice(0, 200), body: String(x.body || '').slice(0, 120),
+      })).filter(x => x.id && x.at > Date.now() - 3600000),
+      snz: (old.snz || []).filter(x => x.at > Date.now() - 3600000),
       test: old.test || 0,
       // home-screen widget: its private code, and each calendar's colour so meetings match the app
       wtok: /^[A-Za-z0-9_-]{32,64}$/.test(body.wtok || '') ? body.wtok : '',
@@ -148,6 +154,15 @@ async function push(request, env, cors) {
     return reply({ ok: true }, 200, cors);
   }
   if (!dev) return reply({ error: 'not_registered' }, 404, cors);
+  if (path === '/push/snooze') {
+    const now = Date.now(); const at = Math.floor((+body.at || 0) / 60000) * 60000;
+    if (!(at > now && at < now + 7 * 86400000)) return reply({ error: 'bad_request' }, 400, cors);
+    const tid = String(body.tid || '').slice(0, 40);
+    const x = { id: tid + '.s' + at, tid, date: /^\d{4}-\d{2}-\d{2}$/.test(body.date || '') ? body.date : '', at, title: String(body.title || 'To-do').slice(0, 200), body: 'Snoozed reminder' };
+    dev.snz = [...(dev.snz || []).filter(s => s.at > now - 3600000 && s.tid !== tid), x].slice(-20);
+    await env.PUSH.put('devices', JSON.stringify(devs));
+    return reply({ ok: true }, 200, cors);
+  }
   if (path === '/push/due') { const now = Date.now(); dev.meetings = await meetingsFor(id, dev, env); return reply({ items: dueItems(dev, now - 150000, now + 60000) }, 200, cors); }
   if (path === '/push/status') {
     const accounts = await Promise.all((dev.accounts || []).map(async a => {
@@ -308,6 +323,9 @@ function dueItems(dev, from, to) {
     const pre = ev.at - R.meet.lead * 60000;
     if (R.meet.lead && pre >= from && pre < to) out.push({ id: 'm-' + ev.id + '-pre', kind: 'meet', at: ev.at, title: ev.title, body: 'In ' + R.meet.lead + ' min · ' + at12(ev.at, tz), url: './#calendar', join: ev.url, sticky: true });
     if (R.meet.start && ev.at >= from && ev.at < to) out.push({ id: 'm-' + ev.id + '-now', kind: 'meet', at: ev.at, title: ev.title, body: 'Starting now · ' + at12(ev.at, tz), url: './#calendar', join: ev.url, sticky: true });
+  });
+  [...(dev.todos || []), ...(dev.snz || [])].forEach(x => {
+    if (x.at >= from && x.at < to) out.push({ id: 't-' + x.id, kind: 'todo', tid: x.tid, date: x.date, at: x.at, title: x.title, body: x.body || 'Personal reminder', url: './#personal', sticky: true });
   });
   if (dev.test && dev.test >= from - 60000 && dev.test < to) out.push({ id: 'test-' + dev.test, kind: 'test', title: 'Notifications are working', body: 'Namaz, check-ins and meetings will arrive like this.', url: './#notifications' });
   return out;

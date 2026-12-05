@@ -1967,6 +1967,45 @@ a.lnk,.jb-link{color:var(--accent)}
   .streaks .mini{flex-basis:100%;margin-left:0!important;min-height:42px;font-size:var(--fs-md);display:flex;align-items:center;justify-content:center}
   .page{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 }
+/* ===== Personal to-dos ===== */
+.pt-add{display:flex;gap:8px;margin:6px 0 6px}
+.pt-add input{flex:1;min-width:0;border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:10px 14px;font-size:var(--fs-md);outline:none;color:var(--text)}
+.pt-add input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--hover)}
+.pt-add .btn{flex:none}
+.pt-prev{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:22px;margin:0 2px 14px}
+.pt-prev .hint{margin:0;font-size:var(--fs-sm)}
+.pt-prev .chip .i,.pt-row .chip .i{width:12px;height:12px}
+.pt-lists{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:4px;scrollbar-width:none}
+.pt-lists::-webkit-scrollbar{display:none}
+.pt-lists .fchip{flex:none;display:inline-flex;align-items:center;gap:5px}
+.pt-lists .fchip .i{width:14px;height:14px}
+.pt-lists .ct{opacity:.65;font-variant-numeric:tabular-nums}
+.pt h2.pt-h{margin-top:22px}
+.pt h2.pt-h.late{color:var(--t-red)}
+.pt-row .t{flex:1;min-width:0}
+.pt-row.done .t{text-decoration:line-through;color:var(--faint)}
+.pt-row .meta{display:flex;gap:6px;align-items:center;margin-left:auto;flex:none}
+.pt-rep{display:inline-flex;color:var(--faint)}.pt-rep .i{width:14px;height:14px}
+.pt-empty{padding:28px 6px;color:var(--muted)}
+.pt-done{margin-top:22px}
+.pt-done summary{cursor:pointer;color:var(--muted);font-weight:500;padding:6px 0}
+.pt-ed{padding:18px}
+.pt-ed .pt-e-title{width:100%;border:0;background:transparent;font-size:var(--fs-xl);font-weight:600;outline:none;color:var(--text);padding:4px 0;margin-bottom:12px}
+.pt-e-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.pt-e-grid label{display:flex;flex-direction:column;gap:4px;font-size:var(--fs-sm);color:var(--muted);min-width:0}
+.pt-e-grid select,.pt-e-grid input{border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card);padding:8px 10px;color:var(--text);min-width:0;width:100%;font-size:var(--fs-md)}
+.pt-e-notes{width:100%;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card);padding:8px 10px;color:var(--text);resize:vertical;margin-bottom:12px;font:inherit}
+@media (max-width:760px){
+  .pt-row{min-height:50px;padding:8px 4px}
+  .pt-row .check{width:22px;height:22px}
+  .pt-row .meta{max-width:52%;flex-wrap:wrap;justify-content:flex-end;row-gap:4px}
+  .pt-add input{font-size:16px;padding:12px 14px}
+  .pt-add .btn{min-width:46px;justify-content:center}
+  .pt-lists{margin-right:-16px;padding-right:16px}
+  .pt-lists .fchip{min-height:36px;padding:0 12px}
+  .pt-ed .pt-e-title,.pt-e-grid select,.pt-e-grid input,.pt-e-notes{font-size:16px}
+  .pt-e-grid select,.pt-e-grid input{min-height:42px}
+}
 </style>
 </head>
 <body>
@@ -1998,7 +2037,7 @@ const RCOLORS={Doc:'green',Sheet:'blue',Report:'purple',Audit:'red',Tool:'orange
 const CCOL={blue:'#2f80ed',purple:'#8e5cc8',red:'#d44c47',orange:'#e07b2a',green:'#2e9d5b',teal:'#1f9e9e',pink:'#d1569b',yellow:'#c9971c',gray:'#8a8984'};
 const KLABEL={task:'Task',project:'Project',area:'Company',resource:'Resource',note:'Note',inbox:'Inbox',habit:'Habit'};
 const KICON={task:'<svg class=i aria-hidden=true><use href=#i-check-square></use></svg>',project:'<svg class=i aria-hidden=true><use href=#i-globe></use></svg>',area:'<svg class=i aria-hidden=true><use href=#i-building></use></svg>',resource:'<svg class=i aria-hidden=true><use href=#i-library></use></svg>',note:'<svg class=i aria-hidden=true><use href=#i-note></use></svg>',inbox:'<svg class=i aria-hidden=true><use href=#i-inbox></use></svg>',habit:'<svg class=i aria-hidden=true><use href=#i-check-circle></use></svg>'};
-const NAV=[['home','<svg class=i aria-hidden=true><use href=#i-home></use></svg>','Home'],['myday','<svg class=i aria-hidden=true><use href=#i-sun></use></svg>','My Day'],['calendar','<svg class=i aria-hidden=true><use href=#i-calendar></use></svg>','Calendar'],['notetaker','<svg class=i aria-hidden=true><use href=#i-mic></use></svg>','Notetaker'],['claude','<svg class=i aria-hidden=true><use href=#i-sparkle></use></svg>','My Claude'],['habits','<svg class=i aria-hidden=true><use href=#i-leaf></use></svg>','Habits'],['gym','<svg class=i aria-hidden=true><use href=#i-dumbbell></use></svg>','Gym'],['food','<svg class=i aria-hidden=true><use href=#i-utensils></use></svg>','Food'],['jobs','<svg class=i aria-hidden=true><use href=#i-briefcase></use></svg>','Jobs'],['interview','<svg class=i aria-hidden=true><use href=#i-chat></use></svg>','Interview'],['inbox','<svg class=i aria-hidden=true><use href=#i-inbox></use></svg>','Inbox'],['tasks','<svg class=i aria-hidden=true><use href=#i-check-square></use></svg>','Tasks'],['projects','<svg class=i aria-hidden=true><use href=#i-globe></use></svg>','Projects'],['companies','<svg class=i aria-hidden=true><use href=#i-building></use></svg>','Companies'],['resources','<svg class=i aria-hidden=true><use href=#i-library></use></svg>','Resources'],['notes','<svg class=i aria-hidden=true><use href=#i-note></use></svg>','Notes'],['archive','<svg class=i aria-hidden=true><use href=#i-archive></use></svg>','Archive']];
+const NAV=[['home','<svg class=i aria-hidden=true><use href=#i-home></use></svg>','Home'],['myday','<svg class=i aria-hidden=true><use href=#i-sun></use></svg>','My Day'],['personal','<svg class=i aria-hidden=true><use href=#i-list></use></svg>','Personal'],['calendar','<svg class=i aria-hidden=true><use href=#i-calendar></use></svg>','Calendar'],['notetaker','<svg class=i aria-hidden=true><use href=#i-mic></use></svg>','Notetaker'],['claude','<svg class=i aria-hidden=true><use href=#i-sparkle></use></svg>','My Claude'],['habits','<svg class=i aria-hidden=true><use href=#i-leaf></use></svg>','Habits'],['gym','<svg class=i aria-hidden=true><use href=#i-dumbbell></use></svg>','Gym'],['food','<svg class=i aria-hidden=true><use href=#i-utensils></use></svg>','Food'],['jobs','<svg class=i aria-hidden=true><use href=#i-briefcase></use></svg>','Jobs'],['interview','<svg class=i aria-hidden=true><use href=#i-chat></use></svg>','Interview'],['inbox','<svg class=i aria-hidden=true><use href=#i-inbox></use></svg>','Inbox'],['tasks','<svg class=i aria-hidden=true><use href=#i-check-square></use></svg>','Tasks'],['projects','<svg class=i aria-hidden=true><use href=#i-globe></use></svg>','Projects'],['companies','<svg class=i aria-hidden=true><use href=#i-building></use></svg>','Companies'],['resources','<svg class=i aria-hidden=true><use href=#i-library></use></svg>','Resources'],['notes','<svg class=i aria-hidden=true><use href=#i-note></use></svg>','Notes'],['archive','<svg class=i aria-hidden=true><use href=#i-archive></use></svg>','Archive']];
 
 /* ---------- state ---------- */
 const state={items:new Map(),ready:false,route:'home',taskTab:'today',coFilter:'all',noteFilter:'All',resFilter:'All',jdate:null,drawer:null,palSel:0,delArm:null};
@@ -2319,7 +2358,7 @@ function myDayTasks(d){const t=today();return live('task').filter(x=>x.myDay===d
 /* ---------- sidebar ---------- */
 function renderSidebar(){
   const r=state.route;const t=today();
-  const counts={inbox:live('inbox').length,myday:myDayTasks(t).filter(x=>x.status!=='done').length};
+  const counts={personal:live('todo').filter(x=>x.status!=='done'&&x.due&&x.due<=t).length,inbox:live('inbox').length,myday:myDayTasks(t).filter(x=>x.status!=='done').length};
   $('#sidebar').innerHTML=`<div class="ws"><span class="logo"><img src="logo.svg" alt=""></span><span>Umair’s Second Brain</span><button class="collapse" data-action="sbtoggle" title="Hide sidebar (Ctrl+\\)" aria-label="Hide sidebar">«</button></div>
   <button class="sbtn" data-action="search"><span class="ic"><svg class=i aria-hidden=true><use href=#i-search></use></svg></span>Search<kbd>Ctrl K</kbd></button>
   <button class="sbtn" data-action="capture"><span class="ic"><svg class=i aria-hidden=true><use href=#i-plus></use></svg></span>Quick capture</button>
@@ -3755,8 +3794,8 @@ async function ntSync(force){
   try{const sub=await ntSub(false);if(!sub)return;
     let m=null;try{m=JSON.parse(ntLs(NT_MEET)||'null')}catch(e){}
     const list=force||!m||Date.now()-m.at>10*6e4?await ntMeetings():m.list;
-    const body={id:ntId(),subscription:sub.toJSON(),tz:TZ,rules:ntRules(),meetings:list,accounts:ntAccounts(),wtok:ntLs(NT_WTOK)||'',calColors:ntCalColors()};
-    const sig=JSON.stringify([body.rules,body.meetings,body.subscription.endpoint,body.accounts,body.wtok,body.calColors]);let last={};try{last=JSON.parse(ntLs(NT_SIG)||'{}')}catch(e){}
+    const body={id:ntId(),subscription:sub.toJSON(),tz:TZ,rules:ntRules(),meetings:list,accounts:ntAccounts(),wtok:ntLs(NT_WTOK)||'',calColors:ntCalColors(),todos:ptReminders(7)};
+    const sig=JSON.stringify([body.rules,body.todos,body.meetings,body.subscription.endpoint,body.accounts,body.wtok,body.calColors]);let last={};try{last=JSON.parse(ntLs(NT_SIG)||'{}')}catch(e){}
     if(!force&&last.sig===sig&&Date.now()-last.at<6*3600e3){state.nt.synced=last.at;return}
     await ntPost('/push/sync',body);ntLs(NT_SIG,JSON.stringify({sig,at:Date.now()}));state.nt.synced=Date.now();state.nt.err='';if(state.route==='notifications')ntStatus();
   }catch(e){state.nt.err=ntErr(e)}
@@ -3780,6 +3819,7 @@ function ntUpcoming(hours=24){
     if(R.checks.on&&R.checks.days.includes(dow))R.checks.list.forEach(c=>{const t=hm(c.at);if(t===null)return;
       out.push({at:fromW(wd+t*6e4),kind:'briefcase',title:`${c.type==='out'?'Check out':'Check in'} · ${c.name}`,body:`${CK_APPS[c.app]}${c.msg?' · “'+c.msg+'”':''}`,join:c.url,copy:c.msg,chat:true,sticky:true})})}
   if(R.meet.on)ntCachedMeetings().forEach(m=>{if(R.meet.lead)out.push({at:m.at-R.meet.lead*6e4,kind:'video',title:m.title,body:`Starts in ${R.meet.lead} min`,join:m.url});if(R.meet.start)out.push({at:m.at,kind:'video',title:'Starting now: '+m.title,body:'Meeting starts',join:m.url})});
+  ptReminders(Math.ceil(hours/24)+1).forEach(x=>out.push({at:x.at,kind:'list',title:x.title,body:'Personal · '+x.body,sticky:true}));
   return out.filter(x=>x.at>now&&x.at<end).sort((a,b)=>a.at-b.at)}
 const ntClock=at=>{const w=toW(at);const t=Math.round((w-wDay(w))/6e4);return (wDay(w)===wDay(toW(Date.now()))?'':'Tomorrow ')+fmtClock(t)};
 const ntSw=(on,k,label)=>`<button type="button" class="nt-switch ${on?'on':''}" role="switch" aria-checked="${on}" aria-label="${esc(label)}" data-nt="tog" data-k="${k}"><i></i></button>`;
@@ -4997,6 +5037,166 @@ V.notetaker=()=>{
   <h2>${ICO('note')} Past meetings <span class="count">${past.length}</span></h2>
   <div class="list">${past.map(n=>`<div class="row" data-open="${esc(n.id)}"><span>${ICO('note')}</span><span class="t">${esc(n.title||'Meeting')}</span><span class="meta">${n.area?coChip(n.area):''}<span class="chip plain">${esc(new Date(n.created||Date.now()).toLocaleDateString([], {day:'numeric',month:'short'}))}</span></span></div>`).join('')||'<div class="empty">Notes from your recorded meetings will appear here.</div>'}</div>`}</div>`;
 };
+/* ===== Personal: home chores, errands, bills, family, kept apart from company work =====
+   Each to-do is its own kind of item ('todo'), so no work page, weekly review or company count sees it.
+   A to-do with a date and a time becomes a reminder, sent by the same reminder service as namaz:
+   on the phone as a notification with Done / Snooze 1 hr, in the desktop app as a pop-up. */
+const PT_LISTS=[['home','Home','home','blue'],['errands','Errands','map-pin','orange'],['bills','Bills','receipt','red'],['family','Family','users','purple'],['health','Health','heart','green'],['shopping','Shopping','tag','yellow']];
+const PT_REP={'':'Doesn’t repeat',d1:'Every day',wd:'Every weekday',w1:'Every week',w2:'Every 2 weeks',m1:'Every month',m3:'Every 3 months',y1:'Every year'};
+state.pt={list:'all',del:null};
+const ptLive=()=>live('todo');
+const ptList=k=>PT_LISTS.find(l=>l[0]===k)||PT_LISTS[0];
+const ptUnit={d:'day',w:'week',m:'month',y:'year'};
+const ptRepLabel=r=>PT_REP[r]||(()=>{const m=/^([dwmy])(\d+)$/.exec(r||'');return m?`Every ${m[2]} ${ptUnit[m[1]]}s`:''})();
+const ptNowHM=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+const ptMin=hm=>{const m=/^(\d{2}):(\d{2})$/.exec(hm||'');return m?(+m[1])*60+(+m[2]):null};
+/* the next date of a repeating to-do; months keep their day (31st → 30th/28th, then back to 31st) */
+function ptNext(due,rep,dom){
+  const d=new Date(due+'T00:00:00');
+  if(rep==='wd'){do d.setDate(d.getDate()+1);while(d.getDay()===0||d.getDay()===6);return iso(d)}
+  const m=/^([dwmy])(\d+)$/.exec(rep||'');if(!m)return '';const n=+m[2];
+  if(m[1]==='d')d.setDate(d.getDate()+n);
+  else if(m[1]==='w')d.setDate(d.getDate()+7*n);
+  else{const day=dom||+due.slice(8,10);d.setDate(1);d.setMonth(d.getMonth()+(m[1]==='y'?12*n:n));d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()))}
+  return iso(d)}
+/* Done. A repeating to-do moves on to its next date instead. `upto` = the date a notification was about. */
+function ptDone(it,upto){
+  if(it.status==='done'){it.status='todo';it.doneAt=0;touch(it,false);ntSoon();return}
+  if(upto&&it.due&&it.due>upto)return; // already moved past that reminder
+  if(it.rep&&it.due){const lim=upto&&upto>today()?upto:today();let n=ptNext(it.due,it.rep,it.dom);for(let i=0;i<400&&n&&n<=lim;i++)n=ptNext(n,it.rep,it.dom);
+    it.due=n||it.due;it.doneN=(it.doneN||0)+1;it.lastDone=Date.now();touch(it,false);toast('Done · next: '+fmtDate(it.due)+(it.at?' '+fmtClock(ptMin(it.at)):''))}
+  else{it.status='done';it.doneAt=Date.now();touch(it,false);toast('Done')}
+  ntSoon()}
+
+/* Quick add in plain words: "Pay electricity bill fri 6pm #bills", "Gas cylinder every 2 weeks", "Call mama tomorrow evening" */
+const PT_WD='(sun(?:day)?|mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:rs?|rsday)?|fri(?:day)?|sat(?:urday)?)';
+const PT_MO='(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
+function ptParse(raw){
+  let s=' '+String(raw||'').replace(/\s+/g,' ')+' ';const r={title:'',due:'',at:'',rep:'',list:''};const t=today();
+  const take=re=>{const m=re.exec(s);if(m)s=s.slice(0,m.index)+' '+s.slice(m.index+m[0].length);return m};
+  const wdi=x=>['sun','mon','tue','wed','thu','fri','sat'].indexOf(x.slice(0,3).toLowerCase());
+  const nextWd=(w,skipToday)=>{const d=new Date(t+'T00:00:00');let k=(w-d.getDay()+7)%7;if(!k&&skipToday)k=7;d.setDate(d.getDate()+k);return iso(d)};
+  const MO=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+  const dm=(day,mo)=>{const y=+t.slice(0,4);let x=iso(new Date(y,mo,day));if(x<t)x=iso(new Date(y+1,mo,day));return x};
+  let m;
+  // #list
+  if(m=/\s#([a-z]+)/i.exec(s)){const q=m[1].toLowerCase();const l=q.length>1&&PT_LISTS.find(l=>l[0].startsWith(q)||l[1].toLowerCase().startsWith(q));if(l){r.list=l[0];take(/\s#[a-z]+/i)}}
+  // repeats
+  if(m=take(new RegExp('\\b(?:every|each)\\s+'+PT_WD+'\\b','i'))){r.rep='w1';r.due=nextWd(wdi(m[1]),false)}
+  else if(m=take(/\b(?:every|each)\s+(\d{1,3})\s*(day|week|month|year)s?\b/i))r.rep=m[2][0].toLowerCase()+Math.max(1,+m[1]);
+  else if(take(/\b(?:every|each)\s+weekdays?\b|\bweekdays\b/i))r.rep='wd';
+  else if(take(/\b(?:every|each)\s*day\b|\bdaily\b/i))r.rep='d1';
+  else if(take(/\b(?:every|each)\s*week\b|\bweekly\b/i))r.rep='w1';
+  else if(take(/\b(?:every|each)\s*month\b|\bmonthly\b/i))r.rep='m1';
+  else if(take(/\b(?:every|each)\s*year\b|\byearly\b|\bannually\b/i))r.rep='y1';
+  // time
+  const setT=(h,mi)=>{if(h>=0&&h<24&&mi>=0&&mi<60)r.at=pad(h)+':'+pad(mi)};
+  if(m=take(/\b(?:at\s+)?(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)\b/i)){let h=+m[1]%12;if(m[3].toLowerCase()==='pm')h+=12;setT(h,+(m[2]||0))}
+  else if(m=take(/\b(?:at\s+)?([01]?\d|2[0-3]):([0-5]\d)\b/i)){let h=+m[1];if(h>=1&&h<=7)h+=12;setT(h,+m[2])}
+  else if(m=take(/\bat\s+(\d{1,2})\b/i)){let h=+m[1];if(h>=1&&h<=7)h+=12;setT(h,0)}
+  if(take(/\btonight\b/i)){r.due=r.due||t;if(!r.at)r.at='20:00'}
+  if(!r.at){if(take(/\b(?:in the\s+)?morning\b/i))r.at='09:00';else if(take(/\b(?:at\s+)?noon\b/i))r.at='12:00';else if(take(/\b(?:in the\s+)?afternoon\b/i))r.at='15:00';else if(take(/\b(?:in the\s+)?evening\b/i))r.at='18:00';else if(take(/\b(?:at\s+)?night\b/i))r.at='21:00'}
+  // date
+  if(!r.due){
+    if(m=take(/\bin\s+(\d{1,3})\s*(mins?|minutes?|hours?|hrs?)\b/i)){const x=new Date(Date.now()+(+m[1])*(/^h/i.test(m[2])?60:1)*6e4);r.due=iso(x);r.at=pad(x.getHours())+':'+pad(x.getMinutes())}
+    else if(m=take(/\bin\s+(\d{1,3})\s*(days?|weeks?|months?)\b/i)){const n=+m[1],u=m[2][0].toLowerCase();if(u==='m'){const d=new Date(t+'T00:00:00');d.setMonth(d.getMonth()+n);r.due=iso(d)}else r.due=addDays(t,u==='w'?7*n:n)}
+    else if(take(/\b(?:the\s+)?day after tomorrow\b/i))r.due=addDays(t,2);
+    else if(take(/\b(?:tomorrow|tomorow|tmrw|tmr)\b/i))r.due=addDays(t,1);
+    else if(take(/\btoday\b/i))r.due=t;
+    else if(take(/\bnext week\b/i))r.due=nextWd(1,true);
+    else if(take(/\b(?:this\s+)?weekend\b/i))r.due=nextWd(6,false);
+    else if(m=take(new RegExp('\\b(?:on\\s+)?(next\\s+)?'+PT_WD+'\\b','i')))r.due=nextWd(wdi(m[2]),!!m[1]);
+    else if(m=take(new RegExp('\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?'+PT_MO+'\\b','i')))r.due=dm(+m[1],MO.indexOf(m[2].slice(0,3).toLowerCase()));
+    else if(m=take(new RegExp('\\b'+PT_MO+'\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b','i')))r.due=dm(+m[2],MO.indexOf(m[1].slice(0,3).toLowerCase()));
+    else if(m=take(/\b(?:on\s+)?(?:the\s+)?(\d{1,2})(st|nd|rd|th)\b(?:\s+of\s+(?:the|every|each)\s+month)?/i)){const n=+m[1];if(n>=1&&n<=31){const d=new Date(t+'T00:00:00');if(n<d.getDate())d.setMonth(d.getMonth()+1,1);d.setDate(Math.min(n,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));r.due=iso(d)}}
+  }
+  if(r.at&&!r.due)r.due=r.at>ptNowHM()?t:addDays(t,1);
+  if(r.rep&&!r.due)r.due=t;
+  // title: what's left, without dangling little words
+  let x=s.replace(/^\s*(?:remind me to|remember to|don'?t forget to)\s+/i,' ').replace(/\s+/g,' ').trim();
+  for(let i=0;i<3;i++)x=x.replace(/[\s,;:-]+(?:on|at|by|in|for|the|from|and)?\s*$/i,'').replace(/^(?:on|at|by)\s+/i,'').trim();
+  r.title=x.charAt(0).toUpperCase()+x.slice(1);
+  if(!r.list){const lo=x.toLowerCase();r.list=/\b(pay|bills?|rent|fees?|recharge|installment|invoice)\b/.test(lo)?'bills':/\b(buy|groceries|grocery|order)\b/.test(lo)?'shopping':/\b(doctor|dentist|medicine|meds|checkup|pharmacy)\b/.test(lo)?'health':''}
+  return r}
+const ptWhen=(it,full)=>{const t=today();const d=!it.due?'':!full&&(it.due===t||it.due===addDays(t,1))?'':fmtDate(it.due);const c=it.at?fmtClock(ptMin(it.at)):'';return [d,c].filter(Boolean).join(' ')};
+const PT_HINT=`<span class="hint">Type it how you’d say it: “Pay electricity bill fri 6pm”, “Gas cylinder every 2 weeks”, “Call mama tomorrow evening #family”</span>`;
+function ptPreview(){const el=$('#pt-prev');if(!el)return;const v=($('#pt-q')?.value||'').trim();if(!v){el.innerHTML=PT_HINT;return}
+  const p=ptParse(v);const l=ptList(p.list||(state.pt.list!=='all'?state.pt.list:'home'));
+  el.innerHTML=[p.due?`<span class="chip plain">${ICO('calendar')}${esc(ptWhen(p,true))}</span>`:'',p.at?`<span class="chip blue">${ICO('bell')}reminder</span>`:'',p.rep?`<span class="chip plain">${ICO('repeat')}${esc(ptRepLabel(p.rep))}</span>`:'',`<span class="chip ${l[3]}">${esc(l[1])}</span>`].join('')}
+function ptAdd(){const q=$('#pt-q');const v=(q?.value||'').trim();if(!v)return;const p=ptParse(v);if(!p.title){toast('Add what to do, too');return}
+  create({kind:'todo',title:p.title.slice(0,300),list:p.list||(state.pt.list!=='all'?state.pt.list:'home'),due:p.due,at:p.at,rep:p.rep,dom:/^m|^y/.test(p.rep)&&p.due?+p.due.slice(8,10):0,status:'todo',notes:''});
+  q.value='';render();ptPreview();ntSoon();toast(p.at?'Added · you’ll get a reminder':'Added')}
+
+V.personal=()=>{
+  const P=state.pt;const t=today();const now=ptNowHM();const all=ptLive();
+  const inList=x=>P.list==='all'||x.list===P.list;
+  const open=all.filter(x=>x.status!=='done'&&inList(x)).sort((a,b)=>((a.due||'9999')+(a.at||'99:99')).localeCompare((b.due||'9999')+(b.at||'99:99'))||(a.created||0)-(b.created||0));
+  const done=all.filter(x=>x.status==='done'&&inList(x)&&Date.now()-(x.doneAt||0)<3*DAY).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
+  const t1=addDays(t,1),t7=addDays(t,7);
+  const groups=[['Overdue',x=>x.due&&x.due<t],['Today',x=>x.due===t],['Tomorrow',x=>x.due===t1],['Next 7 days',x=>x.due>t1&&x.due<=t7],['Later',x=>x.due>t7],['Anytime',x=>!x.due]];
+  const row=(it,full)=>{const l=ptList(it.list);const late=it.status!=='done'&&it.due&&(it.due<t||it.due===t&&it.at&&it.at<now);const w=ptWhen(it,full);
+    return `<div class="row pt-row ${it.status==='done'?'done':''}" data-pt="edit" data-id="${esc(it.id)}"><button class="check ${it.status==='done'?'on':''}" data-pt="done" data-id="${esc(it.id)}" aria-label="${it.status==='done'?'Mark not done':'Mark done'}">✓</button><span class="t">${esc(it.title||'Untitled')}</span><span class="meta">${w?`<span class="chip ${late?'red':'plain'}">${it.at?ICO('bell'):''}${esc(w)}</span>`:''}${it.rep?`<span class="pt-rep" title="${esc(ptRepLabel(it.rep))}">${ICO('repeat')}</span>`:''}${P.list==='all'?`<span class="chip ${l[3]}">${esc(l[1])}</span>`:''}</span></div>`};
+  const cnt=k=>all.filter(x=>x.status!=='done'&&(k==='all'||x.list===k)).length;
+  const remOff=!ntOnHere()?`<div class="callout" style="margin:0 0 14px"><span class="ci">${ICO('bell')}</span><span>Reminders need notifications on this ${NT_DEV}. Turn them on in <a class="lnk" href="#notifications">Notifications</a>.</span></div>`:'';
+  const secs=groups.map(([h,f])=>{const l=open.filter(f);return l.length?`<h2 class="pt-h ${h==='Overdue'?'late':''}">${esc(h)} <span class="count">${l.length}</span></h2><div class="list">${l.map(x=>row(x,h!=='Today'&&h!=='Tomorrow')).join('')}</div>`:''}).join('');
+  return `<div class="page narrow pt"><div class="ph-emoji">${ICO('list')}</div><h1>Personal</h1><p class="sub">Home, errands, bills and family, kept apart from work. Give a to-do a time and you get a reminder.</p>
+  ${remOff}
+  <div class="pt-add"><input id="pt-q" placeholder="Add a personal to-do…" autocomplete="off" enterkeyhint="done" aria-label="Add a personal to-do"><button class="btn primary" data-pt="add" aria-label="Add">${ICO('plus')}<span class="hide-m"> Add</span></button></div>
+  <div class="pt-prev" id="pt-prev">${PT_HINT}</div>
+  <div class="pt-lists">${[['all','All','list','']].concat(PT_LISTS).map(([k,l,ic])=>`<button class="fchip ${P.list===k?'on':''}" data-pt="list" data-k="${k}">${ICO(ic)}${esc(l)}${cnt(k)?` <span class="ct">${cnt(k)}</span>`:''}</button>`).join('')}</div>
+  ${secs||`<div class="empty pt-empty">${P.list==='all'?'Nothing to do. Add your first personal to-do above.':'Nothing in '+esc(ptList(P.list)[1])+'.'}</div>`}
+  ${done.length?`<details class="pt-done"><summary>Done recently <span class="count">${done.length}</span></summary><div class="list">${done.map(x=>row(x,true)).join('')}</div></details>`:''}
+  </div>`};
+
+function ptOpen(id){const it=get(id);if(!it)return;state.pt.del=null;const m=$('#modal');
+  const reps=Object.entries(PT_REP).concat(it.rep&&!PT_REP[it.rep]?[[it.rep,ptRepLabel(it.rep)]]:[]);
+  m.innerHTML=`<div class="pal pt-ed" role="dialog" aria-label="Edit to-do">
+   <input class="pt-e-title" data-pte="title" data-id="${esc(id)}" value="${esc(it.title||'')}" placeholder="What to do" aria-label="To-do">
+   <div class="pt-e-grid">
+    <label>List<select data-pte="list" data-id="${esc(id)}">${PT_LISTS.map(l=>`<option value="${l[0]}" ${it.list===l[0]?'selected':''}>${l[1]}</option>`).join('')}</select></label>
+    <label>Repeat<select data-pte="rep" data-id="${esc(id)}">${reps.map(([k,l])=>`<option value="${k}" ${(it.rep||'')===k?'selected':''}>${esc(l)}</option>`).join('')}</select></label>
+    <label>Date<input type="date" data-pte="due" data-id="${esc(id)}" value="${esc(it.due||'')}"></label>
+    <label>Reminder time<input type="time" data-pte="at" data-id="${esc(id)}" value="${esc(it.at||'')}"></label>
+   </div>
+   <textarea class="pt-e-notes" data-pte="notes" data-id="${esc(id)}" rows="3" placeholder="Notes">${esc(it.notes||'')}</textarea>
+   <div class="crow"><button class="btn danger" data-pt="del" data-id="${esc(id)}">${ICO('trash')}Delete</button><button class="btn primary" data-pt="close" style="margin-left:auto">Done</button></div></div>`;
+  m.classList.add('open')}
+document.addEventListener('input',e=>{const el=e.target;
+  if(el.id==='pt-q'){ptPreview();return}
+  const k=el.dataset?.pte;if(!k)return;const it=get(el.dataset.id);if(!it)return;
+  if(k==='title'||k==='notes'){it[k]=el.value.slice(0,k==='title'?300:5000);touch(it,true);return}
+  if(k==='list')it.list=PT_LISTS.some(l=>l[0]===el.value)?el.value:'home';
+  else if(k==='rep'){it.rep=el.value;if(it.rep&&!it.due)it.due=today()}
+  else if(k==='due')it.due=/^\d{4}-\d{2}-\d{2}$/.test(el.value)?el.value:'';
+  else if(k==='at'){it.at=/^\d{2}:\d{2}$/.test(el.value)?el.value:'';if(it.at&&!it.due)it.due=it.at>ptNowHM()?today():addDays(today(),1)}
+  it.dom=/^[my]/.test(it.rep||'')&&it.due?+it.due.slice(8,10):0;
+  touch(it,false);ntSoon();
+  if(k!=='list'){const d=$('#modal [data-pte="due"]');if(d&&d.value!==(it.due||'')){d.value=it.due||'';d.classList.toggle('dp-empty',!it.due)}}
+  if(state.route==='personal')render()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pt-q'&&!e.isComposing){e.preventDefault();ptAdd()}
+  else if(e.key==='Enter'&&e.target.dataset?.pte==='title'){e.preventDefault();closeModal();render()}});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-pt]');if(!a)return;const k=a.dataset.pt;const it=a.dataset.id?get(a.dataset.id):null;
+  if(k==='add')ptAdd();
+  else if(k==='list'){state.pt.list=a.dataset.k;render();ptPreview()}
+  else if(k==='done'&&it){e.stopPropagation();ptDone(it);render()}
+  else if(k==='edit'&&it)ptOpen(it.id);
+  else if(k==='close'){closeModal();render()}
+  else if(k==='del'&&it){if(state.pt.del!==it.id){state.pt.del=it.id;a.innerHTML=ICO('trash')+'Tap again to delete';return}
+    state.pt.del=null;removeItem(it.id);closeModal();render();ntSoon();toast('Deleted')}});
+/* "Done" pressed on a phone notification: the service worker leaves a note; pick it up whenever the app is open */
+async function ptInbox(){if(!state.ready||!('caches' in window))return;try{const c=await caches.open('sb-push');const r=await c.match('/__tdone');if(!r)return;const l=await r.json();await c.delete('/__tdone');
+  let n=0;(Array.isArray(l)?l:[]).forEach(s=>{const [id,d]=String(s).split('|');const it=get(id);if(it&&it.kind==='todo'&&it.status!=='done'){ptDone(it,/^\d{4}-\d{2}-\d{2}$/.test(d||'')?d:'');n++}});
+  if(n){render()}}catch(e){}}
+{const iv=setInterval(()=>{if(state.ready){clearInterval(iv);ptInbox()}},500)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ptInbox()});
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.sb==='tdone')ptInbox()});
+/* upcoming reminders (next `days` days, repeats expanded) for the reminder service and the desktop app */
+function ptReminders(days=7){const out=[];const now=Date.now(),end=now+days*DAY;
+  ptLive().forEach(it=>{if(it.status==='done'||!it.due||ptMin(it.at)===null)return;let d=it.due;
+    for(let i=0;i<40&&d;i++){const at=new Date(d+'T'+it.at+':00').getTime();if(at>end)break;
+      if(at>now-60e3)out.push({id:(it.id+'.'+d).slice(0,80),tid:it.id,date:d,at,title:String(it.title||'To-do').slice(0,200),body:ptList(it.list)[1]+(it.rep?' · '+ptRepLabel(it.rep):'')});
+      if(!it.rep)break;d=ptNext(d,it.rep,it.dom)}});
+  return out.sort((a,b)=>a.at-b.at).slice(0,200)}
 /* ---------- render & routing ---------- */
 function captureFocus(){const a=document.activeElement;if(a&&a.id&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.closest('#view')&&!/^(date|time|number)$/.test(a.type)){let s=null,en=null;try{s=a.selectionStart;en=a.selectionEnd}catch(e){}return{id:a.id,v:a.value,s,en}}return null}
 function restoreFocus(k){if(!k)return;const el=document.getElementById(k.id);if(!el)return;el.value=k.v;el.focus();try{if(k.s!==null)el.setSelectionRange(k.s,k.en)}catch(e){}}
