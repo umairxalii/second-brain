@@ -21,6 +21,7 @@ const LOOK = {
   check: { icon: 'notify/n-check.png', vibrate: [150] },
   office: { icon: 'notify/n-check.png', vibrate: [150] },
   meet: { icon: 'notify/n-meet.png', vibrate: [90, 60, 90, 60, 90] },
+  todo: { icon: 'notify/n-bell.png', vibrate: [200, 100, 200] },
 };
 const look = k => LOOK[k] || { icon: 'notify/n-bell.png', vibrate: [150] };
 const BADGE = 'notify/badge.png';
@@ -41,8 +42,9 @@ self.addEventListener('push', e => e.waitUntil((async () => {
     await self.registration.showNotification(x.title, {
       body: x.body, icon: look(x.kind).icon, badge: BADGE, vibrate: look(x.kind).vibrate, tag: x.id, renotify: true,
       requireInteraction: !!x.sticky, timestamp: x.at || Date.now(),
-      data: { url: x.url || './#home', join: x.join || '', kind: x.kind || '', prayer: x.prayer || '', date: x.date || '' },
-      actions: x.kind === 'namaz' && x.prayer ? [{ action: 'masjid', title: 'Masjid' }, { action: 'home', title: 'Home' }]
+      data: { url: x.url || './#home', join: x.join || '', kind: x.kind || '', prayer: x.prayer || '', date: x.date || '', tid: x.tid || '' },
+      actions: x.kind === 'todo' && x.tid ? [{ action: 'tdone', title: 'Done' }, { action: 'snooze', title: 'Snooze 1 hr' }]
+        : x.kind === 'namaz' && x.prayer ? [{ action: 'masjid', title: 'Masjid' }, { action: 'home', title: 'Home' }]
         : x.kind === 'check' && x.join ? [{ action: 'join', title: 'Open chat' }, { action: 'open', title: 'Open app' }]
         : x.join ? [{ action: 'join', title: 'Join' }, { action: 'open', title: 'Open app' }] : [],
     });
@@ -55,6 +57,17 @@ self.addEventListener('notificationclick', e => {
   const d = e.notification.data || {};
   e.waitUntil((async () => {
     if (e.action === 'join' && d.join) return self.clients.openWindow(d.join);
+    // personal to-do: Done is noted here and picked up next time the app is open; Snooze asks for the same reminder in an hour
+    if (e.action === 'tdone' && d.tid) {
+      await pushSet('tdone', [...await pushGet('tdone', []), d.tid + '|' + d.date].slice(-100));
+      (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).forEach(c => c.postMessage({ sb: 'tdone' }));
+      return;
+    }
+    if (e.action === 'snooze' && d.tid) {
+      const id = await pushGet('id', '');
+      try { await fetch(WORKER + '/push/snooze', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, tid: d.tid, date: d.date, title: e.notification.title, at: Date.now() + 3600000 }) }); } catch (err) { /* offline */ }
+      return;
+    }
     // a check-in reminder: tapping it opens the group chat straight away
     if (!e.action && d.kind === 'check' && d.join) return self.clients.openWindow(d.join);
     // namaz: Masjid / Home buttons open the app, which marks that prayer for that day
