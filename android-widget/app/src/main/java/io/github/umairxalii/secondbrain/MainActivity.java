@@ -5,6 +5,8 @@ import android.appwidget.AppWidgetManager;
 import android.content.ClipboardManager;
 import android.content.ComponentName;
 import android.content.Intent;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -13,6 +15,7 @@ import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -43,6 +46,7 @@ public class MainActivity extends Activity {
         place.setText(Agenda.place(this));
         findViewById(R.id.btn_place).setOnClickListener(v -> savePlace());
         place.setOnEditorActionListener((t, a, e) -> { savePlace(); return false; });
+        setupLook();
         hijri = findViewById(R.id.hijri);
         findViewById(R.id.hijri_minus).setOnClickListener(v -> moveHijri(-1));
         findViewById(R.id.hijri_plus).setOnClickListener(v -> moveHijri(1));
@@ -112,6 +116,29 @@ public class MainActivity extends Activity {
         if (im != null) im.hideSoftInputFromWindow(place.getWindowToken(), 0);
         Toast.makeText(this, R.string.saved, Toast.LENGTH_SHORT).show();
         AgendaWidget.drawAll(this);
+    }
+
+    /** Background opacity slider with a live preview tile; widgets redraw when you let go. */
+    private void setupLook() {
+        View tile = findViewById(R.id.look_tile);
+        TextView pct = findViewById(R.id.look_pct);
+        SeekBar bar = findViewById(R.id.look_bar);
+        int op = Agenda.opacity(this);
+        bar.setProgress(op);
+        showLook(tile, pct, op);
+        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar s, int p, boolean user) { showLook(tile, pct, p); }
+            @Override public void onStartTrackingTouch(SeekBar s) { }
+            @Override public void onStopTrackingTouch(SeekBar s) {
+                Agenda.prefs(MainActivity.this).edit().putInt("opacity", s.getProgress()).apply();
+                AgendaWidget.drawAll(MainActivity.this);
+            }
+        });
+    }
+
+    private static void showLook(View tile, TextView pct, int p) {
+        tile.setBackgroundTintList(ColorStateList.valueOf(Color.argb(Math.round(p * 2.55f), 0, 0, 0)));
+        pct.setText(p + "%");
     }
 
     private void moveHijri(int by) {

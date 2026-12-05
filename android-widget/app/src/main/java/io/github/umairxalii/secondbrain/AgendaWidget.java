@@ -113,6 +113,10 @@ public class AgendaWidget extends AppWidgetProvider {
         long now = System.currentTimeMillis();
         LocalDate today = LocalDate.now(z);
         String todayS = today.toString();
+        // card background: solid at the default setting (30), fading out below it
+        int bg = c.getColor(R.color.w_bg);
+        int ba = Math.round(Math.min(1f, Agenda.opacity(c) / (float) Agenda.OPACITY_DEFAULT) * 255);
+        v.setColorStateList(android.R.id.background, "setBackgroundTintList", android.content.res.ColorStateList.valueOf((bg & 0x00FFFFFF) | (ba << 24)));
 
         v.setTextViewText(R.id.date_wd, today.getDayOfWeek().getDisplayName(TextStyle.SHORT, Locale.ENGLISH).toUpperCase(Locale.ENGLISH));
         v.setTextViewText(R.id.date_num, String.valueOf(today.getDayOfMonth()));
@@ -233,6 +237,12 @@ public class AgendaWidget extends AppWidgetProvider {
     }
 
     // ---------- helpers ----------
+
+    /** Shade a glass tile/panel: black at the user's chosen opacity (+extra for the bigger panels), corners kept. */
+    static void glass(RemoteViews v, int id, int pct) {
+        int a = Math.round(Math.max(0, Math.min(100, pct)) * 2.55f);
+        v.setColorStateList(id, "setBackgroundTintList", android.content.res.ColorStateList.valueOf(Color.argb(a, 0, 0, 0)));
+    }
 
     static int color(Context c, Agenda.Item it) {
         if (!it.isMeeting()) return c.getColor(R.color.namaz);

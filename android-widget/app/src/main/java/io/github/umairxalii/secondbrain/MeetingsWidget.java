@@ -56,6 +56,9 @@ public class MeetingsWidget extends AgendaWidget {
         LocalDate today = LocalDate.now(z);
         String todayS = today.toString(), tomorrowS = today.plusDays(1).toString();
         DateTimeFormatter tf = DateTimeFormatter.ofPattern(DateFormat.is24HourFormat(c) ? "H:mm" : "h:mm a", Locale.ENGLISH);
+        int op = Agenda.opacity(c);
+        if (isList(layout)) glass(v, R.id.m_panel, op + 6); else glass(v, R.id.m_next, layout == R.layout.meet_card ? op + 6 : op);
+        if (layout == R.layout.meet_full) glass(v, R.id.m_week, op);
 
         List<Agenda.Item> meets = new ArrayList<>();
         if (d != null) for (Agenda.Item it : d.items) if (it.isMeeting() && (it.day.equals(todayS) || it.day.equals(tomorrowS))) meets.add(it);

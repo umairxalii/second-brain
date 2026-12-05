@@ -6,7 +6,7 @@
     android:gravity="center_vertical"
     android:orientation="horizontal"
     android:padding="6dp">
-    <LinearLayout android:id="@+id/m_next" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:background="@drawable/glass"
+    <LinearLayout android:id="@+id/m_next" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:background="@drawable/glass" android:backgroundTint="#4D000000"
         android:gravity="center_vertical" android:orientation="horizontal" android:padding="10dp">
         <ImageView android:id="@+id/m_bar" android:layout_width="4dp" android:layout_height="34dp" android:scaleType="fitXY" android:src="@drawable/bar"
             android:importantForAccessibility="no" />
