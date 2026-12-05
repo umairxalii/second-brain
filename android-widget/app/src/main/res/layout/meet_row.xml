@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/r_row"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:minHeight="52dp"
+    android:orientation="horizontal"
+    android:paddingTop="5dp"
+    android:paddingBottom="5dp">
+    <LinearLayout android:layout_width="62dp" android:layout_height="wrap_content" android:orientation="vertical">
+        <TextView android:id="@+id/r_start" style="@style/WText.Num" android:textSize="13sp" />
+        <TextView android:id="@+id/r_end" style="@style/WText.Sub" android:layout_marginTop="3dp" android:fontFeatureSettings="tnum" android:textSize="11.5sp" />
+    </LinearLayout>
+    <ImageView android:id="@+id/r_bar" android:layout_width="3dp" android:layout_height="32dp" android:scaleType="fitXY" android:src="@drawable/bar"
+        android:importantForAccessibility="no" />
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:layout_weight="1" android:orientation="vertical">
+        <TextView android:id="@+id/r_title" style="@style/WText" android:layout_width="match_parent" android:fontFamily="sans-serif-medium" android:textSize="14sp" />
+        <TextView android:id="@+id/r_sub" style="@style/WText.Sub" android:layout_width="match_parent" android:layout_marginTop="3dp" android:textSize="12sp" />
+    </LinearLayout>
+    <ImageView android:id="@+id/r_video" android:layout_width="18dp" android:layout_height="18dp" android:layout_marginStart="6dp" android:src="@drawable/ic_video_w"
+        android:visibility="gone" android:importantForAccessibility="no" />
+</LinearLayout>

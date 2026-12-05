@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/n_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:padding="6dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+            <ImageView android:layout_width="22dp" android:layout_height="22dp" android:background="@drawable/icon_circle"
+            android:padding="4.5dp" android:src="@drawable/ic_moon" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/n_date" style="@style/WText" android:layout_marginStart="7dp" android:text="Sat, Dec 5 • Jum Thani 24" android:textSize="13sp" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/n_place_row" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="7dp"
+            android:gravity="center_vertical" android:orientation="horizontal">
+            <ImageView android:layout_width="22dp" android:layout_height="22dp" android:background="@drawable/icon_circle"
+            android:padding="4.5dp" android:src="@drawable/ic_pin" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/n_place" style="@style/WText" android:layout_marginStart="7dp" android:text="Your city" android:textSize="13sp" />
+        </LinearLayout>
+    </LinearLayout>
+    </LinearLayout>
+    <Chronometer android:id="@+id/n_count" style="@style/WText.Num" android:layout_marginStart="8dp" android:layout_marginEnd="10dp" android:textSize="13sp" />
+    <LinearLayout android:id="@+id/n_tile" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/glass"
+        android:gravity="center" android:minWidth="62dp" android:orientation="vertical" android:paddingStart="10dp" android:paddingTop="8dp"
+        android:paddingEnd="10dp" android:paddingBottom="9dp">
+        <TextView android:id="@+id/n_name" style="@style/WText" android:fontFamily="sans-serif-medium" android:text="Asr" android:textSize="14sp" />
+        <TextView android:id="@+id/n_time" style="@style/WText.Num" android:layout_marginTop="3dp" android:text="15:47" android:textSize="17sp" />
+    </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:background="@drawable/glass"
+        android:orientation="horizontal" android:padding="4dp">
+        <LinearLayout android:id="@+id/c0" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:background="@drawable/glass_none" android:gravity="center" android:orientation="vertical" android:paddingTop="7dp" android:paddingBottom="7dp">
+            <TextView android:id="@+id/c0_n" style="@style/WText.Sub" android:text="Fajr" android:textSize="12sp" />
+            <TextView android:id="@+id/c0_t" style="@style/WText.Num" android:layout_marginTop="4dp" android:text="5:45" android:textSize="14sp" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/c1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:background="@drawable/glass_none" android:gravity="center" android:orientation="vertical" android:paddingTop="7dp" android:paddingBottom="7dp">
+            <TextView android:id="@+id/c1_n" style="@style/WText.Sub" android:text="Dhuhr" android:textSize="12sp" />
+            <TextView android:id="@+id/c1_t" style="@style/WText.Num" android:layout_marginTop="4dp" android:text="13:30" android:textSize="14sp" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/c2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:background="@drawable/glass_none" android:gravity="center" android:orientation="vertical" android:paddingTop="7dp" android:paddingBottom="7dp">
+            <TextView android:id="@+id/c2_n" style="@style/WText.Sub" android:text="Asr" android:textSize="12sp" />
+            <TextView android:id="@+id/c2_t" style="@style/WText.Num" android:layout_marginTop="4dp" android:text="15:47" android:textSize="14sp" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/c3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:background="@drawable/glass_none" android:gravity="center" android:orientation="vertical" android:paddingTop="7dp" android:paddingBottom="7dp">
+            <TextView android:id="@+id/c3_n" style="@style/WText.Sub" android:text="Maghrib" android:textSize="12sp" />
+            <TextView android:id="@+id/c3_t" style="@style/WText.Num" android:layout_marginTop="4dp" android:text="17:20" android:textSize="14sp" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/c4" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:background="@drawable/glass_none" android:gravity="center" android:orientation="vertical" android:paddingTop="7dp" android:paddingBottom="7dp">
+            <TextView android:id="@+id/c4_n" style="@style/WText.Sub" android:text="Isha" android:textSize="12sp" />
+            <TextView android:id="@+id/c4_t" style="@style/WText.Num" android:layout_marginTop="4dp" android:text="19:00" android:textSize="14sp" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

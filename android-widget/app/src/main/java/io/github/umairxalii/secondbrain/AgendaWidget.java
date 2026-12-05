@@ -64,11 +64,20 @@ public class AgendaWidget extends AppWidgetProvider {
 
     @Override
     public void onDisabled(Context c) {
-        ((AlarmManager) c.getSystemService(Context.ALARM_SERVICE)).cancel(tickIntent(c));
+        if (!anyWidgets(c)) ((AlarmManager) c.getSystemService(Context.ALARM_SERVICE)).cancel(tickIntent(c));
+    }
+
+    /** All three widget kinds share one timer and one data copy; these are their classes. */
+    static final Class<?>[] KINDS = {AgendaWidget.class, NamazWidget.class, MeetingsWidget.class};
+
+    static boolean anyWidgets(Context c) {
+        AppWidgetManager m = AppWidgetManager.getInstance(c);
+        for (Class<?> k : KINDS) if (m.getAppWidgetIds(new ComponentName(c, k)).length > 0) return true;
+        return false;
     }
 
     /** Fetch new data in the background (within the 10 s a receiver is allowed), then redraw. */
-    private void refreshIfStale(Context c, boolean force) {
+    void refreshIfStale(Context c, boolean force) {
         if (!Agenda.paired(c)) return;
         long age = System.currentTimeMillis() - Agenda.prefs(c).getLong("at", 0);
         if (!force && age < STALE) return;
@@ -82,9 +91,11 @@ public class AgendaWidget extends AppWidgetProvider {
 
     static void drawAll(Context c) {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
-        int[] ids = m.getAppWidgetIds(new ComponentName(c, AgendaWidget.class));
-        if (ids.length == 0) return;
+        if (!anyWidgets(c)) return;
         Agenda.Data d = Agenda.load(c);
+        NamazWidget.draw(c, m, d);
+        MeetingsWidget.draw(c, m, d);
+        int[] ids = m.getAppWidgetIds(new ComponentName(c, AgendaWidget.class));
         for (int id : ids) {
             Map<SizeF, RemoteViews> sizes = new HashMap<>();
             sizes.put(new SizeF(110f, 110f), build(c, d, R.layout.widget_small));
@@ -239,33 +250,45 @@ public class AgendaWidget extends AppWidgetProvider {
         return "In " + h + " h" + (m > 0 ? " " + m + " min" : "");
     }
 
-    private static PendingIntent openApp(Context c, String hash, int req) { return openUrl(c, Agenda.APP + hash, req); }
+    static PendingIntent openApp(Context c, String hash, int req) { return openUrl(c, Agenda.APP + hash, req); }
 
-    private static PendingIntent openUrl(Context c, String url, int req) {
+    static PendingIntent openUrl(Context c, String url, int req) {
         Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         return PendingIntent.getActivity(c, req, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
-    private static PendingIntent refreshIntent(Context c) {
+    static PendingIntent refreshIntent(Context c) {
         return PendingIntent.getBroadcast(c, 30, new Intent(c, AgendaWidget.class).setAction(ACTION_REFRESH), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
-    private static PendingIntent tickIntent(Context c) {
+    static PendingIntent tickIntent(Context c) {
         return PendingIntent.getBroadcast(c, 31, new Intent(c, AgendaWidget.class).setAction(ACTION_TICK), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
-    /** Next redraw: every 5 min when something starts within the hour (for "In 12 min"), at each start/end, at midnight, else in 15 min. */
+    /**
+     * Next redraw: right at each start/end and each jamaat time (so the namaz tile moves on to the next prayer the
+     * moment the countdown hits zero), every minute when something starts within the hour (for "in 12 min"),
+     * at midnight, else in 15 min. RTC alarms don't wake the phone; an overdue one runs as soon as the screen is on.
+     */
     private static void scheduleNext(Context c, Agenda.Data d) {
         long now = System.currentTimeMillis();
         long next = now + STALE;
         if (d != null) for (Agenda.Item it : d.items) {
             if (it.at > now) next = Math.min(next, it.at);
             if (it.end > now) next = Math.min(next, it.end);
-            if (it.at > now && it.at - now < 3600_000L) next = Math.min(next, now + 5 * 60_000L);
+            if (it.at > now && it.at - now < 3600_000L) next = Math.min(next, now + 60_000L);
         }
-        long midnight = LocalDate.now().plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli();
+        ZoneId z = ZoneId.systemDefault();
+        LocalDate today = LocalDate.now(z);
+        for (java.time.LocalTime t : Agenda.jamaat(d).values()) for (int i = 0; i < 2; i++) {
+            long at = today.plusDays(i).atTime(t).atZone(z).toInstant().toEpochMilli();
+            if (at > now) next = Math.min(next, at);
+        }
+        long midnight = today.plusDays(1).atStartOfDay(z).toInstant().toEpochMilli();
         next = Math.min(next, midnight + 1000);
-        next = Math.max(next, now + 60_000L);
-        ((AlarmManager) c.getSystemService(Context.ALARM_SERVICE)).setAndAllowWhileIdle(AlarmManager.RTC, next, tickIntent(c));
+        next = Math.max(next, now + 1000);
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am.canScheduleExactAlarms()) am.setExact(AlarmManager.RTC, next, tickIntent(c));
+        else am.setWindow(AlarmManager.RTC, next, 60_000L, tickIntent(c));
     }
 }

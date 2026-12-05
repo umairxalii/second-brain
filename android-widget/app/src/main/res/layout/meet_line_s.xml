@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/m_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="6dp">
+    <LinearLayout android:id="@+id/m_next" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:background="@drawable/glass"
+        android:gravity="center_vertical" android:orientation="horizontal" android:padding="10dp">
+        <ImageView android:id="@+id/m_bar" android:layout_width="4dp" android:layout_height="34dp" android:scaleType="fitXY" android:src="@drawable/bar"
+            android:importantForAccessibility="no" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:id="@+id/m_title" style="@style/WText" android:layout_width="match_parent" android:fontFamily="sans-serif-medium" android:maxLines="1"
+                android:text="Weekly sync" android:textSize="15sp" />
+            <TextView android:id="@+id/m_sub" style="@style/WText.Sub" android:layout_width="match_parent" android:layout_marginTop="4dp" android:text="3:00 PM · in 25 min"
+                android:textSize="12.5sp" />
+        </LinearLayout>
+        <TextView android:id="@+id/m_join" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="10dp"
+            android:background="@drawable/pill_join" android:fontFamily="sans-serif-medium" android:includeFontPadding="false" android:paddingStart="14dp"
+            android:paddingTop="7dp" android:paddingEnd="14dp" android:paddingBottom="7dp" android:text="Join" android:textColor="#1D1D1F" android:textSize="13sp"
+            android:visibility="gone" />
+    </LinearLayout>
+</LinearLayout>

@@ -10,14 +10,20 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import java.time.LocalDate;
 
 /** Set-up screen: shows whether the widget is connected, connects it, and adds it to the home screen. */
 public class MainActivity extends Activity {
     private TextView status, statusSub;
-    private Button connect, add;
+    private Button connect, add, addMeet, addToday;
+    private TextView hijri;
+    private EditText place;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -28,7 +34,18 @@ public class MainActivity extends Activity {
         connect = findViewById(R.id.btn_connect);
         add = findViewById(R.id.btn_add);
         connect.setOnClickListener(v -> pasteCode());
-        add.setOnClickListener(v -> addWidget());
+        addMeet = findViewById(R.id.btn_add_meet);
+        addToday = findViewById(R.id.btn_add_today);
+        add.setOnClickListener(v -> addWidget(NamazWidget.class));
+        addMeet.setOnClickListener(v -> addWidget(MeetingsWidget.class));
+        addToday.setOnClickListener(v -> addWidget(AgendaWidget.class));
+        place = findViewById(R.id.place);
+        place.setText(Agenda.place(this));
+        findViewById(R.id.btn_place).setOnClickListener(v -> savePlace());
+        place.setOnEditorActionListener((t, a, e) -> { savePlace(); return false; });
+        hijri = findViewById(R.id.hijri);
+        findViewById(R.id.hijri_minus).setOnClickListener(v -> moveHijri(-1));
+        findViewById(R.id.hijri_plus).setOnClickListener(v -> moveHijri(1));
         findViewById(R.id.btn_open).setOnClickListener(v -> open(Agenda.APP + "#notifications"));
         handle(getIntent());
         paint();
@@ -82,6 +99,26 @@ public class MainActivity extends Activity {
         statusSub.setText(ok ? getString(R.string.status_on_sub) : paired ? errorText() : getString(R.string.status_off_sub));
         connect.setText(paired ? R.string.reconnect : R.string.connect);
         add.setVisibility(ok ? View.VISIBLE : View.GONE);
+        addMeet.setVisibility(ok ? View.VISIBLE : View.GONE);
+        addToday.setVisibility(ok ? View.VISIBLE : View.GONE);
+        int adj = Agenda.hijriAdjust(this);
+        hijri.setText(Agenda.hijri(this, LocalDate.now(), true) + (adj == 0 ? "" : "  (" + (adj > 0 ? "+" : "") + adj + ")"));
+    }
+
+    private void savePlace() {
+        Agenda.prefs(this).edit().putString("place", place.getText().toString().trim()).apply();
+        place.clearFocus();
+        InputMethodManager im = getSystemService(InputMethodManager.class);
+        if (im != null) im.hideSoftInputFromWindow(place.getWindowToken(), 0);
+        Toast.makeText(this, R.string.saved, Toast.LENGTH_SHORT).show();
+        AgendaWidget.drawAll(this);
+    }
+
+    private void moveHijri(int by) {
+        int adj = Math.max(-2, Math.min(2, Agenda.hijriAdjust(this) + by));
+        Agenda.prefs(this).edit().putInt("hijri_adj", adj).apply();
+        paint();
+        AgendaWidget.drawAll(this);
     }
 
     private String errorText() {
@@ -93,9 +130,9 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void addWidget() {
+    private void addWidget(Class<?> kind) {
         AppWidgetManager m = getSystemService(AppWidgetManager.class);
-        if (m != null && m.isRequestPinAppWidgetSupported()) m.requestPinAppWidget(new ComponentName(this, AgendaWidget.class), null, null);
+        if (m != null && m.isRequestPinAppWidgetSupported()) m.requestPinAppWidget(new ComponentName(this, kind), null, null);
         else Toast.makeText(this, R.string.add_manually, Toast.LENGTH_LONG).show();
     }
 
