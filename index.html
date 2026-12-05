@@ -975,6 +975,23 @@ a.lnk:hover{text-decoration:none;background-size:100% 1px}
   .cl-month .cl-mg{height:70vh;flex:none}
   .cl-next{display:none}
 }
+/* ===== Phone: calendar accounts sheet ===== */
+.cl-accts{display:none}
+@media (max-width:760px){
+  .cl-accts{display:inline-flex}
+  .cl-accts.on{background:var(--sel);color:var(--accent)}
+  .cl-sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.32);z-index:30}
+  .cl-sheet{position:fixed;left:0;right:0;bottom:0;z-index:31;max-height:86vh;overflow-y:auto;overscroll-behavior:contain;background:var(--card);border-radius:22px 22px 0 0;
+    padding:8px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:var(--shadow);animation:sheetup .22s var(--ease) both}
+  .cl-sheet-h{display:flex;align-items:center;justify-content:space-between;padding:4px 2px 8px;font-size:18px}
+  .cl-sheet .cl-side{overflow:visible;padding:0;gap:10px}
+  .cl-sheet .cl-side>.hint:last-child{display:none}
+  .cl-sheet .cl-conn{min-height:48px;justify-content:center;font-size:15px}
+  .cl-sheet .cl-cal label{min-height:42px}
+  .cl-sheet .cl-ib.sm{width:36px;height:36px}
+  .cl-sheet .cl-sec{display:none}
+  .cl-sheet .mm{order:10;margin-top:10px;padding-top:14px;border-top:1px solid var(--line)}
+}
 /* ===== Narrow, tall windows (e.g. a portrait second monitor, ~1080 px wide) ===== */
 /* page icon sits beside the title instead of above it: more room for content on every page */
 .page>.ph-emoji:has(+h1){float:left;width:42px;height:42px;margin:3px 14px 0 0}
@@ -4605,7 +4622,7 @@ V.calendar=()=>{if(PHONE()&&!cal.phoneView){cal.phoneView=1;if(cal.view==='week'
   const bar=`<div class="cl-bar">
     <div class="cl-l"><button class="cl-ib" data-cal="side" aria-label="${sideOn?'Hide':'Show'} calendar sidebar" title="${sideOn?'Hide':'Show'} sidebar">${ICO('panel-left')}</button><button class="btn" data-cal="today">Today</button><span class="cl-nav"><button class="cl-ib" data-cal="prev" aria-label="Previous" title="Previous">${ICO('chev-left')}</button><button class="cl-ib" data-cal="next" aria-label="Next" title="Next">${ICO('chev-right')}</button></span><span class="cl-title"><h1>${esc(fW(mref,{month:'long',year:'numeric'}))}</h1>${cal.view==='month'?'':`<span class="cl-wk">${cal.view==='day'?esc(fW(r.from,{weekday:'long',day:'numeric'})):'Week '+calIsoWeek(r.from+DAY)}</span>`}</span>${cal.busy?'<span class="cl-sync">Syncing…</span>':''}</div>
     <div class="cl-mid">${pill}</div>
-    <div class="cl-r"><button class="cl-ib" data-cal="new" aria-label="New event" title="New event (N)">${ICO('pencil')}</button><div class="ai-switch">${[['day','Day'],['week','Week'],['month','Month']].map(([v,l])=>`<button class="${cal.view===v?'on':''}" data-cal="view" data-v="${v}">${l}</button>`).join('')}</div><button class="cl-ib ${cal.panel==='conv'?'on':''}" data-cal="conv" aria-label="Time converter" title="Time converter" aria-pressed="${cal.panel==='conv'}">${ICO('clock')}</button>${st.accounts.length?`<button class="cl-ib" data-cal="refresh" aria-label="Refresh" title="Refresh">${ICO('repeat')}</button>`:''}</div></div>`;
+    <div class="cl-r"><button class="cl-ib" data-cal="new" aria-label="New event" title="New event (N)">${ICO('pencil')}</button><div class="ai-switch">${[['day','Day'],['week','Week'],['month','Month']].map(([v,l])=>`<button class="${cal.view===v?'on':''}" data-cal="view" data-v="${v}">${l}</button>`).join('')}</div><button class="cl-ib ${cal.panel==='conv'?'on':''}" data-cal="conv" aria-label="Time converter" title="Time converter" aria-pressed="${cal.panel==='conv'}">${ICO('clock')}</button>${st.accounts.length?`<button class="cl-ib cl-accts ${sideOn?'on':''}" data-cal="side" aria-label="Calendars and accounts" title="Calendars and accounts">${ICO('users')}</button><button class="cl-ib" data-cal="refresh" aria-label="Refresh" title="Refresh">${ICO('repeat')}</button>`:''}</div></div>`;
   const err=cal.err?`<div class="callout cl-err"><span class="ci">${ICO('alert')}</span><span>${esc(cal.err)}</span><button class="cl-ib sm" data-cal="dismiss" aria-label="Dismiss">${ICO('x')}</button></div>`:'';
   const sel=cal.panel==='event'?all.find(e=>e.k===cal.selK):null;if(cal.panel==='event'&&!sel){cal.panel='';cal.selK=''}
   const panel=cal.panel==='event'?evPanel(sel):cal.panel==='new'&&cal.draft?newPanel():cal.panel==='conv'?convPanel():'';
@@ -4615,7 +4632,10 @@ V.calendar=()=>{if(PHONE()&&!cal.phoneView){cal.phoneView=1;if(cal.view==='week'
     // fit all 24 hours without scrolling (between 30 and 64 px per hour; very short windows still scroll)
     if(cal.view!=='month'){const extra=s.scrollHeight-24*HH;const fit=Math.max(30,Math.min(64,Math.floor((s.clientHeight-Math.max(0,extra))/24)));if(fit!==HH&&state.route==='calendar'){HH=fit;render();return}}
     if(cal.scrollTop==null){const h=new Date(nowW()).getUTCHours();cal.scrollTop=Math.max(0,(n>=r.from&&n<r.to?h-2:8))*HH}s.scrollTop=cal.scrollTop},0);
-  return `<div class="page cl-page">${bar}${err}<div class="cl-wrap ${sideOn&&st.accounts.length?'':'noside'}">${sideOn&&st.accounts.length?sideView(r):''}${main}${panel?`<aside class="cl-panel cl-pop" id="cl-pop" role="dialog" aria-label="${cal.panel==='conv'?'Time converter':'Event'}">${panel}</aside>`:''}</div></div>`;
+  // phone: the calendar list (accounts, calendars, "Connect another account") opens as a bottom sheet
+  const ph=PHONE(),showSide=sideOn&&st.accounts.length;
+  const sheet=ph&&showSide?`<div class="cl-sheet-bg" data-cal="side"></div><div class="cl-sheet" role="dialog" aria-label="Calendars and accounts"><div class="cl-sheet-h"><b>Calendars</b><button class="cl-ib" data-cal="side" aria-label="Close">${ICO('x')}</button></div>${sideView(r)}</div>`:'';
+  return `<div class="page cl-page">${bar}${err}${sheet}<div class="cl-wrap ${showSide&&!ph?'':'noside'}">${showSide&&!ph?sideView(r):''}${main}${panel?`<aside class="cl-panel cl-pop" id="cl-pop" role="dialog" aria-label="${cal.panel==='conv'?'Time converter':'Event'}">${panel}</aside>`:''}</div></div>`;
 };
 /* events */
 document.addEventListener('scroll',e=>{if(e.target?.classList?.contains('cl-scroll'))cal.scrollTop=e.target.scrollTop},true);
