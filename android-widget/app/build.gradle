@@ -10,8 +10,8 @@ android {
         applicationId 'io.github.umairxalii.secondbrain'
         minSdk 31          // Android 12+: scrolling lists and rounded corners in widgets
         targetSdk 35
-        versionCode 1
-        versionName '1.0'
+        versionCode 2
+        versionName '1.1'
     }
 
     buildTypes {

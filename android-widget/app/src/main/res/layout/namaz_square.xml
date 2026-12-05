@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/n_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:padding="8dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+            <ImageView android:layout_width="22dp" android:layout_height="22dp" android:background="@drawable/icon_circle"
+            android:padding="4.5dp" android:src="@drawable/ic_moon" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/n_date" style="@style/WText" android:layout_marginStart="7dp" android:text="Sat, Dec 5" android:textSize="13sp" />
+        </LinearLayout>
+        <TextView android:id="@+id/n_hijri" style="@style/WText.Sub" android:layout_marginStart="30dp" android:layout_marginTop="3dp"
+            android:text="Jum Thani 24" android:textSize="11sp" />
+        <LinearLayout android:id="@+id/n_place_row" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="7dp"
+            android:gravity="center_vertical" android:orientation="horizontal">
+            <ImageView android:layout_width="22dp" android:layout_height="22dp" android:background="@drawable/icon_circle"
+            android:padding="4.5dp" android:src="@drawable/ic_pin" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/n_place" style="@style/WText" android:layout_marginStart="7dp" android:text="Your city" android:textSize="13sp" />
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/n_tile" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp"
+        android:background="@drawable/glass" android:gravity="center_vertical" android:orientation="horizontal" android:padding="12dp">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:id="@+id/n_name" style="@style/WText" android:fontFamily="sans-serif-medium" android:text="Asr" android:textSize="16sp" />
+            <Chronometer android:id="@+id/n_count" style="@style/WText.Sub" android:layout_marginTop="5dp" android:fontFeatureSettings="tnum" android:textSize="12sp" />
+        </LinearLayout>
+        <TextView android:id="@+id/n_time" style="@style/WText.Num" android:text="15:47" android:textSize="22sp" />
+    </LinearLayout>
+</LinearLayout>

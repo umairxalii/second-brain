@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/m_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:padding="2dp">
+    <LinearLayout android:id="@+id/m_next" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/glass_panel"
+        android:orientation="vertical" android:padding="14dp">
+        <TextView android:id="@+id/m_label" style="@style/WText" android:fontFamily="sans-serif-medium" android:letterSpacing="0.06" android:text="UP NEXT"
+            android:textColor="#64D2FF" android:textSize="11sp" />
+        <TextView android:id="@+id/m_title" style="@style/WText" android:layout_width="match_parent" android:layout_marginTop="6dp" android:fontFamily="sans-serif-medium"
+            android:maxLines="2" android:text="Weekly sync" android:textSize="17sp" />
+        <TextView android:id="@+id/m_sub" style="@style/WText.Sub" android:layout_width="match_parent" android:layout_marginTop="5dp" android:text="3:00 – 3:30 PM"
+            android:textSize="13sp" />
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+            <TextView android:id="@+id/m_more" style="@style/WText.Sub" android:layout_width="0dp" android:layout_weight="1" android:text="in 25 min" android:textSize="12.5sp" />
+            <TextView android:id="@+id/m_join" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="10dp"
+            android:background="@drawable/pill_join" android:fontFamily="sans-serif-medium" android:includeFontPadding="false" android:paddingStart="14dp"
+            android:paddingTop="7dp" android:paddingEnd="14dp" android:paddingBottom="7dp" android:text="Join" android:textColor="#1D1D1F" android:textSize="13sp"
+            android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

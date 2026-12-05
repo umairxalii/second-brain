@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/m_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:padding="4dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal"
+        android:paddingStart="4dp" android:paddingEnd="2dp">
+        <LinearLayout android:id="@+id/m_head" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="bottom"
+            android:orientation="horizontal">
+            <TextView android:id="@+id/m_head_t" style="@style/WText" android:fontFamily="sans-serif-medium" android:text="Meetings" android:textSize="20sp" />
+            <TextView android:id="@+id/m_head_s" style="@style/WText.Sub" android:layout_marginStart="8dp" android:text="Sat, Dec 5 · 3 today" android:textSize="13sp" />
+        </LinearLayout>
+        <ImageView android:id="@+id/m_refresh" android:layout_width="30dp" android:layout_height="30dp" android:contentDescription="Refresh" android:padding="7dp"
+            android:src="@drawable/ic_refresh" android:tint="#FFFFFF" />
+    </LinearLayout>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_marginTop="8dp" android:layout_weight="1"
+        android:background="@drawable/glass_panel" android:clipToOutline="true" android:paddingStart="12dp" android:paddingEnd="12dp">
+        <ListView android:id="@+id/m_list" android:layout_width="match_parent" android:layout_height="match_parent" android:divider="@null" android:dividerHeight="0dp"
+            android:paddingTop="4dp" android:paddingBottom="4dp" android:clipToPadding="false" android:scrollbars="none" />
+        <TextView android:id="@+id/m_empty" style="@style/WText.Sub" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center"
+            android:text="No meetings today" android:textSize="13sp" />
+    </FrameLayout>
+</LinearLayout>
