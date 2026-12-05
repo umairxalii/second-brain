@@ -1957,6 +1957,16 @@ a.lnk,.jb-link{color:var(--accent)}
   /* links in tables never break onto two lines */
   td .lnk{white-space:nowrap}
 }
+/* ===== Phone: time/date boxes and the namaz card =====
+   Android draws its own dropdown arrow on time/date boxes, on top of our icon, and squeezes the text. */
+@media (max-width:760px){
+  input[type=time],input[type=date]{-webkit-appearance:none;appearance:none;min-height:38px;line-height:1.2}
+  input[type=time]::-webkit-inner-spin-button,input[type=date]::-webkit-inner-spin-button,input[type=time]::-webkit-clear-button,input[type=date]::-webkit-clear-button{display:none}
+  .prow .jt{width:128px;padding:6px 32px 6px 12px;text-align:left}
+  /* "Mark all 5 masjid" gets its own full-width row, clear of the Claude button */
+  .streaks .mini{flex-basis:100%;margin-left:0!important;min-height:42px;font-size:var(--fs-md);display:flex;align-items:center;justify-content:center}
+  .page{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+}
 /* ===== Personal to-dos ===== */
 .pt-add{display:flex;gap:8px;margin:6px 0 6px}
 .pt-add input{flex:1;min-width:0;border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:10px 14px;font-size:var(--fs-md);outline:none;color:var(--text)}
