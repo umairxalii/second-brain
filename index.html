@@ -1935,6 +1935,28 @@ a.lnk,.jb-link{color:var(--accent)}
   /* Quran: number boxes a tidy, even width */
   .hcard .crow .numin{width:76px!important;min-height:40px}
 }
+/* ===== Phone pass 2 (S24 Ultra and similar): dialogs as bottom sheets, week headers, links ===== */
+@media (max-width:760px){
+  /* dialogs slide up from the bottom, full width, within thumb reach, scroll inside */
+  #modal:not(.sheet){align-items:flex-end;padding:0}
+  #modal:not(.sheet)>.pal{width:100%!important;max-width:none!important;max-height:90vh!important;overflow-y:auto;overscroll-behavior:contain;border-radius:22px 22px 0 0;border-bottom:0;padding-bottom:calc(env(safe-area-inset-bottom) + 14px)!important;position:relative}
+  #modal:not(.sheet)>.pal::before{content:"";display:block;width:38px;height:4px;border-radius:2px;background:var(--line);margin:8px auto 4px}
+  #modal:not(.sheet).open>.pal{animation:mo-sheet .38s var(--out) both}
+  #modal:not(.sheet).closing>.pal{animation:mo-sheet-out .2s var(--in) forwards}
+  /* search stays at the top so the keyboard doesn't cover the results */
+  #modal:has(.pal-q){align-items:flex-start;padding:calc(env(safe-area-inset-top) + 10px) 10px 0}
+  #modal:has(.pal-q)>.pal{border-radius:var(--r-lg);border-bottom:1px solid var(--line);padding-bottom:0!important;max-height:80vh!important}
+  #modal:has(.pal-q)>.pal::before{display:none}
+  #modal:has(.pal-q).open>.pal{animation:mo-in .32s var(--spring-soft) both}
+  .pal-q #pal-q{font-size:16px;padding:16px}
+  .pal-q .res{max-height:62vh}
+  /* bigger text fields stop phones zooming in when you tap them */
+  .pal input,.pal textarea,.pal select{font-size:16px}
+  /* week view: weekday above the date so seven days fit */
+  .cl-dh{flex-direction:column;gap:1px;padding:6px 0;line-height:1.15}
+  /* links in tables never break onto two lines */
+  td .lnk{white-space:nowrap}
+}
 </style>
 </head>
 <body>
@@ -2765,7 +2787,7 @@ function showCopy(txt){const m=$('#modal');m.innerHTML=`<div class="pal" style="
 /* palette & capture modal */
 let palCache=[];
 function openCapture(){const m=$('#modal');m.innerHTML=`<div class="pal" style="padding:14px">${captureBox('cap-modal')}</div>`;m.classList.add('open');setTimeout(()=>$('#cap-modal').focus(),30)}
-function openPalette(){const m=$('#modal');state.palSel=0;m.innerHTML=`<div class="pal"><input id="pal-q" placeholder="Search tasks, projects, companies, notes… or jump to a page" autocomplete="off"><div class="res" id="pal-res"></div></div>`;m.classList.add('open');renderPal();setTimeout(()=>$('#pal-q').focus(),30)}
+function openPalette(){const m=$('#modal');state.palSel=0;m.innerHTML=`<div class="pal pal-q"><input id="pal-q" placeholder="Search tasks, projects, companies, notes… or jump to a page" autocomplete="off"><div class="res" id="pal-res"></div></div>`;m.classList.add('open');renderPal();setTimeout(()=>$('#pal-q').focus(),30)}
 function closeModal(){const m=$('#modal');if(!m.classList.contains('open')||MO_RM.matches){m.classList.remove('open','sheet','closing');m.innerHTML='';return}
   if(m.classList.contains('closing'))return;m.classList.add('closing');clearTimeout(m._moT);m._moT=setTimeout(()=>{if(!m.classList.contains('closing'))return;m.classList.remove('open','sheet','closing');m.innerHTML=''},m.classList.contains('sheet')?200:150)}
 $('#modal').addEventListener('mousedown',e=>{if(e.target.id==='modal')closeModal()});
@@ -4053,7 +4075,7 @@ function meetingView(){
    ${r.othersActions.length?`<div class="mt-sec"><h3><svg class=i aria-hidden=true><use href=#i-hourglass></use></svg> Waiting on others <span class="count">add as follow-ups?</span></h3>${r.othersActions.map((a,i)=>`<label class="act"><input type="checkbox" data-mtsel="ot-${i}" ${m.sel['ot-'+i]===true?'checked':''}><span class="ad"><b>${esc(a.owner||'Someone')}</b>: ${esc(a.title)} ${validDate(a.due)?chip('due '+fmtDate(a.due),'plain'):''}</span></label>`).join('')}</div>`:''}
    ${r.weekPlan.length?`<div class="mt-sec"><h3><svg class=i aria-hidden=true><use href=#i-calendar></use></svg> Suggested week</h3>${r.weekPlan.map(d=>`<div class="group-h" style="margin-top:8px">${esc(validDate(d.day)?longDate(d.day):d.day)}</div><ul>${(d.items||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</div>`:''}
    <div class="crow" style="margin-top:14px"><label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="mt-save" ${m.saveNote?'checked':''}> Save a Meeting note (summary + transcript)</label><button class="btn primary" data-action="mtapply" style="margin-left:auto">Add selected to my tasks</button></div>`:'';
-  return `<details class="nt-manual" ${m.text||m.busy||r?'open':''}><summary>Already have a transcript? Drop or paste it</summary><p class="hint" style="margin:10px 0">Drop a transcript (.txt, .vtt, .srt, .md or .docx) or paste it. Claude pulls out your action points for the week, with due dates, and files them under the right company.</p>
+  return `<details class="nt-manual" ${m.text||m.busy||r||(!DESK&&NO_REC())?'open':''}><summary>Already have a transcript? Drop or paste it</summary><p class="hint" style="margin:10px 0">Drop a transcript (.txt, .vtt, .srt, .md or .docx) or paste it. Claude pulls out your action points for the week, with due dates, and files them under the right company.</p>
   <label class="drop" id="mt-drop"><input type="file" id="mt-file" accept=".txt,.vtt,.srt,.md,.docx,text/plain" hidden>${m.reading?'Reading file…':m.file?`<svg class=i aria-hidden=true><use href=#i-file></use></svg> <b>${esc(m.file)}</b> loaded · drop another to replace`:'<svg class=i aria-hidden=true><use href=#i-inbox></use></svg> Drop a transcript here, or click to choose a file'}</label>
   <textarea class="mt-text" id="mt-text" placeholder="…or paste the transcript here">${esc(m.text)}</textarea>
   <div class="crow"><select id="mt-co" class="btn" aria-label="Company">${coOpts(m.co,'Company: let Claude decide')}</select>
@@ -4926,6 +4948,7 @@ function recLiveHtml(){
   <div class="nt-stat"><i class="${rec.on?'live':''}"></i><b>${rec.on?'Recording · '+recClock(Date.now()-rec.t0):'Finishing…'}</b><span>${rec.mode==='desk'?'PC sound':rec.mode==='zoom'?'Zoom app sound':'Google Meet tab'}${rec.mic?' + your mic':''} · ${rec.segs.length} transcribed${rec.queue.length?' · '+rec.queue.length+' waiting':''}${rec.skipped?' · '+rec.skipped+' silent skipped':''}</span>${rec.on?`<button class="btn primary" data-rec="stop">${ICO('check-circle')}Stop &amp; make notes</button>`:''}</div>
   <div class="nt-feed">${segs.length?segs.map(s=>`<p><em>${recClock(s.at)}</em>${esc(s.text)}</p>`).join(''):'<p class="hint">The transcript appears here about every 30 seconds while people talk.</p>'}</div>`;
 }
+const NO_REC=()=>!navigator.mediaDevices?.getDisplayMedia||/Android|iPhone|iPad/i.test(navigator.userAgent);
 function notetakerCard(){
   if(rec.on||rec.finishing)return `<section class="nt-card"><div class="nt-h">${ICO('video')}<b>${rec.mode==='desk'?'Meeting':rec.mode==='zoom'?'Zoom meeting':'Google Meet'}</b>${rec.meet?.title?`<span class="chip plain">${esc(rec.meet.title)}</span>`:''}</div><div id="nt-live">${recLiveHtml()}</div></section>`;
   const d=recDraft();
@@ -4935,6 +4958,7 @@ function notetakerCard(){
    <ol class="nt-steps"><li>The transcript builds here about every 30 seconds. You can close this window; it keeps recording from the tray.</li><li>Click <b>Stop &amp; make notes</b> when the meeting ends.</li></ol>
    <p class="hint" style="margin:0">It records everything your PC plays, so pause music and videos during the call. Let people know you’re taking notes.</p>
    ${rec.err?`<div class="callout" style="margin-top:12px"><span class="ci">${ICO('alert')}</span><span>${esc(rec.err)}</span></div>`:''}</section>`;
+  if(NO_REC())return `<section class="nt-card nt-phone"><div class="nt-h">${ICO('mic')}<b>Recording runs on your computer</b></div><p class="hint" style="margin:6px 0 0">Phones can’t capture meeting audio. Start the recording from Second Brain on your PC (desktop app or Chrome). Here you can paste or drop a transcript below, and Claude turns it into notes and your action points.</p></section>`;
   return `<section class="nt-card"><p class="nt-lead">Join your meeting first, then choose where it’s happening:</p>
    <div class="nt-start">
     <button class="nt-opt" data-rec="start" data-mode="meet"><span class="nt-oi">${ICO('video')}</span><b>Google Meet</b><span>Chrome asks what to share: pick your <b>Meet tab</b> and keep <b>Also share tab audio</b> on.</span></button>
@@ -4955,7 +4979,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-rec]');if(
 window.addEventListener('beforeunload',e=>{if(rec.on||rec.finishing){e.preventDefault();e.returnValue=''}});
 V.notetaker=()=>{
   const past=live('note').filter(n=>n.ntype==='Meeting').sort((a,b)=>(b.created||0)-(a.created||0)).slice(0,30);
-  const noKey=!aiReady()&&sampleFn!==undefined?`<div class="callout" style="margin:0 0 14px"><span class="ci">${ICO('key')}</span><span>Recording works now. To turn recordings into notes and action points, add your Claude key in <a class="lnk" href="#claude">My Claude</a>.</span></div>`:'';
+  const noKey=!aiReady()&&sampleFn!==undefined&&(DESK||!NO_REC())?`<div class="callout" style="margin:0 0 14px"><span class="ci">${ICO('key')}</span><span>Recording works now. To turn recordings into notes and action points, add your Claude key in <a class="lnk" href="#claude">My Claude</a>.</span></div>`:'';
   const busy=rec.on||rec.finishing;
   return `<div class="page narrow"><div class="ph-emoji">${ICO('mic')}</div><h1>Notetaker</h1><p class="sub">Records your Google Meet and Zoom calls, then turns them into notes and your action points.</p>
   ${noKey}${notetakerCard()}
