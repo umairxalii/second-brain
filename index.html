@@ -1872,6 +1872,47 @@ a.lnk,.jb-link{color:var(--accent)}
   .hero{border-radius:var(--r-xl)!important}
   .fab{border-radius:var(--r-pill)!important}
 }
+/* ===== Phone polish: every page fits the screen ===== */
+.grid2>*,.hgrid>*{min-width:0}
+@media (max-width:760px){
+  /* one column that never grows wider than the screen */
+  .grid2{grid-template-columns:minmax(0,1fr)!important}
+  /* list rows: the title gets the room (up to 2 lines); chips and buttons drop to a second line when they don't fit */
+  .row{flex-wrap:wrap;row-gap:6px;min-height:46px;padding:8px 4px}
+  .row>.t{flex:1 1 150px}
+  .row>.t:not(.tw){white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35}
+  .row>.meta{margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+  .row>.acts{order:10;flex-wrap:wrap;gap:6px}
+  .row .mini{min-height:32px;padding:0 10px}
+  .check{width:22px;height:22px}
+  /* day switcher: arrows, Today and the date on one line; the long date underneath */
+  .jnav{display:grid;grid-template-columns:44px auto 44px minmax(0,1fr);gap:6px}
+  .jnav>input[type=date]{width:100%;min-width:0}
+  .jnav>b,.jnav>.chip{grid-column:1/-1;justify-self:start;margin:2px 0 0 4px!important}
+  .md-acts{margin:0 0 14px!important}
+  .md-acts .btn{flex:1 1 auto;justify-content:center}
+  /* namaz: name and jamaat time on top, the four choices as one even row */
+  .prow{display:grid;grid-template-columns:minmax(0,1fr) auto;row-gap:8px;padding:10px 0}
+  .prow .pn{width:auto}
+  .prow .jt{margin:0}
+  .prow .seg{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .prow .seg button{min-height:38px;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 4px}
+  /* time blocks: start/end side by side, then company, focus and the button full width */
+  .blkadd{grid-template-columns:1fr 1fr}
+  .blkadd select,.blkadd .bfocus,.blkadd .btn{grid-column:1/-1;width:100%}
+  .blkadd .btn{justify-content:center}
+  .blkadd input,.blkadd select{min-height:40px}
+  /* item panel: buttons on top, the type/company chips underneath at full width */
+  .dr-top{flex-wrap:wrap;row-gap:8px}
+  .dr-top>span[style*="margin-left:auto"]{order:-1;width:100%;justify-content:flex-end}
+  .props{grid-template-columns:108px minmax(0,1fr)}
+  .props .pv{min-width:0;flex-wrap:wrap}
+  .props .pv input{min-width:0;flex:1 1 120px;width:auto}
+  /* the Windows Do Not Disturb guide only applies on the PC */
+  .nt-pc-only{display:none}
+  /* Quran: number boxes a tidy, even width */
+  .hcard .crow .numin{width:76px!important;min-height:40px}
+}
 </style>
 </head>
 <body>
@@ -2342,7 +2383,7 @@ V.myday=()=>{
   const lastBlockEnd=blocks.length?blocks[blocks.length-1].end:'';
   return `<div class="page">
   <div class="ph-emoji"><svg class=i aria-hidden=true><use href=#i-sun></use></svg></div><h1>My Day</h1><p class="sub">Plan your hours across companies, pick today’s tasks, log as you go, then shut down.</p>
-  <div style="display:flex;gap:6px;flex-wrap:wrap;margin:-10px 0 16px"><button class="btn primary" data-action="askq" data-q="Plan my day for ${esc(longDate(d))}: propose time blocks per company and pick the tasks I should do, based on priorities, due dates and each company’s hours target."><svg class=i aria-hidden=true><use href=#i-sparkle></use></svg> Plan this day with Claude</button><button class="btn" data-action="askq" data-q="Look at my work log and tasks for ${esc(longDate(d))} and draft my shutdown notes: wins, blockers and tomorrow’s first move."><svg class=i aria-hidden=true><use href=#i-sparkle></use></svg> Draft my shutdown</button></div>
+  <div class="md-acts" style="display:flex;gap:6px;flex-wrap:wrap;margin:-10px 0 16px"><button class="btn primary" data-action="askq" data-q="Plan my day for ${esc(longDate(d))}: propose time blocks per company and pick the tasks I should do, based on priorities, due dates and each company’s hours target."><svg class=i aria-hidden=true><use href=#i-sparkle></use></svg> Plan this day with Claude</button><button class="btn" data-action="askq" data-q="Look at my work log and tasks for ${esc(longDate(d))} and draft my shutdown notes: wins, blockers and tomorrow’s first move."><svg class=i aria-hidden=true><use href=#i-sparkle></use></svg> Draft my shutdown</button></div>
   <div class="jnav"><button class="btn" data-action="jday" data-n="-1" aria-label="Previous day">←</button><button class="btn" data-action="jday" data-n="0">Today</button><button class="btn" data-action="jday" data-n="1" aria-label="Next day">→</button>
    <input type="date" class="btn" id="jdate" value="${esc(d)}"><b style="margin-left:6px">${esc(longDate(d))}</b>${isToday?'':chip(d<today()?'Past day':'Planning ahead','yellow')}</div>
 
@@ -3739,7 +3780,7 @@ V.notifications=()=>{
     <li><b>Avoid double reminders.</b> If you turned reminders on in Chrome before, open the site in Chrome once more → Notifications → <i>Turn off</i>.</li>
     <li><b>Check it.</b> Click <i>Send a test</i> above. Clicking a meeting reminder opens its Join link.</li>
    </ol></section></div>`:`
-  <section class="nt-card"><h3>Get them through Do Not Disturb</h3>
+  <section class="nt-card nt-pc-only"><h3>Get them through Do Not Disturb</h3>
    <ol class="nt-steps">
     <li><b>Keep Chrome running in the background.</b> Paste <code>chrome://settings/system</code> into Chrome’s address bar and turn on <i>Continue running background apps when Google Chrome is closed</i>. Reminders then arrive even with the app and Chrome closed.</li>
     <li><b>Allow Chrome in Windows.</b> Windows Settings → System → Notifications → make sure <i>Google Chrome</i> (and <i>Second Brain</i>, if it’s listed) is on.</li>
@@ -4876,7 +4917,7 @@ const PHONE=()=>matchMedia('(max-width:760px)').matches;
 const TABS=[['home','home','Home'],['myday','sun','My Day'],['calendar','calendar','Calendar'],['tasks','check-square','Tasks']];
 function renderTabbar(){const t=$('#tabbar');if(!t)return;const r=state.route;const inTabs=TABS.some(x=>x[0]===r);
   t.innerHTML=TABS.map(([k,ic,l])=>`<a href="#${k}" class="${r===k?'on':''}" ${r===k?'aria-current="page"':''}><span class="ti">${ICO(ic)}</span>${l}</a>`).join('')+`<button type="button" class="${inTabs?'':'on'}" data-action="more" aria-haspopup="dialog"><span class="ti">${ICO('menu')}</span>More</button>`;
-  const tt=$('#tb-title');if(tt){let x='Second Brain';if(r.startsWith('item-')){const it=get(r.slice(5));x=it?(it.kind==='project'&&get(it.area)?get(it.area).title:it.kind==='area'?'Companies':'')||'':''}else{const n=NAV.find(y=>y[0]===r);if(n)x=n[2]}tt.textContent=x}
+  const tt=$('#tb-title');if(tt){let x='Second Brain';if(r.startsWith('item-')){const it=get(r.slice(5));x=it?(it.kind==='project'&&get(it.area)?get(it.area).title:it.kind==='area'?'Companies':'')||'':''}else{const n=NAV.find(y=>y[0]===r);if(n)x=n[2];else if(r==='notifications')x='Notifications'}tt.textContent=x}
   document.body.classList.toggle('on-item',r.startsWith('item-'))}
 /* "More": every other page, as a sheet from the bottom of the screen */
 function openMore(){const m=$('#modal');const r=state.route;const skip=new Set(TABS.map(x=>x[0]));
