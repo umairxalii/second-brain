@@ -8,6 +8,7 @@
     <color name="faint">#8E8E93</color>
     <color name="accent">#0A84FF</color>
     <color name="namaz">#30D158</color>
+    <color name="todo">#FF9F0A</color>
     <color name="app_bg">#000000</color>
     <color name="line">#2C2C2E</color>
 </resources>

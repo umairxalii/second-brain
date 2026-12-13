@@ -110,7 +110,7 @@ export default {
 // what to show, so nothing needs encrypting and the reminder text never passes through Google's push servers.
 const PRAYERS = [['fajr', 'Fajr'], ['dhuhr', 'Dhuhr'], ['asr', 'Asr'], ['maghrib', 'Maghrib'], ['isha', 'Isha']];
 const SITE = 'https://umairxalii.github.io/second-brain/';
-const VERSION = 4; // shown in the app so it can tell when this code needs re-pasting
+const VERSION = 5; // shown in the app so it can tell when this code needs re-pasting
 
 async function push(request, env, cors) {
   if (!env.PUSH) return reply({ error: 'push_not_configured', error_description: 'Bind a KV namespace named PUSH to this Worker.' }, 500, cors);
@@ -144,7 +144,11 @@ async function push(request, env, cors) {
       })).filter(x => x.id && x.at > Date.now() - 3600000),
       snz: (old.snz || []).filter(x => x.at > Date.now() - 3600000),
       test: old.test || 0,
-      // home-screen widget: its private code, and each calendar's colour so meetings match the app
+      // home-screen widget: today's open personal to-dos (title, date, time, list), its private code, and each calendar's colour
+      wt: (Array.isArray(body.wtodos) ? body.wtodos : []).slice(0, 40).map(x => ({
+        id: String(x.id || '').slice(0, 80), title: String(x.title || 'To-do').slice(0, 120), due: /^\d{4}-\d{2}-\d{2}$/.test(x.due || '') ? x.due : '',
+        at: /^\d{2}:\d{2}$/.test(x.at || '') ? x.at : '', list: String(x.list || '').slice(0, 20),
+      })).filter(x => x.id && x.due),
       wtok: /^[A-Za-z0-9_-]{32,64}$/.test(body.wtok || '') ? body.wtok : '',
       cc: Object.fromEntries(Object.entries(body.calColors && typeof body.calColors === 'object' ? body.calColors : {}).slice(0, 50)
         .filter(([k, v]) => typeof k === 'string' && k.length < 200 && /^#[0-9a-fA-F]{6}$/.test(v || ''))),
@@ -361,7 +365,7 @@ function nextItems(dev, from, to) {
 
 // ---------- Home-screen widget ----------
 // Today's and tomorrow's agenda (meetings + jamaat times) for the device whose widget code matches, plus a
-// 7-day strip with how many meetings each day has. Read-only: the code can't change or delete anything.
+// 7-day strip with how many meetings each day has and today's open personal to-dos. Read-only: the code can't change or delete anything.
 async function widget(request, env) {
   const out = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
   if (!env.PUSH) return out({ error: 'push_not_configured' }, 500);
@@ -381,7 +385,9 @@ async function widget(request, env) {
   const T = (dev.rules && dev.rules.namaz && dev.rules.namaz.times) || {};
   days.slice(0, 2).forEach(d => PRAYERS.forEach(([k, l]) => { if (!T[k]) return; const at = atWall(d, T[k], tz); items.push({ kind: 'namaz', day: d, at, end: at + 900000, title: l, prayer: k }); }));
   items.sort((a, b) => a.at - b.at);
-  return out({ tz, now, days: days.map(d => ({ date: d, meetings: items.filter(x => x.day === d && x.kind === 'meet').length })), items: items.filter(x => x.day === days[0] || x.day === days[1]) });
+  const todos = (dev.wt || []).filter(x => x.due <= days[0]).map(x => ({ id: x.id, title: x.title, due: x.due, at: x.at ? atWall(x.due, x.at, tz) : 0, list: x.list, overdue: x.due < days[0] }))
+    .sort((a, b) => (a.overdue ? 0 : 1) - (b.overdue ? 0 : 1) || (a.at || 1e15) - (b.at || 1e15)).slice(0, 30);
+  return out({ tz, now, days: days.map(d => ({ date: d, meetings: items.filter(x => x.day === d && x.kind === 'meet').length })), items: items.filter(x => x.day === days[0] || x.day === days[1]), todos });
 }
 // 'YYYY-MM-DD' + 'HH:MM' on the wall clock of tz -> time in ms
 function atWall(date, hm, tz) {

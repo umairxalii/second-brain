@@ -6,7 +6,7 @@
     <string name="namaz_desc">Next jamaat with a live countdown, the Hijri date and all five times</string>
     <string name="meet_name">Meetings</string>
     <string name="meet_desc">Your Google Calendar meetings for today and tomorrow, with one-tap join</string>
-    <string name="widget_desc">Today’s meetings and jamaat times, with what’s up next</string>
+    <string name="widget_desc">Today’s meetings, jamaat times and personal to-dos, with what’s up next</string>
     <string name="hero_setup_label">SET UP</string>
     <string name="hero_setup_title">Connect your widget</string>
     <string name="hero_setup_sub">Tap to open the set-up screen</string>
@@ -41,5 +41,5 @@
     <string name="err_service">The service had a problem. It will retry by itself.</string>
     <string name="add_manually">Long-press your home screen → Widgets → Second Brain Widget.</string>
     <string name="help_title">How it works</string>
-    <string name="help">• Tap a meeting to join the call, or a jamaat time to open Namaz.\n• Tap the date to open Second Brain.\n• Tap the namaz widget to open Namaz in Second Brain.\n• Resize a widget to show more or less: small shows just what’s next, bigger adds the full day.\n• Meetings come from the Google calendars connected in Second Brain on this phone.</string>
+    <string name="help">• Tap a meeting to join the call, or a jamaat time to open Namaz. The Join button on “Up next” joins the next meeting straight away.\n• Personal to-dos due today (and overdue ones) show at the top of the Today widget’s list; tap one to open Personal.\n• Tap the date to open Second Brain.\n• Tap the namaz widget to open Namaz in Second Brain.\n• Resize a widget to show more or less: small shows just what’s next, bigger adds the full day.\n• Meetings come from the Google calendars connected in Second Brain on this phone.</string>
 </resources>
