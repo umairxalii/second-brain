@@ -20,7 +20,11 @@
 // Sync between devices (PC, desktop app, phone):
 //   Create a D1 database and bind it to this Worker with the variable name SYNC.
 // The app encrypts every item on the device before sending it, with a key made from your
-// sync code, so this Worker only ever stores scrambled data it cannot read.
+// sync code, so this Worker only ever stores scrambled data it cannot read. Attached files
+// (chat attachments, notebook sources) are stored the same way, cut into ~900 KB pieces.
+//
+// Web pages as notebook sources: /fetch/page fetches a public page and returns its readable text,
+// because a browser can't read other sites directly. Nothing is stored.
 
 const GOOGLE_CLIENT_ID = '866829463248-64s5kvv0qnnk26ncgnmqd711fv1tp47m.apps.googleusercontent.com';
 const ALLOWED_ORIGINS = ['https://umairxalii.github.io', 'http://localhost:8000'];
@@ -44,6 +48,7 @@ export default {
     if (new URL(request.url).pathname === '/transcribe') return transcribe(request, env, cors);
     if (new URL(request.url).pathname.startsWith('/push/')) return push(request, env, cors);
     if (new URL(request.url).pathname.startsWith('/sync/')) return sync(request, env, cors);
+    if (new URL(request.url).pathname === '/fetch/page') return fetchPage(request, cors);
     if (!env.GOOGLE_CLIENT_SECRET) return reply({ error: 'server_not_configured', error_description: 'Add the GOOGLE_CLIENT_SECRET secret in Cloudflare.' }, 500, cors);
 
     let body = {};
@@ -105,7 +110,7 @@ export default {
 // what to show, so nothing needs encrypting and the reminder text never passes through Google's push servers.
 const PRAYERS = [['fajr', 'Fajr'], ['dhuhr', 'Dhuhr'], ['asr', 'Asr'], ['maghrib', 'Maghrib'], ['isha', 'Isha']];
 const SITE = 'https://umairxalii.github.io/second-brain/';
-const VERSION = 3; // shown in the app so it can tell when this code needs re-pasting
+const VERSION = 4; // shown in the app so it can tell when this code needs re-pasting
 
 async function push(request, env, cors) {
   if (!env.PUSH) return reply({ error: 'push_not_configured', error_description: 'Bind a KV namespace named PUSH to this Worker.' }, 500, cors);
@@ -462,6 +467,7 @@ async function sync(request, env, cors) {
     await env.SYNC.batch([
       env.SYNC.prepare("CREATE TABLE IF NOT EXISTS sync_items (acct TEXT NOT NULL, id TEXT NOT NULL, upd INTEGER NOT NULL, del INTEGER NOT NULL DEFAULT 0, data TEXT NOT NULL DEFAULT '', ts INTEGER NOT NULL, PRIMARY KEY (acct, id))"),
       env.SYNC.prepare('CREATE INDEX IF NOT EXISTS sync_items_ts ON sync_items (acct, ts, id)'),
+      env.SYNC.prepare('CREATE TABLE IF NOT EXISTS sync_files (acct TEXT NOT NULL, id TEXT NOT NULL, n INTEGER NOT NULL, total INTEGER NOT NULL, data TEXT NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY (acct, id, n))'),
     ]);
     syncReady = true;
   }
@@ -489,8 +495,72 @@ async function sync(request, env, cors) {
     for (const x of all) { if (items.length && size + x.data.length > 8e6) break; items.push({ id: x.id, upd: x.upd, del: !!x.del, data: x.data, ts: x.ts }); size += x.data.length; }
     return reply({ items, more: items.length < all.length || all.length === 200 }, 200, cors);
   }
+  // Files: one row per ~900 KB piece of the encrypted file. Devices fetch piece 0 first, which tells them how many there are.
+  const okId = id => /^[\w\-.~:@+]{1,190}$/.test(id);
+  if (path === '/sync/file/put') {
+    const id = String(body.id || ''), n = Math.floor(+body.n), total = Math.floor(+body.total), data = String(body.data || '');
+    if (!okId(id) || !(n >= 0 && n < 64) || !(total >= 1 && total <= 64) || n >= total || !data || data.length > 1e6) return reply({ error: 'bad_request' }, 400, cors);
+    await env.SYNC.prepare('INSERT INTO sync_files (acct, id, n, total, data, ts) VALUES (?1, ?2, ?3, ?4, ?5, ?6) ON CONFLICT (acct, id, n) DO UPDATE SET total = excluded.total, data = excluded.data, ts = excluded.ts')
+      .bind(acct, id, n, total, data, Date.now()).run();
+    return reply({ ok: true }, 200, cors);
+  }
+  if (path === '/sync/file/get') {
+    const id = String(body.id || ''), n = Math.floor(+body.n) || 0;
+    if (!okId(id) || n < 0 || n >= 64) return reply({ error: 'bad_request' }, 400, cors);
+    const r = await env.SYNC.prepare('SELECT data, total FROM sync_files WHERE acct = ?1 AND id = ?2 AND n = ?3').bind(acct, id, n).first();
+    if (!r) return reply({ error: 'not_found' }, 404, cors);
+    return reply({ data: r.data, total: r.total }, 200, cors);
+  }
+  if (path === '/sync/file/del') {
+    const id = String(body.id || '');
+    if (!okId(id)) return reply({ error: 'bad_request' }, 400, cors);
+    await env.SYNC.prepare('DELETE FROM sync_files WHERE acct = ?1 AND id = ?2').bind(acct, id).run();
+    return reply({ ok: true }, 200, cors);
+  }
   return reply({ error: 'bad_request' }, 400, cors);
 }
+
+// ---------- Web pages as notebook sources ----------
+// Fetches a public page and returns its title and readable text (or the bytes of a PDF link). Nothing is stored.
+async function fetchPage(request, cors) {
+  let body = {}; try { body = await request.json(); } catch (e) { /* empty body */ }
+  let u; try { u = new URL(String(body.url || '').trim()); } catch (e) { return reply({ error: 'bad_url', error_description: 'That doesn’t look like a web address.' }, 400, cors); }
+  if (!/^https?:$/.test(u.protocol) || /^(localhost|127\.|10\.|0\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[)/.test(u.hostname)) return reply({ error: 'bad_url', error_description: 'Only public http(s) pages can be fetched.' }, 400, cors);
+  let r;
+  try {
+    r = await fetch(u.href, { redirect: 'follow', headers: { 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) SecondBrain/1.0', 'accept': 'text/html,application/xhtml+xml,application/pdf,text/plain;q=0.9,*/*;q=0.5', 'accept-language': 'en' } });
+  } catch (e) { return reply({ error: 'unreachable', error_description: 'Couldn’t reach that page.' }, 502, cors); }
+  if (!r.ok) return reply({ error: 'http_' + r.status, error_description: 'That page answered with status ' + r.status + (r.status === 403 ? ' (it blocks automated readers; copy the text and use Paste text instead).' : '.') }, 502, cors);
+  const ct = (r.headers.get('content-type') || '').toLowerCase();
+  const fallbackName = decodeURIComponent((u.pathname.split('/').filter(Boolean).pop() || u.hostname)).slice(0, 120);
+  if (ct.includes('application/pdf') || /\.pdf$/i.test(u.pathname)) {
+    const buf = await r.arrayBuffer();
+    if (buf.byteLength > 20e6) return reply({ error: 'too_big', error_description: 'That PDF is over 20 MB.' }, 413, cors);
+    return reply({ url: r.url, title: fallbackName, pdf: b64std(buf) }, 200, cors);
+  }
+  if (!/text\/|xml|json/.test(ct)) return reply({ error: 'not_text', error_description: 'That link isn’t a web page (' + (ct.split(';')[0] || 'unknown type') + ').' }, 415, cors);
+  let html = await r.text(); if (html.length > 6e6) html = html.slice(0, 6e6);
+  if (!/html/.test(ct)) return reply({ url: r.url, title: fallbackName, text: html.slice(0, 400000) }, 200, cors);
+  const title = decodeEntities(((/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html) || [])[1] || '').replace(/\s+/g, ' ').trim());
+  const text = htmlText(html);
+  if (text.length < 80) return reply({ error: 'empty', error_description: 'No readable text on that page (it may need JavaScript or a login). Copy the text and use Paste text instead.' }, 422, cors);
+  return reply({ url: r.url, title: title || fallbackName, text: text.slice(0, 400000) }, 200, cors);
+}
+function htmlText(html) {
+  let h = html.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<(script|style|noscript|svg|template|iframe|form|nav|footer|aside)\b[\s\S]*?<\/\1>/gi, ' ');
+  const main = /<(main|article)\b[^>]*>([\s\S]*?)<\/\1>/i.exec(h);
+  if (main && main[2].replace(/<[^>]+>/g, '').trim().length > 400) h = main[2];
+  h = h.replace(/<h([1-6])\b[^>]*>/gi, (m, n) => '\n' + '#'.repeat(+n) + ' ').replace(/<li\b[^>]*>/gi, '\n- ').replace(/<\/t[dh]>/gi, ' | ')
+    .replace(/<\/(p|div|section|tr|h[1-6]|blockquote|pre|dd|dt|figcaption|table|ul|ol)>/gi, '\n').replace(/<tr\b[^>]*>/gi, '\n').replace(/<(br|hr)\s*\/?>/gi, '\n').replace(/<[^>]+>/g, ' ');
+  return decodeEntities(h).replace(/[ \t\u00a0]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+function decodeEntities(s) {
+  const m = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ndash: '–', mdash: '—', hellip: '…', rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', copy: '©', middot: '·', bull: '•' };
+  return s.replace(/&#x([0-9a-f]+);/gi, (x, h) => { try { return String.fromCodePoint(parseInt(h, 16)); } catch (e) { return ''; } })
+    .replace(/&#(\d+);/g, (x, d) => { try { return String.fromCodePoint(+d); } catch (e) { return ''; } })
+    .replace(/&([a-z]+);/gi, (x, n) => m[n.toLowerCase()] !== undefined ? m[n.toLowerCase()] : x);
+}
+function b64std(buf) { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
 
 function reply(obj, status, headers) {
   return new Response(JSON.stringify(obj), {
