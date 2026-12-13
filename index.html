@@ -88,6 +88,11 @@ a{color:inherit}
 #topbar .crumb .sep{color:var(--faint)}
 #topbar .tb-menu{display:none}
 .app.collapsed #topbar .tb-menu{display:inline-flex}
+/* Desktop app: the top bar doubles as the window's title bar. Windows' minimise / maximise / close buttons float over its right end, so leave them room; the empty parts drag the window. */
+body.wco #topbar{-webkit-app-region:drag;min-height:env(titlebar-area-height,40px);padding:2px calc(100vw - env(titlebar-area-x,0px) - env(titlebar-area-width,100vw) + 10px) 2px 12px}
+body.wco #topbar .btn,body.wco #topbar a{-webkit-app-region:no-drag}
+body.wco #sidebar .ws{-webkit-app-region:drag;min-height:calc(env(titlebar-area-height,40px) - 12px)}
+body.wco #sidebar .ws .collapse{-webkit-app-region:no-drag}
 #banner{display:none;background:var(--c-yellow);color:var(--t-yellow);padding:8px 16px;font-size:var(--fs-md)}
 #banner.on{display:block}
 .page{max-width:1120px;margin:0 auto;padding:30px 56px 120px}
@@ -3745,6 +3750,8 @@ const NT_DAYS=[[1,'Mon'],[2,'Tue'],[3,'Wed'],[4,'Thu'],[5,'Fri'],[6,'Sat'],[7,'S
 state.nt={busy:'',err:'',sub:undefined,synced:0};
 /* Desktop app (Electron): reminders are shown by the app itself, not by Chrome's push service */
 const DESK=window.sbDesktop&&window.sbDesktop.isDesktop?window.sbDesktop:null;
+// Desktop app with the window buttons floating over the page: tell the CSS so the top bar leaves them room and drags the window.
+(()=>{const w=navigator.windowControlsOverlay;if(!DESK||!w)return;const f=()=>document.body.classList.toggle('wco',!!w.visible);f();w.addEventListener('geometrychange',f)})();
 const NT_DESK='second-brain-desk-nt',NT_SHOWN='second-brain-desk-shown';
 const ntSupported=()=>DESK?true:'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 const ntLs=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
