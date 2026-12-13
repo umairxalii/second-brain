@@ -172,6 +172,18 @@ h2 .h-act{margin-left:auto}
 .addrow input::placeholder{color:var(--faint)}
 .addrow select{border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card);padding:2px 6px;font-size:var(--fs-sm);max-width:170px;color:var(--muted)}
 .group-h{font-size:var(--fs-sm);font-weight:600;color:var(--muted);margin:16px 0 2px;padding:0 6px;display:flex;gap:7px;align-items:center}
+.group-h.red{color:var(--red)}.group-h .mini{margin-left:auto}
+.row.coline{box-shadow:inset 3px 0 0 var(--co)}
+.lane{margin-top:14px;border:1px solid var(--line);border-radius:var(--r);border-left:4px solid var(--co,var(--line));padding:4px 8px 6px;background:var(--card)}
+.lane-h{display:flex;align-items:center;gap:7px;padding:6px 2px 4px;font-weight:600;font-size:var(--fs-md)}
+.lane-h a{color:inherit;text-decoration:none}.lane-h .ln{color:var(--faint);font-weight:500}.lane-h .ls{margin-left:auto;font-weight:400;font-size:var(--fs-sm);color:var(--muted);text-align:right}
+.lane-e{padding:4px 6px 2px;font-size:var(--fs-sm)}
+a.lane-link{display:block;text-decoration:none;color:inherit;padding-bottom:4px}
+.cap{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:var(--fs-sm);color:var(--muted);padding:6px 6px 0}.cap b{color:var(--text)}.cap .warn{color:var(--orange,#e08a00);font-weight:600}
+.qa-prev{display:flex;flex-wrap:wrap;gap:6px;padding:0 6px 6px 34px;min-height:0}.qa-prev:empty{display:none}
+.donetoday{margin-top:14px}.donetoday summary{cursor:pointer;color:var(--muted);font-size:var(--fs-sm);font-weight:600;padding:0 6px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 10px}
+.kpi{border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;background:var(--card)}.kpi b{display:block;font-size:var(--fs-lg)}.kpi span{font-size:var(--fs-sm);color:var(--muted)}.kpi.warn b{color:var(--red)}.kpi .bar{margin-top:6px}
 .group-h a{text-decoration:none}
 .row .acts{display:none;gap:4px}
 .row:hover .acts{display:flex}
@@ -830,6 +842,8 @@ body.wco .aiw .ai-head{top:40px}
 .md-tw tr:last-child td{border-bottom:0}
 @media (max-width:1100px){.ai-side{width:220px}}
 @media (max-width:760px){
+  .kpis{grid-template-columns:1fr 1fr}
+  .lane-h{flex-wrap:wrap}.lane-h .ls{flex-basis:100%;margin-left:0;text-align:left;padding-left:20px}.lane-h .ls:empty{display:none}.lane-e{display:none}
   .page.ai.aiw{padding:0;flex-direction:column;min-height:0}
   .ai-side{display:none}
   .aiw.list-open .ai-side{display:flex;position:fixed;inset:0;z-index:40;width:auto;height:auto;border:0;padding-bottom:env(safe-area-inset-bottom)}
@@ -2580,7 +2594,7 @@ function syInit(){if(!STANDALONE)return;
 
 /* ---------- bits ---------- */
 const chip=(t,c='')=>`<span class="chip ${c}">${esc(t)}</span>`;
-function dueChip(t){if(!t.due)return'';const od=t.status!=='done'&&t.due<today();return `<span class="chip ${od?'overdue':'plain'}">${od?'<svg class=i aria-hidden=true><use href=#i-alert></use></svg> ':''}${esc(fmtDate(t.due))}</span>`}
+function dueChip(t){if(!t.due)return'';const od=t.status!=='done'&&t.due<today();return `<span class="chip ${od?'overdue':'plain'}">${od?'<svg class=i aria-hidden=true><use href=#i-alert></use></svg> ':''}${esc(fmtDate(t.due))}${t.at?' '+esc(t.at):''}</span>`}
 function coChip(id){const c=get(id);return c?`<span class="chip co">${coDot(id)}${esc(c.title||'Untitled')}</span>`:''}
 function projChip(id){const p=get(id);return p?chip((p.emoji||'🌐')+' '+(p.title||'Untitled')):''}
 function ctxChip(it){return it.project&&get(it.project)?`<span class="chip co">${coDot(coIdOf(it))}${esc(get(it.project).title||'Untitled')}</span>`:coChip(coIdOf(it))}
@@ -2592,7 +2606,8 @@ function projOpts(sel,co){const ps=projects().filter(p=>(p.status!=='done'||p.id
   const orphan=ps.filter(p=>!get(p.area));if(orphan.length)out.push(orphan.map(p=>`<option value="${esc(p.id)}"${p.id===sel?' selected':''}>${esc(p.title||'Untitled')}</option>`).join(''));return out.join('')}
 function taskRow(t,opt={}){
   const done=t.status==='done';const md=t.myDay===today();
-  return `<div class="row ${done?'done':''}" data-open="${esc(t.id)}">
+  const cid=opt.noCtx||opt.noCo?'':coIdOf(t);
+  return `<div class="row ${done?'done':''}${cid?' coline':''}" data-open="${esc(t.id)}"${cid?` style="--co:${coColor(cid)}"`:''}>
     <button class="check ${done?'on':t.status==='doing'?'doing':''}" data-action="toggle" data-id="${esc(t.id)}" aria-label="${done?'Mark not done':'Mark done'}">✓</button>
     ${t.priority?`<span class="prio ${esc(t.priority)}" title="${esc(PRIO[t.priority]?.[0]||'')} priority"></span>`:''}
     ${(()=>{const u=opt.upd&&!done&&Array.isArray(t.updates)&&t.updates.length?tuList(t)[0]:null;
@@ -2600,9 +2615,9 @@ function taskRow(t,opt={}){
     ${opt.myday||done?'':`<span class="acts"><button class="mini ${md?'on':''}" data-action="myday" data-id="${esc(t.id)}">${md?'<svg class=i aria-hidden=true><use href=#i-sun></use></svg> In My Day':'<svg class=i aria-hidden=true><use href=#i-sun></use></svg> My Day'}</button></span>`}
     <span class="meta">${t.prompt&&!done?`<button class="mini tp-chip" data-tp="copy" data-id="${esc(t.id)}" title="Copy the Claude prompt for this task">${ICO('sparkle')} Prompt</button>`:''}${t.est?chip(fmtH(+t.est)+' h','plain'):''}${t.status==='doing'?chip('In progress','blue'):''}${opt.noCtx?'':`<span class="hide-m">${ctxChip(t)}</span>`}${dueChip(t)}</span></div>`;
 }
-function addTaskRow(ctx,p='',co='',ph='Add a task…',extra=''){
+function addTaskRow(ctx,p='',co='',ph='Add a task… (@company #project fri 2pm ~45m p1)',extra=''){
   const sel=!p&&!co?`<select id="addco-${esc(ctx)}" aria-label="Company">${coOpts(state.coFilter!=='all'?state.coFilter:'','Company…')}</select>`:'';
-  return `<div class="addrow"><span><svg class=i aria-hidden=true><use href=#i-plus></use></svg></span><input id="add-${esc(ctx)}" data-enter="task" data-ctx="${esc(ctx)}" data-project="${esc(p)}" data-co="${esc(co)}" data-extra="${esc(extra)}" placeholder="${esc(ph)}">${sel}</div>`}
+  return `<div class="addrow"><span><svg class=i aria-hidden=true><use href=#i-plus></use></svg></span><input id="add-${esc(ctx)}" data-enter="task" data-ctx="${esc(ctx)}" data-project="${esc(p)}" data-co="${esc(co)}" data-extra="${esc(extra)}" placeholder="${esc(ph)}" autocomplete="off" title="Type it naturally: @company #project, a date like fri or 20 dec, 2pm, ~45m estimate, p1/p2/p3 priority">${sel}</div>`}
 function sortTasks(a,b){const po={high:0,med:1,low:2};return (a.status==='doing'?0:1)-(b.status==='doing'?0:1)||(a.due||'9999').localeCompare(b.due||'9999')||(po[a.priority]??3)-(po[b.priority]??3)||(a.created||0)-(b.created||0)}
 function groupByCo(list,render,opt={}){
   const g={};list.forEach(x=>{const c=coIdOf(x);(g[c]=g[c]||[]).push(x)});
@@ -2760,7 +2775,7 @@ V.home=()=>{
 function reviewItems(){return [['inbox','Process the inbox to zero'],...companies().map(c=>['co-'+c.id,`${c.title||'Untitled'}: review projects, set next actions, check hours`,c.id]),['archive','Archive finished projects and stale notes'],['next','Pick the 3 most important outcomes for next week']]}
 function projRow(p){const pr=progress(p.id);return `<a class="proj-row" href="#item-${esc(p.id)}"><span class="pe">${esc(p.emoji||'🌐')}</span><span class="pn"><b>${esc(p.title||'Untitled')}</b><div class="bar"><i style="width:${pr.pct}%;background:${coColor(p.area)}"></i></div></span><span class="chip plain">${pr.done}/${pr.total}</span></a>`}
 const captureBox=id=>`<div class="capture"><span style="color:var(--faint)"><svg class=i aria-hidden=true><use href=#i-inbox></use></svg></span><input id="${id}" data-enter="capture" placeholder="Capture anything — an idea, a task, a link…" autocomplete="off"><button class="btn primary" data-action="capbtn" data-for="${id}">Capture</button></div>
-  <div class="hint">Lands in the Inbox. <code>t:</code> task · <code>n:</code> note · <code>r:</code> resource · <code>p:</code> project · add <code>@company</code> to file it (e.g. <code>t: fix schema @lavish</code>)</div>`;
+  <div class="hint">Lands in the Inbox. <code>t:</code> task · <code>n:</code> note · <code>r:</code> resource · <code>p:</code> project · add <code>@company</code> to file it (e.g. <code>t: fix schema @lavish</code>). Tasks also take <code>#project</code>, a date (<code>fri</code>, <code>20 dec</code>), <code>~45m</code> and <code>p1</code>.</div>`;
 
 /* My Day */
 V.myday=()=>{
@@ -2849,7 +2864,20 @@ V.tasks=()=>{
   const t=today();const tab=state.taskTab;const open=openTasks().filter(coPass);
   let body='';
   if(tab==='today'){const od=open.filter(x=>x.due&&x.due<t).sort(sortTasks);const td=open.filter(x=>x.due===t||x.myDay===t||(x.status==='doing'&&!(x.due&&x.due<t))).filter(x=>!od.includes(x)).sort(sortTasks);
-    body=(od.length?`<div class="group-h" style="color:var(--red)">Overdue · ${od.length}</div>${od.map(x=>taskRow(x)).join('')}`:'')+`<div class="group-h">Today, My Day & in progress · ${td.length}</div>${td.map(x=>taskRow(x)).join('')}`+addTaskRow('today','','','Add a task due today…');}
+    const cos=companies().filter(c=>state.coFilter==='all'||c.id===state.coFilter);const j=jGet(t);const st=j?dayStats(j):{};
+    const planned=[...od,...td].reduce((a,x)=>a+(+x.est||0),0);const cap=cos.reduce((a,c)=>a+(+c.dailyHours||0),0);const logged=cos.reduce((a,c)=>a+(st[c.id]?.log||0),0);
+    const capLine=`<div class="cap ${cap&&planned>cap?'over':''}"><b>${fmtH(planned)} h</b> planned today${cap?` · <b>${fmtH(logged)} h</b> logged of <b>${fmtH(cap)} h</b> target`:''}${cap&&planned>cap?` · <span class="warn">${fmtH(planned-cap)} h over</span>`:''}${!cap?' · <a class="lnk" href="#companies">set hours targets</a>':''}</div>`;
+    const lane=c=>{const rows=td.filter(x=>coIdOf(x)===c.id);const est=rows.reduce((a,x)=>a+(+x.est||0),0);const tgt=+c.dailyHours||0;const wk=weekHours(c.id),wtgt=tgt*5;
+      return `<div class="lane" style="--co:${coColor(c.id)}"><div class="lane-h">${coDot(c.id)}<a href="#item-${esc(c.id)}">${esc(c.title||'Untitled')}</a><span class="ln">${rows.length}</span><span class="ls">${est?fmtH(est)+' h planned':''}${est&&tgt?' · ':''}${tgt?`${fmtH(st[c.id]?.log||0)} / ${fmtH(tgt)} h today`:''}${wtgt?` · <span title="This week vs ${fmtH(wtgt)} h target">${fmtH(wk)} / ${fmtH(wtgt)} h week</span>`:''}</span></div>
+      ${rows.map(x=>taskRow(x,{noCo:1})).join('')||'<div class="empty lane-e">Nothing planned for today.</div>'}${addTaskRow('lane-'+c.id,'',c.id,'Add a task for today…')}</div>`};
+    const noco=td.filter(x=>!get(coIdOf(x)));
+    const pdue=live('todo').filter(x=>x.status!=='done'&&x.due&&x.due<=t).length;
+    const dn=live('task').filter(x=>x.status==='done'&&coPass(x)&&x.doneAt&&iso(new Date(x.doneAt))===t).sort((a,b)=>b.doneAt-a.doneAt);
+    body=capLine+(od.length?`<div class="group-h" style="color:var(--red)">Overdue · ${od.length}<button class="mini" data-action="odtoday" title="Set every overdue task's due date to today">Move all to today</button></div>${od.map(x=>taskRow(x)).join('')}`:'')
+      +cos.map(lane).join('')
+      +(noco.length||state.coFilter==='all'?`<div class="lane"><div class="lane-h">${coDot('')}No company<span class="ln">${noco.length}</span></div>${noco.map(x=>taskRow(x)).join('')}${addTaskRow('today','','','Add a task due today…')}</div>`:'')
+      +(pdue&&state.coFilter==='all'?`<a class="lane lane-link" href="#personal"><div class="lane-h">${ICO('list')}Personal<span class="ln">${pdue}</span><span class="ls">due today · open Personal →</span></div></a>`:'')
+      +(dn.length?`<details class="donetoday"><summary>Done today · ${dn.length}</summary><div class="list">${dn.map(x=>taskRow(x)).join('')}</div></details>`:'');}
   else if(tab==='upcoming'){const up=open.filter(x=>x.due&&x.due>t).sort(sortTasks);const g={};up.forEach(x=>(g[x.due]=g[x.due]||[]).push(x));
     body=Object.keys(g).sort().map(d=>`<div class="group-h">${esc(fmtDate(d))} <span style="font-weight:400;color:var(--faint)">${esc(longDate(d).split(',')[0])}</span></div>${g[d].map(x=>taskRow(x)).join('')}`).join('')||'<div class="empty">No upcoming dated tasks.</div>';}
   else if(tab==='company'){body=groupByCo(open.sort(sortTasks),x=>taskRow(x))+addTaskRow('all');}
@@ -2954,8 +2982,12 @@ function renderItemPage(id){
    <textarea class="body-area dsc brief" id="pb-${esc(id)}" data-field="body" placeholder="${isP?'Brief, plan, access details, client rules, decisions…':'Who you work with, how they like things, recurring duties…'}">${esc(it.body||'')}</textarea></div>
    ${isP?pmSection(it):''}
    ${projList}
-   <h2><svg class=i aria-hidden=true><use href=#i-check-square></use></svg> Tasks <span class="count">${open.length} open</span></h2>
-   <div class="list">${isP?open.map(t=>taskRow(t,{noCtx:1,upd:1})).join(''):open.map(t=>taskRow(t,{upd:1})).join('')}${addTaskRow('pg-'+id,isP?id:'',isP?it.area||'':id)}</div>
+   ${(()=>{const t=today();const wk=addDays(t,6);const ro=x=>taskRow(x,{noCtx:isP,noCo:1,upd:1});const od=open.filter(x=>x.due&&x.due<t),dw=open.filter(x=>x.due&&x.due>=t&&x.due<=wk),nx=open.filter(x=>!od.includes(x)&&!dw.includes(x));
+     const nextDue=open.filter(x=>x.due&&x.due>=t).map(x=>x.due).sort()[0];const all=live('task').filter(x=>(isP?x.project===id:coIdOf(x)===id));const lastT=Math.max(0,...all.map(x=>Math.max(x.updated||0,x.doneAt||0)),...notes.map(n=>n.updated||0));const ago=lastT?Math.floor((Date.now()-lastT)/864e5):null;
+     const tgt=isP?0:(+it.dailyHours||0)*5;const kpis=isP?'':`<div class="kpis"><div class="kpi"><b>${fmtH(weekHours(id))} h</b><span>${tgt?'of '+fmtH(tgt)+' h this week':'logged this week'}</span>${tgt?`<div class="bar"><i style="width:${Math.min(100,Math.round(weekHours(id)/tgt*100))}%;background:${coColor(id)}"></i></div>`:''}</div><div class="kpi ${od.length?'warn':''}"><b>${open.length}</b><span>open${od.length?' · '+od.length+' overdue':''}</span></div><div class="kpi"><b>${nextDue?esc(fmtDate(nextDue)):'—'}</b><span>next deadline</span></div><div class="kpi ${ago!==null&&ago>=7?'warn':''}"><b>${ago===null?'—':ago===0?'today':ago+' d'}</b><span>last touch</span></div></div>`;
+     const g=(l,rows,cls='')=>rows.length?`<div class="group-h ${cls}">${l} · ${rows.length}</div>${rows.sort(sortTasks).map(ro).join('')}`:'';
+     return `<h2><svg class=i aria-hidden=true><use href=#i-check-square></use></svg> Tasks <span class="count">${open.length} open</span></h2>${kpis}
+   <div class="list">${g('Overdue',od,'red')}${g('Due this week',dw)}${g(od.length||dw.length?'Next':'Open',nx)}${addTaskRow('pg-'+id,isP?id:'',isP?it.area||'':id)}</div>`})()}
    ${done.length?`<details style="margin-top:8px"><summary style="cursor:pointer;color:var(--muted);font-size:13px">Completed · ${done.length}</summary><div class="list">${done.map(t=>taskRow(t,{noCtx:isP})).join('')}</div></details>`:''}
    <h2><svg class=i aria-hidden=true><use href=#i-note></use></svg> Notes <span class="count">${notes.length}</span><button class="btn ghost h-act" data-action="newnote" data-${isP?'project':'co'}="${esc(id)}"><svg class=i aria-hidden=true><use href=#i-plus></use></svg> New</button></h2>
    <div class="list">${notes.map(n=>`<div class="row" data-open="${esc(n.id)}"><span>${n.pinned?'<svg class=i aria-hidden=true><use href=#i-pin></use></svg>':'<svg class=i aria-hidden=true><use href=#i-note></use></svg>'}</span><span class="t">${esc(n.title||'Untitled')}</span><span class="meta">${chip(n.ntype||'Note',NCOLORS[n.ntype]||'gray')}</span></div>`).join('')||'<div class="empty">No notes yet.</div>'}</div>
@@ -3027,13 +3059,30 @@ function convert(id,kind){
 }
 function findCo(tok){tok=tok.toLowerCase().replace(/[^a-z0-9]/g,'');if(!tok)return null;const cs=companies();
   return cs.find(c=>String(c.title||'').toLowerCase().replace(/[^a-z0-9]/g,'').startsWith(tok))||cs.find(c=>String(c.title||'').toLowerCase().split(/\s+/).map(w=>w[0]).join('')===tok)||cs.find(c=>String(c.title||'').toLowerCase().replace(/[^a-z0-9]/g,'').includes(tok))||null}
+function findProj(tok,co){tok=String(tok||'').toLowerCase().replace(/[^a-z0-9]/g,'');if(!tok)return null;const ps=projects().filter(p=>p.status!=='done'&&(!co||p.area===co));const n=p=>String(p.title||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  return ps.find(p=>n(p).startsWith(tok))||ps.find(p=>String(p.title||'').toLowerCase().split(/\s+/).map(w=>w[0]).join('')===tok)||ps.find(p=>n(p).includes(tok))||null}
+// One-line task syntax: "Fix hreflang @lavish #migration fri 2pm ~45m p1"
+function parseTask(raw,ctx={}){
+  let s=' '+String(raw||'').replace(/\s+/g,' ')+' ';const r={title:'',area:ctx.area||'',project:ctx.project||'',due:ctx.due||'',at:'',est:'',priority:''};
+  const take=re=>{const m=re.exec(s);if(m)s=s.slice(0,m.index)+' '+s.slice(m.index+m[0].length);return m};
+  let m;
+  if(m=/\s@([\w-]+)/.exec(s)){const c=findCo(m[1]);if(c){r.area=c.id;if(r.project&&get(r.project)?.area!==c.id)r.project='';take(/\s@[\w-]+/)}}
+  if(m=/\s#([\w-]+)/.exec(s)){const pj=findProj(m[1],r.area);if(pj){r.project=pj.id;r.area=pj.area||r.area;take(/\s#[\w-]+/)}}
+  if(m=take(/\s(?:p([123])|!(high|med|medium|low))(?=\s)/i)){r.priority=m[1]?['high','med','low'][+m[1]-1]:m[2].toLowerCase().startsWith('med')?'med':m[2].toLowerCase()}
+  if(m=take(/\s~\s?(\d+(?:\.\d+)?)\s?(m|min|mins|h|hr|hrs)?(?=\s)/i)){const n=+m[1];r.est=(m[2]&&/^m/i.test(m[2]))||(!m[2]&&n>=10)?fmtH(n/60):n}
+  else if(m=take(/\s(\d+(?:\.\d+)?)\s?(h|hr|hrs|hour|hours)(?=\s)/i))r.est=+m[1];
+  else if(m=take(/\s(\d+)\s?(m|min|mins|minutes)(?=\s)/i))r.est=fmtH(+m[1]/60);
+  const pt=ptParse(s);if(pt.due)r.due=pt.due;if(pt.at)r.at=pt.at;r.title=pt.title||String(raw||'').trim();
+  return r}
+function taskPreview(r){const bits=[];const c=get(r.area);if(c)bits.push(`<span class="chip co">${coDot(r.area)}${esc(c.title||'')}</span>`);const pj=get(r.project);if(pj)bits.push(chip((pj.emoji||'🌐')+' '+(pj.title||''),'plain'));
+  if(r.due)bits.push(chip((r.due===today()?'Today':r.due===addDays(today(),1)?'Tomorrow':fmtDate(r.due))+(r.at?' '+r.at:''),'blue'));if(r.est)bits.push(chip(fmtH(+r.est)+' h','plain'));if(r.priority)bits.push(chip(PRIO[r.priority][0],PRIO[r.priority][1]));return bits.join('')}
 function capture(text){
   text=String(text||'').trim();if(!text)return;
   let co='';const at=text.match(/(^|\s)@([\w-]+)/);if(at){const c=findCo(at[2]);if(c){co=c.id;text=text.replace(at[0],' ').replace(/\s+/g,' ').trim()}}
   const m=text.match(/^([tnrp]):\s*(.*)$/i);let kind='inbox',title=text;
   if(m){kind={t:'task',n:'note',r:'resource',p:'project'}[m[1].toLowerCase()];title=m[2]}
   const data={kind,title,area:co};
-  if(kind==='task')data.status='todo';
+  if(kind==='task'){data.status='todo';const r=parseTask(title,{area:co});Object.assign(data,{title:r.title,area:r.area,project:r.project,due:r.due,est:r.est,priority:r.priority});if(r.at)data.at=r.at}
   if(kind==='note')data.ntype='Note';
   if(kind==='resource'){data.rtype='Link';const u=title.match(/https:\/\/\S+/);if(u){data.url=u[0];data.title=title.replace(u[0],'').trim()||u[0]}}
   if(kind==='project'){data.status='planning';data.emoji='🌐'}
@@ -3066,6 +3115,7 @@ document.addEventListener('click',e=>{
     case'myday':{e.stopPropagation();const t=get(id);if(!t)return;const d=state.route==='myday'?(state.jdate||today()):today();setField(id,'myDay',t.myDay===d?'':d,false);render();if(state.drawer===id)renderDrawer();toast(t.myDay?'Added to My Day':'Removed from My Day');return}
     case'unmyday':{e.stopPropagation();const t=get(id);if(!t)return;t.myDay='';if(t.due&&t.due<=today()&&t.status!=='done'){toast('Still shown — it’s due. Change its due date to move it.')}touch(t,false);render();return}
     case'ttab':state.taskTab=a.dataset.k;render();return;
+    case'odtoday':{const t=today();const od=openTasks().filter(x=>coPass(x)&&x.due&&x.due<t);od.forEach(x=>{x.due=t;touch(x,false)});render();toast(od.length+' task'+(od.length===1?'':'s')+' moved to today');return}
     case'cofilter':state.coFilter=a.dataset.k;render();return;
     case'rfilter':state.resFilter=a.dataset.k;render();return;
     case'nfilter':state.noteFilter=a.dataset.k;render();return;
@@ -3100,6 +3150,8 @@ function addBlock(){
 }
 document.addEventListener('input',e=>{
   const el=e.target;
+  if(el.dataset.enter==='task'||el.dataset.enter==='capture'){const host=el.closest('.addrow,.capture');if(host){let pv=host.nextElementSibling;if(!pv||!pv.classList.contains('qa-prev')){pv=document.createElement('div');pv.className='qa-prev';host.after(pv)}
+      let v=el.value;const isT=el.dataset.enter==='task'||/^t:\s*/i.test(v);if(isT){v=v.replace(/^t:\s*/i,'');const r=parseTask(v,{project:el.dataset.project||'',area:el.dataset.co||''});pv.innerHTML=v.trim()?taskPreview(r):''}else pv.innerHTML=''}}
   if(el.dataset.field){const w=el.closest('[data-item]');if(!w)return;if(el.tagName==='SELECT'||el.type==='checkbox'||el.type==='date')return;
     setField(w.dataset.item,el.dataset.field,el.value,true);if(el.classList.contains('dr-title'))autosize(el);return}
   if(el.dataset.jrow!==undefined&&el.tagName==='INPUT'){const j=jEntry();const r=j.log[+el.dataset.jrow];if(!r)return;r[el.dataset.jf]=el.value;touch(j,true);return}
@@ -3130,8 +3182,9 @@ document.addEventListener('keydown',e=>{
     if(!v)return;
     if(el.dataset.enter==='capture'){capture(v);el.value='';if(el.id==='cap-modal')closeModal();return}
     if(el.dataset.enter==='task'){const p=el.dataset.project||'';const cs=document.getElementById('addco-'+el.dataset.ctx);
-      const data={kind:'task',title:v,status:'todo',project:p,area:el.dataset.co||(p?get(p)?.area||'':'')||(cs?cs.value:'')};
-      if(el.dataset.ctx==='today')data.due=today();
+      const r=parseTask(v,{project:p,area:el.dataset.co||(p?get(p)?.area||'':'')||(cs?cs.value:'')});
+      const data={kind:'task',title:r.title,status:'todo',project:r.project,area:r.area,due:r.due,est:r.est,priority:r.priority};if(r.at)data.at=r.at;
+      if((el.dataset.ctx==='today'||el.dataset.ctx.startsWith('lane-'))&&!data.due)data.due=today();
       if(el.dataset.extra==='myday')data.myDay=state.jdate||today();
       if(/^st-(todo|doing|done)$/.test(el.dataset.extra||'')){data.status=el.dataset.extra.slice(3);if(data.status==='done')data.doneAt=Date.now()}
       create(data);el.value='';render();document.getElementById(el.id)?.focus();return}
