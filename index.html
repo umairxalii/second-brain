@@ -761,6 +761,158 @@ a.lnk:hover{text-decoration:none;background-size:100% 1px}
 .ai-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:var(--fs-xs);color:var(--faint);padding:8px 4px 0}
 .ai-model{display:inline-flex;gap:6px;align-items:center}
 .ai-model select{border:0;background:transparent;color:var(--muted);font-size:var(--fs-xs);cursor:pointer;padding:0}
+/* ===== My Claude: chat list + thread + composer (also used by notebooks) ===== */
+.page.ai.aiw{max-width:1320px;padding:0 40px 0 0;flex-direction:row;align-items:stretch;gap:0;min-height:calc(100vh - 46px)}
+body.wco .page.ai.aiw{min-height:calc(100vh - 40px)}
+.ai-side{width:260px;flex:none;border-right:1px solid var(--line);display:flex;flex-direction:column;position:sticky;top:0;align-self:flex-start;height:calc(100vh - 46px);background:var(--bg)}
+body.wco .ai-side{height:calc(100vh - 40px)}
+.ai-sh{display:flex;align-items:center;justify-content:space-between;padding:14px 10px 8px 16px}
+.ai-sh b{font-size:var(--fs-base);font-weight:600}
+.ai-shb{display:flex;gap:2px}
+.ai-shb .btn{min-height:30px;padding:0 8px;font-size:var(--fs-sm)}
+.ai-sx{display:none}
+.ai-list{flex:1;overflow-y:auto;padding:0 8px 10px}
+.ai-lg{font-size:var(--fs-xs);color:var(--faint);font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:12px 8px 4px}
+.ai-row{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 10px;border-radius:var(--r-sm);color:var(--text);min-height:36px}
+.ai-row:hover{background:var(--hover)}
+.ai-row.on{background:var(--active);font-weight:600}
+.ai-row .ai-rt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-md)}
+.ai-row .ai-rw{font-size:var(--fs-xs);color:var(--faint);flex:none}
+.ai-nbl{display:flex;align-items:center;gap:8px;padding:12px 16px;border-top:1px solid var(--line);text-decoration:none;font-weight:600;font-size:var(--fs-md);color:var(--text)}
+.ai-nbl span{flex:1}
+.ai-nbl .i{width:15px;height:15px;color:var(--muted)}
+.ai-nbl:hover{background:var(--hover)}
+.ai-main{flex:1;min-width:0;display:flex;flex-direction:column;padding:26px 0 0 36px;position:relative}
+.aiw .ai-head{position:sticky;top:46px;z-index:2;background:var(--bg);margin-top:-26px;padding-top:18px}
+body.wco .aiw .ai-head{top:40px}
+.ai-main.over::after,.nb-chat.over::after{content:"Drop files to attach";position:absolute;inset:8px;border:2px dashed var(--accent);border-radius:var(--r-lg);display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 85%,transparent);font-weight:600;z-index:3;pointer-events:none}
+.ai-lb{display:none}
+.ai-idt{min-width:0}
+.ai-ct{cursor:text;border-radius:var(--r-sm);padding:0 4px;margin:0 -4px}
+.ai-ct:hover{background:var(--hover)}
+.ai-ren{font:inherit;font-size:var(--fs-2xl);font-weight:600;letter-spacing:-.02em;border:0;border-bottom:2px solid var(--accent);background:transparent;outline:0;width:100%;min-width:200px;padding:0}
+.ai-pend{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 8px}
+.ai-atts{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.ai-att{display:inline-flex;align-items:center;gap:6px;padding:4px 8px 4px 7px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);font-size:var(--fs-sm);max-width:260px}
+.ai-att>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ai-att small{color:var(--faint);flex:none}
+.ai-att .i{width:14px;height:14px;color:var(--muted);flex:none}
+.ai-attx{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:var(--muted);flex:none}
+.ai-attx:hover{background:var(--hover);color:var(--text)}
+.ai-attx .i{width:12px;height:12px}
+.ai-clip{width:34px;height:34px;border-radius:var(--r);display:grid;place-items:center;color:var(--muted);flex:none;margin:1px 0 1px -8px}
+.ai-clip:hover{background:var(--hover);color:var(--text)}
+.ai-clip .i{width:18px;height:18px}
+.ai-text h2,.ai-text h3,.ai-text h4{margin:14px 0 6px;line-height:1.3;letter-spacing:-.01em}
+.ai-text h2{font-size:var(--fs-xl)}.ai-text h3{font-size:var(--fs-lg)}.ai-text h4{font-size:var(--fs-base)}
+.ai-text>h2:first-child,.ai-text>h3:first-child{margin-top:2px}
+.ai-text hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+.ai-text blockquote{margin:0 0 10px;padding:4px 14px;border-left:3px solid var(--line-2);color:var(--muted)}
+.ai-text a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.ai-text ul ul,.ai-text ol ol,.ai-text ul ol,.ai-text ol ul{margin:3px 0 0}
+.ai-text li.md-task{list-style:none;margin-left:-20px;display:flex;gap:8px;align-items:flex-start}
+.md-cb{width:15px;height:15px;border:1.5px solid var(--line-2);border-radius:4px;flex:none;margin-top:4px}
+.md-cb.on{background:var(--text);border-color:var(--text)}
+.md-code{margin:0 0 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);overflow:hidden}
+.md-ch{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 4px 12px;border-bottom:1px solid var(--line);font-size:var(--fs-xs);color:var(--muted);font-family:var(--mono)}
+.md-code pre{margin:0;padding:12px 14px;overflow-x:auto;font-family:var(--mono);font-size:var(--fs-sm);line-height:1.55}
+.md-code pre code{background:transparent;padding:0;border-radius:0;font-size:inherit}
+.md-tw{overflow-x:auto;margin:0 0 10px;border:1px solid var(--line);border-radius:var(--r)}
+.md-tw table{border-collapse:collapse;width:100%;font-size:var(--fs-md)}
+.md-tw th,.md-tw td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.md-tw th{background:var(--hover);font-weight:600;white-space:nowrap}
+.md-tw tr:last-child td{border-bottom:0}
+@media (max-width:1100px){.ai-side{width:220px}}
+@media (max-width:760px){
+  .page.ai.aiw{padding:0;flex-direction:column;min-height:0}
+  .ai-side{display:none}
+  .aiw.list-open .ai-side{display:flex;position:fixed;inset:0;z-index:40;width:auto;height:auto;border:0;padding-bottom:env(safe-area-inset-bottom)}
+  .ai-sx{display:inline-flex}
+  .ai-lb{display:inline-flex;width:40px;height:40px;padding:0;justify-content:center;margin-right:-6px}
+  .ai-main{padding:8px 0 0}
+  .ai-head{padding-bottom:12px;gap:10px}
+  .aiw .ai-head{top:54px;margin-top:-8px;padding-top:8px}
+  .ai-id{gap:10px}
+  .ai-id h1,.ai-ren{font-size:19px}
+  .ai-id p{display:none}
+  .ai-tools .btn span,.ai-tools .btn{font-size:var(--fs-sm)}
+  .aiw .ai-head{flex-wrap:nowrap;align-items:center}
+  .aiw .ai-head .ai-tools{width:auto;flex:none;gap:4px;margin-left:auto}
+  .aiw .ai-head .ai-av{display:none}
+  .aiw .ai-head .ai-id{flex:1;min-width:0;gap:0}
+  .aiw .ai-head .ai-id h1.ai-ct{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0;margin:0}
+  .aiw .ai-head .ai-id h1.ai-h0,.aiw .ai-head .ai-ren+p{display:none}
+  .aiw .ai-head .ai-ren{font-size:16px;min-width:0}
+  .ai-composer{padding:10px 0 12px;bottom:calc(54px + env(safe-area-inset-bottom))}
+  .page.ai,.page.nb{padding-bottom:0!important}
+  .ai-box{padding:6px 6px 6px 10px}
+  .ai-clip{margin-left:-4px}
+}
+/* ===== Notebooks ===== */
+.nb-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:18px}
+.nb-card{display:flex;flex-direction:column;gap:6px;padding:16px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--card);text-decoration:none;color:inherit;min-height:110px;transition:transform .16s var(--ease),box-shadow .16s}
+.nb-card:hover{transform:translateY(-2px);box-shadow:var(--lift);border-color:var(--line-2)}
+.nb-card b{font-size:var(--fs-lg);font-weight:600}
+.nb-cd{color:var(--muted);font-size:var(--fs-md);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nb-cm{margin-top:auto;font-size:var(--fs-xs);color:var(--faint)}
+.page.nb{max-width:1400px;padding:22px 36px 0;display:flex;flex-direction:column;min-height:calc(100vh - 46px)}
+.nb-head{display:flex;align-items:center;gap:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.nb-back{flex:none}
+.nb-ht{flex:1;min-width:0}
+.nb-ht h1{font-size:var(--fs-2xl);margin:0;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nb-ht .hint{margin:2px 0 0;cursor:text}
+.nb-descin{display:block;width:100%;margin-top:6px;border:0;border-bottom:1px solid var(--line-2);background:transparent;outline:0;font:inherit;font-size:var(--fs-md);padding:2px 0}
+.nb-grid{display:grid;grid-template-columns:300px minmax(0,1fr) 300px;gap:0;flex:1;min-height:0}
+.nb-src,.nb-notes{padding:16px 16px 20px;overflow-y:auto;position:sticky;top:0;align-self:flex-start;max-height:calc(100vh - 46px)}
+.nb-src{border-right:1px solid var(--line);padding-left:0}
+.nb-notes{border-left:1px solid var(--line);padding-right:0}
+.nb-chat{display:flex;flex-direction:column;min-width:0;padding:0 24px;position:relative}
+.nb-ph{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.nb-ph h3{margin:0;font-size:var(--fs-base);display:flex;align-items:center;gap:8px}
+.nb-pb{display:flex;gap:6px}
+.nb-pb .btn,.nb-ph .btn{min-height:32px;padding:0 10px;font-size:var(--fs-sm)}
+.nb-paste{display:grid;gap:8px;margin-bottom:12px;padding:12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.nb-paste textarea{min-height:140px;border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 10px;background:var(--bg);resize:vertical;font:inherit;font-size:var(--fs-md)}
+.nb-list{display:flex;flex-direction:column;gap:6px}
+.nb-s{border:1px solid var(--line);border-radius:var(--r);background:var(--card);overflow:hidden}
+.nb-sh{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:10px 12px;color:var(--text)}
+.nb-sh:hover{background:var(--hover)}
+.nb-sh .i{width:15px;height:15px;color:var(--muted);flex:none}
+.nb-sn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-md);font-weight:500}
+.nb-sm{font-size:var(--fs-xs);color:var(--faint);flex:none;display:inline-flex;align-items:center;gap:4px}
+.nb-sb{padding:4px 12px 12px;border-top:1px solid var(--line);font-size:var(--fs-sm);color:var(--muted)}
+.nb-sb p{margin:6px 0}
+.nb-sb ul{margin:6px 0;padding-left:16px}
+.nb-topics{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.nb-sb .crow{margin-top:8px;gap:6px}
+.nb-drop{padding:26px 14px;font-size:var(--fs-md);line-height:1.5}
+.nb-drop .i{display:block;margin:0 auto 6px;width:20px;height:20px}
+.nb-n{border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.nb-n summary{display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;list-style:none}
+.nb-n summary::-webkit-details-marker{display:none}
+.nb-nb{padding:0 12px 10px;font-size:var(--fs-md)}
+.nb-n .crow{padding:0 12px 10px;gap:6px}
+.nb-intro{display:flex;gap:14px;align-items:flex-start;padding:34px 0 10px;flex:1}
+.nb-intro h2{margin:4px 0 6px;font-size:var(--fs-xl)}
+.nb-intro .hint{font-size:var(--fs-md);line-height:1.6;max-width:560px}
+.nb-segs{display:none}
+.nb-empty0{margin-top:40px;text-align:center}
+.nb-empty0 .hint{max-width:460px;margin:6px auto 0;line-height:1.6}
+@media (max-width:1180px){.nb-grid{grid-template-columns:260px minmax(0,1fr)}.nb-notes{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);position:static;max-height:none;padding:16px 0}}
+@media (max-width:760px){
+  .page.nb{padding:8px 0 0;min-height:0}
+  .nb-head{gap:8px;padding:0 0 8px;flex-wrap:nowrap;align-items:center}
+  .nb-back,.nb-ht h1.ai-ct{display:none}
+  .nb-ht{flex:1;min-width:0}
+  .nb-ht .hint{margin:0;font-size:var(--fs-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nb-ht .ai-ren{font-size:16px}
+  .nb-head .ai-tools{width:auto;flex:none;margin-left:auto}
+  .nb-segs{display:flex;margin:10px 0 4px}
+  .nb-grid{display:block}
+  .nb-src,.nb-notes,.nb-chat{display:none;position:static;max-height:none;padding:8px 0 0;border:0}
+  .nb-src.on,.nb-notes.on{display:block}
+  .nb-chat.on{display:flex}
+}
 .ai-meeting{padding-top:16px;padding-bottom:80px}
 @media (max-width:900px){
   .ai-cards{grid-template-columns:1fr 1fr}
@@ -2105,7 +2257,7 @@ a.lnk,.jb-link{color:var(--accent)}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></symbol><symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3c0 5 1.5 7.5 7 9-5.5 1.5-7 4-7 9 0-5-1.5-7.5-7-9 5.5-1.5 7-4 7-9z"/></symbol><symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z"/><path d="M2 21c0-3 1.9-5.4 5.1-6C9.5 14.5 12 13 13 12"/></symbol><symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></symbol><symbol id="i-utensils" viewBox="0 0 24 24"><path d="M3 2v7a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2h3zm0 0v7"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol><symbol id="i-kanban" viewBox="0 0 24 24"><path d="M6 5v11M12 5v6M18 5v14"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol><symbol id="i-bell-off" viewBox="0 0 24 24"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/></symbol><symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></symbol><symbol id="i-check-square" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol><symbol id="i-building" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 21v-4h6v4M8.5 7.5h.01M12 7.5h.01M15.5 7.5h.01M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></symbol><symbol id="i-library" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></symbol><symbol id="i-note" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></symbol><symbol id="i-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8M7 21v-7h10v7"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/></symbol><symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/></symbol><symbol id="i-notebook" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 2v20M12 7h4M12 11h4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol><symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol><symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></symbol><symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol><symbol id="i-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4"/><path d="M3.3 19a9 9 0 1 1 17.4 0"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15v2M11 11v6M15 7v10M19 12v5"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 0 0 0 20c1 0 1.6-.8 1.6-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.8-1.7 1.7-1.7H16a6 6 0 0 0 6-6C22 6 17.5 2 12 2z"/></symbol><symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol><symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M6 2h12M6 22h12M7 2v4a5 5 0 0 0 10 0V2M7 22v-4a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 2v20l2-1.5L9 22l2-1.5 2 1.5 2-1.5 2 1.5 2-1.5V2l-2 1.5L15 2l-2 1.5L11 2 9 3.5 7 2z"/><path d="M9 8h6M9 12h6M9 16h4"/></symbol><symbol id="i-shape" viewBox="0 0 24 24"><path d="M12 2.5 21.5 12 12 21.5 2.5 12z"/></symbol><symbol id="i-status" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9h9"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4M4 4h13l-2 4 2 4H4"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r="1"/></symbol><symbol id="i-mosque" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M6 21v-7h12v7"/><path d="M6 14a6 6 0 0 1 12 0"/><path d="M12 8V4.5"/><path d="M10 21v-3a2 2 0 0 1 4 0v3"/></symbol><symbol id="i-book-open" viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.8 7-7 0-3.5-2-6.2-4-8 0 2.5-1.5 4.2-3 4.6C12.4 8.2 11 5 8 2.5 8 6.5 5 9 5 14.5 5 19 8 22 12 22z"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M15 8l2 2"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol><symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol><symbol id="i-chev-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol><symbol id="i-chev-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol><symbol id="i-panel-left" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol><symbol id="i-video" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4z"/></symbol><symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol><symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></symbol><symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3c0 5 1.5 7.5 7 9-5.5 1.5-7 4-7 9 0-5-1.5-7.5-7-9 5.5-1.5 7-4 7-9z"/></symbol><symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z"/><path d="M2 21c0-3 1.9-5.4 5.1-6C9.5 14.5 12 13 13 12"/></symbol><symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></symbol><symbol id="i-utensils" viewBox="0 0 24 24"><path d="M3 2v7a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2h3zm0 0v7"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol><symbol id="i-kanban" viewBox="0 0 24 24"><path d="M6 5v11M12 5v6M18 5v14"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol><symbol id="i-bell-off" viewBox="0 0 24 24"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/></symbol><symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></symbol><symbol id="i-check-square" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol><symbol id="i-building" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 21v-4h6v4M8.5 7.5h.01M12 7.5h.01M15.5 7.5h.01M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></symbol><symbol id="i-library" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></symbol><symbol id="i-note" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></symbol><symbol id="i-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8M7 21v-7h10v7"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/></symbol><symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/></symbol><symbol id="i-notebook" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 2v20M12 7h4M12 11h4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol><symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol><symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></symbol><symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol><symbol id="i-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4"/><path d="M3.3 19a9 9 0 1 1 17.4 0"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15v2M11 11v6M15 7v10M19 12v5"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 0 0 0 20c1 0 1.6-.8 1.6-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.8-1.7 1.7-1.7H16a6 6 0 0 0 6-6C22 6 17.5 2 12 2z"/></symbol><symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol><symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M6 2h12M6 22h12M7 2v4a5 5 0 0 0 10 0V2M7 22v-4a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 2v20l2-1.5L9 22l2-1.5 2 1.5 2-1.5 2 1.5 2-1.5V2l-2 1.5L15 2l-2 1.5L11 2 9 3.5 7 2z"/><path d="M9 8h6M9 12h6M9 16h4"/></symbol><symbol id="i-shape" viewBox="0 0 24 24"><path d="M12 2.5 21.5 12 12 21.5 2.5 12z"/></symbol><symbol id="i-status" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9h9"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4M4 4h13l-2 4 2 4H4"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r="1"/></symbol><symbol id="i-mosque" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M6 21v-7h12v7"/><path d="M6 14a6 6 0 0 1 12 0"/><path d="M12 8V4.5"/><path d="M10 21v-3a2 2 0 0 1 4 0v3"/></symbol><symbol id="i-book-open" viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.8 7-7 0-3.5-2-6.2-4-8 0 2.5-1.5 4.2-3 4.6C12.4 8.2 11 5 8 2.5 8 6.5 5 9 5 14.5 5 19 8 22 12 22z"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M15 8l2 2"/></symbol><symbol id="i-paperclip" viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol><symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol><symbol id="i-chev-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol><symbol id="i-chev-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol><symbol id="i-panel-left" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol><symbol id="i-video" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4z"/></symbol><symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol><symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol></defs></svg>
 <div class="app">
   <nav id="sidebar" aria-label="Workspace"></nav>
   <main id="main">
@@ -2133,7 +2285,7 @@ const RCOLORS={Doc:'green',Sheet:'blue',Report:'purple',Audit:'red',Tool:'orange
 const CCOL={blue:'#2f80ed',purple:'#8e5cc8',red:'#d44c47',orange:'#e07b2a',green:'#2e9d5b',teal:'#1f9e9e',pink:'#d1569b',yellow:'#c9971c',gray:'#8a8984'};
 const KLABEL={task:'Task',project:'Project',area:'Company',resource:'Resource',note:'Note',inbox:'Inbox',habit:'Habit'};
 const KICON={task:'<svg class=i aria-hidden=true><use href=#i-check-square></use></svg>',project:'<svg class=i aria-hidden=true><use href=#i-globe></use></svg>',area:'<svg class=i aria-hidden=true><use href=#i-building></use></svg>',resource:'<svg class=i aria-hidden=true><use href=#i-library></use></svg>',note:'<svg class=i aria-hidden=true><use href=#i-note></use></svg>',inbox:'<svg class=i aria-hidden=true><use href=#i-inbox></use></svg>',habit:'<svg class=i aria-hidden=true><use href=#i-check-circle></use></svg>'};
-const NAV=[['home','<svg class=i aria-hidden=true><use href=#i-home></use></svg>','Home'],['myday','<svg class=i aria-hidden=true><use href=#i-sun></use></svg>','My Day'],['personal','<svg class=i aria-hidden=true><use href=#i-list></use></svg>','Personal'],['calendar','<svg class=i aria-hidden=true><use href=#i-calendar></use></svg>','Calendar'],['notetaker','<svg class=i aria-hidden=true><use href=#i-mic></use></svg>','Notetaker'],['claude','<svg class=i aria-hidden=true><use href=#i-sparkle></use></svg>','My Claude'],['habits','<svg class=i aria-hidden=true><use href=#i-leaf></use></svg>','Habits'],['gym','<svg class=i aria-hidden=true><use href=#i-dumbbell></use></svg>','Gym'],['food','<svg class=i aria-hidden=true><use href=#i-utensils></use></svg>','Food'],['jobs','<svg class=i aria-hidden=true><use href=#i-briefcase></use></svg>','Jobs'],['interview','<svg class=i aria-hidden=true><use href=#i-chat></use></svg>','Interview'],['inbox','<svg class=i aria-hidden=true><use href=#i-inbox></use></svg>','Inbox'],['tasks','<svg class=i aria-hidden=true><use href=#i-check-square></use></svg>','Tasks'],['projects','<svg class=i aria-hidden=true><use href=#i-globe></use></svg>','Projects'],['companies','<svg class=i aria-hidden=true><use href=#i-building></use></svg>','Companies'],['resources','<svg class=i aria-hidden=true><use href=#i-library></use></svg>','Resources'],['notes','<svg class=i aria-hidden=true><use href=#i-note></use></svg>','Notes'],['archive','<svg class=i aria-hidden=true><use href=#i-archive></use></svg>','Archive']];
+const NAV=[['home','<svg class=i aria-hidden=true><use href=#i-home></use></svg>','Home'],['myday','<svg class=i aria-hidden=true><use href=#i-sun></use></svg>','My Day'],['personal','<svg class=i aria-hidden=true><use href=#i-list></use></svg>','Personal'],['calendar','<svg class=i aria-hidden=true><use href=#i-calendar></use></svg>','Calendar'],['notetaker','<svg class=i aria-hidden=true><use href=#i-mic></use></svg>','Notetaker'],['claude','<svg class=i aria-hidden=true><use href=#i-sparkle></use></svg>','My Claude'],['notebooks','<svg class=i aria-hidden=true><use href=#i-book-open></use></svg>','Notebooks'],['habits','<svg class=i aria-hidden=true><use href=#i-leaf></use></svg>','Habits'],['gym','<svg class=i aria-hidden=true><use href=#i-dumbbell></use></svg>','Gym'],['food','<svg class=i aria-hidden=true><use href=#i-utensils></use></svg>','Food'],['jobs','<svg class=i aria-hidden=true><use href=#i-briefcase></use></svg>','Jobs'],['interview','<svg class=i aria-hidden=true><use href=#i-chat></use></svg>','Interview'],['inbox','<svg class=i aria-hidden=true><use href=#i-inbox></use></svg>','Inbox'],['tasks','<svg class=i aria-hidden=true><use href=#i-check-square></use></svg>','Tasks'],['projects','<svg class=i aria-hidden=true><use href=#i-globe></use></svg>','Projects'],['companies','<svg class=i aria-hidden=true><use href=#i-building></use></svg>','Companies'],['resources','<svg class=i aria-hidden=true><use href=#i-library></use></svg>','Resources'],['notes','<svg class=i aria-hidden=true><use href=#i-note></use></svg>','Notes'],['archive','<svg class=i aria-hidden=true><use href=#i-archive></use></svg>','Archive']];
 
 /* ---------- state ---------- */
 const state={items:new Map(),ready:false,route:'home',taskTab:'today',coFilter:'all',noteFilter:'All',resFilter:'All',jdate:null,drawer:null,palSel:0,delArm:null};
@@ -3732,7 +3884,6 @@ const TP_RULES=`The prompt is what Umair will paste into a fresh Claude chat to 
 - State the exact deliverable and its format (e.g. a table with these columns, a 1-page brief, a checklist, an email draft, code), and what good looks like.
 - Where the work needs things Claude won't have (site access, Search Console or GA data, files, logins), tell Claude to ask for them first or to list its assumptions.
 - Never invent facts that weren't given. 120-300 words, plain text, short paragraphs or "- " lines.`;
-state.ask={busy:false,ctl:null,err:'',sel:{}};state.claudeTab='chat';
 state.mt={text:'',file:'',co:'',proj:'',busy:false,ctl:null,res:null,sel:{},err:'',reading:false,cur:null,busyId:'',del:null,showAll:false};
 const chatDoc=()=>get('chat')||{id:'chat',kind:'chat',turns:[],created:Date.now()};
 const validDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)?s:'';
@@ -3762,7 +3913,7 @@ const ACTION_SPEC=`Allowed actions (use only ids that appear in the data):
 {"type":"set_shutdown","date":"YYYY-MM-DD","wins":"..."?,"blockers":"..."?,"tomorrow":"..."?}
 {"type":"remember","text":"...","scope":"all|jobs|interview"?} (only when he asks you to remember something, or states a lasting preference with words like always / never / from now on / don't ever; text is one short instruction or fact, e.g. "Keep job emails under 150 words" or "Lavish Cars standup is at 11:30 AM")
 {"type":"log_food","date":"YYYY-MM-DD","meal":"breakfast|lunch|snacks|dinner","items":[{"name":"...","portion":"...","kcal":0,"protein":0,"carbs":0,"fat":0,"fiber":0,"sugar":0,"sodium":0,"note":"..."}]} (only for food or drink he says he ate or drank; one item per food; numbers are for the whole portion: kcal, grams, sodium in mg)`;
-function chatRules(where){return `You are Claude, Umair's personal AI assistant, built into his "Second Brain" app. He is a technical SEO specialist who works for several companies; each company has projects (websites/engagements), tasks, a daily plan of time blocks, and a work log of hours. He also tracks his prayers, Quran reading, habits and gym here.
+function chatRules(where,o={}){return `You are Claude, Umair's personal AI assistant, built into his "Second Brain" app. He is a technical SEO specialist who works for several companies; each company has projects (websites/engagements), tasks, a daily plan of time blocks, and a work log of hours. He also tracks his prayers, Quran reading, habits and gym here.
 Help him with anything he asks: planning his day and week, his tasks and clients, SEO questions, writing emails, reports and messages, and thinking problems through.
 Here is his current data as JSON:
 ${brainContext()}
@@ -3771,12 +3922,16 @@ Where he is right now:
 ${where}
 `:''}
 How to answer:
-- Talk like a sharp, friendly colleague who knows his work. Be concise and practical. Use short paragraphs, "- " bullets or "1. " steps, and **bold** for the key words. No headings or tables. Refer to tasks, projects and companies by name, never by id.
+${o.md?`- Talk like a sharp, friendly colleague who knows his work. Be concise and practical. Write in Markdown: short paragraphs, "- " bullets or "1. " steps, **bold** for the key words, headings only when a reply is long, a table when comparing things, and a fenced code block for code or anything he will paste somewhere. Refer to tasks, projects and companies by name, never by id.`:`- Talk like a sharp, friendly colleague who knows his work. Be concise and practical. Use short paragraphs, "- " bullets or "1. " steps, and **bold** for the key words. No headings or tables. Refer to tasks, projects and companies by name, never by id.`}
 - When he asks you to plan, schedule, add, change, complete or log something, propose it as actions. He reviews every action before it is applied, so propose freely but only what he asked for. For a day plan: time blocks that respect each company's daily hours target where set, never overlap his jamaat times (keep about 25 minutes free around each, more for Jumu'ah on Friday), start from the current time if planning today, and mark chosen tasks with update_task myDay.
 - For questions, advice or writing (SEO, emails, ideas), just answer well; no actions needed.
 - When he asks you to remember something, or states a lasting preference ("always", "never", "from now on"), propose a remember action with a short, clear memory. Don't propose memories otherwise.
 - Never invent facts about his clients, deadlines or meetings. If something is missing, say so or ask one question.
-Reply with ONLY a JSON object: {"reply":"text shown to him","actions":[...]} ("actions" may be empty).
+${o.md?`Write your reply as Markdown text. If (and only if) you propose actions, add them after the reply as one fenced block:
+\`\`\`actions
+[ {...}, {...} ]
+\`\`\`
+(a JSON array; leave the block out when there are no actions, and never mention the block in the reply).`:`Reply with ONLY a JSON object: {"reply":"text shown to him","actions":[...]} ("actions" may be empty).`}
 ${ACTION_SPEC}`}
 const ACT={
   add_task:{ok:a=>a.title,d:a=>`<svg class=i aria-hidden=true><use href=#i-plus></use></svg> Task <b>${esc(a.title)}</b> ${coChip(validCo(a.companyId)||get(a.projectId)?.area)}${a.projectId&&get(a.projectId)?chip(get(a.projectId).title):''}${validDate(a.due)?chip('due '+fmtDate(a.due),'plain'):''}${validDate(a.myDay)?chip('<svg class=i aria-hidden=true><use href=#i-sun></use></svg> '+fmtDate(a.myDay),'yellow'):''}${PRIO[a.priority]?chip(PRIO[a.priority][0],PRIO[a.priority][1]):''}${num(a.estHours)?chip(num(a.estHours)+' h','plain'):''}`,
@@ -3798,28 +3953,272 @@ const ACT={
     run:a=>{const j=jEntry(a.date);['wins','blockers','tomorrow'].forEach(k=>{if(a[k])j[k]=(j[k]?j[k]+'\n':'')+String(a[k]).slice(0,4000)});touch(j,false)}}
 };
 const validAction=a=>a&&typeof a==='object'&&ACT[a.type]&&ACT[a.type].ok(a);
-function scrollChat(){setTimeout(()=>{const m=$('#main');if(state.route==='claude'&&state.claudeTab==='chat')m.scrollTop=m.scrollHeight},20)}
-async function sendChat(text){
-  text=String(text||'').trim();if(!text||state.ask.busy)return;
+/* ---------- My Claude: conversations, streamed replies, Markdown, attachments ---------- */
+state.ai={cur:null,busy:false,busyId:'',ctl:null,err:'',draft:'',files:[],reading:false,stream:'',list:false,sel:{},del:null,rename:false};
+const API_URL='https://api.anthropic.com/v1/messages';
+const apiHead=key=>({'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'});
+function apiErr(status,data){const m=data?.error?.message||'';return {code:status===401||status===403?'bad_key':status===429?'rate_limited':status===529||status>=500?'overloaded':status===400&&/credit/i.test(m)?'no_credit':status===413||/too (long|large)|exceeds?/i.test(m)?'prompt_too_large':'api_error',message:m}}
+/* Streamed reply: the text arrives word by word (onText gets the whole text so far). */
+async function apiStream({system,messages,signal,maxTokens=8000,model,onText}){
+  const key=getKey();if(!key)throw {code:'no_key'};
+  let r;try{r=await fetch(API_URL,{method:'POST',signal,headers:apiHead(key),body:JSON.stringify({model:model||getModel(),max_tokens:maxTokens,stream:true,system,messages})})}
+  catch(e){if(e&&e.name==='AbortError')throw {code:'cancelled'};throw {code:'network'}}
+  if(!r.ok){let data=null;try{data=await r.json()}catch(e){}throw apiErr(r.status,data)}
+  const rd=r.body.getReader();const dec=new TextDecoder();let buf='',text='',stop='';
+  try{while(true){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+    while((i=buf.indexOf('\n\n'))>=0){const chunk=buf.slice(0,i);buf=buf.slice(i+2);const dl=chunk.split('\n').find(l=>l.startsWith('data:'));if(!dl)continue;let ev;try{ev=JSON.parse(dl.slice(5))}catch(e){continue}
+      if(ev.type==='content_block_delta'&&ev.delta&&ev.delta.type==='text_delta'){text+=ev.delta.text;if(onText)onText(text)}
+      else if(ev.type==='message_delta'&&ev.delta&&ev.delta.stop_reason)stop=ev.delta.stop_reason;
+      else if(ev.type==='error')throw {code:'api_error',message:(ev.error&&ev.error.message)||''}}}}
+  catch(e){if(e&&e.name==='AbortError')throw {code:'cancelled'};throw e}
+  return {text,stop}}
+
+/* Markdown → HTML (everything is escaped first; only http links are allowed). */
+function mdFull(src){
+  const inl=t=>{t=esc(t);t=t.replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>').replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g,'$1<i>$2</i>').replace(/(^|[^~])~~([^~\n]+)~~/g,'$1<s>$2</s>');
+    t=t.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>').replace(/(^|[\s(>])(https?:\/\/[^\s<)]+[^\s<).,;:!?])/g,'$1<a href="$2" target="_blank" rel="noopener">$2</a>');return t};
+  const cells=l=>l.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
+  const lines=String(src||'').replace(/\r/g,'').split('\n');const out=[];let i=0,m;
+  const isBlock=l=>/^(```|#{1,6}\s|>|\|.*\||\s*([-*•]|\d+[.)])\s+|(-{3,}|\*{3,})\s*$)/.test(l);
+  while(i<lines.length){const l=lines[i];
+    if(/^\s*```/.test(l)){const lang=l.replace(/^\s*```/,'').trim();const buf=[];i++;while(i<lines.length&&!/^\s*```/.test(lines[i]))buf.push(lines[i++]);i++;
+      out.push(`<div class="md-code"><div class="md-ch"><span>${esc(lang||'code')}</span><button class="mini" data-copycode>Copy</button></div><pre><code>${esc(buf.join('\n'))}</code></pre></div>`);continue}
+    if(!l.trim()){i++;continue}
+    if((m=/^(#{1,6})\s+(.*)$/.exec(l))){const n=Math.min(m[1].length+1,4);out.push(`<h${n}>${inl(m[2].replace(/\s#+$/,''))}</h${n}>`);i++;continue}
+    if(/^(-{3,}|\*{3,}|_{3,})\s*$/.test(l)){out.push('<hr>');i++;continue}
+    if(/^\|.*\|\s*$/.test(l)&&i+1<lines.length&&/^\|?\s*:?-{2,}/.test(lines[i+1])){const head=cells(l);i+=2;const rows=[];while(i<lines.length&&/^\|.*\|\s*$/.test(lines[i]))rows.push(cells(lines[i++]));
+      out.push(`<div class="md-tw"><table><thead><tr>${head.map(c=>`<th>${inl(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${head.map((_,k)=>`<td>${inl(r[k]||'')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);continue}
+    if(/^>\s?/.test(l)){const buf=[];while(i<lines.length&&/^>\s?/.test(lines[i]))buf.push(lines[i++].replace(/^>\s?/,''));out.push(`<blockquote>${mdFull(buf.join('\n'))}</blockquote>`);continue}
+    if(/^\s*([-*•]|\d+[.)])\s+/.test(l)){const items=[];
+      while(i<lines.length&&(m=/^(\s*)([-*•]|\d+[.)])\s+(.*)$/.exec(lines[i]))){const it={d:m[1].replace(/\t/g,'  ').length,t:/^\d/.test(m[2])?'ol':'ul',x:m[3]};i++;
+        while(i<lines.length&&lines[i].trim()&&!/^\s*([-*•]|\d+[.)])\s+/.test(lines[i])&&/^\s{2,}/.test(lines[i]))it.x+=' '+lines[i++].trim();
+        const c=/^\[([ xX])\]\s+/.exec(it.x);if(c){it.x=it.x.slice(c[0].length);it.chk=c[1]!==' '?1:0}items.push(it)}
+      let html='';const st=[];
+      const li=it=>`<li${it.chk!==undefined?' class="md-task"':''}>${it.chk!==undefined?`<span class="md-cb ${it.chk?'on':''}" aria-hidden="true"></span>`:''}${inl(it.x)}`;
+      items.forEach(it=>{if(!st.length){html+=`<${it.t}>`+li(it);st.push({d:it.d,t:it.t});return}
+        if(it.d>st[st.length-1].d){html+=`<${it.t}>`+li(it);st.push({d:it.d,t:it.t});return}
+        while(st.length>1&&it.d<st[st.length-1].d){const s=st.pop();html+=`</li></${s.t}>`}
+        html+='</li>'+li(it)});
+      while(st.length){const s=st.pop();html+=`</li></${s.t}>`}
+      out.push(html);continue}
+    const buf=[];while(i<lines.length&&lines[i].trim()&&!(buf.length&&isBlock(lines[i])))buf.push(lines[i++]);
+    out.push(`<p>${inl(buf.join('\n')).replace(/\n/g,'<br>')}</p>`)}
+  return out.join('')}
+
+/* Attachments: images, PDFs and text-like files. The file itself stays in this browser's storage (IndexedDB);
+   the chat only keeps its name and size, so the conversation stays small and syncs, the file doesn't. */
+const ATT_IMG=['image/png','image/jpeg','image/gif','image/webp'];
+const ATT_TXT=/\.(txt|md|markdown|csv|tsv|json|xml|html?|js|mjs|ts|css|py|yml|yaml|vtt|srt|log|rtf|sql|sh|ini|toml)$/i;
+const attPut=(id,v)=>idbSet('att:'+id,v),attGet=id=>idbGet('att:'+id);
+const fmtSize=n=>n<1024?n+' B':n<1048576?Math.round(n/1024)+' KB':(n/1048576).toFixed(1)+' MB';
+const fmtChars=n=>n<1000?n+' chars':Math.round(n/1000)+'k chars';
+function b64(buf){const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
+async function attRead(file){const name=file.name||'file';const type=file.type||'';
+  if(ATT_IMG.includes(type)){if(file.size>5e6)throw new Error(name+' is over 5 MB. Images must be smaller.');return {kind:'image',media:type,data:await file.arrayBuffer()}}
+  if(type==='application/pdf'||/\.pdf$/i.test(name)){if(file.size>20e6)throw new Error(name+' is over 20 MB.');return {kind:'pdf',data:await file.arrayBuffer()}}
+  if(/\.docx$/i.test(name)){await loadMammoth();const t=(await window.mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()})).value.replace(/\n{3,}/g,'\n\n').trim();if(!t)throw new Error(name+' has no text.');return {kind:'text',text:t.slice(0,600000)}}
+  if(/\.doc$/i.test(name))throw new Error(name+' is an old Word format. Save it as .docx or PDF first.');
+  if(/\.(xlsx|pptx|zip|exe|mp3|mp4|mov)$/i.test(name))throw new Error(name+': this file type isn’t supported. Use PDF, Word (.docx), text, CSV or an image.');
+  if(type.startsWith('text/')||ATT_TXT.test(name)||!type){if(file.size>4e6)throw new Error(name+' is over 4 MB.');const t=(await file.text()).trim();if(!t)throw new Error(name+' is empty.');return {kind:'text',text:t.slice(0,600000)}}
+  throw new Error(name+': this file type isn’t supported. Use PDF, Word (.docx), text, CSV or an image.')}
+async function attStore(file){const r=await attRead(file);const id=uid();await attPut(id,{name:file.name||'file',kind:r.kind,media:r.media||'',data:r.data||null,text:r.text||''});
+  return {id,name:file.name||'file',size:r.text?r.text.length:(file.size||0),kind:r.kind}}
+async function attBlock(a){const v=await attGet(a.id);if(!v)return {type:'text',text:`[Attached file "${a.name}" was added on another device and can’t be read here.]`};
+  if(v.kind==='image')return {type:'image',source:{type:'base64',media_type:v.media,data:b64(v.data)}};
+  if(v.kind==='pdf')return {type:'document',source:{type:'base64',media_type:'application/pdf',data:b64(v.data)},title:String(a.name).slice(0,200)};
+  return {type:'document',source:{type:'text',media_type:'text/plain',data:v.text||''},title:String(a.name).slice(0,200)}}
+async function aiAddFiles(files){files=[...(files||[])].slice(0,10);if(!files.length)return;const A=state.ai;if(A.busy)return;A.reading=true;aiPaintComposer();
+  for(const f of files){try{A.files=[...A.files,await attStore(f)]}catch(e){toast(e.message||('Couldn’t read '+f.name))}}
+  A.reading=false;aiPaintComposer();setTimeout(()=>$('#ask-input')?.focus(),30)}
+const attIcon=k=>ICO(k==='image'?'palette':k==='pdf'?'file':'note');
+
+/* Conversations: one item per chat (kind "convo"); notebook chats carry the notebook id in "nb". */
+const convos=()=>live('convo').filter(c=>!c.nb).sort((a,b)=>(b.updated||0)-(a.updated||0));
+const aiTitle=t=>{const l=String(t||'').split(/\r?\n/).map(x=>x.replace(/[*_`#>]/g,'').trim()).find(Boolean)||'New chat';return l.length>60?l.slice(0,60).replace(/\s+\S*$/,'')+'…':l};
+function aiMigrate(){const cd=get('chat');if(!cd||cd.migrated||!(cd.turns||[]).length)return;const first=cd.turns.find(t=>t.role==='user');
+  const c=create({kind:'convo',title:aiTitle(first?.content||'Chat'),turns:cd.turns,created:cd.created||Date.now()});cd.migrated=true;cd.turns=[];touch(cd,false);if(!state.ai.cur)state.ai.cur=c.id}
+function aiCur(){const c=state.ai.cur?get(state.ai.cur):null;return c&&c.kind==='convo'&&!c.archived?c:null}
+function aiGo(){if(state.route!=='claude')location.hash='claude';else render();aiScroll()}
+function aiOpen(id){const A=state.ai;A.cur=id;A.err='';A.list=false;A.del=null;A.rename=false;aiGo()}
+function aiNew(){const A=state.ai;A.cur=null;A.err='';A.files=[];A.draft='';A.list=false;A.del=null;A.rename=false;aiGo();setTimeout(()=>$('#ask-input')?.focus(),50)}
+function aiDelete(id){const c=get(id);if(!c)return;removeItem(id);if(state.ai.cur===id)state.ai.cur=null;state.ai.del=null;render();toast('Chat deleted')}
+function aiScroll(){setTimeout(()=>{const m=$('#main');const th=$('#ai-thread');if(th&&m)m.scrollTop=m.scrollHeight},20)}
+function splitActions(t){const m=/```actions\s*([\s\S]*?)```\s*$/.exec(t||'');if(!m)return {text:String(t||'').trim(),actions:[]};let acts=[];
+  try{const j=parseLoose(m[1]);acts=Array.isArray(j)?j:Array.isArray(j?.actions)?j.actions:[]}catch(e){}
+  return {text:t.slice(0,m.index).trim(),actions:acts.filter(validAction).slice(0,40)}}
+const streamShown=t=>{const i=t.indexOf('```actions');return i>=0?t.slice(0,i):t};
+/* The turns sent to Claude: the last 16, with their files (newest first get the room, up to ~20 MB). */
+async function aiMessages(c){const turns=(c.turns||[]).slice(-16);let budget=20e6;const keep=new Set();
+  [...turns].reverse().forEach(t=>(t.att||[]).forEach(a=>{const sz=a.kind==='text'?a.size:a.size*1.4;if(sz<=budget){budget-=sz;keep.add(a.id)}}));
+  const out=[];for(const t of turns){const txt=String(t.content||'').trim();let content;
+    if(t.role==='user'&&t.att&&t.att.length){content=[];for(const a of t.att)content.push(keep.has(a.id)?await attBlock(a):{type:'text',text:`[Attached file "${a.name}" left out to keep this request small.]`});content.push({type:'text',text:txt||'(see the attached file)'})}
+    else content=txt||'(empty)';
+    const last=out[out.length-1];const arr=x=>Array.isArray(x)?x:[{type:'text',text:x}];
+    if(last&&last.role===t.role)last.content=[...arr(last.content),...arr(content)];else out.push({role:t.role,content})}
+  if(out.length&&out[0].role!=='user')out.unshift({role:'user',content:'(continuing our chat)'});
+  return out}
+async function aiSend(text,opt={}){
+  const A=state.ai;text=String(text||'').trim();const files=A.files;if((!text&&!files.length)||A.busy||A.reading)return;
   if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings();return}
-  let cd=chatDoc();cd.turns=[...(cd.turns||[]),{role:'user',content:text.slice(0,20000),at:Date.now()}];
-  state.ask.busy=true;state.ask.err='';const ctl=new AbortController();state.ask.ctl=ctl;
-  touch(cd,false);state.claudeTab='chat';if(state.route!=='claude')location.hash='claude';else render();scrollChat();
-  const hist=cd.turns.slice(-16).map(x=>({role:x.role,content:String(x.content||'').trim()||'(empty)'}));
+  let c=opt.convo||(opt.nb?null:aiCur());if(!c)c=create({kind:'convo',title:aiTitle(text||(files[0]&&files[0].name)),turns:[],nb:opt.nb||''});
+  if(!c.nb)A.cur=c.id;
+  c.turns=[...(c.turns||[]),{role:'user',content:text.slice(0,30000),att:files.length?files.map(f=>({...f})):undefined,at:Date.now()}];
+  A.files=[];A.draft='';A.err='';A.stream='';A.busy=true;A.busyId=c.id;const ctl=new AbortController();A.ctl=ctl;touch(c,false);
+  if(c.nb){render();aiScroll()}else aiGo();
   let add=null;
-  try{
-    const res=await aiJson([{role:'user',content:chatRules()},...hist],{cache:false,signal:ctl.signal});
-    const reply=typeof res?.reply==='string'?res.reply:typeof res==='string'?res:'';
-    const actions=Array.isArray(res?.actions)?res.actions.filter(validAction).slice(0,40):[];
-    add={role:'assistant',content:reply||(actions.length?'Here’s what I propose:':'(no reply)'),actions,applied:[],at:Date.now()};
-  }catch(e){
-    if(e&&e.code==='invalid_json'&&e.text)add={role:'assistant',content:String(e.text).slice(0,6000),actions:[],applied:[],at:Date.now()};
-    else if(!(e&&e.code==='cancelled'))state.ask.err=errCopy(e);
-  }
-  state.ask.busy=false;state.ask.ctl=null;
-  if(add){cd=chatDoc();cd.turns=[...(cd.turns||[]),add].slice(-40);touch(cd,false)}
-  render();scrollChat();
-}
+  try{const msgs=await aiMessages(c);const sys=c.nb?await nbSystem(c):{system:chatRules('',{md:true})};
+    let last=0;const res=await apiStream({system:sys.system,messages:[...(sys.pre||[]),...msgs],signal:ctl.signal,maxTokens:16000,onText:t=>{A.stream=t;const now=Date.now();if(now-last>90){last=now;aiPaintStream()}}});
+    const {text:reply,actions}=splitActions(res.text);
+    add={role:'assistant',content:reply||(actions.length?'Here’s what I propose:':'(no reply)'),actions,applied:[],at:Date.now(),model:getModel()};
+  }catch(e){if(e&&e.code==='cancelled'){const t=streamShown(A.stream).trim();if(t)add={role:'assistant',content:t+'\n\n*(stopped)*',actions:[],applied:[],at:Date.now()}}else A.err=errCopy(e)}
+  A.busy=false;A.ctl=null;A.stream='';A.busyId='';
+  if(add){const c2=get(c.id)||c;c2.turns=[...(c2.turns||[]),add].slice(-80);if(c2.nb)nbAfterReply(c2);touch(c2,false)}
+  render();aiScroll();if(!PHONE())setTimeout(()=>$('#ask-input')?.focus(),30)}
+function aiPaintStream(){const el=$('#ai-stream');if(!el)return;const t=streamShown(state.ai.stream);el.innerHTML=t?mdFull(t):'<div class="ai-dots" aria-label="Claude is thinking"><i></i><i></i><i></i></div>';aiScroll()}
+function aiPaintComposer(){const el=$('#ai-files');if(el)el.outerHTML=aiFilesStrip();else render()}
+function aiRetry(c){if(!c||state.ai.busy)return;const t=c.turns||[];if(t.length&&t[t.length-1].role==='assistant')t.pop();if(!t.length||t[t.length-1].role!=='user'){render();return}
+  const u=t.pop();c.turns=t;touch(c,false);state.ai.files=(u.att||[]).map(a=>({...a}));aiSend(u.content,{convo:c,nb:c.nb||''})}
+function aiApply(c,mi){if(!c)return;const turn=(c.turns||[])[mi];if(!turn||!turn.actions)return;const applied=new Set(turn.applied||[]);let n=0;
+  turn.actions.forEach((a,i)=>{if(applied.has(i)||state.ai.sel[c.id+':'+mi+'-'+i]===false||!validAction(a))return;try{ACT[a.type].run(a);applied.add(i);n++}catch(e){}});
+  turn.applied=[...applied];touch(c,false);render();toast(n?`Applied ${n} change${n>1?'s':''}`:'Nothing selected')}
+function aiSaveNote(c,mi){const turn=(c.turns||[])[mi];if(!turn||turn.role!=='assistant')return;
+  if(turn.note&&get(turn.note)&&!get(turn.note).archived){location.hash='item-'+turn.note;return}
+  const q=[...(c.turns||[])].slice(0,mi).reverse().find(x=>x.role==='user')?.content||'';
+  const n=create({kind:'note',title:cpNoteTitle(q,turn.content),body:String(turn.content||'').slice(0,60000),ntype:'Note'});turn.note=n.id;touch(c,false);render();toast('Saved to Notes')}
+
+/* ---- views ---- */
+const aiWhen=at=>{const d=new Date(at||0);const t=today();const ds=iso(d);return ds===t?fmtClock(d.getHours()*60+d.getMinutes()):ds===addDays(t,-1)?'Yesterday':fmtDate(ds)};
+function aiSideList(){const A=state.ai;const list=convos();const t=today();const grp=c=>{const d=iso(new Date(c.updated||c.created||0));return d===t?'Today':d===addDays(t,-1)?'Yesterday':d>addDays(t,-7)?'Previous 7 days':'Older'};
+  const groups=[];list.forEach(c=>{const g=grp(c);let G=groups.find(x=>x.g===g);if(!G){G={g,items:[]};groups.push(G)}G.items.push(c)});
+  return `<aside class="ai-side"><div class="ai-sh"><b>Chats</b><div class="ai-shb"><button class="btn ghost" data-action="asknew" title="New chat">${ICO('plus')}<span>New</span></button><button class="btn ghost ai-sx" data-action="ailist" aria-label="Close">${ICO('x')}</button></div></div>
+   <div class="ai-list">${list.length?groups.map(G=>`<div class="ai-lg">${G.g}</div>${G.items.map(c=>`<button class="ai-row ${c.id===A.cur?'on':''}" data-action="aiopen" data-id="${esc(c.id)}"><span class="ai-rt">${esc(c.title||'New chat')}</span><span class="ai-rw">${aiWhen(c.updated)}</span></button>`).join('')}`).join(''):'<p class="hint" style="padding:8px 10px">Your chats will be listed here.</p>'}</div>
+   <a class="ai-nbl" href="#notebooks">${ICO('book-open')}<span>Notebooks</span>${ICO('chev-right')}</a></aside>`}
+function aiActsBox(c,m,mi){const acts=m.actions||[];if(!acts.length)return '';const applied=new Set(m.applied||[]);const pending=acts.filter((a,i)=>!applied.has(i)).length;
+  return `<div class="ai-acts"><div class="ai-acts-h">${ICO('sparkle')}${pending?`Suggested change${acts.length>1?'s':''}`:'Applied'} <span class="count">${acts.length}</span></div>${acts.map((a,i)=>{const done=applied.has(i);const on=state.ai.sel[c.id+':'+mi+'-'+i]!==false;return `<label class="act ${done?'applied':''}">${done?ICO('check-circle'):`<input type="checkbox" data-actsel="${esc(c.id)}:${mi}-${i}" ${on?'checked':''}>`}<span class="ad">${validAction(a)?ACT[a.type].d(a):'—'}${a.type==='add_task'&&a.prompt?` <span class="chip plain">${ICO('sparkle')} prompt</span>`:''}</span>${done?chip('Applied','green'):''}</label>`}).join('')}
+    ${pending?`<div class="ai-acts-f"><button class="btn primary" data-action="actapply" data-m="${mi}">${ICO('check-circle')}Apply selected</button><span class="hint">Untick anything you don’t want.</span></div>`:''}</div>`}
+function aiThread(c){const A=state.ai;const turns=c.turns||[];const busy=A.busy&&A.busyId===c.id;const lastBot=turns.map((m,i)=>m.role==='assistant'?i:-1).filter(i=>i>=0).pop();
+  const msgs=turns.map((m,mi)=>{if(m.role==='user')return `<div class="ai-msg me"><div class="ai-bubble">${m.att&&m.att.length?`<div class="ai-atts">${m.att.map(a=>`<span class="ai-att">${attIcon(a.kind)}<span>${esc(a.name)}</span><small>${a.kind==='text'?fmtChars(a.size):fmtSize(a.size)}</small></span>`).join('')}</div>`:''}${esc(m.content)}</div></div>`;
+    return `<div class="ai-msg bot">${avatar('sm')}<div class="ai-body"><div class="ai-text">${mdFull(m.content)}</div>${aiActsBox(c,m,mi)}<div class="ai-meta"><button class="mini" data-action="askcopy" data-m="${mi}">Copy</button>${m.note&&get(m.note)&&!get(m.note).archived?`<a class="mini" style="text-decoration:none" href="#item-${m.note}">${ICO('check-circle')}Saved · Open note</a>`:`<button class="mini" data-action="aisave" data-m="${mi}">${ICO('note')}${c.nb?'Save to notebook':'Save as note'}</button>`}${mi===lastBot&&!busy?`<button class="mini" data-action="airetry">${ICO('repeat')}Retry</button>`:''}</div></div></div>`}).join('');
+  return `<div class="ai-thread" id="ai-thread">${msgs}${busy?`<div class="ai-msg bot">${avatar('sm')}<div class="ai-body"><div class="ai-text" id="ai-stream">${A.stream?mdFull(streamShown(A.stream)):'<div class="ai-dots" aria-label="Claude is thinking"><i></i><i></i><i></i></div>'}</div></div></div>`:''}${A.err?`<div class="callout ai-err"><span class="ci">${ICO('alert')}</span><span>${esc(A.err)}</span></div>`:''}</div>`}
+function aiFilesStrip(){const A=state.ai;if(!A.files.length&&!A.reading)return '<div id="ai-files" hidden></div>';
+  return `<div id="ai-files" class="ai-pend">${A.files.map((f,i)=>`<span class="ai-att">${attIcon(f.kind)}<span>${esc(f.name)}</span><button type="button" class="ai-attx" data-action="aiunfile" data-i="${i}" aria-label="Remove ${esc(f.name)}">${ICO('x')}</button></span>`).join('')}${A.reading?'<span class="ai-att"><span class="tp-spin"></span><span>Reading…</span></span>':''}</div>`}
+function aiComposer(c,o={}){const A=state.ai;const busy=A.busy&&(!c||A.busyId===c.id);const chips=o.chips||(c&&!c.nb?QUICK.map(([l],i)=>[l,'askquick',i]):[]);
+  return `<div class="ai-composer">${chips.length?`<div class="ai-chips">${chips.map(([l,act,i,q])=>`<button class="fchip" data-action="${act}" data-i="${i}" ${q?`data-q="${esc(q)}"`:''}>${act==='askquick'?ICO(QUICK_I[i]):ICO('sparkle')}${esc(l)}</button>`).join('')}</div>`:''}
+   ${aiFilesStrip()}
+   <div class="ai-box"><button type="button" class="ai-clip" data-action="aiattach" aria-label="Attach a file" title="Attach a file (PDF, Word, text, image)">${ICO('paperclip')}</button><input type="file" id="ai-file" multiple hidden accept=".pdf,.docx,.txt,.md,.csv,.tsv,.json,.html,.htm,.xml,.vtt,.srt,.rtf,.log,image/png,image/jpeg,image/gif,image/webp,application/pdf,text/*">
+    <textarea id="ask-input" rows="1" placeholder="${esc(o.ph||'Message Claude…')}" aria-label="Message Claude">${esc(A.draft)}</textarea>${busy?`<button class="ai-send stop" data-action="askstop" aria-label="Stop">${ICO('x')}</button>`:`<button class="ai-send" data-action="asksend" aria-label="Send">${ICO('arrow-up')}</button>`}</div>
+   <div class="ai-foot"><span>Enter to send · Shift+Enter for a new line · drop or paste files${c&&c.nb?'':' · nothing changes without your OK'}</span><label class="ai-model">${sampleFn?'Your Claude account':`Model <select id="ai-model" aria-label="Model">${opts(MODELS.map(([v,l])=>[v,l.replace(/\s*\(.*\)$/,'').replace(/^Claude /,'')]),getModel())}</select>`}</label></div></div>`}
+function aiHead(c){const A=state.ai;const title=c?(A.rename?`<input id="ai-rename" class="ai-ren" value="${esc(c.title||'')}" aria-label="Chat title">`:`<h1 class="ai-ct" data-action="airename" title="Click to rename">${esc(c.title||'New chat')}</h1>`):'<h1 class="ai-h0">My Claude</h1>';
+  const sub=c?`<p>${(c.turns||[]).length} messages · ${modelName()}</p>`:'<p>Your personal AI. Knows your companies, projects, tasks and today’s plan.</p>';
+  return `<header class="ai-head"><button class="btn ghost ai-lb" data-action="ailist" aria-label="Chats">${ICO('menu')}</button><div class="ai-id">${avatar()}<div class="ai-idt">${title}${sub}</div></div>
+    <div class="ai-tools">${c?`<button class="btn ghost ${A.del===c.id?'danger':''}" data-action="aidel" data-id="${esc(c.id)}">${ICO('trash')}${A.del===c.id?'Sure? Delete':''}</button>`:''}<button class="btn" data-action="asknew">${ICO('plus')}New chat</button></div></header>`}
+V.claude=()=>{aiMigrate();const A=state.ai;const c=aiCur();const unavailable=!aiReady()&&sampleFn!==undefined;
+  if(unavailable)return `<div class="page narrow ai">${aiHead(null)}${setupView()}</div>`;
+  return `<div class="page ai aiw ${A.list?'list-open':''}">${aiSideList()}<section class="ai-main">${aiHead(c)}${c?aiThread(c):emptyView()}${aiComposer(c)}</section></div>`};
+/* clicks, typing, files */
+document.addEventListener('click',e=>{const a=e.target.closest('[data-copycode]');if(!a)return;const code=a.closest('.md-code')?.querySelector('code')?.textContent||'';navigator.clipboard?.writeText(code).then(()=>{a.textContent='Copied';setTimeout(()=>{a.textContent='Copy'},1200)},()=>toast('Couldn’t copy'))});
+document.addEventListener('change',e=>{if(e.target.id==='ai-file'){aiAddFiles(e.target.files);e.target.value=''}if(e.target.id==='ai-model'){try{localStorage.setItem(AM,e.target.value)}catch(x){}}});
+document.addEventListener('paste',e=>{if(e.target.id!=='ask-input')return;const fs=[...(e.clipboardData?.files||[])];if(fs.length){e.preventDefault();aiAddFiles(fs)}});
+['dragover','dragleave','drop'].forEach(ev=>document.addEventListener(ev,e=>{const z=e.target.closest?.('.ai-main,.nb-chat');if(!z||!e.dataTransfer?.types?.includes('Files'))return;e.preventDefault();z.classList.toggle('over',ev==='dragover');if(ev==='drop')aiAddFiles(e.dataTransfer.files)}));
+document.addEventListener('keydown',e=>{if(e.target.id==='ai-rename'){if(e.key==='Enter'){e.preventDefault();const c=aiCur();if(c){c.title=e.target.value.trim().slice(0,120)||c.title;touch(c,false)}state.ai.rename=false;render()}else if(e.key==='Escape'){state.ai.rename=false;render()}}});
+document.addEventListener('focusout',e=>{if(e.target.id==='ai-rename'&&state.ai.rename){const c=aiCur();if(c){c.title=e.target.value.trim().slice(0,120)||c.title;touch(c,false)}state.ai.rename=false;setTimeout(render,0)}});
+/* ---------- Notebooks: a topic's sources in one place, a chat grounded in them, and notes (NotebookLM style) ---------- */
+state.nb={tab:'chat',paste:false,del:null,rename:false,busy:{},sdel:null,open:{}};
+async function idbDel(k){try{const db=await idb();await new Promise(res=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').delete(k);t.oncomplete=res;t.onerror=res})}catch(e){}}
+const nbList=()=>live('notebook').sort((a,b)=>(b.updated||0)-(a.updated||0));
+const nbGet=id=>{const n=get(id);return n&&n.kind==='notebook'&&!n.archived?n:null};
+function nbNew(){const n=create({kind:'notebook',title:'Untitled notebook',desc:'',sources:[],notes:[],qs:[],convo:''});state.nb.rename=true;state.nb.tab='chat';location.hash='nb-'+n.id;setTimeout(()=>{const i=$('#nb-rename');if(i){i.focus();i.select()}},120)}
+function nbConvo(id){const n=nbGet(id);if(!n)return null;let c=n.convo?get(n.convo):null;
+  if(!c||c.kind!=='convo'){c=create({kind:'convo',title:n.title||'Notebook',turns:[],nb:n.id});n.convo=c.id;touch(n,false)}return c}
+const NB_MAX=25e6;
+async function nbSystem(c){const n=nbGet(c.nb);const srcs=n?(n.sources||[]):[];const blocks=[];let budget=NB_MAX,left=[];
+  for(const s of srcs){const sz=s.kind==='text'?s.size:s.size*1.4;if(sz>budget){left.push(s.name);continue}budget-=sz;const b=await attBlock(s);if(b.type==='document')b.title=String(s.name).slice(0,200);blocks.push(b)}
+  const names=srcs.map(s=>'- '+s.name+(s.guide?': '+s.guide.split('\n')[0].slice(0,160):'')).join('\n');
+  const system=`You are the research assistant for Umair's notebook "${n?n.title:'Notebook'}"${n&&n.desc?` (${n.desc})`:''}. Umair is a technical SEO specialist; talk to him as a sharp colleague.
+The notebook's sources are attached in the first message. Sources in this notebook:
+${names||'(none yet)'}
+${left.length?`Not attached (too large for one request): ${left.join(', ')}.`:''}
+How to answer:
+- Ground every answer in the sources. Quote or paraphrase closely and name the source in brackets, like [${srcs[0]?srcs[0].name:'source name'}], after the point it supports.
+- When the sources don't cover something, say so plainly first; then, if useful, answer from general knowledge and label that part "From general knowledge".
+- Never invent facts, numbers or quotes that aren't in the sources.
+- Write in Markdown: short paragraphs, "- " bullets or "1. " steps, headings for long replies, a table when comparing things, and fenced code blocks for code.
+- For "summarise", "study guide", "FAQ", "briefing" or "key facts" requests, cover every source, grouped by theme, with the source named for each part.`;
+  const pre=blocks.length?[{role:'user',content:[...blocks,{type:'text',text:'These are the sources in my notebook. Keep them in mind for everything that follows.',cache_control:{type:'ephemeral'}}]},{role:'assistant',content:'Understood. I have read the sources and will ground my answers in them.'}]:[];
+  return {system,pre}}
+function nbAfterReply(c){const n=nbGet(c.nb);if(!n)return;n.updated=Date.now();touch(n,false)}
+async function nbAddFiles(id,files){files=[...(files||[])].slice(0,20);const n=nbGet(id);if(!n||!files.length)return;const B=state.nb;B.busy[id]=true;render();let added=0;
+  for(const f of files){try{const a=await attStore(f);n.sources=[...(n.sources||[]),{...a,added:Date.now(),guide:'',topics:[],state:'new'}];added++;touch(n,false);render();nbGuide(n.id,a.id)}catch(e){toast(e.message||('Couldn’t read '+f.name))}}
+  B.busy[id]=false;if(added)toast(added===1?'Source added':added+' sources added');render()}
+async function nbAddText(id,name,text){text=String(text||'').trim();if(!text)return;name=(String(name||'').trim()||aiTitle(text)).slice(0,120);
+  await nbAddFiles(id,[new File([text],name.replace(/\.(txt|md)$/i,'')+'.txt',{type:'text/plain'})]);state.nb.paste=false;render()}
+/* A short guide per source (summary, topics, questions) so the notebook can show what's inside and suggest questions. */
+async function nbGuide(id,sid){const n=nbGet(id);const s=n&&(n.sources||[]).find(x=>x.id===sid);if(!s||!aiReady()||sampleFn)return;s.state='guide';touch(n,false);render();
+  try{const b=await attBlock(s);const res=await apiStream({system:'Your reply is parsed by a program. Reply with only the JSON value requested, no other text.',maxTokens:1200,model:MODELS[1][0],
+      messages:[{role:'user',content:[b,{type:'text',text:`This is a source in my research notebook. Reply with ONLY this JSON: {"summary":"3-5 short lines, each starting with - , on what this source covers and its most useful points","topics":["3-6 short topic labels"],"questions":["3 good questions this source can answer, as I would ask them"]}`}]}]});
+    const j=parseLoose(res.text);const n2=nbGet(id);const s2=n2&&(n2.sources||[]).find(x=>x.id===sid);if(!s2)return;
+    s2.guide=String(j.summary||'').slice(0,1500);s2.topics=(Array.isArray(j.topics)?j.topics:[]).map(x=>String(x).slice(0,40)).slice(0,6);s2.state='ready';
+    const qs=(Array.isArray(j.questions)?j.questions:[]).map(x=>String(x).slice(0,160)).filter(Boolean);n2.qs=[...(n2.qs||[]),...qs].filter((q,i,a)=>a.indexOf(q)===i).slice(-8);touch(n2,false)}
+  catch(e){const n2=nbGet(id);const s2=n2&&(n2.sources||[]).find(x=>x.id===sid);if(s2){s2.state='ready';s2.guide='';touch(n2,false)}}
+  render()}
+function nbRemoveSource(id,sid){const n=nbGet(id);if(!n)return;n.sources=(n.sources||[]).filter(x=>x.id!==sid);idbDel('att:'+sid);state.nb.sdel=null;touch(n,false);render();toast('Source removed')}
+function nbSaveNote(c,mi){const n=nbGet(c.nb);const turn=(c.turns||[])[mi];if(!n||!turn||turn.role!=='assistant')return;
+  if(turn.note&&(n.notes||[]).some(x=>x.id===turn.note)){state.nb.tab='notes';render();return}
+  const q=[...(c.turns||[])].slice(0,mi).reverse().find(x=>x.role==='user')?.content||'';const id=uid();
+  n.notes=[{id,title:cpNoteTitle(q,turn.content),text:String(turn.content||'').slice(0,60000),at:Date.now()},...(n.notes||[])];turn.note=id;touch(c,false);touch(n,false);render();toast('Saved to the notebook’s notes')}
+function nbAddNote(id,text){const n=nbGet(id);text=String(text||'').trim();if(!n||!text)return;n.notes=[{id:uid(),title:aiTitle(text),text:text.slice(0,60000),at:Date.now()},...(n.notes||[])];touch(n,false);render()}
+function nbDelNote(id,nid){const n=nbGet(id);if(!n)return;n.notes=(n.notes||[]).filter(x=>x.id!==nid);touch(n,false);render()}
+function nbDelete(id){const n=nbGet(id);if(!n)return;(n.sources||[]).forEach(s=>idbDel('att:'+s.id));if(n.convo)removeItem(n.convo);removeItem(id);state.nb.del=null;location.hash='notebooks';toast('Notebook deleted')}
+const NB_CHIPS=[['Summarise everything','Summarise everything in this notebook: the main points of each source, grouped by theme.'],['Study guide','Make a study guide from these sources: key concepts with short explanations, important facts and numbers, and 8 review questions with answers.'],['FAQ','Write an FAQ from these sources: the 8 questions someone new to this topic would ask, each answered in 2-4 lines.'],['Key facts & numbers','List the key facts, numbers, names and dates in these sources, grouped by source.'],['Where do they disagree?','Where do the sources disagree or say different things? Point out gaps too.']];
+const srcIcon=k=>ICO(k==='image'?'palette':k==='pdf'?'file':'note');
+function nbSources(n){const B=state.nb;const srcs=n.sources||[];
+  return `<aside class="nb-src ${B.tab==='src'?'on':''}"><div class="nb-ph"><h3>Sources <span class="count">${srcs.length}</span></h3><div class="nb-pb"><button class="btn" data-nb="upload" data-id="${esc(n.id)}" ${B.busy[n.id]?'disabled':''}>${B.busy[n.id]?'<span class="tp-spin"></span>':ICO('plus')}Add files</button><button class="btn ghost" data-nb="paste" data-id="${esc(n.id)}">${ICO('pencil')}Paste text</button></div></div>
+   <input type="file" id="nb-file" multiple hidden accept=".pdf,.docx,.txt,.md,.csv,.tsv,.json,.html,.htm,.xml,.vtt,.srt,.rtf,.log,image/png,image/jpeg,image/gif,image/webp,application/pdf,text/*">
+   ${B.paste?`<div class="nb-paste"><input id="nb-pname" class="btn" placeholder="Name (optional)" aria-label="Source name"><textarea id="nb-ptext" placeholder="Paste an article, notes, an email thread, anything…" aria-label="Source text"></textarea><div class="crow"><button class="btn primary" data-nb="pasteadd" data-id="${esc(n.id)}">Add as a source</button><button class="btn ghost" data-nb="paste" data-id="${esc(n.id)}">Cancel</button></div></div>`:''}
+   ${srcs.length?`<div class="nb-list">${srcs.map(s=>`<div class="nb-s ${B.open[s.id]?'open':''}"><button class="nb-sh" data-nb="toggle" data-sid="${esc(s.id)}">${srcIcon(s.kind)}<span class="nb-sn">${esc(s.name)}</span><span class="nb-sm">${s.kind==='text'?fmtChars(s.size):fmtSize(s.size)}${s.state==='guide'?' · <span class="tp-spin"></span>':''}</span></button>
+      ${B.open[s.id]?`<div class="nb-sb">${s.guide?mdFull(s.guide):s.state==='guide'?'<p class="hint">Reading this source…</p>':'<p class="hint">No guide for this source yet.</p>'}${s.topics&&s.topics.length?`<div class="nb-topics">${s.topics.map(t=>chip(t)).join('')}</div>`:''}<div class="crow">${!s.guide&&s.state!=='guide'&&aiReady()?`<button class="mini" data-nb="guide" data-sid="${esc(s.id)}">${ICO('sparkle')}Make a guide</button>`:''}<button class="mini ${B.sdel===s.id?'danger':''}" data-nb="sdel" data-sid="${esc(s.id)}">${ICO('trash')}${B.sdel===s.id?'Sure? Remove':'Remove'}</button></div></div>`:''}</div>`).join('')}</div>`
+   :`<label class="drop nb-drop" id="nb-drop">${ICO('inbox')} Drop PDFs, Word files, text, CSV or images here<br><span class="hint">…or click Add files / Paste text above. Everything stays in this browser; only the chat syncs.</span></label>`}
+  </aside>`}
+function nbNotes(n){const B=state.nb;const notes=n.notes||[];
+  return `<aside class="nb-notes ${B.tab==='notes'?'on':''}"><div class="nb-ph"><h3>Notes <span class="count">${notes.length}</span></h3><button class="btn ghost" data-nb="noteadd" data-id="${esc(n.id)}">${ICO('plus')}Note</button></div>
+   ${B.noteNew?`<div class="nb-paste"><textarea id="nb-ntext" placeholder="Write a note…" aria-label="Note"></textarea><div class="crow"><button class="btn primary" data-nb="notesave" data-id="${esc(n.id)}">Save note</button><button class="btn ghost" data-nb="noteadd" data-id="${esc(n.id)}">Cancel</button></div></div>`:''}
+   ${notes.length?`<div class="nb-list">${notes.map(x=>`<details class="nb-n"><summary><span class="nb-sn">${esc(x.title)}</span><span class="nb-sm">${aiWhen(x.at)}</span></summary><div class="nb-nb ai-text">${mdFull(x.text)}</div><div class="crow"><button class="mini" data-nb="notecopy" data-nid="${esc(x.id)}">Copy</button><button class="mini" data-nb="notedel" data-nid="${esc(x.id)}">${ICO('trash')}Delete</button></div></details>`).join('')}</div>`
+   :'<p class="hint nb-empty">Save any reply here with “Save to notebook”, or write your own notes.</p>'}</aside>`}
+function nbPage(id){const n=nbGet(id);if(!n)return `<div class="page narrow"><h1>Notebook not found</h1><p class="hint">It may have been deleted. <a href="#notebooks">Back to notebooks</a></p></div>`;
+  const B=state.nb;const c=nbConvo(id);const srcs=n.sources||[];const chips=[...(n.qs||[]).slice(0,4).map(q=>[q,'askq',0,q]),...NB_CHIPS.map(([l,q])=>[l,'askq',0,q])];
+  const title=B.rename?`<input id="nb-rename" class="ai-ren" value="${esc(n.title||'')}" aria-label="Notebook title">`:`<h1 class="ai-ct" data-nb="rename" title="Click to rename">${esc(n.title||'Untitled notebook')}</h1>`;
+  return `<div class="page nb nb-${B.tab}"><header class="nb-head"><a class="btn ghost nb-back" href="#notebooks">${ICO('chev-left')}Notebooks</a><div class="nb-ht">${title}${B.rename?`<input id="nb-desc" class="nb-descin" value="${esc(n.desc||'')}" placeholder="What this notebook is for (optional)" aria-label="Description">`:`<p class="hint" data-nb="rename">${esc(n.desc||'Add a description')} · ${srcs.length} source${srcs.length===1?'':'s'} · ${(n.notes||[]).length} note${(n.notes||[]).length===1?'':'s'}</p>`}</div>
+    <div class="ai-tools"><button class="btn ghost ${B.del===n.id?'danger':''}" data-nb="del" data-id="${esc(n.id)}">${ICO('trash')}${B.del===n.id?'Sure? Delete':''}</button></div></header>
+   <div class="md-segs nb-segs" role="tablist"><button class="${B.tab==='src'?'on':''}" data-nb="tab" data-k="src">Sources <b>${srcs.length}</b></button><button class="${B.tab==='chat'?'on':''}" data-nb="tab" data-k="chat">Chat</button><button class="${B.tab==='notes'?'on':''}" data-nb="tab" data-k="notes">Notes <b>${(n.notes||[]).length}</b></button></div>
+   <div class="nb-grid">${nbSources(n)}
+    <section class="nb-chat ${B.tab==='chat'?'on':''}">${(c.turns||[]).length?aiThread(c):`<div class="nb-intro">${avatar()}<div><h2>Ask anything about your sources</h2><p class="hint">${srcs.length?'Claude answers from the sources in this notebook and names the source for each point. Try one of the chips below.':'Add a few sources first: PDFs, Word files, pasted articles or notes. Then ask questions, make a study guide or an FAQ.'}</p></div></div>`}${aiComposer(c,{chips:srcs.length?chips:[],ph:srcs.length?'Ask about your sources…':'Add sources first, or ask anyway…'})}</section>
+    ${nbNotes(n)}</div></div>`}
+V.notebooks=()=>{const list=nbList();
+  return `<div class="page"><div class="ph-emoji">${ICO('book-open')}</div><h1>Notebooks</h1><p class="sub">One notebook per topic: put its PDFs, articles and notes inside, then ask Claude about them. Answers stay grounded in your sources.</p><div class="crow" style="margin-top:14px"><button class="btn primary" data-nb="new">${ICO('plus')}New notebook</button></div>
+   ${list.length?`<div class="nb-cards">${list.map(n=>`<a class="nb-card" href="#nb-${esc(n.id)}"><b>${esc(n.title||'Untitled notebook')}</b>${n.desc?`<span class="nb-cd">${esc(n.desc)}</span>`:''}<span class="nb-cm">${(n.sources||[]).length} source${(n.sources||[]).length===1?'':'s'} · ${(n.notes||[]).length} note${(n.notes||[]).length===1?'':'s'} · ${aiWhen(n.updated)}</span></a>`).join('')}</div>`
+   :`<div class="empty nb-empty0"><p><b>No notebooks yet.</b></p><p class="hint">Good first ones: a client (its audit, briefs and call notes), an SEO topic you’re learning, or a course. Click <b>New notebook</b>, add sources, then ask away.</p></div>`}</div>`};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-nb]');if(!a)return;const k=a.dataset.nb;const B=state.nb;const id=a.dataset.id||(state.route.startsWith('nb-')?state.route.slice(3):'');
+  if(k==='new'){nbNew();return}
+  const n=nbGet(id);
+  if(k==='tab'){B.tab=a.dataset.k;render();return}
+  if(k==='upload'){$('#nb-file')?.click();return}
+  if(k==='paste'){B.paste=!B.paste;render();if(B.paste)setTimeout(()=>$('#nb-ptext')?.focus(),30);return}
+  if(k==='pasteadd'){nbAddText(id,$('#nb-pname')?.value,$('#nb-ptext')?.value);return}
+  if(k==='toggle'){B.open[a.dataset.sid]=!B.open[a.dataset.sid];render();return}
+  if(k==='guide'){nbGuide(id,a.dataset.sid);return}
+  if(k==='sdel'){if(B.sdel===a.dataset.sid)nbRemoveSource(id,a.dataset.sid);else{B.sdel=a.dataset.sid;render();setTimeout(()=>{if(B.sdel===a.dataset.sid){B.sdel=null;render()}},3000)}return}
+  if(k==='noteadd'){B.noteNew=!B.noteNew;render();if(B.noteNew)setTimeout(()=>$('#nb-ntext')?.focus(),30);return}
+  if(k==='notesave'){nbAddNote(id,$('#nb-ntext')?.value);B.noteNew=false;render();return}
+  if(k==='notedel'){nbDelNote(id,a.dataset.nid);return}
+  if(k==='notecopy'){const x=n&&(n.notes||[]).find(y=>y.id===a.dataset.nid);if(x&&navigator.clipboard)navigator.clipboard.writeText(x.text).then(()=>toast('Copied'),()=>toast('Couldn’t copy'));return}
+  if(k==='rename'){B.rename=true;render();const i=$('#nb-rename');if(i){i.focus();i.select()}return}
+  if(k==='del'){if(B.del===id)nbDelete(id);else{B.del=id;render();setTimeout(()=>{if(B.del===id){B.del=null;render()}},3000)}return}
+});
+function nbRenameDone(){const id=state.route.startsWith('nb-')?state.route.slice(3):'';const n=nbGet(id);if(n){const t=$('#nb-rename'),d=$('#nb-desc');if(t)n.title=t.value.trim().slice(0,120)||n.title;if(d)n.desc=d.value.trim().slice(0,300);const c=n.convo&&get(n.convo);if(c){c.title=n.title;touch(c,false)}touch(n,false)}state.nb.rename=false;render()}
+document.addEventListener('keydown',e=>{if(e.target.id==='nb-rename'||e.target.id==='nb-desc'){if(e.key==='Enter'){e.preventDefault();nbRenameDone()}else if(e.key==='Escape'){state.nb.rename=false;render()}}});
+document.addEventListener('focusout',e=>{if((e.target.id==='nb-rename'||e.target.id==='nb-desc')&&state.nb.rename)setTimeout(()=>{const f=document.activeElement;if(f&&(f.id==='nb-rename'||f.id==='nb-desc'))return;if(state.nb.rename)nbRenameDone()},0)});
+document.addEventListener('change',e=>{if(e.target.id==='nb-file'){const id=state.route.startsWith('nb-')?state.route.slice(3):'';nbAddFiles(id,e.target.files);e.target.value=''}});
+['dragover','dragleave','drop'].forEach(ev=>document.addEventListener(ev,e=>{const z=e.target.closest?.('.nb-src');if(!z||!e.dataTransfer?.types?.includes('Files'))return;e.preventDefault();e.stopPropagation();z.classList.toggle('over',ev==='dragover');if(ev==='drop'){const id=state.route.startsWith('nb-')?state.route.slice(3):'';nbAddFiles(id,e.dataTransfer.files)}},true));
 /* ---------- Notifications: namaz, office and meeting reminders (pushed by the sign-in helper) ---------- */
 const NT_WTOK='second-brain-widget-code',NT_ID='second-brain-push-id',NT_MEET='second-brain-push-meet',NT_SIG='second-brain-push-sig',NT_KEY='second-brain-push-key';
 const NT_DEF={namaz:{on:true,lead:10},office:{on:true,in:'10:00',out:'19:00',days:[1,2,3,4,5]},meet:{on:true,lead:10,start:true}};
@@ -3836,6 +4235,8 @@ state.nt={busy:'',err:'',sub:undefined,synced:0};
 const DESK=window.sbDesktop&&window.sbDesktop.isDesktop?window.sbDesktop:null;
 // Desktop app with the window buttons floating over the page: tell the CSS so the top bar leaves them room and drags the window.
 (()=>{const w=navigator.windowControlsOverlay;if(!DESK||!w)return;const f=()=>document.body.classList.toggle('wco',!!w.visible);f();w.addEventListener('geometrychange',f)})();
+// A reminder card's "Open" button: go to that page.
+if(DESK&&DESK.onGoto)DESK.onGoto(h=>{h=String(h||'').replace(/^#/,'');if(/^[\w-]{1,40}$/.test(h))location.hash=h});
 const NT_DESK='second-brain-desk-nt',NT_SHOWN='second-brain-desk-shown';
 const ntSupported=()=>DESK?true:'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 const ntLs=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
@@ -3935,7 +4336,7 @@ async function ntTurnOn(){
   try{const p=await Notification.requestPermission();if(p!=='granted'){state.nt.err=p==='denied'?'':'Notifications weren’t allowed. Click Turn on again and choose Allow.';return}
     await ntSub(true);await ntSync(true);if(!state.nt.err)toast('Notifications are on for this '+NT_DEV+'')}
   catch(e){state.nt.err=ntErr(e)}finally{state.nt.busy='';render()}}
-async function ntTest(){if(DESK){DESK.notify({title:'Test reminder',body:'Reminders from Second Brain are working.',sticky:false});toast('Test sent');return}state.nt.busy='test';render();try{await ntSync(false);const r=await ntPost('/push/test',{id:ntId()});setTimeout(ntStatus,6000);toast(r.ok?'Test sent. It should pop up in a few seconds':'The push service refused the test ('+r.status+'). Try turning notifications off and on.')}catch(e){state.nt.err=ntErr(e)}finally{state.nt.busy='';render()}}
+async function ntTest(){if(DESK){DESK.notify({title:'Test reminder',body:'Reminders from Second Brain are working.',kind:'test',url:'notifications',sticky:false});toast('Test sent');return}state.nt.busy='test';render();try{await ntSync(false);const r=await ntPost('/push/test',{id:ntId()});setTimeout(ntStatus,6000);toast(r.ok?'Test sent. It should pop up in a few seconds':'The push service refused the test ('+r.status+'). Try turning notifications off and on.')}catch(e){state.nt.err=ntErr(e)}finally{state.nt.busy='';render()}}
 async function ntOff(){if(DESK){ntLs(NT_DESK,null);state.nt.sub=false;ntQ.clear();toast('Notifications are off for this '+NT_DEV+'');render();return}state.nt.busy='off';render();try{const sub=await ntSub(false);if(sub)await sub.unsubscribe();await ntPost('/push/off',{id:ntId()}).catch(()=>{});ntLs(NT_SIG,null);state.nt.sub=false;toast('Notifications are off for this '+NT_DEV+'')}catch(e){state.nt.err=ntErr(e)}finally{state.nt.busy='';render()}}
 // The next reminders, worked out here the same way the reminder service does (Pakistan time).
 function ntUpcoming(hours=24){
@@ -4000,11 +4401,12 @@ V.notifications=()=>{
   ${ntWidgetCard(on)}
   ${on?`<section class="nt-card"><h3>Coming up <span class="hs">next 24 hours</span></h3>${up.length?`<div class="nt-up">${up.map(x=>`<div class="nt-ur"><span class="nt-ut">${esc(ntClock(x.at))}</span><span class="nt-ui">${ICO(x.kind)}</span><span class="nt-ux"><b>${esc(x.title)}</b><span>${esc(x.body)}</span></span>${x.join?`<span class="chip plain">${x.chat?'Open chat':'Join'}</span>`:''}</div>`).join('')}</div>`:'<p class="nt-none">Nothing in the next 24 hours.</p>'}</section>`:''}
 
-  ${DESK?`<section class="nt-card"><h3>Get them through Do Not Disturb</h3>
+  ${DESK?`<section class="nt-card"><h3>How reminders look on this PC</h3>
    <ol class="nt-steps">
-    <li><b>Let only Second Brain through.</b> Windows Settings → System → Notifications → <i>Set priority notifications</i> → <i>Add apps</i> → pick <i>Second Brain</i>. You can now remove <i>Google Chrome</i> from that list.</li>
+    <li><b>Cards at the top right of your screen.</b> Each reminder is a small card with the time and buttons: <i>Open</i> shows the right page in the app, a meeting gets <i>Join</i>, and a check-in gets <i>Open chat</i> (which also copies your message). Nothing opens on its own.</li>
+    <li><b>They get through Do Not Disturb.</b> The cards are the app's own windows, so Windows' Focus Assist doesn't hide them.</li>
     <li><b>Avoid double reminders.</b> If you turned reminders on in Chrome before, open the site in Chrome once more → Notifications → <i>Turn off</i>.</li>
-    <li><b>Check it.</b> Click <i>Send a test</i> above. Clicking a meeting reminder opens its Join link.</li>
+    <li><b>Check it.</b> Click <i>Send a test</i> above.</li>
    </ol></section></div>`:`
   <section class="nt-card nt-pc-only"><h3>Get them through Do Not Disturb</h3>
    <ol class="nt-steps">
@@ -4039,7 +4441,7 @@ function deskTick(){
   if(nset().meet.on&&(!m||Date.now()-m.at>10*6e4)&&!state.nt.deskBusy){state.nt.deskBusy=true;ntMeetings().catch(()=>{}).finally(()=>{state.nt.deskBusy=false})}
   const now=Date.now();let shown=[];try{shown=JSON.parse(ntLs(NT_SHOWN)||'[]')}catch(e){}
   for(const [k,x] of ntQ){if(x.at>now||now-x.at>5*6e4||shown.includes(k))continue;shown.push(k);
-    DESK.notify({title:x.title,body:x.body+(x.chat?(x.join?' · click to open the chat'+(x.copy?' (message copied)':''):''):x.join?' · click to join':''),join:x.chat?(x.join||''):joinHref(x.join||'',''),copy:x.chat&&x.join?x.copy||'':'',sticky:x.sticky!==undefined?x.sticky:x.kind!=='briefcase'})}
+    DESK.notify({title:x.title,body:x.body,kind:x.kind||'',at:x.at,url:{mosque:'habits',briefcase:'myday',video:'calendar',list:'personal'}[x.kind]||'home',join:x.chat?(x.join||''):joinHref(x.join||'',''),copy:x.chat&&x.join?x.copy||'':'',chat:!!x.chat,sticky:x.sticky!==undefined?x.sticky:x.kind!=='briefcase'})}
   const keep=[...ntQ].filter(([k,x])=>x.at>now);ntQ.clear();keep.forEach(([k,x])=>ntQ.set(k,x));
   ntUpcoming(2).forEach(x=>ntQ.set(x.at+'|'+x.title,x));
   ntLs(NT_SHOWN,JSON.stringify(shown.slice(-100)))}
@@ -4100,7 +4502,7 @@ function cpMsgs(k,turns){
     return `<div class="ai-msg bot">${avatar('sm')}<div class="ai-body"><div class="ai-text">${mdLite(m.content)}</div>${box}<div class="ai-meta"><button class="mini" data-cp="copy" data-m="${mi}">Copy</button>${m.note&&get(m.note)&&!get(m.note).archived?`<a class="mini" style="text-decoration:none" href="#item-${m.note}">${ICO('check-circle')}Saved · Open note</a>`:`<button class="mini" data-cp="note" data-m="${mi}">${ICO('note')}Save as note</button>`}</div></div></div>`}).join('')}
 function renderPanel(){
   const P=state.cp;const el=$('#cpanel');if(!el)return;
-  if(!P.open){el.classList.remove('open');$('#fab').style.display=state.route==='claude'||state.route==='calendar'?'none':'';return}
+  if(!P.open){el.classList.remove('open');$('#fab').style.display=state.route==='claude'||state.route==='calendar'||state.route.startsWith('nb-')?'none':'';return}
   const c=cpCtx();P.key=c.key;const turns=cpDoc(c.key).turns||[];
   const busyHere=P.busy&&P.busyKey===c.key;
   el.innerHTML=`<header class="cx-h">${avatar('sm')}<div class="cx-t"><b>Claude</b><span title="${esc(c.sub)}">${esc(c.label)}</span></div>
@@ -4176,13 +4578,6 @@ document.addEventListener('keydown',e=>{
 });
 window.addEventListener('hashchange',()=>setTimeout(()=>{if(state.cp.open){if(state.route==='claude')cpClose();else renderPanel()}},0));
 
-function applyChatActions(mi){
-  const cd=chatDoc();const turn=cd.turns[mi];if(!turn||!turn.actions)return;
-  const applied=new Set(turn.applied||[]);let n=0;
-  turn.actions.forEach((a,i)=>{if(applied.has(i)||state.ask.sel[mi+'-'+i]===false||!validAction(a))return;try{ACT[a.type].run(a);applied.add(i);n++}catch(e){}});
-  const cd2=chatDoc();const t2=cd2.turns[mi];if(t2){t2.applied=[...applied];touch(cd2,false)}
-  render();toast(n?`Applied ${n} change${n>1?'s':''}`:'Nothing selected');
-}
 const ICO=n=>`<svg class=i aria-hidden=true><use href=#i-${n}></use></svg>`;
 const QUICK_I=['sun','target','calendar','filter','moon'];
 const QUICK=[['Plan my day','Plan my day: propose time blocks per company from now on and pick the tasks I should do today.','Time blocks for each company, planned around your jamaat times.'],['What should I do now?','Given my plan and tasks, what should I work on right now, and why? Keep it short.','One clear next task, and why it comes first.'],['Plan my week','Plan my week: spread my open tasks across the next 7 days with due dates and My Day picks, respecting priorities and each company’s hours.','Spread open tasks over 7 days with due dates.'],['Triage my inbox','Go through my inbox items and propose how to file each one (task or note, with company and project).','File every inbox item as a task or note.'],['Shut down my day','Draft my shutdown notes for today from my log and tasks: wins, blockers and tomorrow’s first move.','Wins, blockers and tomorrow’s first move.']];
@@ -4199,16 +4594,6 @@ function mdLite(s){
     else{close();out.push(`<p>${inl(l)}</p>`)}});
   close();return out.join('');
 }
-V.claude=()=>{
-  const tab='chat';state.claudeTab='chat';
-  const unavailable=!aiReady()&&sampleFn!==undefined;
-  const sw=`<div class="ai-switch" role="tablist"><button class="${tab==='chat'?'on':''}" data-action="ctab" data-k="chat" role="tab" aria-selected="${tab==='chat'}">${ICO('chat')}Chat</button><button class="${tab==='meeting'?'on':''}" data-action="ctab" data-k="meeting" role="tab" aria-selected="${tab==='meeting'}">${ICO('mic')}Meeting notes</button></div>`;
-  const hasTurns=(chatDoc().turns||[]).length>0;
-  const head=`<header class="ai-head"><div class="ai-id">${avatar()}<div><h1>My Claude</h1><p>Your personal AI. Knows your companies, projects, tasks and today’s plan.</p></div></div>
-    ${`<div class="ai-tools">${!unavailable&&hasTurns?`<button class="btn" data-action="asknew">${ICO('plus')}New chat</button>`:''}</div>`}</header>`;
-  if(unavailable&&tab==='chat')return `<div class="page narrow ai">${head}${setupView()}</div>`;
-  return `<div class="page narrow ai">${head}${tab==='chat'?chatView():`<div class="ai-meeting">${meetingView()}</div>`}</div>`;
-};
 function setupView(){
   return `<section class="ai-setup"><h2>Connect Claude in about two minutes</h2><p class="ai-lead">My Claude runs on your own Claude API key. You only do this once on each computer.</p>
   <ol class="ai-steps">
@@ -4228,21 +4613,6 @@ function emptyView(){
    <div class="ai-cards">${cards}</div>
    <div class="ai-how"><div><span class="n">1</span><p><b>Ask in plain words</b><span>Plans, tasks, SEO questions, emails.</span></p></div><div><span class="n">2</span><p><b>Claude suggests changes</b><span>New tasks, time blocks or log entries.</span></p></div><div><span class="n">3</span><p><b>You approve</b><span>Nothing changes until you tick it and apply.</span></p></div></div>
    <p class="ai-sees">${ICO('globe')}Claude can see ${nc} compan${nc===1?'y':'ies'}, ${np} active project${np===1?'':'s'}, ${nt} open task${nt===1?'':'s'}, today’s plan, your inbox, habits and jamaat times.</p></section>`;
-}
-function chatView(){
-  const cd=chatDoc();const turns=cd.turns||[];
-  const msgs=turns.map((m,mi)=>{if(m.role==='user')return `<div class="ai-msg me"><div class="ai-bubble">${esc(m.content)}</div></div>`;
-    const acts=(m.actions||[]);const applied=new Set(m.applied||[]);const pending=acts.filter((a,i)=>!applied.has(i)).length;
-    const box=acts.length?`<div class="ai-acts"><div class="ai-acts-h">${ICO('sparkle')}${pending?`Suggested change${acts.length>1?'s':''}`:'Applied'} <span class="count">${acts.length}</span></div>${acts.map((a,i)=>{const done=applied.has(i);const on=state.ask.sel[mi+'-'+i]!==false;return `<label class="act ${done?'applied':''}">${done?ICO('check-circle'):`<input type="checkbox" data-actsel="${mi}-${i}" ${on?'checked':''}>`}<span class="ad">${validAction(a)?ACT[a.type].d(a):'—'}</span>${done?chip('Applied','green'):''}</label>`}).join('')}
-      ${pending?`<div class="ai-acts-f"><button class="btn primary" data-action="actapply" data-m="${mi}">${ICO('check-circle')}Apply selected</button><span class="hint">Untick anything you don’t want.</span></div>`:''}</div>`:'';
-    return `<div class="ai-msg bot">${avatar('sm')}<div class="ai-body"><div class="ai-text">${mdLite(m.content)}</div>${box}<div class="ai-meta"><button class="mini" data-action="askcopy" data-m="${mi}">Copy</button></div></div></div>`}).join('');
-  const busy=state.ask.busy;
-  const chips=turns.length?`<div class="ai-chips">${QUICK.map(([l],i)=>`<button class="fchip" data-action="askquick" data-i="${i}">${ICO(QUICK_I[i])}${esc(l)}</button>`).join('')}</div>`:'';
-  return `${turns.length?'':emptyView()}
-  <div class="ai-thread" id="chat">${msgs}${busy?`<div class="ai-msg bot">${avatar('sm')}<div class="ai-body"><div class="ai-dots" aria-label="Claude is thinking"><i></i><i></i><i></i></div></div></div>`:''}${state.ask.err?`<div class="callout ai-err"><span class="ci">${ICO('alert')}</span><span>${esc(state.ask.err)}</span></div>`:''}</div>
-  <div class="ai-composer">${chips}
-   <div class="ai-box"><textarea id="ask-input" rows="1" placeholder="Message Claude…" aria-label="Message Claude"></textarea>${busy?`<button class="ai-send stop" data-action="askstop" aria-label="Stop">${ICO('x')}</button>`:`<button class="ai-send" data-action="asksend" aria-label="Send">${ICO('arrow-up')}</button>`}</div>
-   <div class="ai-foot"><span>Enter to send · Shift+Enter for a new line · nothing changes without your OK</span><label class="ai-model">${sampleFn?'Your Claude account':`Model <select id="ai-model" aria-label="Model">${opts(MODELS.map(([v,l])=>[v,l.replace(/\s*\(.*\)$/,'').replace(/^Claude /,'')]),getModel())}</select>`}</label></div></div>`;
 }
 function meetingView(){
   const m=state.mt;
@@ -4397,22 +4767,30 @@ function loadMammoth(){return new Promise((res,rej)=>{if(window.mammoth)return r
 async function takeFile(f){if(!f)return;const m=state.mt;m.reading=true;m.err='';render();try{m.text=await readTranscript(f);m.file=f.name;m.res=null}catch(e){m.err=e.message||'Couldn’t read that file — paste the text instead.'}m.reading=false;render()}
 document.addEventListener('click',e=>{
   const a=e.target.closest('[data-action]');if(!a)return;const act=a.dataset.action;
-  if(act==='ctab'){state.claudeTab=a.dataset.k;render();if(a.dataset.k==='chat')scrollChat()}
-  else if(act==='askq'){sendChat(a.dataset.q)}
-  else if(act==='askquick'){sendChat(QUICK[+a.dataset.i][1])}
-  else if(act==='asksend'){const t=$('#ask-input');const v=t.value;t.value='';sendChat(v)}
-  else if(act==='askstop'){state.ask.ctl?.abort()}
-  else if(act==='askcopy'){const t=chatDoc().turns[+a.dataset.m];if(t&&navigator.clipboard)navigator.clipboard.writeText(String(t.content||'')).then(()=>toast('Copied'),()=>toast('Couldn’t copy'))}
+  const cv=state.route.startsWith('nb-')?nbConvo(state.route.slice(3)):aiCur();
+  if(act==='askq'){aiSend(a.dataset.q,cv&&cv.nb?{convo:cv,nb:cv.nb}:{})}
+  else if(act==='askquick'){aiSend(QUICK[+a.dataset.i][1])}
+  else if(act==='asksend'){const t=$('#ask-input');const v=t.value;t.value='';aiSend(v,cv&&cv.nb?{convo:cv,nb:cv.nb}:{})}
+  else if(act==='askstop'){state.ai.ctl?.abort()}
+  else if(act==='askcopy'){const t=cv&&cv.turns[+a.dataset.m];if(t&&navigator.clipboard)navigator.clipboard.writeText(String(t.content||'')).then(()=>toast('Copied'),()=>toast('Couldn’t copy'))}
+  else if(act==='aiopen'){aiOpen(a.dataset.id)}
+  else if(act==='ailist'){state.ai.list=!state.ai.list;render()}
+  else if(act==='aidel'){if(state.ai.del===a.dataset.id)aiDelete(a.dataset.id);else{state.ai.del=a.dataset.id;render();setTimeout(()=>{if(state.ai.del===a.dataset.id){state.ai.del=null;render()}},3000)}}
+  else if(act==='airename'){state.ai.rename=true;render();const i=$('#ai-rename');if(i){i.focus();i.select()}}
+  else if(act==='aiattach'){$('#ai-file')?.click()}
+  else if(act==='aiunfile'){state.ai.files=state.ai.files.filter((_,k)=>k!==+a.dataset.i);aiPaintComposer()}
+  else if(act==='aisave'){if(cv&&cv.nb)nbSaveNote(cv,+a.dataset.m);else if(cv)aiSaveNote(cv,+a.dataset.m)}
+  else if(act==='airetry'){aiRetry(cv)}
   else if(act==='aikeysave'){const v=($('#ai-key')?.value||'').trim();if(!v){toast('Paste your key first');return}try{localStorage.setItem(AK,v);localStorage.setItem(AM,$('#ai-key-model').value)}catch(e){}toast('Key saved. Claude is ready.');render()}
-  else if(act==='asknew'){const cd=chatDoc();cd.turns=[];state.ask.sel={};state.ask.err='';touch(cd,false);render()}
-  else if(act==='actapply'){applyChatActions(+a.dataset.m)}
+  else if(act==='asknew'){aiNew()}
+  else if(act==='actapply'){aiApply(cv,+a.dataset.m)}
   else if(act==='mtrun'){mtFromText()}
   else if(act==='mtstop'){state.mt.ctl?.abort()}
   else if(act==='mtapply'){mtApply(state.mt.cur)}
   else if(act==='mtclear'){state.mt={...state.mt,text:'',file:'',err:''};render()}
 });
 document.addEventListener('change',e=>{const el=e.target;
-  if(el.dataset.actsel){state.ask.sel[el.dataset.actsel]=el.checked}
+  if(el.dataset.actsel){state.ai.sel[el.dataset.actsel]=el.checked}
   else if(el.dataset.mtsel){state.mt.sel[el.dataset.mtsel]=el.checked}
   else if(el.id==='mt-save'){state.mt.saveNote=el.checked}
   else if(el.id==='ai-model'){try{localStorage.setItem(AM,el.value)}catch(e){}toast('Now using '+modelName())}
@@ -4420,8 +4798,8 @@ document.addEventListener('change',e=>{const el=e.target;
   else if(el.id==='mt-proj'){state.mt.proj=el.value;const pa=get(el.value)?.area;if(pa)state.mt.co=pa;render()}
   else if(el.id==='mt-file'){takeFile(el.files&&el.files[0]);el.value=''}
 });
-document.addEventListener('input',e=>{if(e.target.id==='mt-text')state.mt.text=e.target.value;if(e.target.id==='ask-input'){const t=e.target;t.style.height='auto';t.style.height=Math.min(t.scrollHeight,220)+'px'}});
-document.addEventListener('keydown',e=>{if(e.target.id==='ask-input'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();const v=e.target.value;e.target.value='';sendChat(v)}});
+document.addEventListener('input',e=>{if(e.target.id==='mt-text')state.mt.text=e.target.value;if(e.target.id==='ask-input'){const t=e.target;state.ai.draft=t.value;t.style.height='auto';t.style.height=Math.min(t.scrollHeight,220)+'px'}});
+document.addEventListener('keydown',e=>{if(e.target.id==='ask-input'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();const v=e.target.value;e.target.value='';const cv=state.route.startsWith('nb-')?nbConvo(state.route.slice(3)):null;aiSend(v,cv?{convo:cv,nb:cv.nb}:{})}});
 document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.closest('#mt-drop');if(d){e.preventDefault();d.classList.add('over')}});
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#mt-drop');if(d)d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#mt-drop');if(d){e.preventDefault();d.classList.remove('over');takeFile(e.dataTransfer.files&&e.dataTransfer.files[0])}});
@@ -5363,7 +5741,7 @@ function ptReminders(days=7){const out=[];const now=Date.now(),end=now+days*DAY;
 V.more=()=>{const r=state.route;const t=today();
   const ct={inbox:live('inbox').length,personal:live('todo').filter(x=>x.status!=='done'&&x.due&&x.due<=t).length,tasks:openTasks().filter(x=>x.due&&x.due<t).length};
   const G=[['Work',[['inbox','blue'],['tasks','blue'],['projects','blue'],['companies','blue'],['notetaker','purple'],['notes','gray'],['resources','gray'],['jobs','orange'],['interview','orange'],['archive','gray']]],
-    ['Life',[['personal','green'],['habits','green'],['gym','green'],['food','green']]],['Claude',[['claude','purple']]]];
+    ['Life',[['personal','green'],['habits','green'],['gym','green'],['food','green']]],['Claude',[['claude','purple'],['notebooks','purple']]]];
   const it=(k,c)=>{const n=NAV.find(x=>x[0]===k);if(!n)return '';return `<a class="mo-it ${r===k?'on':''}" href="#${k}"><span class="mo-ic ${c}">${n[1]}</span><span class="mo-lbl">${esc(n[2])}</span>${ct[k]?`<span class="mo-ct">${ct[k]}</span>`:''}<span class="mo-chev">${ICO('chev-right')}</span></a>`};
   const cos=companies();
   return `<div class="page mo"><button class="mo-search" data-action="search">${ICO('search')} Search everything</button>
@@ -5396,13 +5774,14 @@ const PHONE=()=>matchMedia('(max-width:760px)').matches;
 const TABS=[['home','home','Home'],['myday','sun','My Day'],['calendar','calendar','Calendar'],['tasks','check-square','Tasks']];
 function renderTabbar(){const t=$('#tabbar');if(!t)return;const r=state.route;const inTabs=TABS.some(x=>x[0]===r);
   t.innerHTML=TABS.map(([k,ic,l])=>`<a href="#${k}" class="${r===k?'on':''}" ${r===k?'aria-current="page"':''}><span class="ti">${ICO(ic)}</span>${l}</a>`).join('')+`<button type="button" class="${inTabs?'':'on'}" data-action="more" aria-haspopup="dialog"><span class="ti">${ICO('menu')}</span>More</button>`;
-  const tt=$('#tb-title');if(tt){let x='Second Brain';if(r.startsWith('item-')){const it=get(r.slice(5));x=it?(it.kind==='project'&&get(it.area)?get(it.area).title:it.kind==='area'?'Companies':'')||'':''}else{const n=NAV.find(y=>y[0]===r);if(n)x=n[2];else if(r==='notifications')x='Notifications';else if(r==='more')x='More'}tt.textContent=x}
-  document.body.classList.toggle('on-item',r.startsWith('item-'))}
+  const tt=$('#tb-title');if(tt){let x='Second Brain';if(r.startsWith('item-')){const it=get(r.slice(5));x=it?(it.kind==='project'&&get(it.area)?get(it.area).title:it.kind==='area'?'Companies':'')||'':''}else{const n=NAV.find(y=>y[0]===r);if(n)x=n[2];else if(r==='notifications')x='Notifications';else if(r==='more')x='More';else if(r.startsWith('nb-'))x=get(r.slice(3))?.title||'Notebook'}tt.textContent=x}
+  document.body.classList.toggle('on-item',r.startsWith('item-')||r.startsWith('nb-'))}
 /* "More": every other page, as a sheet from the bottom of the screen */
 function openMore(){location.hash='more'}
 document.addEventListener('click',e=>{if(e.target.closest('[data-more-go]'))closeModal();else if(e.target.id==='modal'&&$('#modal').classList.contains('sheet'))closeModal()});
 function updateCrumb(){renderTabbar();const r=state.route;const c=$('#crumb');if(!c)return;$('.tb-home')?.classList.toggle('on',r==='home');
   let parts=[];if(r.startsWith('item-')){const it=get(r.slice(5));if(it){if(it.kind==='project'&&get(it.area))parts.push(`<a href="#item-${esc(it.area)}" style="text-decoration:none">${esc(get(it.area).title||'')}</a>`);else parts.push('<a href="#companies" style="text-decoration:none">Companies</a>');parts.push(esc(it.title||'Untitled'))}}
+  else if(r.startsWith('nb-')){parts.push('<a href="#notebooks" style="text-decoration:none">Notebooks</a>');parts.push(esc(get(r.slice(3))?.title||'Notebook'))}
   else if(r!=='home'){const n=NAV.find(x=>x[0]===r);if(n)parts.push(esc(n[2]))}
   c.innerHTML=parts.map(x=>'<span class="sep">/</span>'+x).join('')}
 let lastEnter='';
@@ -5419,14 +5798,15 @@ function render(){
   let html;const r=state.route;
   if(!state.ready)html='<div class="loading">Loading your second brain…</div>';
   else if(r.startsWith('item-'))html=renderItemPage(r.slice(5));
+  else if(r.startsWith('nb-'))html=nbPage(r.slice(3));
   else html=(V[r]||V.home)();
   $('#view').innerHTML=html;
   {const ek=state.ready?state.route:'';if(ek&&ek!==lastEnter){lastEnter=ek;$('#view').firstElementChild?.classList.add('enter');requestAnimationFrame(moStagger);if(ek==='home')requestAnimationFrame(moCount)}}
   restoreFocus(keep);requestAnimationFrame(moAfter);if(document.querySelector('.cv-prev'))requestAnimationFrame(cvFit);
-  $('#fab').style.display=state.route==='claude'||state.route==='calendar'||state.cp?.open?'none':'';
+  $('#fab').style.display=state.route==='claude'||state.route==='calendar'||state.route.startsWith('nb-')||state.cp?.open?'none':'';
   updateCrumb();
 }
-function route(){let h=(location.hash||'').slice(1);if(h==='journal'||h==='areas')h=h==='journal'?'myday':'companies';const prev=state.route;state.route=h&&(V[h]||h.startsWith('item-'))?h:'home';if(state.route==='myday'&&prev!=='myday')state.jdate=today();if((state.route==='habits'||state.route==='gym')&&prev!=='habits'&&prev!=='gym')state.hdate=today();if(state.drawer){state.drawer=null;$('#drawer').classList.remove('open');$('#scrim').classList.remove('open')}$('#sidebar').classList.remove('open');render();if(prev!==state.route)$('#main').scrollTop=0}
+function route(){let h=(location.hash||'').slice(1);if(h==='journal'||h==='areas')h=h==='journal'?'myday':'companies';const prev=state.route;state.route=h&&(V[h]||h.startsWith('item-')||h.startsWith('nb-'))?h:'home';if(state.route==='myday'&&prev!=='myday')state.jdate=today();if((state.route==='habits'||state.route==='gym')&&prev!=='habits'&&prev!=='gym')state.hdate=today();if(state.drawer){state.drawer=null;$('#drawer').classList.remove('open');$('#scrim').classList.remove('open')}$('#sidebar').classList.remove('open');render();if(prev!==state.route)$('#main').scrollTop=0}
 /* ---------- Motion (Animate UI style) ---------- */
 const MO_RM=matchMedia('(prefers-reduced-motion: reduce)');
 const moLast=new Map();let moPop=null;

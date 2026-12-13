@@ -68,8 +68,7 @@ self.addEventListener('notificationclick', e => {
       try { await fetch(WORKER + '/push/snooze', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, tid: d.tid, date: d.date, title: e.notification.title, at: Date.now() + 3600000 }) }); } catch (err) { /* offline */ }
       return;
     }
-    // a check-in reminder: tapping it opens the group chat straight away
-    if (!e.action && d.kind === 'check' && d.join) return self.clients.openWindow(d.join);
+    // a check-in reminder: tapping the card opens the app (My Day); only the "Open chat" button opens the chat
     // namaz: Masjid / Home buttons open the app, which marks that prayer for that day
     const pray = (e.action === 'masjid' || e.action === 'home') && d.prayer ? '?pray=' + encodeURIComponent(d.prayer + '.' + e.action + '.' + d.date) : '';
     const url = new URL(pray ? pray + '#habits' : d.url || './#home', self.registration.scope).href;

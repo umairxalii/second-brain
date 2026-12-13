@@ -1,7 +1,7 @@
 {
   "name": "second-brain-desktop",
   "productName": "Second Brain",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "description": "Second Brain for Windows: tray app with its own reminders and a notetaker that records PC sound",
   "main": "main.js",
   "private": true,
@@ -19,6 +19,8 @@
     "files": [
       "main.js",
       "preload.js",
+      "notify.html",
+      "notify-preload.js",
       "icon.png"
     ],
     "directories": {
