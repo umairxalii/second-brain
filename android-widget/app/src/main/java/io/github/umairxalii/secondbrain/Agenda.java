@@ -38,12 +38,20 @@ final class Agenda {
         boolean isMeeting() { return "meet".equals(kind); }
     }
 
+    /** A personal to-do due today (or overdue): shown at the top of the Today widget's list. */
+    static final class Todo {
+        String id, title, due, list;
+        long at;
+        boolean overdue;
+    }
+
     static final class Data {
         long fetchedAt;
         String today = "";
         List<String> days = new ArrayList<>();
         List<Integer> dayMeetings = new ArrayList<>();
         List<Item> items = new ArrayList<>();
+        List<Todo> todos = new ArrayList<>();
     }
 
     static final String[][] PRAYERS = {{"fajr", "Fajr"}, {"dhuhr", "Dhuhr"}, {"asr", "Asr"}, {"maghrib", "Maghrib"}, {"isha", "Isha"}};
@@ -173,6 +181,18 @@ final class Agenda {
                 it.end = x.optLong("end", it.at + 1800000L);
                 if (!it.url.startsWith("https://")) it.url = "";
                 d.items.add(it);
+            }
+            JSONArray todos = j.optJSONArray("todos");
+            if (todos != null) for (int i = 0; i < todos.length() && i < 30; i++) {
+                JSONObject x = todos.getJSONObject(i);
+                Todo t = new Todo();
+                t.id = x.optString("id");
+                t.title = x.optString("title", "To-do");
+                t.due = x.optString("due", "");
+                t.list = x.optString("list", "");
+                t.at = x.optLong("at", 0);
+                t.overdue = x.optBoolean("overdue", false);
+                if (!t.title.isEmpty()) d.todos.add(t);
             }
             return d;
         } catch (Exception e) {

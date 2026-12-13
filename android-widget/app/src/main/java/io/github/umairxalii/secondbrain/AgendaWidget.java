@@ -26,8 +26,8 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * "Today" widget: date + 7-day strip, an "Up next" card, and a scrolling list of today's meetings and
- * jamaat times (then tomorrow's). Data comes from the reminder service; the widget redraws itself
+ * "Today" widget: date + 7-day strip, an "Up next" card (with a Join button when the next meeting has a
+ * link), and a scrolling list of today's personal to-dos, meetings and jamaat times (then tomorrow's). Data comes from the reminder service; the widget redraws itself
  * around each event and refreshes the data every 15 minutes or so.
  */
 public class AgendaWidget extends AppWidgetProvider {
@@ -125,14 +125,14 @@ public class AgendaWidget extends AppWidgetProvider {
         if (!Agenda.paired(c)) {
             hero(v, c, c.getString(R.string.hero_setup_label), c.getString(R.string.hero_setup_title), c.getString(R.string.hero_setup_sub), c.getColor(R.color.accent), false);
             v.setOnClickPendingIntent(R.id.hero, PendingIntent.getActivity(c, 2, new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
-            if (layout == R.layout.widget_agenda) { week(v, c, d, today); list(v, c, new ArrayList<>(), todayS, now); }
+            if (layout == R.layout.widget_agenda) { week(v, c, d, today); list(v, c, new ArrayList<>(), new ArrayList<>(), todayS, now); }
             return v;
         }
         if (d == null) {
             String err = Agenda.error(c);
             hero(v, c, "TODAY", err.isEmpty() ? "Loading your day…" : "Can’t load your day", err.isEmpty() ? "One moment" : "Tap to try again", c.getColor(R.color.accent), false);
             v.setOnClickPendingIntent(R.id.hero, refreshIntent(c));
-            if (layout == R.layout.widget_agenda) { week(v, c, null, today); list(v, c, new ArrayList<>(), todayS, now); }
+            if (layout == R.layout.widget_agenda) { week(v, c, null, today); list(v, c, new ArrayList<>(), new ArrayList<>(), todayS, now); }
             return v;
         }
 
@@ -157,11 +157,13 @@ public class AgendaWidget extends AppWidgetProvider {
             hero(v, c, label, title, sub, color(c, h), h == cur);
             boolean joinable = h.isMeeting() && !h.url.isEmpty() && h.at - now < 15 * 60_000L;
             v.setOnClickPendingIntent(R.id.hero, joinable ? openUrl(c, h.url, 4) : openApp(c, h.isMeeting() ? "#calendar" : "#habits", 4));
+            // a Join button whenever the next meeting has a link, however far off it is
+            if (h.isMeeting() && !h.url.isEmpty()) { v.setViewVisibility(R.id.hero_join, View.VISIBLE); v.setOnClickPendingIntent(R.id.hero_join, openUrl(c, h.url, 5)); }
         }
 
         if (layout == R.layout.widget_agenda) {
             week(v, c, d, today);
-            list(v, c, d.items, todayS, now);
+            list(v, c, d.items, d.todos, todayS, now);
             v.setOnClickPendingIntent(R.id.refresh, refreshIntent(c));
         }
         return v;
@@ -175,6 +177,7 @@ public class AgendaWidget extends AppWidgetProvider {
         v.setInt(R.id.hero_bar, "setColorFilter", color);
         v.setViewVisibility(R.id.hero_live, live ? View.VISIBLE : View.GONE);
         v.setInt(R.id.hero_live, "setColorFilter", color);
+        v.setViewVisibility(R.id.hero_join, View.GONE);
     }
 
     private static void week(RemoteViews v, Context c, Agenda.Data d, LocalDate today) {
@@ -195,11 +198,33 @@ public class AgendaWidget extends AppWidgetProvider {
         }
     }
 
-    private static void list(RemoteViews v, Context c, List<Agenda.Item> items, String todayS, long now) {
+    private static void list(RemoteViews v, Context c, List<Agenda.Item> items, List<Agenda.Todo> todos, String todayS, long now) {
         ZoneId z = ZoneId.systemDefault();
         RemoteViews.RemoteCollectionItems.Builder b = new RemoteViews.RemoteCollectionItems.Builder().setHasStableIds(true).setViewTypeCount(2);
         int firstUpcoming = -1, pos = 0;
         boolean tomorrowHeader = false;
+        // personal to-dos first: overdue ones, then today's (timed ones show their time)
+        if (!todos.isEmpty()) {
+            RemoteViews hd = new RemoteViews(c.getPackageName(), R.layout.widget_row_header);
+            hd.setTextViewText(R.id.row_header, "To-do · " + todos.size());
+            b.addItem(-2, hd);
+            pos++;
+            int tc = c.getColor(R.color.todo);
+            for (Agenda.Todo t : todos) {
+                RemoteViews r = new RemoteViews(c.getPackageName(), R.layout.widget_row);
+                r.setTextViewText(R.id.row_time, t.at > 0 ? time(t.at, z) : t.overdue ? "Overdue" : "Today");
+                r.setTextViewText(R.id.row_title, t.title);
+                String list = t.list.isEmpty() ? "Personal" : Character.toUpperCase(t.list.charAt(0)) + t.list.substring(1);
+                r.setTextViewText(R.id.row_sub, t.overdue ? list + " · due " + t.due : list);
+                if (t.overdue) r.setTextColor(R.id.row_sub, tc);
+                r.setInt(R.id.row_bar, "setColorFilter", tc);
+                r.setViewVisibility(R.id.row_video, View.GONE);
+                r.setOnClickFillInIntent(R.id.row, new Intent().setData(Uri.parse(Agenda.APP + "#personal")));
+                b.addItem(("todo" + t.id).hashCode() & 0x7fffffffL, r);
+                pos++;
+            }
+        }
+        int todoRows = pos;
         for (Agenda.Item it : items) {
             boolean isToday = it.day.equals(todayS);
             if (!isToday && it.at < now) continue; // yesterday's leftovers
@@ -233,7 +258,8 @@ public class AgendaWidget extends AppWidgetProvider {
         v.setTextViewText(R.id.empty, Agenda.paired(c) ? "Nothing on today" : "Not connected yet");
         v.setPendingIntentTemplate(R.id.list, PendingIntent.getActivity(c, 20, new Intent(c, OpenActivity.class), PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         // start the list at the first event that hasn't finished, keeping one finished one above it for context
-        if (firstUpcoming > 0) v.setScrollPosition(R.id.list, Math.max(0, firstUpcoming - 1));
+        // (when there are to-dos, start at the top so they are seen first)
+        if (firstUpcoming > 0 && todoRows == 0) v.setScrollPosition(R.id.list, Math.max(0, firstUpcoming - 1));
     }
 
     // ---------- helpers ----------

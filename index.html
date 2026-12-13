@@ -1323,7 +1323,34 @@ input.jt[type=time]{width:116px}
   .page.cl-page{padding:4px 12px 0}
   .cl-bar{display:flex!important;flex-wrap:wrap;gap:8px!important;padding:0 0 8px}
   .cl-l{width:100%;gap:4px}
-  .cl-l [data-cal="side"],.cl-mid{display:none!important}
+  .cl-l [data-cal="side"]{display:none!important}
+  .cl-mid{width:100%;order:3}.cl-mid:empty{display:none}
+  .cl-next{display:flex!important;max-width:none;width:100%;min-height:46px;border-radius:16px;padding:6px 6px 6px 14px}
+  .cl-next .cl-nt{flex:1;min-width:0;text-align:left}
+  .cl-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin:0 0 8px}
+  .cl-sd{border:0;background:none;font:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0 2px;border-radius:12px;color:var(--muted);cursor:pointer}
+  .cl-sd span{font-size:11px;font-weight:600;letter-spacing:.02em}
+  .cl-sd b{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+  .cl-sd.today b{color:var(--accent)}.cl-sd.on b{background:var(--accent);color:var(--on-accent)}
+  .cl-sd i{width:4px;height:4px;border-radius:50%;background:transparent}.cl-sd i.dot{background:var(--accent)}
+  .cl-page:has(.cl-strip) .cl-scroll{height:calc(100vh - 336px)!important}
+  .cl-page:has(.cl-next) .cl-scroll{height:calc(100vh - 306px)!important}
+  .cl-page:has(.cl-strip):has(.cl-next) .cl-scroll{height:calc(100vh - 392px)!important}
+  /* tasks: counts up top, groups as cards */
+  .hp-tiles.tp-tiles{grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 12px}
+  .tp-tiles .hp-tile{border:0;font:inherit;cursor:pointer;min-height:62px;padding:8px 4px;align-items:center;text-align:center;gap:1px}
+  .tp-tiles .hp-tile b{font-size:22px}.tp-tiles .hp-tile span{font-size:11.5px;line-height:1.2}
+  .tp-tiles .hp-tile.on{box-shadow:inset 0 0 0 2px var(--accent)}
+  .tkp .kb-bar{display:flex;gap:8px;align-items:center;margin-bottom:12px}.tkp .kb-bar .tabs{margin-bottom:0;overflow-x:auto;scrollbar-width:none}.tkp .tab{flex:none;min-width:max-content}
+  .tkp .kb-view button{padding:0 8px;min-height:34px}
+  .tkp .list{background:none;box-shadow:none;padding:0;border-radius:0}
+  .tkp .list .group-h{margin:14px 6px 6px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint)}
+  .tkp .list .group-h:first-child{margin-top:2px}
+  .tkp .list .row,.tkp .list .addrow{background:var(--card);margin:0;padding-left:12px;padding-right:12px}
+  .tkp .list .addrow{border-radius:0 0 16px 16px;min-height:46px;margin-bottom:4px}
+  .tkp .list .group-h+.row,.tkp .list>.row:first-child,.tkp .list .group-h+.addrow{border-top-left-radius:16px;border-top-right-radius:16px}
+  .tkp .list .row:has(+.group-h),.tkp .list>.row:last-child,.tkp .list .row:has(+.empty){border-bottom-left-radius:16px;border-bottom-right-radius:16px;border-bottom:0}
+  .tkp .list .empty{background:var(--card);border-radius:16px;padding:14px}
   .cl-title{margin-left:auto;flex-direction:column;align-items:flex-end;gap:0}
   .cl-title h1{font-size:17px!important}
   .cl-wk{font-size:12px}
@@ -2829,6 +2856,14 @@ V.tasks=()=>{
   else {const d=live('task').filter(x=>x.status==='done'&&coPass(x)).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));body=d.map(x=>taskRow(x)).join('')||'<div class="empty">Nothing completed yet.</div>';}
   const tabs=[['today','Today'],['upcoming','Upcoming'],['company','By company'],['projects','By project'],['done','Done']];
   const board=taskView()==='board';
+  if(PHONE()&&!board){const od=open.filter(x=>x.due&&x.due<t).length,tdN=open.filter(x=>x.due===t||x.myDay===t||x.status==='doing').length,upN=open.filter(x=>x.due&&x.due>t).length;
+    const wk0=addDays(t,-6);const dn=live('task').filter(x=>x.status==='done'&&coPass(x)&&x.doneAt&&iso(new Date(x.doneAt))>=wk0).length;
+    const tile=(n,l,k,cls='',on=tab===k)=>`<button class="hp-tile ${cls} ${on?'on':''}" data-action="ttab" data-k="${k}"><b>${n}</b><span>${l}</span></button>`;
+    return `<div class="page tkp"><div class="hp-tiles tp-tiles">${tile(tdN,'today','today')}${tile(od,'overdue','today',od?'warn':'',false)}${tile(upN,'upcoming','upcoming')}${tile(dn,'done · 7 days','done')}</div>
+    ${coFilterBar()}
+    <div class="kb-bar"><div class="tabs">${tabs.map(([k,l])=>`<button class="tab ${tab===k?'on':''}" data-action="ttab" data-k="${k}">${l}</button>`).join('')}</div>
+     <div class="ai-switch kb-view" role="group" aria-label="View"><button class="on" data-kb="view" data-v="list" aria-pressed="true">${ICO('list')}</button><button data-kb="view" data-v="board" aria-pressed="false">${ICO('kanban')}</button></div></div>
+    <div class="list">${body}</div></div>`}
   return `<div class="page ${board?'kb-page':'narrow'}"><div class="ph-emoji"><svg class=i aria-hidden=true><use href=#i-check-square></use></svg></div><h1>Tasks</h1><p class="sub">${board?'Drag a card to another column to change its status. Click a card to open it.':`Every next action across your companies. Hover a task and hit “<svg class=i aria-hidden=true><use href=#i-sun></use></svg> My Day” to plan it for today.`}</p>
   ${coFilterBar()}
   <div class="kb-bar">${board?kbClientSel():`<div class="tabs">${tabs.map(([k,l])=>`<button class="tab ${tab===k?'on':''}" data-action="ttab" data-k="${k}">${l}</button>`).join('')}</div>`}
@@ -4385,8 +4420,8 @@ async function ntSync(force){
   try{const sub=await ntSub(false);if(!sub)return;
     let m=null;try{m=JSON.parse(ntLs(NT_MEET)||'null')}catch(e){}
     const list=force||!m||Date.now()-m.at>10*6e4?await ntMeetings():m.list;
-    const body={id:ntId(),subscription:sub.toJSON(),tz:TZ,rules:ntRules(),meetings:list,accounts:ntAccounts(),wtok:ntLs(NT_WTOK)||'',calColors:ntCalColors(),todos:ptReminders(7)};
-    const sig=JSON.stringify([body.rules,body.todos,body.meetings,body.subscription.endpoint,body.accounts,body.wtok,body.calColors]);let last={};try{last=JSON.parse(ntLs(NT_SIG)||'{}')}catch(e){}
+    const body={id:ntId(),subscription:sub.toJSON(),tz:TZ,rules:ntRules(),meetings:list,accounts:ntAccounts(),wtok:ntLs(NT_WTOK)||'',calColors:ntCalColors(),todos:ptReminders(7),wtodos:ptWidget()};
+    const sig=JSON.stringify([body.rules,body.todos,body.meetings,body.subscription.endpoint,body.accounts,body.wtok,body.calColors,body.wtodos]);let last={};try{last=JSON.parse(ntLs(NT_SIG)||'{}')}catch(e){}
     if(!force&&last.sig===sig&&Date.now()-last.at<6*3600e3){state.nt.synced=last.at;return}
     await ntPost('/push/sync',body);ntLs(NT_SIG,JSON.stringify({sig,at:Date.now()}));state.nt.synced=Date.now();state.nt.err='';if(state.route==='notifications')ntStatus();
   }catch(e){state.nt.err=ntErr(e)}
@@ -5343,10 +5378,15 @@ V.calendar=()=>{if(PHONE()&&!cal.phoneView){cal.phoneView=1;if(cal.view==='week'
     if(cal.view!=='month'){const extra=s.scrollHeight-24*HH;const fit=Math.max(30,Math.min(64,Math.floor((s.clientHeight-Math.max(0,extra))/24)));if(fit!==HH&&state.route==='calendar'){HH=fit;render();return}}
     if(cal.scrollTop==null){const h=new Date(nowW()).getUTCHours();cal.scrollTop=Math.max(0,(n>=r.from&&n<r.to?h-2:8))*HH}s.scrollTop=cal.scrollTop},0);
   // phone: the calendar list (accounts, calendars, "Connect another account") opens as a bottom sheet
-  const ph=PHONE(),showSide=sideOn&&st.accounts.length;
+  const ph=PHONE(),showSide=sideOn&&st.accounts.length;const strip=ph&&cal.view!=='month'&&st.accounts.length?calStrip(all):'';
   const sheet=ph&&showSide?`<div class="cl-sheet-bg" data-cal="side"></div><div class="cl-sheet" role="dialog" aria-label="Calendars and accounts"><div class="cl-sheet-h"><b>Calendars</b><button class="cl-ib" data-cal="side" aria-label="Close">${ICO('x')}</button></div>${sideView(r)}</div>`:'';
-  return `<div class="page cl-page">${bar}${err}${sheet}<div class="cl-wrap ${showSide&&!ph?'':'noside'}">${showSide&&!ph?sideView(r):''}${main}${panel?`<aside class="cl-panel cl-pop" id="cl-pop" role="dialog" aria-label="${cal.panel==='conv'?'Time converter':'Event'}">${panel}</aside>`:''}</div></div>`;
+  return `<div class="page cl-page">${bar}${strip}${err}${sheet}<div class="cl-wrap ${showSide&&!ph?'':'noside'}">${showSide&&!ph?sideView(r):''}${main}${panel?`<aside class="cl-panel cl-pop" id="cl-pop" role="dialog" aria-label="${cal.panel==='conv'?'Time converter':'Event'}">${panel}</aside>`:''}</div></div>`;
 };
+/* Phone: the week around the chosen day as a strip of dates (a dot marks days with meetings), like a phone calendar app. */
+function calStrip(all){const n=nowW();const sel=wDay(cal.anchor);const from=wWeek(cal.anchor);const meets={};
+  let m=null;try{m=JSON.parse(ntLs(NT_MEET)||'null')}catch(e){}
+  if(m&&m.list)m.list.forEach(x=>{const d=wDay(toW(x.at));meets[d]=1});(all||[]).forEach(e=>{if(!e.ad)meets[wDay(e.s)]=1});
+  return `<div class="cl-strip" role="tablist" aria-label="This week">${[0,1,2,3,4,5,6].map(i=>{const w=from+i*DAY;return `<button class="cl-sd ${w===sel?'on':''} ${w===wDay(n)?'today':''}" data-cal="goto" data-w="${w}" data-v="day" aria-label="${esc(fW(w,{weekday:'long',day:'numeric',month:'long'}))}"><span>${'MTWTFSS'[i]}</span><b>${new Date(w).getUTCDate()}</b><i class="${meets[w]?'dot':''}"></i></button>`}).join('')}</div>`}
 /* events */
 document.addEventListener('scroll',e=>{if(e.target?.classList?.contains('cl-scroll'))cal.scrollTop=e.target.scrollTop},true);
 document.addEventListener('click',e=>{const a=e.target.closest('[data-cal]');if(!a)return;const k=a.dataset.cal;
@@ -5808,6 +5848,9 @@ function ptReminders(days=7){const out=[];const now=Date.now(),end=now+days*DAY;
       if(at>now-60e3)out.push({id:(it.id+'.'+d).slice(0,80),tid:it.id,date:d,at,title:String(it.title||'To-do').slice(0,200),body:ptList(it.list)[1]+(it.rep?' · '+ptRepLabel(it.rep):'')});
       if(!it.rep)break;d=ptNext(d,it.rep,it.dom)}});
   return out.sort((a,b)=>a.at-b.at).slice(0,200)}
+/* Today's open personal to-dos (and overdue ones) for the phone's home-screen widget. */
+function ptWidget(){const t=today();return ptLive().filter(it=>it.status!=='done'&&it.due&&it.due<=t).sort((a,b)=>((a.due||'')+(a.at||'')).localeCompare((b.due||'')+(b.at||''))).slice(0,40)
+  .map(it=>({id:it.id,title:String(it.title||'To-do').slice(0,120),due:it.due,at:ptMin(it.at)===null?'':it.at,list:it.list||''}))}
 /* ===== Phone: "More" is a page (grouped rows), so the back gesture and the tab bar behave like an app ===== */
 V.more=()=>{const r=state.route;const t=today();
   const ct={inbox:live('inbox').length,personal:live('todo').filter(x=>x.status!=='done'&&x.due&&x.due<=t).length,tasks:openTasks().filter(x=>x.due&&x.due<t).length};
