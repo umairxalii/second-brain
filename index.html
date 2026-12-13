@@ -2006,6 +2006,16 @@ a.lnk,.jb-link{color:var(--accent)}
   .pt-ed .pt-e-title,.pt-e-grid select,.pt-e-grid input,.pt-e-notes{font-size:16px}
   .pt-e-grid select,.pt-e-grid input{min-height:42px}
 }
+/* ===== Notifications: "Is it working?" card ===== */
+.nt-hl{display:flex;flex-direction:column;gap:10px;margin:4px 0 12px}
+.nt-hr{display:flex;gap:10px;align-items:flex-start;font-size:var(--fs-md)}
+.nt-hr .nt-hi{flex:none;display:inline-flex;margin-top:2px;color:var(--muted)}.nt-hr .nt-hi .i{width:18px;height:18px}
+.nt-hr.ok .nt-hi{color:var(--t-green)}.nt-hr.bad .nt-hi{color:var(--t-red)}
+.nt-hr>span:last-child{display:flex;flex-direction:column;gap:2px;min-width:0}
+.nt-hr b{font-weight:600}.nt-hr span span{color:var(--muted);font-size:var(--fs-sm);line-height:1.5}
+.nt-hr code{font-size:var(--fs-sm);background:var(--secondary);padding:1px 6px;border-radius:var(--r-xs);white-space:nowrap}
+.nt-tips{margin-top:12px}.nt-tips summary{cursor:pointer;color:var(--muted);font-size:var(--fs-sm)}
+.nt-tips .nt-steps{margin-top:8px}
 </style>
 </head>
 <body>
@@ -3770,7 +3780,10 @@ async function ntMeetings(){
   const seen=new Set();const vid=x=>x.meet||((x.loc+' '+x.desc).match(NT_VIDEO)||[''])[0];const list=out.sort((a,b)=>a.si-b.si).filter(x=>!seen.has(x.k)&&seen.add(x.k)).slice(0,300).map(x=>({id:x.k.slice(0,120),at:x.si,end:x.ei,title:x.t,url:vid(x),acc:x.acc,c:/^#[0-9a-fA-F]{6}$/.test(x.c||'')?x.c:''}));
   ntLs(NT_MEET,JSON.stringify({at:Date.now(),list}));return list}
 function ntAccounts(){const S=nset();if(!S.meet.on)return [];return calStore().accounts.filter(a=>a.rt).map(a=>({email:a.email,rt:a.rt,cals:(a.calendars||[]).filter(c=>c.on).map(c=>c.id)}))}
-async function ntStatus(){try{const j=await ntPost('/push/status',{id:ntId()});state.nt.accs=j.accounts||[]}catch(e){state.nt.accs=null}if(state.route==='notifications')render()}
+async function ntStatus(){try{const j=await ntPost('/push/status',{id:ntId()});state.nt.accs=j.accounts||[];
+    state.nt.health={ok:true,at:Date.now(),cron:+j.lastCron||0,push:j.lastPush||null,v:+j.v||0,next:Array.isArray(j.next)?j.next:[]};
+    if(j.key&&ntLs(NT_KEY)&&j.key!==ntLs(NT_KEY)&&!state.nt.rekeyed){state.nt.rekeyed=true;try{await ntSub(true);await ntSync(true);toast('Reminder key refreshed')}catch(e){}}
+  }catch(e){state.nt.accs=null;state.nt.health={ok:false,at:Date.now(),err:e&&e.code||''}}if(state.route==='notifications')render()}
 function ntCalColors(){const o={};calStore().accounts.forEach(a=>(a.calendars||[]).forEach(c=>{if(c.on&&/^#[0-9a-fA-F]{6}$/.test(c.color||''))o[c.id]=c.color}));return o}
 /* Home-screen widget (Android app): pair it with this phone's reminders using a private, read-only code */
 const NT_WPKG='io.github.umairxalii.secondbrain';
@@ -3780,6 +3793,27 @@ async function ntWidgetConnect(){const t=ntWidgetCode();state.nt.busy='widget';r
   try{await ntSync(true)}finally{state.nt.busy='';render()}
   if(state.nt.err){toast('Couldn’t reach the reminder service. Try again.');return}
   location.href=`intent://pair?code=${encodeURIComponent(t)}&svc=${encodeURIComponent(CAL_WORKER)}#Intent;scheme=sbwidget;package=${NT_WPKG};end`}
+/* "Is it working?" — what the reminder service reports about this device, with the fix for each problem. */
+function ntHealthCard(on){if(DESK||!on)return '';const h=state.nt.health;
+  const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':Math.round(m/60)+' h ago'};
+  const row=(ok,t,d)=>`<div class="nt-hr ${ok===null?'':ok?'ok':'bad'}"><span class="nt-hi">${ICO(ok===null?'hourglass':ok?'check-circle':'alert')}</span><span><b>${t}</b>${d?`<span>${d}</span>`:''}</span></div>`;
+  let rows;
+  if(!h)rows=row(null,'Checking the reminder service…');
+  else if(!h.ok)rows=row(false,h.err==='not_registered'?'This '+NT_DEV+' isn’t registered with the reminder service':'Couldn’t reach the reminder service',h.err==='not_registered'?'Tap Turn off, then Turn on notifications again.':'Check your internet, then tap Re-check.');
+  else{const stale=!h.cron||Date.now()-h.cron>15*6e4;const p=h.push;const ps=p?+p.status:-1;
+    rows=[row(true,'Registered with the reminder service',h.v?'The service is running the latest code.':''),
+     h.v?'':row(false,'The service is running old code','Paste the latest Worker code into Cloudflare, then tap Re-check.'),
+     row(!stale,stale?'The service isn’t checking for reminders':'The service checks every minute',h.cron?'Last check '+ago(h.cron)+'.'+(stale?' Its every-minute trigger has stopped. In Cloudflare: your Worker → Settings → Triggers → Cron Triggers → add <code>* * * * *</code>.':''):h.v?'It has never run. In Cloudflare: your Worker → Settings → Triggers → Cron Triggers → add <code>* * * * *</code>.':''),
+     !p?row(null,'No reminder sent to this '+NT_DEV+' yet','After the next namaz, meeting or to-do time, this shows whether it got through.')
+      :ps>=200&&ps<300?row(true,'Last reminder delivered '+ago(p.at),'Handed to Google’s push service. If it didn’t show on the '+NT_DEV+', see the tips below.')
+      :ps===404||ps===410?row(false,'This '+NT_DEV+'’s push address has expired','Tap Turn off, then Turn on notifications again.')
+      :ps===400||ps===401||ps===403?row(false,'Google’s push service refused the reminder ('+ps+')','Tap Turn off, then Turn on notifications again to get a fresh key.')
+      :row(false,'Couldn’t reach Google’s push service (last try '+ago(p.at)+')','Usually brief. Tap Re-check later.'),
+     h.next.length?row(true,'Next: '+h.next.slice(0,3).map(x=>esc(ntClock(x.at))+' · '+esc(x.title)).join('<br>'))
+      :row(false,'Nothing scheduled for the next 24 hours','Tap Sync now. If it stays empty, check your jamaat times on Habits and the switches below.')].join('')}
+  return `<section class="nt-card nt-health"><h3>${ICO('gauge')} Is it working? <span class="hs">${h?.at?'checked '+ago(h.at):''}</span></h3><div class="nt-hl">${rows}</div>
+   <div class="nt-wrow"><button class="btn" data-nt="recheck" ${state.nt.busy?'disabled':''}>Re-check</button><button class="btn ghost" data-nt="syncnow" ${state.nt.busy?'disabled':''}>${state.nt.busy==='sync'?'Syncing…':'Sync now'}</button></div>
+   ${ntAndroid()?`<details class="nt-tips"><summary>Samsung / Android: if everything above is green but nothing shows</summary><ol class="nt-steps"><li>Settings → Apps → <b>Chrome</b> → Battery → <b>Unrestricted</b>.</li><li>Settings → Battery → Background usage limits → Chrome must <b>not</b> be in Sleeping or Deep sleeping apps.</li><li>Chrome → ⋮ → Settings → Notifications → <b>Second Brain</b> on.</li><li>Settings → Notifications → App notifications → <b>Chrome</b> on, and not Silent.</li></ol></details>`:''}</section>`}
 function ntWidgetCard(on){if(!ntAndroid()||DESK)return '';
   return `<section class="nt-card nt-widget"><h3>${ICO('calendar')} Home-screen widget</h3>
    <p class="hint">Today’s meetings and jamaat times on your home screen. Install the Second Brain Widget app first, then connect it here.</p>
@@ -3808,7 +3842,7 @@ async function ntTurnOn(){
   try{const p=await Notification.requestPermission();if(p!=='granted'){state.nt.err=p==='denied'?'':'Notifications weren’t allowed. Click Turn on again and choose Allow.';return}
     await ntSub(true);await ntSync(true);if(!state.nt.err)toast('Notifications are on for this '+NT_DEV+'')}
   catch(e){state.nt.err=ntErr(e)}finally{state.nt.busy='';render()}}
-async function ntTest(){if(DESK){DESK.notify({title:'Test reminder',body:'Reminders from Second Brain are working.',sticky:false});toast('Test sent');return}state.nt.busy='test';render();try{await ntSync(false);const r=await ntPost('/push/test',{id:ntId()});toast(r.ok?'Test sent. It should pop up in a few seconds':'The push service refused the test ('+r.status+'). Try turning notifications off and on.')}catch(e){state.nt.err=ntErr(e)}finally{state.nt.busy='';render()}}
+async function ntTest(){if(DESK){DESK.notify({title:'Test reminder',body:'Reminders from Second Brain are working.',sticky:false});toast('Test sent');return}state.nt.busy='test';render();try{await ntSync(false);const r=await ntPost('/push/test',{id:ntId()});setTimeout(ntStatus,6000);toast(r.ok?'Test sent. It should pop up in a few seconds':'The push service refused the test ('+r.status+'). Try turning notifications off and on.')}catch(e){state.nt.err=ntErr(e)}finally{state.nt.busy='';render()}}
 async function ntOff(){if(DESK){ntLs(NT_DESK,null);state.nt.sub=false;ntQ.clear();toast('Notifications are off for this '+NT_DEV+'');render();return}state.nt.busy='off';render();try{const sub=await ntSub(false);if(sub)await sub.unsubscribe();await ntPost('/push/off',{id:ntId()}).catch(()=>{});ntLs(NT_SIG,null);state.nt.sub=false;toast('Notifications are off for this '+NT_DEV+'')}catch(e){state.nt.err=ntErr(e)}finally{state.nt.busy='';render()}}
 // The next reminders, worked out here the same way the reminder service does (Pakistan time).
 function ntUpcoming(hours=24){
@@ -3847,7 +3881,7 @@ V.notifications=()=>{
    <div class="nt-st-a">${!sup||perm==='denied'?'':on?`<button class="btn" data-nt="test" ${busy?'disabled':''}>${busy==='test'?'Sending…':'Send a test'}</button><button class="btn ghost" data-nt="off" ${busy?'disabled':''}>Turn off</button>`:`<button class="btn primary" data-nt="on" ${busy?'disabled':''}>${ICO('bell')} ${busy==='on'?'Turning on…':'Turn on notifications'}</button>`}</div></section>
   ${state.nt.err==='setup'?`<div class="callout" style="margin-bottom:16px"><span class="ci">${ICO('alert')}</span><span><b>The reminder service isn’t set up yet.</b> In Cloudflare, bind a KV namespace named <code>PUSH</code> to the sign-in helper Worker, add a Cron Trigger <code>* * * * *</code>, and deploy the latest Worker code. Then click Turn on again.</span></div>`
     :state.nt.err?`<div class="callout" style="margin-bottom:16px"><span class="ci">${ICO('alert')}</span><span>${esc(state.nt.err)}</span></div>`:''}
-
+  ${ntHealthCard(on)}
   <section class="nt-card"><h3>Reminders</h3>
    <div class="nt-row"><span class="nt-ic">${ICO('mosque')}</span><div class="nt-tx"><b>Namaz</b><span>${jset.length?`Before each jamaat · ${jset.map(([k,l])=>`${l} ${fmtClock(toMin(jt[k]))}`).join(' · ')}`:'Add your jamaat times on the <a class="lnk" href="#habits">Habits</a> page first.'}</span></div>
     <div class="nt-ctl"><select class="btn" data-ntf="namaz.lead" aria-label="When to remind">${leadOpts(S.namaz.lead,[0,5,10,15,20,30])}</select></div>${ntSw(S.namaz.on,'namaz','Namaz reminders')}</div>
@@ -3888,7 +3922,7 @@ V.notifications=()=>{
    </ol></section></div>`}`;
 };
 document.addEventListener('click',e=>{const a=e.target.closest('[data-nt]');if(!a)return;const k=a.dataset.nt;
-  if(k==='on')ntTurnOn();else if(k==='test')ntTest();else if(k==='off')ntOff();
+  if(k==='on')ntTurnOn();else if(k==='test')ntTest();else if(k==='off')ntOff();else if(k==='recheck'){state.nt.health=null;render();ntStatus()}else if(k==='syncnow'){state.nt.busy='sync';render();ntSync(true).finally(()=>{state.nt.busy='';state.nt.health=null;render();ntStatus()})}
   else if(k==='widget')ntWidgetConnect();
   else if(k==='wcopy'){navigator.clipboard.writeText(CAL_WORKER+'#'+ntWidgetCode()).then(()=>{toast('Widget code copied. Paste it in the widget app.');ntSoon()},()=>toast('Couldn’t copy. Try again.'))}
   else if(k==='tog'&&a.dataset.k.startsWith('ck-')){const S=nset();const c=S.checks[+a.dataset.k.slice(3)];if(c){c.on=!c.on;touch(S,false);render();ntSoon()}}
