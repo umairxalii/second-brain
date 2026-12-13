@@ -4,7 +4,7 @@
 //  - reminders shown as "Second Brain" notifications (so only this app needs to be allowed through Do Not Disturb)
 //  - meeting recording of the PC's sound without Chrome's screen-share picker
 // The app's pages and data still come from the website, so merged pull requests update it automatically.
-const { app, BrowserWindow, Tray, Menu, Notification, shell, session, desktopCapturer, ipcMain, nativeImage, clipboard, nativeTheme } = require('electron');
+const { app, BrowserWindow, Tray, Menu, Notification, shell, session, desktopCapturer, ipcMain, nativeImage, clipboard, nativeTheme, screen } = require('electron');
 const path = require('path');
 
 const APP_URL = process.env.SB_URL || 'https://umairxalii.github.io/second-brain/';
@@ -54,14 +54,42 @@ const TITLE_H = 40;
 const barColors = () => nativeTheme.shouldUseDarkColors ? { color: '#000000', symbolColor: '#e5e5e7', height: TITLE_H } : { color: '#f5f5f7', symbolColor: '#1d1d1f', height: TITLE_H };
 nativeTheme.on('updated', () => { try { if (win) win.setTitleBarOverlay(barColors()); } catch (e) {} });
 
+// The window remembers its size and place (also on a second monitor). A saved place is only used while it still
+// lands on a monitor that is plugged in. Windows gets the size slightly wrong the first time a window opens on a
+// monitor with a different scale than the main one, so the saved size is applied once more after the window shows.
+const MIN_W = 520, MIN_H = 480;
+function savedBounds() {
+  const b = readSettings().bounds; if (!b || typeof b !== 'object') return null;
+  const { x, y, width, height } = b; if (![x, y, width, height].every(Number.isFinite)) return null;
+  const onScreen = screen.getAllDisplays().some(d => { const a = d.workArea; return x < a.x + a.width - 80 && x + width > a.x + 80 && y < a.y + a.height - 80 && y + height > a.y + 40; });
+  return onScreen ? { x: Math.round(x), y: Math.round(y), width: Math.max(MIN_W, Math.round(width)), height: Math.max(MIN_H, Math.round(height)), max: !!b.max } : null;
+}
+let boundsTimer = null;
+function rememberBounds() {
+  clearTimeout(boundsTimer);
+  boundsTimer = setTimeout(() => {
+    if (!win || win.isDestroyed() || win.isMinimized() || !win.isVisible()) return;
+    const max = win.isMaximized(); const b = win.getNormalBounds();
+    saveSettings({ bounds: { x: b.x, y: b.y, width: b.width, height: b.height, max } });
+  }, 400);
+}
+
 function createWindow() {
+  const sb = savedBounds();
   win = new BrowserWindow({
-    width: 1360, height: 880, minWidth: 900, minHeight: 600, show: !startHidden,
+    width: sb ? sb.width : 1360, height: sb ? sb.height : 880, x: sb ? sb.x : undefined, y: sb ? sb.y : undefined,
+    minWidth: MIN_W, minHeight: MIN_H, show: !startHidden,
     title: 'Second Brain', icon: ICON, backgroundColor: '#0b0b0b', autoHideMenuBar: true,
     titleBarStyle: 'hidden', titleBarOverlay: barColors(),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: false, spellcheck: true },
   });
   win.removeMenu();
+  if (sb) {
+    const fit = () => { if (!win || win.isDestroyed() || sb.max) return; const n = win.getNormalBounds(); if (Math.abs(n.width - sb.width) > 2 || Math.abs(n.height - sb.height) > 2 || Math.abs(n.x - sb.x) > 2 || Math.abs(n.y - sb.y) > 2) win.setBounds(sb); };
+    fit(); win.once('show', () => { setTimeout(fit, 60); setTimeout(fit, 400); });
+    if (sb.max) win.maximize();
+  }
+  ['resize', 'move', 'maximize', 'unmaximize'].forEach(ev => win.on(ev, rememberBounds));
   // Tell the taskbar to use this app's own brain icon (stops Windows showing a remembered Electron icon instead).
   if (process.platform === 'win32' && app.isPackaged) win.setAppDetails({ appId: APP_ID, appIconPath: process.execPath, appIconIndex: 0, relaunchCommand: '"' + process.execPath + '"', relaunchDisplayName: 'Second Brain' });
   loadFresh();
@@ -102,20 +130,68 @@ function createTray() {
 
 // Only the Second Brain page itself may ask for notifications.
 const fromApp = e => isApp(e.senderFrame ? e.senderFrame.url : '');
-const live = new Set(); // keep notifications referenced until clicked/closed
+
+// Reminders are the app's own cards (notify.html) at the top right of the screen, in the style of a calendar
+// app's pop-ups: a title, the time, and buttons. "Open" shows the app on the right page; a meeting gets a
+// "Join" button; a check-in gets "Open chat" (and copies the message), but never opens the chat by itself.
+// Being the app's own window, they also show while Windows has Do Not Disturb on.
+const CARD_W = 380;
+let nwin = null, nReady = false; const nQueue = [], cards = new Map();
+function cardWindow() {
+  if (nwin && !nwin.isDestroyed()) return nwin;
+  nReady = false;
+  nwin = new BrowserWindow({
+    width: CARD_W, height: 10, show: false, frame: false, transparent: true, alwaysOnTop: true, skipTaskbar: true, focusable: false,
+    resizable: false, movable: false, minimizable: false, maximizable: false, fullscreenable: false, hasShadow: false, backgroundColor: '#00000000',
+    webPreferences: { preload: path.join(__dirname, 'notify-preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: false },
+  });
+  nwin.removeMenu();
+  nwin.setAlwaysOnTop(true, 'screen-saver');
+  nwin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  nwin.webContents.on('did-finish-load', () => { nReady = true; nQueue.splice(0).forEach(c => nwin.webContents.send('sbn:add', c)); });
+  nwin.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  nwin.webContents.on('will-navigate', e => e.preventDefault());
+  nwin.on('closed', () => { nwin = null; nReady = false; });
+  nwin.loadFile(path.join(__dirname, 'notify.html'));
+  return nwin;
+}
+function placeCards(h) {
+  const d = win && !win.isDestroyed() && win.isVisible() ? screen.getDisplayMatching(win.getBounds()) : screen.getPrimaryDisplay();
+  const a = d.workArea; const height = Math.max(1, Math.min(h, a.height - 32));
+  nwin.setBounds({ x: a.x + a.width - CARD_W - 16, y: a.y + 16, width: CARD_W, height });
+}
+ipcMain.on('sbn:size', (e, h) => {
+  if (!nwin || nwin.isDestroyed() || e.sender !== nwin.webContents) return;
+  h = Math.round(+h || 0);
+  if (h <= 0) { nwin.hide(); cards.clear(); return; }
+  placeCards(h); if (!nwin.isVisible()) nwin.showInactive();
+});
+ipcMain.on('sbn:act', (e, o) => {
+  if (!nwin || nwin.isDestroyed() || e.sender !== nwin.webContents || !o || typeof o !== 'object') return;
+  const c = cards.get(String(o.id || '')); if (!c) return; cards.delete(c.id);
+  if (o.act === 'open') { showWin(); if (c.url && win && !win.isDestroyed()) win.webContents.send('sb:goto', c.url); }
+  else if (o.act === 'join') { if (c.copy) clipboard.writeText(c.copy); if (c.join) openOutside(c.join); }
+});
+let cardSeq = 0;
 ipcMain.on('sb:notify', (e, o) => {
   if (!fromApp(e) || !o || typeof o !== 'object') return;
-  const n = new Notification({
-    title: String(o.title || 'Second Brain').slice(0, 120), body: String(o.body || '').slice(0, 300),
-    icon: ICON, silent: false, timeoutType: o.sticky ? 'never' : 'default',
-  });
-  const join = typeof o.join === 'string' && /^(https|zoommtg|msteams):\/\//.test(o.join) ? o.join : '';
-  const copy = typeof o.copy === 'string' ? o.copy.slice(0, 1000) : ''; // check-in message, ready to paste
-  // Standalone: clicking or closing a notification never brings the app window forward.
-  // A click only joins the meeting / opens the chat (and copies the check-in message) when there is one.
-  n.on('click', () => { if (copy) clipboard.writeText(copy); if (join) openOutside(join); live.delete(n); });
-  n.on('close', () => live.delete(n));
-  live.add(n); n.show();
+  const c = {
+    id: 'c' + (++cardSeq), title: String(o.title || 'Second Brain').slice(0, 120), body: String(o.body || '').slice(0, 300),
+    kind: /^[a-z-]{1,20}$/.test(String(o.kind || '')) ? String(o.kind) : '', at: Number.isFinite(+o.at) && +o.at > 0 ? +o.at : Date.now(),
+    url: /^#?[\w-]{1,40}$/.test(String(o.url || '')) ? String(o.url).replace(/^#/, '') : 'home',
+    join: typeof o.join === 'string' && /^(https|zoommtg|msteams):\/\//.test(o.join) ? o.join : '',
+    copy: typeof o.copy === 'string' ? o.copy.slice(0, 1000) : '', chat: !!o.chat, sticky: !!o.sticky, sound: o.sound !== false,
+  };
+  try {
+    cards.set(c.id, c); const w = cardWindow();
+    if (nReady) w.webContents.send('sbn:add', c); else nQueue.push(c);
+  } catch (err) {
+    // the card window failed: fall back to a plain Windows notification
+    cards.delete(c.id);
+    const n = new Notification({ title: c.title, body: c.body, icon: ICON, silent: false, timeoutType: c.sticky ? 'never' : 'default' });
+    n.on('click', () => { showWin(); if (win && !win.isDestroyed()) win.webContents.send('sb:goto', c.url); });
+    n.show();
+  }
 });
 ipcMain.on('sb:show', e => { if (fromApp(e)) showWin(); });
 

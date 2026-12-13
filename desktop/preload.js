@@ -3,10 +3,13 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('sbDesktop', {
   isDesktop: true,
   notify: o => ipcRenderer.send('sb:notify', {
-    title: String(o && o.title || ''), body: String(o && o.body || ''),
-    join: String(o && o.join || ''), copy: String(o && o.copy || ''), sticky: !!(o && o.sticky),
+    title: String(o && o.title || ''), body: String(o && o.body || ''), kind: String(o && o.kind || ''), at: +(o && o.at) || 0,
+    url: String(o && o.url || ''), join: String(o && o.join || ''), copy: String(o && o.copy || ''),
+    chat: !!(o && o.chat), sticky: !!(o && o.sticky), sound: !(o && o.sound === false),
   }),
   show: () => ipcRenderer.send('sb:show'),
+  // a reminder card's "Open" button asks the page to go to a route (e.g. "myday")
+  onGoto: cb => ipcRenderer.on('sb:goto', (e, h) => cb(String(h || ''))),
   signIn: hint => ipcRenderer.invoke('sb:signin', String(hint || '')),
   // tailored CVs: save as PDF into the folder he picked once
   saveCV: (html, name) => ipcRenderer.invoke('sb:savecv', { html: String(html || ''), name: String(name || '') }),
