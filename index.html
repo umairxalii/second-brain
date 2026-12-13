@@ -4299,7 +4299,7 @@ const DESK=window.sbDesktop&&window.sbDesktop.isDesktop?window.sbDesktop:null;
 // Desktop app with the window buttons floating over the page: tell the CSS so the top bar leaves them room and drags the window.
 (()=>{const w=navigator.windowControlsOverlay;if(!DESK||!w)return;const f=()=>document.body.classList.toggle('wco',!!w.visible);f();w.addEventListener('geometrychange',f)})();
 // A reminder card's "Open" button: go to that page.
-if(DESK&&DESK.onGoto)DESK.onGoto(h=>{h=String(h||'').replace(/^#/,'');if(/^[\w-]{1,40}$/.test(h))location.hash=h});
+if(DESK&&DESK.onGoto)DESK.onGoto(h=>{h=String(h||'').replace(/^#/,'');if(h==='capture'){openCapture();return}if(/^[\w-]{1,40}$/.test(h))location.hash=h});
 const NT_DESK='second-brain-desk-nt',NT_SHOWN='second-brain-desk-shown';
 const ntSupported=()=>DESK?true:'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 const ntLs=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
