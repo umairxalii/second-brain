@@ -4,7 +4,7 @@
 //  - reminders shown as "Second Brain" notifications (so only this app needs to be allowed through Do Not Disturb)
 //  - meeting recording of the PC's sound without Chrome's screen-share picker
 // The app's pages and data still come from the website, so merged pull requests update it automatically.
-const { app, BrowserWindow, Tray, Menu, Notification, shell, session, desktopCapturer, ipcMain, nativeImage, clipboard, nativeTheme, screen } = require('electron');
+const { app, BrowserWindow, Tray, Menu, Notification, shell, session, desktopCapturer, ipcMain, nativeImage, clipboard, nativeTheme, screen, globalShortcut } = require('electron');
 const path = require('path');
 
 const APP_URL = process.env.SB_URL || 'https://umairxalii.github.io/second-brain/';
@@ -28,6 +28,11 @@ const isGoogleSignIn = url => { try { const u = new URL(url); return u.protocol 
 const openOutside = url => { try { const u = new URL(url); if (['https:', 'http:', 'mailto:', 'zoommtg:', 'msteams:'].includes(u.protocol)) shell.openExternal(u.href); } catch (e) {} };
 
 function showWin() { if (!win) return; if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
+// Ctrl+Shift+Space anywhere in Windows: bring the window up, or tuck it away again if it is already in front.
+const SHORTCUT = 'CommandOrControl+Shift+Space';
+function toggleWin() { if (!win || win.isDestroyed()) return; if (win.isVisible() && win.isFocused() && !win.isMinimized()) win.hide(); else showWin(); }
+// Tray quick actions: show the window and ask the page to open a route ("capture" opens the quick-capture box).
+function goto(h) { showWin(); if (win && !win.isDestroyed()) win.webContents.send('sb:goto', String(h || 'home')); }
 
 // Always load the newest version of the site: drop the saved copy of the pages first.
 // (This clears only downloaded files. Notes, tasks and settings are stored separately and are kept.)
@@ -115,8 +120,12 @@ function createTray() {
   tray = new Tray(nativeImage.createFromPath(ICON).resize({ width: 16, height: 16 }));
   tray.setToolTip('Second Brain');
   const menu = () => Menu.buildFromTemplate([
-    { label: 'Open Second Brain', click: showWin },
+    { label: 'Open Second Brain', accelerator: SHORTCUT, click: showWin },
+    { label: 'Quick capture', click: () => goto('capture') },
+    { label: 'Record a meeting', click: () => goto('notetaker') },
+    { label: 'My Day', click: () => goto('myday') },
     { type: 'separator' },
+    ...(updateReady ? [{ label: 'Restart to update to ' + updateReady, click: installUpdate }] : updater && app.isPackaged ? [{ label: 'Check for updates', click: () => checkUpdates(true) }] : []),
     { label: 'Start with Windows', type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin,
       click: i => app.setLoginItemSettings({ openAtLogin: i.checked, args: ['--hidden'] }) },
     { label: 'Reload', click: loadFresh },
@@ -126,7 +135,29 @@ function createTray() {
   tray.setContextMenu(menu());
   tray.on('right-click', () => tray.setContextMenu(menu()));
   tray.on('click', showWin);
+  refreshTray = () => { try { tray.setContextMenu(menu()); } catch (e) {} };
 }
+let refreshTray = () => {};
+
+// Updates: new installers are published as GitHub Releases of this repository (see package.json "publish").
+// The app checks quietly, downloads in the background, verifies the file against the release's checksum,
+// then offers "Restart now" on a card; otherwise it installs the next time the app quits.
+let updater = null, updateReady = '', manualCheck = false;
+try { updater = require('electron-updater').autoUpdater; } catch (e) { updater = null; }
+function checkUpdates(manual) { if (!updater) return; manualCheck = !!manual; updater.checkForUpdates().catch(() => { if (manual) infoCard('Couldn’t check for updates', 'Check your internet connection and try again from the tray menu.'); }); }
+function installUpdate() { if (!updater || !updateReady) return; quitting = true; updater.quitAndInstall(false, true); }
+function setupUpdates() {
+  if (!updater || !app.isPackaged || process.env.SB_USER_DATA) return;
+  updater.autoDownload = true; updater.autoInstallOnAppQuit = true; updater.allowPrerelease = false; updater.logger = null;
+  updater.on('update-downloaded', info => {
+    updateReady = String(info && info.version || ''); refreshTray();
+    addCard({ id: 'c' + (++cardSeq), title: 'Second Brain ' + updateReady + ' is ready', body: 'Restart to update now, or it installs by itself the next time the app quits.', kind: 'update', at: Date.now(), url: 'home', join: '', copy: '', chat: false, sticky: true, sound: false, update: true });
+  });
+  updater.on('update-not-available', () => { if (manualCheck) infoCard('You’re on the latest version', 'Second Brain ' + app.getVersion() + ' is up to date.'); manualCheck = false; });
+  updater.on('error', () => { if (manualCheck) infoCard('Couldn’t check for updates', 'Check your internet connection and try again from the tray menu.'); manualCheck = false; });
+  setTimeout(() => checkUpdates(false), 20e3); setInterval(() => checkUpdates(false), 6 * 3600e3);
+}
+function infoCard(title, body) { try { addCard({ id: 'c' + (++cardSeq), title, body, kind: 'info', at: Date.now(), url: 'home', join: '', copy: '', chat: false, sticky: false, sound: false }); } catch (e) {} }
 
 // Only the Second Brain page itself may ask for notifications.
 const fromApp = e => isApp(e.senderFrame ? e.senderFrame.url : '');
@@ -135,8 +166,14 @@ const fromApp = e => isApp(e.senderFrame ? e.senderFrame.url : '');
 // app's pop-ups: a title, the time, and buttons. "Open" shows the app on the right page; a meeting gets a
 // "Join" button; a check-in gets "Open chat" (and copies the message), but never opens the chat by itself.
 // Being the app's own window, they also show while Windows has Do Not Disturb on.
+// Each card can also be snoozed (10 minutes or 1 hour), and a check-in card has "Not again today",
+// which skips every other check-in reminder until midnight.
 const CARD_W = 380;
-let nwin = null, nReady = false; const nQueue = [], cards = new Map();
+let nwin = null, nReady = false; const nQueue = [], cards = new Map(), muted = {};
+const SNOOZE_MS = { snooze10: 10 * 60e3, snooze60: 60 * 60e3 };
+const snoozeScale = process.env.SB_TEST_FAST ? 1 / 200 : 1; // test runs only: 10 minutes become 3 seconds
+const endOfToday = () => { const d = new Date(); d.setHours(23, 59, 59, 999); return d.getTime(); };
+function addCard(c) { cards.set(c.id, c); const w = cardWindow(); if (nReady) w.webContents.send('sbn:add', c); else nQueue.push(c); }
 function cardWindow() {
   if (nwin && !nwin.isDestroyed()) return nwin;
   nReady = false;
@@ -171,6 +208,9 @@ ipcMain.on('sbn:act', (e, o) => {
   const c = cards.get(String(o.id || '')); if (!c) return; cards.delete(c.id);
   if (o.act === 'open') { showWin(); if (c.url && win && !win.isDestroyed()) win.webContents.send('sb:goto', c.url); }
   else if (o.act === 'join') { if (c.copy) clipboard.writeText(c.copy); if (c.join) openOutside(c.join); }
+  else if (SNOOZE_MS[o.act]) { setTimeout(() => { try { addCard({ ...c, id: 'c' + (++cardSeq), snoozed: true, sticky: true }); } catch (e) {} }, SNOOZE_MS[o.act] * snoozeScale); }
+  else if (o.act === 'mute') { if (c.kind) muted[c.kind] = endOfToday(); }
+  else if (o.act === 'update') { installUpdate(); }
 });
 let cardSeq = 0;
 ipcMain.on('sb:notify', (e, o) => {
@@ -182,9 +222,9 @@ ipcMain.on('sb:notify', (e, o) => {
     join: typeof o.join === 'string' && /^(https|zoommtg|msteams):\/\//.test(o.join) ? o.join : '',
     copy: typeof o.copy === 'string' ? o.copy.slice(0, 1000) : '', chat: !!o.chat, sticky: !!o.sticky, sound: o.sound !== false,
   };
+  if (c.kind && muted[c.kind] > Date.now() && c.kind !== 'test') return; // "Not again today" was pressed on this kind of reminder
   try {
-    cards.set(c.id, c); const w = cardWindow();
-    if (nReady) w.webContents.send('sbn:add', c); else nQueue.push(c);
+    addCard(c);
   } catch (err) {
     // the card window failed: fall back to a plain Windows notification
     cards.delete(c.id);
@@ -279,6 +319,7 @@ ipcMain.handle('sb:signin', (e, hint) => {
 // in the notification centre (it passes -Embedding or a ToastActivated flag): that stays in the background.
 app.on('second-instance', (e, argv) => { if (!argv.some(x => /^-Embedding$|toastactivated|AppNotificationActivated/i.test(x))) showWin(); });
 app.on('before-quit', () => { quitting = true; });
+app.on('will-quit', () => { try { globalShortcut.unregisterAll(); } catch (e) {} });
 app.on('window-all-closed', e => { /* stay in the tray */ });
 
 app.whenReady().then(() => {
@@ -300,4 +341,7 @@ app.whenReady().then(() => {
 
   createWindow();
   createTray();
+  try { if (!globalShortcut.register(SHORTCUT, toggleWin)) console.warn('Second Brain: the shortcut ' + SHORTCUT + ' is taken by another program.'); } catch (e) {}
+  setupUpdates();
+  if (process.env.SB_TEST_GOTO) setTimeout(() => goto(process.env.SB_TEST_GOTO), 4000); // test runs only
 });
