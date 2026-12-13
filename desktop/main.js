@@ -4,7 +4,7 @@
 //  - reminders shown as "Second Brain" notifications (so only this app needs to be allowed through Do Not Disturb)
 //  - meeting recording of the PC's sound without Chrome's screen-share picker
 // The app's pages and data still come from the website, so merged pull requests update it automatically.
-const { app, BrowserWindow, Tray, Menu, Notification, shell, session, desktopCapturer, ipcMain, nativeImage, clipboard } = require('electron');
+const { app, BrowserWindow, Tray, Menu, Notification, shell, session, desktopCapturer, ipcMain, nativeImage, clipboard, nativeTheme } = require('electron');
 const path = require('path');
 
 const APP_URL = process.env.SB_URL || 'https://umairxalii.github.io/second-brain/';
@@ -48,10 +48,17 @@ setInterval(() => {
   win.webContents.executeJavaScript(BUSY_CHECK, true).then(busy => { if (!busy && win && !win.isVisible()) loadFresh(); }).catch(() => {});
 }, 3600e3);
 
+// One slim bar instead of two: Windows' own title strip is hidden and its minimise / maximise / close buttons
+// float over the right end of the page's top bar, coloured to match the page (light or dark).
+const TITLE_H = 40;
+const barColors = () => nativeTheme.shouldUseDarkColors ? { color: '#000000', symbolColor: '#e5e5e7', height: TITLE_H } : { color: '#f5f5f7', symbolColor: '#1d1d1f', height: TITLE_H };
+nativeTheme.on('updated', () => { try { if (win) win.setTitleBarOverlay(barColors()); } catch (e) {} });
+
 function createWindow() {
   win = new BrowserWindow({
     width: 1360, height: 880, minWidth: 900, minHeight: 600, show: !startHidden,
     title: 'Second Brain', icon: ICON, backgroundColor: '#0b0b0b', autoHideMenuBar: true,
+    titleBarStyle: 'hidden', titleBarOverlay: barColors(),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: false, spellcheck: true },
   });
   win.removeMenu();
