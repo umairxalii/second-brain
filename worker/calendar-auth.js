@@ -85,16 +85,18 @@ export default {
     if (!env.PUSH) return;
     const t = Math.floor((event.scheduledTime || Date.now()) / 60000) * 60000;
     const devs = await loadDevices(env);
-    const dead = [];
+    const dead = []; let dirty = false;
     const slot = Math.floor(t / 60000) % 10;
+    if (slot === 0) await env.PUSH.put('cron', String(t)); // "last checked" for the app's health card (written every 10 min to stay well inside KV's free write quota)
     await Promise.all(Object.entries(devs).map(async ([id, dev]) => {
       await Promise.all((dev.accounts || []).map((acc, i) => i % 10 === slot ? refreshMeetings(id, acc, env) : null));
       const now = { ...dev, meetings: await meetingsFor(id, dev, env) };
       if (!dueItems(now, t, t + 60000).length) return;
       const status = await sendPush(dev, env);
+      dev.lastPush = { at: t, status }; dirty = true;
       if (status === 404 || status === 410) dead.push(id);
     }));
-    if (dead.length) { dead.forEach(id => delete devs[id]); await env.PUSH.put('devices', JSON.stringify(devs)); }
+    if (dead.length || dirty) { dead.forEach(id => delete devs[id]); await env.PUSH.put('devices', JSON.stringify(devs)); }
   },
 };
 
@@ -103,6 +105,7 @@ export default {
 // what to show, so nothing needs encrypting and the reminder text never passes through Google's push servers.
 const PRAYERS = [['fajr', 'Fajr'], ['dhuhr', 'Dhuhr'], ['asr', 'Asr'], ['maghrib', 'Maghrib'], ['isha', 'Isha']];
 const SITE = 'https://umairxalii.github.io/second-brain/';
+const VERSION = 3; // shown in the app so it can tell when this code needs re-pasting
 
 async function push(request, env, cors) {
   if (!env.PUSH) return reply({ error: 'push_not_configured', error_description: 'Bind a KV namespace named PUSH to this Worker.' }, 500, cors);
@@ -110,6 +113,7 @@ async function push(request, env, cors) {
   let body = {};
   try { body = await request.json(); } catch (e) { /* empty body */ }
   if (path === '/push/key') { const k = await vapidKeys(env); return reply({ key: k.pub }, 200, cors); }
+  if (path === '/push/version') return reply({ v: VERSION, cron: +(await env.PUSH.get('cron')) || 0 }, 200, cors);
   const id = String(body.id || '');
   if (!/^[A-Za-z0-9_-]{20,64}$/.test(id)) return reply({ error: 'bad_request' }, 400, cors);
   const devs = await loadDevices(env);
@@ -169,7 +173,9 @@ async function push(request, env, cors) {
       const x = JSON.parse(await env.PUSH.get(srvKey(id, a.email)) || 'null');
       return { email: a.email, ok: !!(x && !x.err), err: x && x.err || (x ? '' : 'pending'), meetings: x && x.list ? x.list.filter(m => m.at > Date.now()).length : 0 };
     }));
-    return reply({ accounts }, 200, cors);
+    const now = Date.now(); const full = { ...dev, meetings: await meetingsFor(id, dev, env) };
+    return reply({ accounts, v: VERSION, key: (await vapidKeys(env)).pub, lastCron: +(await env.PUSH.get('cron')) || 0, lastPush: dev.lastPush || null,
+      next: nextItems(full, now, now + 86400000).slice(0, 5).map(x => ({ at: x.fire, title: x.title, kind: x.kind })) }, 200, cors);
   }
   if (path === '/push/test') {
     dev.test = Date.now(); await env.PUSH.put('devices', JSON.stringify(devs));
@@ -329,6 +335,23 @@ function dueItems(dev, from, to) {
   });
   if (dev.test && dev.test >= from - 60000 && dev.test < to) out.push({ id: 'test-' + dev.test, kind: 'test', title: 'Notifications are working', body: 'Namaz, check-ins and meetings will arrive like this.', url: './#notifications' });
   return out;
+}
+
+// What the service will send in [from, to), for the app's health card. Walks the items, not the minutes, so it stays cheap.
+function nextItems(dev, from, to) {
+  const out = []; const R = dev.rules || {}; const tz = dev.tz || 'Asia/Karachi';
+  for (const date of [wall(from, tz).date, wall(from + 86400000, tz).date]) {
+    const dow = wall(atWall(date, '12:00', tz), tz).dow;
+    if (R.namaz && R.namaz.on) PRAYERS.forEach(([k, l]) => { const t = R.namaz.times && R.namaz.times[k]; if (t) out.push({ fire: atWall(date, hmShift(t, -R.namaz.lead), tz), title: l + ' jamaat', kind: 'namaz' }); });
+    if (R.office && R.office.on && (R.office.days || []).includes(dow)) {
+      if (R.office.in) out.push({ fire: atWall(date, R.office.in, tz), title: 'Check in', kind: 'office' });
+      if (R.office.out) out.push({ fire: atWall(date, R.office.out, tz), title: 'Check out', kind: 'office' });
+    }
+    if (R.checks && R.checks.on && (R.checks.days || []).includes(dow)) R.checks.list.forEach(c => out.push({ fire: atWall(date, c.at, tz), title: (c.type === 'out' ? 'Check out' : 'Check in') + ' · ' + c.name, kind: 'check' }));
+  }
+  if (R.meet && R.meet.on) (dev.meetings || []).forEach(ev => { if (R.meet.lead) out.push({ fire: ev.at - R.meet.lead * 60000, title: ev.title, kind: 'meet' }); if (R.meet.start) out.push({ fire: ev.at, title: ev.title, kind: 'meet' }); });
+  [...(dev.todos || []), ...(dev.snz || [])].forEach(x => out.push({ fire: x.at, title: x.title, kind: 'todo' }));
+  return out.filter(x => x.fire >= from && x.fire < to).sort((a, b) => a.fire - b.fire);
 }
 
 // ---------- Home-screen widget ----------
