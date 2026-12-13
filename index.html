@@ -516,6 +516,18 @@ button.fab{border:0;cursor:pointer;font:inherit;font-weight:600;font-size:var(--
 .mt-sec{border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-top:12px;background:var(--card)}
 .mt-sec h3{margin:0 0 8px;font-size:var(--fs-md)}
 .mt-sec ul{margin:0;padding-left:18px}
+/* ===== Notetaker: meeting records ===== */
+.mt-head{margin:4px 0 10px}
+.mt-title h2{margin:0 0 6px}
+.mt-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+.mt-chips .chip .i{width:12px;height:12px}
+.act.added{opacity:.9}.mt-done{display:inline-flex;color:var(--t-green)}.mt-done .i{width:18px;height:18px}
+.act .mini{margin-left:auto}
+.mt-foot{margin-top:14px;flex-wrap:wrap;gap:8px}
+.mt-tr{margin-top:14px}.mt-tr summary{cursor:pointer;color:var(--muted)}
+.mt-tr pre{white-space:pre-wrap;font:inherit;font-size:var(--fs-sm);color:var(--muted);max-height:50vh;overflow:auto;margin:8px 0 0;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px}
+.mt-row .meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:760px){.mt-row{min-height:50px}.mt-row .meta{max-width:55%}.act{padding:10px}.mt-foot .btn{flex:1 1 auto;justify-content:center}.mt-foot>span{display:none}}
 /* ===== Claude prompt per task ===== */
 .tp{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--secondary);padding:12px 14px;margin:16px 0 14px}
 .tu{margin:22px 0 4px}
@@ -3632,7 +3644,7 @@ const TP_RULES=`The prompt is what Umair will paste into a fresh Claude chat to 
 - Where the work needs things Claude won't have (site access, Search Console or GA data, files, logins), tell Claude to ask for them first or to list its assumptions.
 - Never invent facts that weren't given. 120-300 words, plain text, short paragraphs or "- " lines.`;
 state.ask={busy:false,ctl:null,err:'',sel:{}};state.claudeTab='chat';
-state.mt={text:'',file:'',co:'',proj:'',busy:false,ctl:null,res:null,sel:{},err:'',saveNote:true,reading:false};
+state.mt={text:'',file:'',co:'',proj:'',busy:false,ctl:null,res:null,sel:{},err:'',reading:false,cur:null,busyId:'',del:null,showAll:false};
 const chatDoc=()=>get('chat')||{id:'chat',kind:'chat',turns:[],created:Date.now()};
 const validDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)?s:'';
 const validTime=s=>{const m=/^(\d{1,2}):(\d{2})/.exec(String(s||''));return m&&+m[1]<24&&+m[2]<60?pad(+m[1])+':'+m[2]:''};
@@ -4118,29 +4130,22 @@ function chatView(){
    <div class="ai-foot"><span>Enter to send · Shift+Enter for a new line · nothing changes without your OK</span><label class="ai-model">${sampleFn?'Your Claude account':`Model <select id="ai-model" aria-label="Model">${opts(MODELS.map(([v,l])=>[v,l.replace(/\s*\(.*\)$/,'').replace(/^Claude /,'')]),getModel())}</select>`}</label></div></div>`;
 }
 function meetingView(){
-  const m=state.mt;const r=m.res;
-  const out=r?`<div class="mt-sec"><h3><svg class=i aria-hidden=true><use href=#i-clipboard></use></svg> ${esc(r.title||'Meeting')} ${r.date?chip(fmtDate(r.date),'plain'):''}</h3><div style="white-space:pre-wrap">${esc(r.summary||'')}</div></div>
-   ${r.decisions?.length?`<div class="mt-sec"><h3><svg class=i aria-hidden=true><use href=#i-check-circle></use></svg> Decisions</h3><ul>${r.decisions.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
-   <div class="mt-sec"><h3><svg class=i aria-hidden=true><use href=#i-target></use></svg> My action points <span class="count">${r.myActions.length}</span></h3>${r.myActions.map((a,i)=>`<label class="act"><input type="checkbox" data-mtsel="my-${i}" ${m.sel['my-'+i]!==false?'checked':''}><span class="ad"><b>${esc(a.title)}</b> ${coChip(validCo(a.companyId)||get(validProj(a.projectId)||m.proj)?.area||m.co)}${get(validProj(a.projectId)||m.proj)?chip(get(validProj(a.projectId)||m.proj).title):''}${validDate(a.due)?chip('due '+fmtDate(a.due),'plain'):''}${PRIO[a.priority]?chip(PRIO[a.priority][0],PRIO[a.priority][1]):''}${a.why?`<div class="pct">${esc(a.why)}</div>`:''}${a.prompt?`<div class="tp-mt"><details><summary>${ICO('sparkle')} Claude prompt</summary><div class="tp-read">${esc(a.prompt)}</div></details><button type="button" class="mini" data-tp="copymt" data-i="${i}">Copy prompt</button></div>`:''}</span></label>`).join('')||'<div class="empty">No action points for you found.</div>'}</div>
-   ${r.othersActions.length?`<div class="mt-sec"><h3><svg class=i aria-hidden=true><use href=#i-hourglass></use></svg> Waiting on others <span class="count">add as follow-ups?</span></h3>${r.othersActions.map((a,i)=>`<label class="act"><input type="checkbox" data-mtsel="ot-${i}" ${m.sel['ot-'+i]===true?'checked':''}><span class="ad"><b>${esc(a.owner||'Someone')}</b>: ${esc(a.title)} ${validDate(a.due)?chip('due '+fmtDate(a.due),'plain'):''}</span></label>`).join('')}</div>`:''}
-   ${r.weekPlan.length?`<div class="mt-sec"><h3><svg class=i aria-hidden=true><use href=#i-calendar></use></svg> Suggested week</h3>${r.weekPlan.map(d=>`<div class="group-h" style="margin-top:8px">${esc(validDate(d.day)?longDate(d.day):d.day)}</div><ul>${(d.items||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</div>`:''}
-   <div class="crow" style="margin-top:14px"><label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="mt-save" ${m.saveNote?'checked':''}> Save a Meeting note (summary + transcript)</label><button class="btn primary" data-action="mtapply" style="margin-left:auto">Add selected to my tasks</button></div>`:'';
-  return `<details class="nt-manual" ${m.text||m.busy||r||(!DESK&&NO_REC())?'open':''}><summary>Already have a transcript? Drop or paste it</summary><p class="hint" style="margin:10px 0">Drop a transcript (.txt, .vtt, .srt, .md or .docx) or paste it. Claude pulls out your action points for the week, with due dates, and files them under the right company.</p>
+  const m=state.mt;
+  return `<details class="nt-manual" ${m.text||m.reading||(!DESK&&NO_REC())?'open':''}><summary>Already have a transcript? Drop or paste it</summary><p class="hint" style="margin:10px 0">Drop a transcript (.txt, .vtt, .srt, .md or .docx) or paste it. It’s saved as a meeting, and Claude pulls out your action points for the week, with due dates, filed under the right company.</p>
   <label class="drop" id="mt-drop"><input type="file" id="mt-file" accept=".txt,.vtt,.srt,.md,.docx,text/plain" hidden>${m.reading?'Reading file…':m.file?`<svg class=i aria-hidden=true><use href=#i-file></use></svg> <b>${esc(m.file)}</b> loaded · drop another to replace`:'<svg class=i aria-hidden=true><use href=#i-inbox></use></svg> Drop a transcript here, or click to choose a file'}</label>
   <textarea class="mt-text" id="mt-text" placeholder="…or paste the transcript here">${esc(m.text)}</textarea>
   <div class="crow"><select id="mt-co" class="btn" aria-label="Company">${coOpts(m.co,'Company: let Claude decide')}</select>
    <select id="mt-proj" class="btn" aria-label="Client">${projOpts(m.proj,m.co).replace('— no project —','Client: let Claude decide')}</select>
-   <button class="btn primary" data-action="mtrun" ${m.busy?'disabled':''}>${m.busy?'Reading the meeting…':'<svg class=i aria-hidden=true><use href=#i-sparkle></use></svg> Get my action points'}</button>${m.busy?'<button class="btn" data-action="mtstop">Stop</button>':''}${m.text||r?'<button class="btn ghost" data-action="mtclear" style="margin-left:auto">Clear</button>':''}</div>
+   <button class="btn primary" data-action="mtrun" ${m.busyId?'disabled':''}>${ICO('sparkle')} Save & get my action points</button>${m.text||m.file?'<button class="btn ghost" data-action="mtclear" style="margin-left:auto">Clear</button>':''}</div>
   </details>
-  ${m.err?`<div class="callout" style="margin-top:12px"><span class="ci"><svg class=i aria-hidden=true><use href=#i-alert></use></svg></span><span>${esc(m.err)}</span></div>`:''}
-  ${m.busy?'<p class="thinking" style="margin-top:14px">Claude is reading the transcript. Long meetings can take up to a minute.</p>':''}
-  ${out}`;
+  ${m.err?`<div class="callout" style="margin-top:12px"><span class="ci">${ICO('alert')}</span><span>${esc(m.err)}</span></div>`:''}`;
 }
-async function runMeeting(){
-  const m=state.mt;const txt=String(m.text||'').trim();
-  if(!txt){toast('Drop or paste a transcript first');return}
-  if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings();return}
-  m.busy=true;m.err='';m.res=null;m.sel={};const ctl=new AbortController();m.ctl=ctl;render();
+async function mtProcess(id){
+  const note=get(id);if(!note)return;const txt=mtTranscript(note).trim();const S=state.mt;
+  if(!txt){toast('This meeting has no transcript');return}
+  if(!aiReady()){if(!note.mt)note.mtState='pending';touch(note,false);render();toast('Meeting saved. Add your Claude API key in Settings to make the notes');openSettings();return}
+  if(S.busyId)return;S.busyId=id;S.err='';note.mtErr='';const ctl=new AbortController();S.ctl=ctl;render();
+  const m={proj:note.project||'',co:note.area||'',ctx:note.ctx||null};
   const t=today();
   const prompt=`You turn meeting transcripts into action points for Umair (he may appear as Umair, Ali, Umer or Ali Muhammad Umer). He handles SEO for several companies.
 Today is ${DOW[new Date().getDay()]} ${t}. His companies and projects:
@@ -4165,22 +4170,17 @@ ${txt.slice(0,180000)}
   try{
     const r=await aiJson(prompt,{signal:ctl.signal,cache:false,maxTokens:20000});
     const arr=x=>Array.isArray(x)?x:[];
-    m.res={title:String(r?.title||'Meeting').slice(0,200),date:validDate(r?.date),summary:String(r?.summary||''),decisions:arr(r?.decisions).map(String).slice(0,30),
+    const res={title:String(r?.title||'Meeting').slice(0,200),date:validDate(r?.date),summary:String(r?.summary||''),decisions:arr(r?.decisions).map(String).slice(0,30),
       myActions:arr(r?.myActions).filter(a=>a&&a.title).slice(0,40),othersActions:arr(r?.othersActions).filter(a=>a&&a.title).slice(0,40),weekPlan:arr(r?.weekPlan).filter(d=>d&&d.day).slice(0,10)};
-  }catch(e){if(!(e&&e.code==='cancelled'))m.err=e&&e.code==='invalid_json'?'Claude’s answer couldn’t be read — try again.':errCopy(e)}
-  m.busy=false;m.ctl=null;render();
-}
-function applyMeeting(){
-  const m=state.mt;const r=m.res;if(!r)return;let n=0;const mp=validProj(m.proj);const co=m.co||get(mp)?.area||'';
-  let note=null;
-  if(m.saveNote){const mine=r.myActions.map(a=>'- '+a.title+(validDate(a.due)?' (due '+fmtDate(a.due)+')':'')).join('\n');const others=r.othersActions.map(a=>'- '+(a.owner||'?')+': '+a.title).join('\n');
-    const firstProj=mp||r.myActions.map(a=>validProj(a.projectId)).find(Boolean)||'';
-    note=create({kind:'note',ntype:'Meeting',title:r.title+(r.date?' — '+fmtDate(r.date):''),area:validCo(co)||get(firstProj)?.area||'',project:firstProj,
-      body:`Summary\n${r.summary}\n\nDecisions\n${r.decisions.map(x=>'- '+x).join('\n')||'-'}\n\nMy action points\n${mine||'-'}\n\nWaiting on others\n${others||'-'}\n\n--- Transcript ---\n${String(m.text).slice(0,120000)}`})}
-  r.myActions.forEach((a,i)=>{if(m.sel['my-'+i]===false)return;const p=validProj(a.projectId)||mp;create({kind:'task',title:String(a.title).slice(0,300),status:'todo',project:p,area:validCo(a.companyId)||get(p)?.area||validCo(co),due:validDate(a.due),priority:PRIO[a.priority]?a.priority:'',est:num(a.estHours),body:(a.why?String(a.why)+'\n':'')+'From meeting: '+r.title,prompt:String(a.prompt||'').slice(0,8000),src:note?note.id:''});n++});
-  r.othersActions.forEach((a,i)=>{if(m.sel['ot-'+i]!==true)return;create({kind:'task',title:`Follow up: ${a.owner||'someone'} — ${a.title}`.slice(0,300),status:'todo',project:mp,area:validCo(co),due:validDate(a.due),priority:'low',body:'Waiting on '+(a.owner||'someone')+'. From meeting: '+r.title,src:note?note.id:''});n++});
-  toast(`Added ${n} task${n===1?'':'s'}${m.saveNote?' + meeting note':''}`);
-  state.mt={...state.mt,res:null,text:'',file:'',sel:{},ctx:null};recClearDraft();render();
+    // redoing the notes keeps the link to tasks already added
+    const old=note.mt;if(old){const link=(list,prev)=>list.forEach(a=>{const p=(prev||[]).find(x=>x.taskId&&x.title===a.title);if(p)a.taskId=p.taskId});link(res.myActions,old.myActions);link(res.othersActions,old.othersActions)}
+    note.mt=res;note.mtState='done';note.mtErr='';
+    if(note.autoTitle&&res.title)note.title=(res.title+(res.date?' — '+fmtDate(res.date):'')).slice(0,200);
+    if(!validProj(note.project)){const fp=res.myActions.map(a=>validProj(a.projectId)).find(Boolean);if(fp)note.project=fp}
+    if(!validCo(note.area))note.area=get(validProj(note.project))?.area||res.myActions.map(a=>validCo(a.companyId)).find(Boolean)||'';
+    note.body=mtBody(note,txt);touch(note,false);
+  }catch(e){if(!(e&&e.code==='cancelled')){note.mtState='error';note.mtErr=e&&e.code==='invalid_json'?'Claude’s answer couldn’t be read — try again.':errCopy(e);touch(note,false)}}
+  S.busyId='';S.ctl=null;S.sel={};render();
 }
 /* ---------- Claude prompt per task ---------- */
 state.tp={busy:'',err:'',ctl:null};
@@ -4291,10 +4291,10 @@ document.addEventListener('click',e=>{
   else if(act==='aikeysave'){const v=($('#ai-key')?.value||'').trim();if(!v){toast('Paste your key first');return}try{localStorage.setItem(AK,v);localStorage.setItem(AM,$('#ai-key-model').value)}catch(e){}toast('Key saved. Claude is ready.');render()}
   else if(act==='asknew'){const cd=chatDoc();cd.turns=[];state.ask.sel={};state.ask.err='';touch(cd,false);render()}
   else if(act==='actapply'){applyChatActions(+a.dataset.m)}
-  else if(act==='mtrun'){runMeeting()}
+  else if(act==='mtrun'){mtFromText()}
   else if(act==='mtstop'){state.mt.ctl?.abort()}
-  else if(act==='mtapply'){applyMeeting()}
-  else if(act==='mtclear'){state.mt={...state.mt,text:'',file:'',res:null,sel:{},err:'',ctx:null};recClearDraft();render()}
+  else if(act==='mtapply'){mtApply(state.mt.cur)}
+  else if(act==='mtclear'){state.mt={...state.mt,text:'',file:'',err:''};render()}
 });
 document.addEventListener('change',e=>{const el=e.target;
   if(el.dataset.actsel){state.ask.sel[el.dataset.actsel]=el.checked}
@@ -4979,12 +4979,6 @@ function recFinish(){
   if(!segs.length){recClearDraft();rec.err=rec.failed?'The recording couldn’t be transcribed. Check your internet and the Groq key, then try again.':'Nothing was heard during the recording, so there are no notes.';render();return}
   recToNotes({segs,meet,dur});
 }
-function recToNotes(d){
-  const txt=recTranscript(d.segs);const m=state.mt;
-  Object.assign(m,{text:txt,file:'Recorded'+(d.meet?.title?': '+d.meet.title:'')+(d.dur?' ('+d.dur+')':''),ctx:d.meet||null,res:null,sel:{},err:''});
-  if(state.route!=='notetaker')location.hash='notetaker';
-  if(aiReady())runMeeting();else{toast('Transcript ready. Add your Claude key in Settings to turn it into notes.');render()}
-}
 function recPaint(){
   let bar=document.getElementById('recbar');
   if(!bar){bar=document.createElement('div');bar.id='recbar';document.body.appendChild(bar)}
@@ -5027,15 +5021,68 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-rec]');if(
   else if(k==='discard'){recClearDraft();rec.err='';toast('Recording discarded');render()}
 });
 window.addEventListener('beforeunload',e=>{if(rec.on||rec.finishing){e.preventDefault();e.returnValue=''}});
+/* ===== Meetings: each recording or transcript is saved as its own record (a Meeting note) the moment it exists.
+   Claude's summary and action points are written onto that record; you open any meeting and pick which
+   action points become tasks. Nothing waits unsaved on the Notetaker screen. ===== */
+const MT_MARK='--- Transcript ---\n';
+const mtTranscript=n=>{const b=String(n?.body||'');const i=b.indexOf(MT_MARK);return i>=0?b.slice(i+MT_MARK.length):n?.mt?'':b};
+function mtBody(n,txt){const r=n.mt;if(!r)return MT_MARK+String(txt||'').slice(0,120000);
+  const mine=r.myActions.map(a=>'- '+a.title+(validDate(a.due)?' (due '+fmtDate(a.due)+')':'')).join('\n');const others=r.othersActions.map(a=>'- '+(a.owner||'?')+': '+a.title).join('\n');
+  return `Summary\n${r.summary}\n\nDecisions\n${r.decisions.map(x=>'- '+x).join('\n')||'-'}\n\nMy action points\n${mine||'-'}\n\nWaiting on others\n${others||'-'}\n\n`+MT_MARK+String(txt||'').slice(0,120000)}
+function mtCreate(o){return create({kind:'note',ntype:'Meeting',title:String(o.title||'Meeting').slice(0,200),area:validCo(o.area)||'',project:validProj(o.project)||'',ctx:o.ctx||null,how:o.how||'paste',dur:o.dur||'',autoTitle:true,mtState:'pending',body:MT_MARK+String(o.txt||'').slice(0,120000)})}
+function recToNotes(d){const txt=recTranscript(d.segs);const S=state.mt;
+  const n=mtCreate({title:d.meet?.title||'Meeting · '+new Date().toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'}),txt,area:S.co,project:S.proj,ctx:d.meet||null,how:'rec',dur:d.dur||''});
+  recClearDraft();S.cur=n.id;S.sel={};S.del=null;
+  if(state.route!=='notetaker')location.hash='notetaker';
+  if(aiReady())mtProcess(n.id);else{toast('Meeting saved. Add your Claude key in Settings to turn it into notes.');render()}}
+function mtFromText(){const S=state.mt;const txt=String(S.text||'').trim();if(!txt){toast('Drop or paste a transcript first');return}
+  const n=mtCreate({title:S.file||'Pasted transcript · '+new Date().toLocaleDateString([], {day:'numeric',month:'short'}),txt,area:S.co,project:S.proj,how:S.file?'file':'paste'});
+  Object.assign(S,{text:'',file:'',cur:n.id,sel:{},del:null,err:''});mtProcess(n.id)}
+/* Add the ticked action points as tasks; each remembers its task so it can't be added twice. */
+function mtApply(id){const note=get(id);const r=note?.mt;if(!r)return;const S=state.mt;let n=0;const mp=validProj(note.project);const co=validCo(note.area)||get(mp)?.area||'';
+  const added=a=>a.taskId&&get(a.taskId);
+  r.myActions.forEach((a,i)=>{if(added(a)||S.sel['my-'+i]===false)return;const p=validProj(a.projectId)||mp;
+    const t=create({kind:'task',title:String(a.title).slice(0,300),status:'todo',project:p,area:validCo(a.companyId)||get(p)?.area||co,due:validDate(a.due),priority:PRIO[a.priority]?a.priority:'',est:num(a.estHours),body:(a.why?String(a.why)+'\n':'')+'From meeting: '+(note.title||r.title),prompt:String(a.prompt||'').slice(0,8000),src:note.id});a.taskId=t.id;n++});
+  r.othersActions.forEach((a,i)=>{if(added(a)||S.sel['ot-'+i]!==true)return;
+    const t=create({kind:'task',title:`Follow up: ${a.owner||'someone'} — ${a.title}`.slice(0,300),status:'todo',project:mp,area:co,due:validDate(a.due),priority:'low',body:'Waiting on '+(a.owner||'someone')+'. From meeting: '+(note.title||r.title),src:note.id});a.taskId=t.id;n++});
+  touch(note,false);S.sel={};toast(n?`Added ${n} task${n===1?'':'s'}`:'Nothing selected');render()}
+function mtList(){const S=state.mt;const all=live('note').filter(n=>n.ntype==='Meeting').sort((a,b)=>(b.created||0)-(a.created||0));
+  const row=n=>{const r=n.mt;const busy=S.busyId===n.id;const left=r?r.myActions.filter(a=>!(a.taskId&&get(a.taskId))).length:0;
+    const st=busy?'<span class="chip blue">Making notes…</span>':!r?`<span class="chip ${n.mtState==='error'?'red':'yellow'}">${n.mtState==='error'?'Needs retry':'Not processed'}</span>`:left?`<span class="chip orange">${left} to add</span>`:r.myActions.length?`<span class="chip green">${r.myActions.length} in tasks</span>`:'<span class="chip plain">No actions</span>';
+    return `<div class="row mt-row" data-mt="open" data-id="${esc(n.id)}"><span>${ICO(n.how==='rec'?'mic':'note')}</span><span class="t">${esc(n.title||'Meeting')}</span><span class="meta">${st}${n.area?coChip(n.area):''}<span class="chip plain">${esc(new Date(n.created||Date.now()).toLocaleDateString([], {day:'numeric',month:'short'}))}</span></span></div>`};
+  return `<h2 style="margin-top:22px">${ICO('note')} Meetings <span class="count">${all.length}</span></h2>${all.length?`<div class="list">${all.slice(0,S.showAll?1000:30).map(row).join('')}</div>${all.length>30&&!S.showAll?`<button class="btn ghost" data-mt="more" style="margin-top:8px">Show all ${all.length}</button>`:''}`:'<p class="hint">No meetings yet. Record one above, or paste a transcript.</p>'}`}
+function mtDetail(id){const note=get(id);const S=state.mt;if(!note){S.cur=null;return mtList()}const r=note.mt;const busy=S.busyId===id;const txt=mtTranscript(note);
+  const delBtn=`<button class="btn danger" data-mt="del">${S.del===id?'Tap again to delete':ICO('trash')+'Delete'}</button>`;
+  const tr=txt?`<details class="mt-tr"><summary>Transcript</summary><pre>${esc(txt)}</pre></details>`:'';
+  const head=`<div class="mt-head"><button class="btn ghost" data-mt="back">${ICO('chev-left')} All meetings</button></div>
+   <div class="mt-title"><h2>${esc(note.title||'Meeting')}</h2><div class="mt-chips">${note.area?coChip(note.area):''}${note.project?projChip(note.project):''}<span class="chip plain">${esc(new Date(note.created||0).toLocaleString([], {weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}))}</span>${note.dur?`<span class="chip plain">${esc(note.dur)}</span>`:''}${note.how==='rec'?`<span class="chip plain">${ICO('mic')}Recorded</span>`:''}</div></div>`;
+  if(busy)return head+`<p class="thinking" style="margin-top:14px">Claude is reading the transcript. Long meetings can take up to a minute.</p><div class="crow"><button class="btn" data-action="mtstop">Stop</button></div>`;
+  const pre=(()=>{const b=String(note.body||'');const i=b.indexOf(MT_MARK);return (i>=0?b.slice(0,i):note.mt?'':'').trim()})();
+  if(!r)return head+(pre?`<div class="mt-sec"><div style="white-space:pre-wrap">${esc(pre)}</div></div>`:'')+`<section class="nt-card"><div class="nt-h">${ICO(note.mtState==='error'?'alert':'sparkle')}<b>${note.mtState==='error'?'Couldn’t make notes':pre?'Action points not picked out yet':'Not turned into notes yet'}</b></div>${note.mtErr?`<p class="hint" style="margin:0 0 10px">${esc(note.mtErr)}</p>`:txt?'':'<p class="hint" style="margin:0 0 10px">This meeting has no transcript.</p>'}
+   <div class="crow"><button class="btn primary" data-mt="run" ${txt?'':'disabled'}>${ICO('sparkle')} ${note.mtState==='error'?'Try again':'Make notes & action points'}</button>${delBtn}</div></section>${tr}`;
+  const added=a=>a.taskId&&get(a.taskId);
+  const my=r.myActions.map((a,i)=>{const t=added(a);const p=validProj(a.projectId)||note.project;return `<label class="act ${t?'added':''}">${t?`<span class="mt-done" title="In your tasks">${ICO('check-circle')}</span>`:`<input type="checkbox" data-mtsel="my-${i}" ${S.sel['my-'+i]!==false?'checked':''}>`}<span class="ad"><b>${esc(a.title)}</b> ${coChip(validCo(a.companyId)||get(p)?.area||note.area)}${get(p)?chip(get(p).title):''}${validDate(a.due)?chip('due '+fmtDate(a.due),'plain'):''}${a.why?`<div class="hint" style="margin:2px 0 0">${esc(a.why)}</div>`:''}</span>${t?`<button class="mini" data-open="${esc(a.taskId)}">Open task</button>`:''}</label>`}).join('');
+  const ot=r.othersActions.map((a,i)=>{const t=added(a);return `<label class="act ${t?'added':''}">${t?`<span class="mt-done" title="In your tasks">${ICO('check-circle')}</span>`:`<input type="checkbox" data-mtsel="ot-${i}" ${S.sel['ot-'+i]===true?'checked':''}>`}<span class="ad"><b>${esc(a.owner||'Someone')}</b>: ${esc(a.title)} ${validDate(a.due)?chip('due '+fmtDate(a.due),'plain'):''}</span>${t?`<button class="mini" data-open="${esc(a.taskId)}">Open task</button>`:''}</label>`}).join('');
+  const left=r.myActions.filter(a=>!added(a)).length+r.othersActions.filter(a=>!added(a)).length;
+  return head+`<div class="mt-sec"><h3>${ICO('clipboard')} Summary ${r.date?chip(fmtDate(r.date),'plain'):''}</h3><div style="white-space:pre-wrap">${esc(r.summary||'')}</div></div>
+   ${r.decisions?.length?`<div class="mt-sec"><h3>${ICO('check-circle')} Decisions</h3><ul>${r.decisions.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+   <div class="mt-sec"><h3>${ICO('target')} My action points <span class="count">${r.myActions.length}</span></h3>${my||'<p class="hint" style="margin:0">Nothing for you in this meeting.</p>'}</div>
+   ${r.othersActions.length?`<div class="mt-sec"><h3>${ICO('hourglass')} Waiting on others <span class="count">add as follow-ups?</span></h3>${ot}</div>`:''}
+   ${r.weekPlan?.length?`<div class="mt-sec"><h3>${ICO('calendar')} Suggested week</h3>${r.weekPlan.map(d=>`<div class="group-h" style="margin-top:8px">${esc(validDate(d.day)?longDate(d.day):d.day)}</div><ul>${(d.items||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}</div>`:''}
+   <div class="crow mt-foot">${left?`<button class="btn primary" data-action="mtapply">${ICO('plus')} Add selected to my tasks</button>`:`<span class="hint">${ICO('check-circle')} Every action point is in your tasks.</span>`}<span style="margin-left:auto"></span><button class="btn ghost" data-mt="run" title="Read the transcript again">${ICO('repeat')} Redo notes</button>${delBtn}</div>
+   ${tr}`}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-mt]');if(!a||e.target.closest('[data-open]'))return;const k=a.dataset.mt;const S=state.mt;
+  if(k==='open'){S.cur=a.dataset.id;S.sel={};S.del=null;render();const mn=$('#main');if(mn)mn.scrollTop=0}
+  else if(k==='back'){S.cur=null;S.del=null;render()}
+  else if(k==='run'){if(S.cur)mtProcess(S.cur)}
+  else if(k==='more'){S.showAll=true;render()}
+  else if(k==='del'&&S.cur){if(S.del!==S.cur){S.del=S.cur;render();return}const id=S.cur;S.cur=null;S.del=null;removeItem(id);render();toast('Meeting deleted')}});
 V.notetaker=()=>{
-  const past=live('note').filter(n=>n.ntype==='Meeting').sort((a,b)=>(b.created||0)-(a.created||0)).slice(0,30);
-  const noKey=!aiReady()&&sampleFn!==undefined&&(DESK||!NO_REC())?`<div class="callout" style="margin:0 0 14px"><span class="ci">${ICO('key')}</span><span>Recording works now. To turn recordings into notes and action points, add your Claude key in <a class="lnk" href="#claude">My Claude</a>.</span></div>`:'';
+  const S=state.mt;
+  const noKey=!aiReady()&&sampleFn!==undefined&&(DESK||!NO_REC())?`<div class="callout" style="margin:0 0 14px"><span class="ci">${ICO('key')}</span><span>Recording works now. To turn meetings into notes and action points, add your Claude key in <a class="lnk" href="#claude">My Claude</a>.</span></div>`:'';
   const busy=rec.on||rec.finishing;
-  return `<div class="page narrow"><div class="ph-emoji">${ICO('mic')}</div><h1>Notetaker</h1><p class="sub">Records your Google Meet and Zoom calls, then turns them into notes and your action points.</p>
-  ${noKey}${notetakerCard()}
-  ${busy?'':`<div class="nt-notes">${meetingView()}</div>
-  <h2>${ICO('note')} Past meetings <span class="count">${past.length}</span></h2>
-  <div class="list">${past.map(n=>`<div class="row" data-open="${esc(n.id)}"><span>${ICO('note')}</span><span class="t">${esc(n.title||'Meeting')}</span><span class="meta">${n.area?coChip(n.area):''}<span class="chip plain">${esc(new Date(n.created||Date.now()).toLocaleDateString([], {day:'numeric',month:'short'}))}</span></span></div>`).join('')||'<div class="empty">Notes from your recorded meetings will appear here.</div>'}</div>`}</div>`;
+  return `<div class="page narrow"><div class="ph-emoji">${ICO('mic')}</div><h1>Notetaker</h1><p class="sub">Every meeting is saved with its notes and action points. Open one and pick what goes into your tasks.</p>
+  ${noKey}${busy?notetakerCard():S.cur&&get(S.cur)?mtDetail(S.cur):`${notetakerCard()}<div class="nt-notes">${meetingView()}</div>${mtList()}`}</div>`;
 };
 /* ===== Personal: home chores, errands, bills, family, kept apart from company work =====
    Each to-do is its own kind of item ('todo'), so no work page, weekly review or company count sees it.
