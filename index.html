@@ -801,6 +801,8 @@ body.wco .aiw .ai-head{top:40px}
 .ai-attx:hover{background:var(--hover);color:var(--text)}
 .ai-attx .i{width:12px;height:12px}
 .ai-clip{width:34px;height:34px;border-radius:var(--r);display:grid;place-items:center;color:var(--muted);flex:none;margin:1px 0 1px -8px}
+.ai-mic{margin-left:-6px}.ai-mic.on{color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent);animation:micpulse 1.1s ease-in-out infinite}@keyframes micpulse{50%{opacity:.5}}
+.bk-banner{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 16px}.bk-banner>span:nth-child(2){flex:1;min-width:220px}.bk-banner .crow{margin:0}
 .ai-clip:hover{background:var(--hover);color:var(--text)}
 .ai-clip .i{width:18px;height:18px}
 .ai-text h2,.ai-text h3,.ai-text h4{margin:14px 0 6px;line-height:1.3;letter-spacing:-.01em}
@@ -869,7 +871,7 @@ body.wco .aiw .ai-head{top:40px}
 .nb-chat{display:flex;flex-direction:column;min-width:0;padding:0 24px;position:relative}
 .nb-ph{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;flex-wrap:wrap}
 .nb-ph h3{margin:0;font-size:var(--fs-base);display:flex;align-items:center;gap:8px}
-.nb-pb{display:flex;gap:6px}
+.nb-pb{display:flex;gap:6px;flex-wrap:wrap}.nb-pb .btn{padding-left:10px;padding-right:10px}
 .nb-pb .btn,.nb-ph .btn{min-height:32px;padding:0 10px;font-size:var(--fs-sm)}
 .nb-paste{display:grid;gap:8px;margin-bottom:12px;padding:12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
 .nb-paste textarea{min-height:140px;border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 10px;background:var(--bg);resize:vertical;font:inherit;font-size:var(--fs-md)}
@@ -2433,7 +2435,7 @@ function syMark(id){if(!syOn()||syQuiet)return;sy.dirty.add(id);sySaveDirty();cl
 async function syRun(){
   if(!syOn())return;if(sy.busy){sy.again=true;return}
   sy.busy=true;sy.again=false;syPaint();
-  try{if(!sy.keys)sy.keys=await syKeysFor(syCode());await syPull();await syPush();sy.err='';sy.last=Date.now()}
+  try{if(!sy.keys)sy.keys=await syKeysFor(syCode());await syPull();await syPush();sy.err='';sy.last=Date.now();syFileRun()}
   catch(e){sy.err=syErr(e)}
   sy.busy=false;syPaint();if(sy.again)setTimeout(syRun,300)}
 async function syPull(){
@@ -2466,6 +2468,28 @@ async function syPush(){
     if(h!==syLs(SY_KEYH)){const upd=Date.now();await syPost('/sync/push',{items:[{id:'_cfg',upd,data:await syEnc({ak:getKey(),am:getModel()})}]});syLs(SY_KEYH,h);syLs(SY_KEYT,String(upd))}}}
 async function syApplyCfg(c){if(!syKeyOn()||c.upd<=(+syLs(SY_KEYT)||0))return;let v=null;try{v=await syDec(c.data)}catch(e){}
   if(!v||!v.ak)return;syLs(AK,v.ak);if(v.am)syLs(AM,v.am);syLs(SY_KEYH,await syHash(v.ak+'|'+getModel()));syLs(SY_KEYT,String(c.upd))}
+/* Attached files (chat attachments, notebook sources) follow you too: each file is encrypted the same way, cut into
+   ~900 KB pieces and kept in the SYNC database. Another device fetches a file the first time it needs it. */
+const SY_FILES='second-brain-sync-files',SY_CHUNK=900000;
+const syFileQ=()=>{try{return JSON.parse(syLs(SY_FILES)||'[]')||[]}catch(e){return []}};
+const syFileSave=q=>syLs(SY_FILES,JSON.stringify(q));
+const syFileDrop=id=>syFileSave(syFileQ().filter(x=>x!==id));
+function syFileMark(id){if(!syOn())return;const q=syFileQ();if(!q.includes(id)){q.push(id);syFileSave(q)}clearTimeout(sy.ft);sy.ft=setTimeout(syFileRun,1500)}
+async function syFileRun(){if(!syOn()||sy.fbusy)return;sy.fbusy=true;
+  try{if(!sy.keys)sy.keys=await syKeysFor(syCode());
+    for(const id of syFileQ()){const v=await attGet(id);if(!v){syFileDrop(id);continue}
+      const enc=await syEnc({name:v.name,kind:v.kind,media:v.media||'',text:v.text||'',b64:v.data?b64(v.data):''});
+      const total=Math.ceil(enc.length/SY_CHUNK);if(total>60){syFileDrop(id);continue}
+      for(let n=0;n<total;n++)await syPost('/sync/file/put',{id,n,total,data:enc.slice(n*SY_CHUNK,(n+1)*SY_CHUNK)});
+      syFileDrop(id)}}
+  catch(e){/* offline or the Worker is old: the queue stays and the next sync run tries again */}
+  sy.fbusy=false}
+async function syFileFetch(id){if(!syOn()||!/^[\w\-.~:@+]{1,190}$/.test(id))return null;
+  try{if(!sy.keys)sy.keys=await syKeysFor(syCode());let s='',total=1;
+    for(let n=0;n<total;n++){const r=await syPost('/sync/file/get',{id,n});total=Math.min(64,+r.total||1);s+=r.data||''}
+    const v=await syDec(s);if(!v||!v.kind)return null;const o={name:v.name||'file',kind:v.kind,media:v.media||'',text:v.text||'',data:v.b64?b64dec(v.b64).buffer:null};await attPut(id,o);return o}
+  catch(e){return null}}
+function syFileDel(id){if(!syOn())return;syFileDrop(id);(async()=>{try{if(!sy.keys)sy.keys=await syKeysFor(syCode());await syPost('/sync/file/del',{id})}catch(e){}})()}
 /* Don't redraw under someone who is typing: wait until they leave the field. */
 function syRender(){const a=document.activeElement;
   if(a&&(a.isContentEditable||/^(TEXTAREA|INPUT|SELECT)$/.test(a.tagName))&&!$('#modal').contains(a)){if(!sy.pend){sy.pend=true;a.addEventListener('blur',()=>{sy.pend=false;setTimeout(syRender,50)},{once:true})}return}
@@ -2685,6 +2709,7 @@ V.home=()=>{
     <a href="#habits"><b>${PRAYERS.filter(([k])=>hd?.prayers?.[k]==='masjid').length}/5</b>in masjid</a>
    </div>
   </section>
+  ${backupBanner()}
   ${captureBox('cap-home')}
   <div class="grid2">
    <div>
@@ -3089,7 +3114,7 @@ function showCopy(txt){const m=$('#modal');m.innerHTML=`<div class="pal" style="
 /* palette & capture modal */
 let palCache=[];
 function openCapture(){const m=$('#modal');m.innerHTML=`<div class="pal" style="padding:14px">${captureBox('cap-modal')}</div>`;m.classList.add('open');setTimeout(()=>$('#cap-modal').focus(),30)}
-function openPalette(){const m=$('#modal');state.palSel=0;m.innerHTML=`<div class="pal pal-q"><input id="pal-q" placeholder="Search tasks, projects, companies, notes… or jump to a page" autocomplete="off"><div class="res" id="pal-res"></div></div>`;m.classList.add('open');renderPal();setTimeout(()=>$('#pal-q').focus(),30)}
+function openPalette(){const m=$('#modal');state.palSel=0;m.innerHTML=`<div class="pal pal-q"><input id="pal-q" placeholder="Search tasks, notes, chats, notebooks… or jump to a page" autocomplete="off"><div class="res" id="pal-res"></div></div>`;m.classList.add('open');renderPal();setTimeout(()=>$('#pal-q').focus(),30)}
 function closeModal(){const m=$('#modal');if(!m.classList.contains('open')||MO_RM.matches){m.classList.remove('open','sheet','closing');m.innerHTML='';return}
   if(m.classList.contains('closing'))return;m.classList.add('closing');clearTimeout(m._moT);m._moT=setTimeout(()=>{if(!m.classList.contains('closing'))return;m.classList.remove('open','sheet','closing');m.innerHTML=''},m.classList.contains('sheet')?200:150)}
 $('#modal').addEventListener('mousedown',e=>{if(e.target.id==='modal')closeModal()});
@@ -3098,11 +3123,13 @@ function palItems(){
   const pages=NAV.map(([k,ic,l])=>({page:k,icon:ic,title:l,k:'Page'}));
   const items=[...state.items.values()].filter(i=>KLABEL[i.kind]).map(i=>({id:i.id,icon:i.kind==='project'||i.kind==='area'?(i.emoji||KICON[i.kind]):KICON[i.kind],title:i.title||'Untitled',k:KLABEL[i.kind]+(get(coIdOf(i))&&i.kind!=='area'?' · '+get(coIdOf(i)).title:'')+(i.archived?' · archived':''),kind:i.kind,body:String(i.body||'')}));
   if(!q)return [...pages,...items.filter(i=>i.kind==='area'||i.kind==='project').slice(0,12)];
+  const chats=convos().map(c=>({id:c.id,icon:ICO('sparkle'),title:c.title||'New chat',k:'Chat',kind:'convo',body:(c.turns||[]).map(t=>t.content||'').join('\n').slice(0,30000)}));
+  const nbs=nbList().map(n=>({id:n.id,icon:ICO('book-open'),title:n.title||'Untitled notebook',k:'Notebook',kind:'notebook',body:[n.desc||'',...(n.sources||[]).map(x=>x.name||''),...(n.notes||[]).map(x=>(x.title||'')+' '+(x.text||''))].join('\n').slice(0,30000)}));
   const sc=x=>{const t=x.title.toLowerCase();return t.startsWith(q)?3:t.includes(q)?2:(x.body||'').toLowerCase().includes(q)?1:0};
-  return [...pages,...items].map(x=>[sc(x),x]).filter(([s])=>s>0).sort((a,b)=>b[0]-a[0]).slice(0,40).map(([,x])=>x);
+  return [...pages,...items,...nbs,...chats].map(x=>[sc(x),x]).filter(([s])=>s>0).sort((a,b)=>b[0]-a[0]).slice(0,40).map(([,x])=>x);
 }
 function renderPal(){palCache=palItems();const r=$('#pal-res');if(!r)return;r.innerHTML=palCache.map((x,i)=>`<div class="pi ${i===state.palSel?'sel':''}" data-action="pal" data-i="${i}"><span>${String(x.icon).startsWith('<svg class=i ')?x.icon:esc(x.icon)}</span><span>${esc(x.title)}</span><span class="k">${esc(x.k)}</span></div>`).join('')||'<div class="ph">No matches. Press Esc, then capture it instead.</div>';r.querySelector('.sel')?.scrollIntoView({block:'nearest'})}
-function palGo(i){const x=palCache[i];if(!x)return;if(x.page){location.hash=x.page;return}if(x.kind==='project'||x.kind==='area'){location.hash='item-'+x.id}else openDrawer(x.id)}
+function palGo(i){const x=palCache[i];if(!x)return;if(x.page){location.hash=x.page;return}if(x.kind==='convo'){aiOpen(x.id);return}if(x.kind==='notebook'){location.hash='nb-'+x.id;return}if(x.kind==='project'||x.kind==='area'){location.hash='item-'+x.id}else openDrawer(x.id)}
 
 
 /* ---------- habits & gym ---------- */
@@ -4013,6 +4040,7 @@ const attPut=(id,v)=>idbSet('att:'+id,v),attGet=id=>idbGet('att:'+id);
 const fmtSize=n=>n<1024?n+' B':n<1048576?Math.round(n/1024)+' KB':(n/1048576).toFixed(1)+' MB';
 const fmtChars=n=>n<1000?n+' chars':Math.round(n/1000)+'k chars';
 function b64(buf){const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
+function b64dec(s){const b=atob(s);const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
 async function attRead(file){const name=file.name||'file';const type=file.type||'';
   if(ATT_IMG.includes(type)){if(file.size>5e6)throw new Error(name+' is over 5 MB. Images must be smaller.');return {kind:'image',media:type,data:await file.arrayBuffer()}}
   if(type==='application/pdf'||/\.pdf$/i.test(name)){if(file.size>20e6)throw new Error(name+' is over 20 MB.');return {kind:'pdf',data:await file.arrayBuffer()}}
@@ -4021,9 +4049,9 @@ async function attRead(file){const name=file.name||'file';const type=file.type||
   if(/\.(xlsx|pptx|zip|exe|mp3|mp4|mov)$/i.test(name))throw new Error(name+': this file type isn’t supported. Use PDF, Word (.docx), text, CSV or an image.');
   if(type.startsWith('text/')||ATT_TXT.test(name)||!type){if(file.size>4e6)throw new Error(name+' is over 4 MB.');const t=(await file.text()).trim();if(!t)throw new Error(name+' is empty.');return {kind:'text',text:t.slice(0,600000)}}
   throw new Error(name+': this file type isn’t supported. Use PDF, Word (.docx), text, CSV or an image.')}
-async function attStore(file){const r=await attRead(file);const id=uid();await attPut(id,{name:file.name||'file',kind:r.kind,media:r.media||'',data:r.data||null,text:r.text||''});
+async function attStore(file){const r=await attRead(file);const id=uid();await attPut(id,{name:file.name||'file',kind:r.kind,media:r.media||'',data:r.data||null,text:r.text||''});syFileMark(id);
   return {id,name:file.name||'file',size:r.text?r.text.length:(file.size||0),kind:r.kind}}
-async function attBlock(a){const v=await attGet(a.id);if(!v)return {type:'text',text:`[Attached file "${a.name}" was added on another device and can’t be read here.]`};
+async function attBlock(a){let v=await attGet(a.id);if(!v)v=await syFileFetch(a.id);if(!v)return {type:'text',text:`[Attached file "${a.name}" was added on another device and can’t be read here.]`};
   if(v.kind==='image')return {type:'image',source:{type:'base64',media_type:v.media,data:b64(v.data)}};
   if(v.kind==='pdf')return {type:'document',source:{type:'base64',media_type:'application/pdf',data:b64(v.data)},title:String(a.name).slice(0,200)};
   return {type:'document',source:{type:'text',media_type:'text/plain',data:v.text||''},title:String(a.name).slice(0,200)}}
@@ -4063,6 +4091,7 @@ async function aiSend(text,opt={}){
   let c=opt.convo||(opt.nb?null:aiCur());if(!c)c=create({kind:'convo',title:aiTitle(text||(files[0]&&files[0].name)),turns:[],nb:opt.nb||''});
   if(!c.nb)A.cur=c.id;
   c.turns=[...(c.turns||[]),{role:'user',content:text.slice(0,30000),att:files.length?files.map(f=>({...f})):undefined,at:Date.now()}];
+  if(A.rec){try{A.rec.abort()}catch(e){}A.rec=null}
   A.files=[];A.draft='';A.err='';A.stream='';A.busy=true;A.busyId=c.id;const ctl=new AbortController();A.ctl=ctl;touch(c,false);
   if(c.nb){render();aiScroll()}else aiGo();
   let add=null;
@@ -4072,8 +4101,26 @@ async function aiSend(text,opt={}){
     add={role:'assistant',content:reply||(actions.length?'Here’s what I propose:':'(no reply)'),actions,applied:[],at:Date.now(),model:getModel()};
   }catch(e){if(e&&e.code==='cancelled'){const t=streamShown(A.stream).trim();if(t)add={role:'assistant',content:t+'\n\n*(stopped)*',actions:[],applied:[],at:Date.now()}}else A.err=errCopy(e)}
   A.busy=false;A.ctl=null;A.stream='';A.busyId='';
-  if(add){const c2=get(c.id)||c;c2.turns=[...(c2.turns||[]),add].slice(-80);if(c2.nb)nbAfterReply(c2);touch(c2,false)}
+  if(add){const c2=get(c.id)||c;c2.turns=[...(c2.turns||[]),add].slice(-80);if(c2.nb)nbAfterReply(c2);touch(c2,false);if(!c2.nb)aiAutoTitle(c2)}
   render();aiScroll();if(!PHONE())setTimeout(()=>$('#ask-input')?.focus(),30)}
+/* After the first reply, a small model names the chat (like claude.ai does). A title you typed yourself is never replaced. */
+async function aiAutoTitle(c){if(!c||c.nb||c.titled||!aiReady()||sampleFn)return;const t=c.turns||[];if(t.filter(x=>x.role==='assistant').length!==1)return;
+  const u=t.find(x=>x.role==='user'),a=t.find(x=>x.role==='assistant');if(!u||!a)return;
+  try{const r=await apiStream({system:'You name chats. Reply with only the title: 3 to 6 words, plain text, no quotes, no full stop.',maxTokens:30,model:MODELS[1][0],
+      messages:[{role:'user',content:`User: ${String(u.content||'(sent a file)').slice(0,1500)}\n\nAssistant: ${String(a.content||'').slice(0,1500)}\n\nTitle for this chat:`}]});
+    const title=String(r.text||'').split('\n')[0].replace(/^["'#*\s]+|["'.*\s]+$/g,'').slice(0,80);const c2=get(c.id);if(!title||!c2||c2.titled)return;
+    c2.title=title;c2.titled='ai';touch(c2,false);
+    if(state.ai.cur===c2.id&&!state.ai.rename){const h=$('h1.ai-ct');if(h)h.textContent=title}const row=document.querySelector(`.ai-row[data-id="${c2.id}"] .ai-rt`);if(row)row.textContent=title}
+  catch(e){/* keep the first-line title */}}
+/* Voice input: the browser's own speech recognition (Chrome, Edge, Android). Tap the mic, talk, tap again or pause to stop. */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition||null;
+function aiMic(){const A=state.ai;if(!SR)return;if(A.rec){try{A.rec.stop()}catch(e){}return}
+  const ta=$('#ask-input');const base=String(ta?ta.value:A.draft||'').replace(/\s+$/,'');const r=new SR();r.lang=navigator.language||'en-US';r.interimResults=true;r.continuous=!PHONE();let fin='';
+  const paint=it=>{const v=[base,fin,it].filter(Boolean).join(' ');A.draft=v;const t=$('#ask-input');if(t){t.value=v;t.dispatchEvent(new Event('input',{bubbles:true}))}};
+  r.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const s=e.results[i][0].transcript.trim();if(e.results[i].isFinal)fin=(fin+' '+s).trim();else it+=s}paint(it)};
+  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')toast('Microphone access was blocked. Allow it in the browser’s site settings.');else if(e.error!=='aborted'&&e.error!=='no-speech')toast('Voice input stopped ('+e.error+')')};
+  r.onend=()=>{if(A.rec===r)A.rec=null;paint('');document.querySelectorAll('.ai-mic').forEach(b=>{b.classList.remove('on');b.setAttribute('title','Speak instead of typing')});$('#ask-input')?.focus()};
+  try{r.start();A.rec=r;document.querySelectorAll('.ai-mic').forEach(b=>{b.classList.add('on');b.setAttribute('title','Stop listening')})}catch(e){A.rec=null;toast('Voice input isn’t available here')}}
 function aiPaintStream(){const el=$('#ai-stream');if(!el)return;const t=streamShown(state.ai.stream);el.innerHTML=t?mdFull(t):'<div class="ai-dots" aria-label="Claude is thinking"><i></i><i></i><i></i></div>';aiScroll()}
 function aiPaintComposer(){const el=$('#ai-files');if(el)el.outerHTML=aiFilesStrip();else render()}
 function aiRetry(c){if(!c||state.ai.busy)return;const t=c.turns||[];if(t.length&&t[t.length-1].role==='assistant')t.pop();if(!t.length||t[t.length-1].role!=='user'){render();return}
@@ -4105,7 +4152,7 @@ function aiFilesStrip(){const A=state.ai;if(!A.files.length&&!A.reading)return '
 function aiComposer(c,o={}){const A=state.ai;const busy=A.busy&&(!c||A.busyId===c.id);const chips=o.chips||(c&&!c.nb?QUICK.map(([l],i)=>[l,'askquick',i]):[]);
   return `<div class="ai-composer">${chips.length?`<div class="ai-chips">${chips.map(([l,act,i,q])=>`<button class="fchip" data-action="${act}" data-i="${i}" ${q?`data-q="${esc(q)}"`:''}>${act==='askquick'?ICO(QUICK_I[i]):ICO('sparkle')}${esc(l)}</button>`).join('')}</div>`:''}
    ${aiFilesStrip()}
-   <div class="ai-box"><button type="button" class="ai-clip" data-action="aiattach" aria-label="Attach a file" title="Attach a file (PDF, Word, text, image)">${ICO('paperclip')}</button><input type="file" id="ai-file" multiple hidden accept=".pdf,.docx,.txt,.md,.csv,.tsv,.json,.html,.htm,.xml,.vtt,.srt,.rtf,.log,image/png,image/jpeg,image/gif,image/webp,application/pdf,text/*">
+   <div class="ai-box"><button type="button" class="ai-clip" data-action="aiattach" aria-label="Attach a file" title="Attach a file (PDF, Word, text, image)">${ICO('paperclip')}</button>${SR?`<button type="button" class="ai-clip ai-mic ${A.rec?'on':''}" data-action="aimic" aria-label="${A.rec?'Stop listening':'Speak your message'}" title="${A.rec?'Stop listening':'Speak instead of typing'}">${ICO('mic')}</button>`:''}<input type="file" id="ai-file" multiple hidden accept=".pdf,.docx,.txt,.md,.csv,.tsv,.json,.html,.htm,.xml,.vtt,.srt,.rtf,.log,image/png,image/jpeg,image/gif,image/webp,application/pdf,text/*">
     <textarea id="ask-input" rows="1" placeholder="${esc(o.ph||'Message Claude…')}" aria-label="Message Claude">${esc(A.draft)}</textarea>${busy?`<button class="ai-send stop" data-action="askstop" aria-label="Stop">${ICO('x')}</button>`:`<button class="ai-send" data-action="asksend" aria-label="Send">${ICO('arrow-up')}</button>`}</div>
    <div class="ai-foot"><span>Enter to send · Shift+Enter for a new line · drop or paste files${c&&c.nb?'':' · nothing changes without your OK'}</span><label class="ai-model">${sampleFn?'Your Claude account':`Model <select id="ai-model" aria-label="Model">${opts(MODELS.map(([v,l])=>[v,l.replace(/\s*\(.*\)$/,'').replace(/^Claude /,'')]),getModel())}</select>`}</label></div></div>`}
 function aiHead(c){const A=state.ai;const title=c?(A.rename?`<input id="ai-rename" class="ai-ren" value="${esc(c.title||'')}" aria-label="Chat title">`:`<h1 class="ai-ct" data-action="airename" title="Click to rename">${esc(c.title||'New chat')}</h1>`):'<h1 class="ai-h0">My Claude</h1>';
@@ -4120,10 +4167,10 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-copycode]'
 document.addEventListener('change',e=>{if(e.target.id==='ai-file'){aiAddFiles(e.target.files);e.target.value=''}if(e.target.id==='ai-model'){try{localStorage.setItem(AM,e.target.value)}catch(x){}}});
 document.addEventListener('paste',e=>{if(e.target.id!=='ask-input')return;const fs=[...(e.clipboardData?.files||[])];if(fs.length){e.preventDefault();aiAddFiles(fs)}});
 ['dragover','dragleave','drop'].forEach(ev=>document.addEventListener(ev,e=>{const z=e.target.closest?.('.ai-main,.nb-chat');if(!z||!e.dataTransfer?.types?.includes('Files'))return;e.preventDefault();z.classList.toggle('over',ev==='dragover');if(ev==='drop')aiAddFiles(e.dataTransfer.files)}));
-document.addEventListener('keydown',e=>{if(e.target.id==='ai-rename'){if(e.key==='Enter'){e.preventDefault();const c=aiCur();if(c){c.title=e.target.value.trim().slice(0,120)||c.title;touch(c,false)}state.ai.rename=false;render()}else if(e.key==='Escape'){state.ai.rename=false;render()}}});
-document.addEventListener('focusout',e=>{if(e.target.id==='ai-rename'&&state.ai.rename){const c=aiCur();if(c){c.title=e.target.value.trim().slice(0,120)||c.title;touch(c,false)}state.ai.rename=false;setTimeout(render,0)}});
+document.addEventListener('keydown',e=>{if(e.target.id==='ai-rename'){if(e.key==='Enter'){e.preventDefault();const c=aiCur();if(c){const v=e.target.value.trim().slice(0,120);if(v&&v!==c.title){c.title=v;c.titled='me'}touch(c,false)}state.ai.rename=false;render()}else if(e.key==='Escape'){state.ai.rename=false;render()}}});
+document.addEventListener('focusout',e=>{if(e.target.id==='ai-rename'&&state.ai.rename){const c=aiCur();if(c){const v=e.target.value.trim().slice(0,120);if(v&&v!==c.title){c.title=v;c.titled='me'}touch(c,false)}state.ai.rename=false;setTimeout(render,0)}});
 /* ---------- Notebooks: a topic's sources in one place, a chat grounded in them, and notes (NotebookLM style) ---------- */
-state.nb={tab:'chat',paste:false,del:null,rename:false,busy:{},sdel:null,open:{}};
+state.nb={tab:'chat',paste:false,url:false,del:null,rename:false,busy:{},sdel:null,open:{}};
 async function idbDel(k){try{const db=await idb();await new Promise(res=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').delete(k);t.oncomplete=res;t.onerror=res})}catch(e){}}
 const nbList=()=>live('notebook').sort((a,b)=>(b.updated||0)-(a.updated||0));
 const nbGet=id=>{const n=get(id);return n&&n.kind==='notebook'&&!n.archived?n:null};
@@ -4152,6 +4199,16 @@ async function nbAddFiles(id,files){files=[...(files||[])].slice(0,20);const n=n
   B.busy[id]=false;if(added)toast(added===1?'Source added':added+' sources added');render()}
 async function nbAddText(id,name,text){text=String(text||'').trim();if(!text)return;name=(String(name||'').trim()||aiTitle(text)).slice(0,120);
   await nbAddFiles(id,[new File([text],name.replace(/\.(txt|md)$/i,'')+'.txt',{type:'text/plain'})]);state.nb.paste=false;render()}
+/* A web page as a source: the Cloudflare helper fetches it (browsers can't read other sites) and hands back its text, or a PDF's bytes. */
+async function nbAddUrl(id,url){url=String(url||'').trim();if(!url)return;if(!/^https?:\/\//i.test(url))url='https://'+url;const n=nbGet(id);if(!n)return;
+  if(!CAL_WORKER){toast('The Cloudflare helper isn’t set up, so pages can’t be fetched');return}const B=state.nb;B.busy[id]=true;render();
+  try{let r;try{r=await fetch(CAL_WORKER+'/fetch/page',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url})})}catch(e){throw new Error('Couldn’t reach the Cloudflare helper.')}
+    const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error_description||(r.status===404?'The Cloudflare helper is out of date: paste the latest worker code.':'Couldn’t fetch that page ('+(j.error||r.status)+').'));
+    const name=String(j.title||url).replace(/\s+/g,' ').trim().slice(0,120);
+    const f=j.pdf?new File([b64dec(j.pdf)],name.replace(/\.pdf$/i,'')+'.pdf',{type:'application/pdf'}):new File(['Source: '+(j.url||url)+'\n\n'+(j.text||'')],name+'.txt',{type:'text/plain'});
+    B.busy[id]=false;B.url=false;await nbAddFiles(id,[f]);
+    const n2=nbGet(id);const s=n2&&(n2.sources||[])[(n2.sources||[]).length-1];if(s&&!s.url){s.url=j.url||url;s.name=name;touch(n2,false);render()}}
+  catch(e){B.busy[id]=false;toast(e.message||'Couldn’t fetch that page');render()}}
 /* A short guide per source (summary, topics, questions) so the notebook can show what's inside and suggest questions. */
 async function nbGuide(id,sid){const n=nbGet(id);const s=n&&(n.sources||[]).find(x=>x.id===sid);if(!s||!aiReady()||sampleFn)return;s.state='guide';touch(n,false);render();
   try{const b=await attBlock(s);const res=await apiStream({system:'Your reply is parsed by a program. Reply with only the JSON value requested, no other text.',maxTokens:1200,model:MODELS[1][0],
@@ -4161,28 +4218,29 @@ async function nbGuide(id,sid){const n=nbGet(id);const s=n&&(n.sources||[]).find
     const qs=(Array.isArray(j.questions)?j.questions:[]).map(x=>String(x).slice(0,160)).filter(Boolean);n2.qs=[...(n2.qs||[]),...qs].filter((q,i,a)=>a.indexOf(q)===i).slice(-8);touch(n2,false)}
   catch(e){const n2=nbGet(id);const s2=n2&&(n2.sources||[]).find(x=>x.id===sid);if(s2){s2.state='ready';s2.guide='';touch(n2,false)}}
   render()}
-function nbRemoveSource(id,sid){const n=nbGet(id);if(!n)return;n.sources=(n.sources||[]).filter(x=>x.id!==sid);idbDel('att:'+sid);state.nb.sdel=null;touch(n,false);render();toast('Source removed')}
+function nbRemoveSource(id,sid){const n=nbGet(id);if(!n)return;n.sources=(n.sources||[]).filter(x=>x.id!==sid);idbDel('att:'+sid);syFileDel(sid);state.nb.sdel=null;touch(n,false);render();toast('Source removed')}
 function nbSaveNote(c,mi){const n=nbGet(c.nb);const turn=(c.turns||[])[mi];if(!n||!turn||turn.role!=='assistant')return;
   if(turn.note&&(n.notes||[]).some(x=>x.id===turn.note)){state.nb.tab='notes';render();return}
   const q=[...(c.turns||[])].slice(0,mi).reverse().find(x=>x.role==='user')?.content||'';const id=uid();
   n.notes=[{id,title:cpNoteTitle(q,turn.content),text:String(turn.content||'').slice(0,60000),at:Date.now()},...(n.notes||[])];turn.note=id;touch(c,false);touch(n,false);render();toast('Saved to the notebook’s notes')}
 function nbAddNote(id,text){const n=nbGet(id);text=String(text||'').trim();if(!n||!text)return;n.notes=[{id:uid(),title:aiTitle(text),text:text.slice(0,60000),at:Date.now()},...(n.notes||[])];touch(n,false);render()}
 function nbDelNote(id,nid){const n=nbGet(id);if(!n)return;n.notes=(n.notes||[]).filter(x=>x.id!==nid);touch(n,false);render()}
-function nbDelete(id){const n=nbGet(id);if(!n)return;(n.sources||[]).forEach(s=>idbDel('att:'+s.id));if(n.convo)removeItem(n.convo);removeItem(id);state.nb.del=null;location.hash='notebooks';toast('Notebook deleted')}
-const NB_CHIPS=[['Summarise everything','Summarise everything in this notebook: the main points of each source, grouped by theme.'],['Study guide','Make a study guide from these sources: key concepts with short explanations, important facts and numbers, and 8 review questions with answers.'],['FAQ','Write an FAQ from these sources: the 8 questions someone new to this topic would ask, each answered in 2-4 lines.'],['Key facts & numbers','List the key facts, numbers, names and dates in these sources, grouped by source.'],['Where do they disagree?','Where do the sources disagree or say different things? Point out gaps too.']];
-const srcIcon=k=>ICO(k==='image'?'palette':k==='pdf'?'file':'note');
+function nbDelete(id){const n=nbGet(id);if(!n)return;(n.sources||[]).forEach(s=>{idbDel('att:'+s.id);syFileDel(s.id)});if(n.convo)removeItem(n.convo);removeItem(id);state.nb.del=null;location.hash='notebooks';toast('Notebook deleted')}
+const NB_CHIPS=[['Summarise everything','Summarise everything in this notebook: the main points of each source, grouped by theme.'],['Study guide','Make a study guide from these sources: key concepts with short explanations, important facts and numbers, and 8 review questions with answers.'],['FAQ','Write an FAQ from these sources: the 8 questions someone new to this topic would ask, each answered in 2-4 lines.'],['Key facts & numbers','List the key facts, numbers, names and dates in these sources, grouped by source.'],['Where do they disagree?','Where do the sources disagree or say different things? Point out gaps too.'],['Briefing','Write a briefing document from these sources for someone with five minutes: a 3-line summary, the key points grouped by theme, then open questions and next steps. Name the source for each point.'],['Timeline','Build a timeline of the dates and events mentioned across these sources, oldest first, with the source for each.']];
+const srcIcon=s=>ICO(s.url?'globe':s.kind==='image'?'palette':s.kind==='pdf'?'file':'note');
 function nbSources(n){const B=state.nb;const srcs=n.sources||[];
-  return `<aside class="nb-src ${B.tab==='src'?'on':''}"><div class="nb-ph"><h3>Sources <span class="count">${srcs.length}</span></h3><div class="nb-pb"><button class="btn" data-nb="upload" data-id="${esc(n.id)}" ${B.busy[n.id]?'disabled':''}>${B.busy[n.id]?'<span class="tp-spin"></span>':ICO('plus')}Add files</button><button class="btn ghost" data-nb="paste" data-id="${esc(n.id)}">${ICO('pencil')}Paste text</button></div></div>
+  return `<aside class="nb-src ${B.tab==='src'?'on':''}"><div class="nb-ph"><h3>Sources <span class="count">${srcs.length}</span></h3><div class="nb-pb"><button class="btn" data-nb="upload" data-id="${esc(n.id)}" ${B.busy[n.id]?'disabled':''}>${B.busy[n.id]?'<span class="tp-spin"></span>':ICO('plus')}Add files</button><button class="btn ghost" data-nb="url" data-id="${esc(n.id)}">${ICO('globe')}Web page</button><button class="btn ghost" data-nb="paste" data-id="${esc(n.id)}">${ICO('pencil')}Paste text</button></div></div>
    <input type="file" id="nb-file" multiple hidden accept=".pdf,.docx,.txt,.md,.csv,.tsv,.json,.html,.htm,.xml,.vtt,.srt,.rtf,.log,image/png,image/jpeg,image/gif,image/webp,application/pdf,text/*">
+   ${B.url?`<div class="nb-paste"><input id="nb-purl" class="btn" type="url" inputmode="url" placeholder="https://… an article, a doc, a PDF link" aria-label="Web address"><div class="crow"><button class="btn primary" data-nb="urladd" data-id="${esc(n.id)}" ${B.busy[n.id]?'disabled':''}>${B.busy[n.id]?'<span class="tp-spin"></span>':ICO('plus')}Add page</button><button class="btn ghost" data-nb="url" data-id="${esc(n.id)}">Cancel</button></div><p class="hint" style="margin:0">Fetched once through your Cloudflare helper and kept as text. Pages behind a login won’t work: paste their text instead.</p></div>`:''}
    ${B.paste?`<div class="nb-paste"><input id="nb-pname" class="btn" placeholder="Name (optional)" aria-label="Source name"><textarea id="nb-ptext" placeholder="Paste an article, notes, an email thread, anything…" aria-label="Source text"></textarea><div class="crow"><button class="btn primary" data-nb="pasteadd" data-id="${esc(n.id)}">Add as a source</button><button class="btn ghost" data-nb="paste" data-id="${esc(n.id)}">Cancel</button></div></div>`:''}
-   ${srcs.length?`<div class="nb-list">${srcs.map(s=>`<div class="nb-s ${B.open[s.id]?'open':''}"><button class="nb-sh" data-nb="toggle" data-sid="${esc(s.id)}">${srcIcon(s.kind)}<span class="nb-sn">${esc(s.name)}</span><span class="nb-sm">${s.kind==='text'?fmtChars(s.size):fmtSize(s.size)}${s.state==='guide'?' · <span class="tp-spin"></span>':''}</span></button>
-      ${B.open[s.id]?`<div class="nb-sb">${s.guide?mdFull(s.guide):s.state==='guide'?'<p class="hint">Reading this source…</p>':'<p class="hint">No guide for this source yet.</p>'}${s.topics&&s.topics.length?`<div class="nb-topics">${s.topics.map(t=>chip(t)).join('')}</div>`:''}<div class="crow">${!s.guide&&s.state!=='guide'&&aiReady()?`<button class="mini" data-nb="guide" data-sid="${esc(s.id)}">${ICO('sparkle')}Make a guide</button>`:''}<button class="mini ${B.sdel===s.id?'danger':''}" data-nb="sdel" data-sid="${esc(s.id)}">${ICO('trash')}${B.sdel===s.id?'Sure? Remove':'Remove'}</button></div></div>`:''}</div>`).join('')}</div>`
-   :`<label class="drop nb-drop" id="nb-drop">${ICO('inbox')} Drop PDFs, Word files, text, CSV or images here<br><span class="hint">…or click Add files / Paste text above. Everything stays in this browser; only the chat syncs.</span></label>`}
+   ${srcs.length?`<div class="nb-list">${srcs.map(s=>`<div class="nb-s ${B.open[s.id]?'open':''}"><button class="nb-sh" data-nb="toggle" data-sid="${esc(s.id)}">${srcIcon(s)}<span class="nb-sn">${esc(s.name)}</span><span class="nb-sm">${s.kind==='text'?fmtChars(s.size):fmtSize(s.size)}${s.state==='guide'?' · <span class="tp-spin"></span>':''}</span></button>
+      ${B.open[s.id]?`<div class="nb-sb">${s.url?`<p class="hint" style="margin:0 0 6px;overflow-wrap:anywhere"><a class="lnk" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url.replace(/^https?:\/\//,'').slice(0,90))}</a></p>`:''}${s.guide?mdFull(s.guide):s.state==='guide'?'<p class="hint">Reading this source…</p>':'<p class="hint">No guide for this source yet.</p>'}${s.topics&&s.topics.length?`<div class="nb-topics">${s.topics.map(t=>chip(t)).join('')}</div>`:''}<div class="crow">${!s.guide&&s.state!=='guide'&&aiReady()?`<button class="mini" data-nb="guide" data-sid="${esc(s.id)}">${ICO('sparkle')}Make a guide</button>`:''}<button class="mini ${B.sdel===s.id?'danger':''}" data-nb="sdel" data-sid="${esc(s.id)}">${ICO('trash')}${B.sdel===s.id?'Sure? Remove':'Remove'}</button></div></div>`:''}</div>`).join('')}</div>`
+   :`<label class="drop nb-drop" id="nb-drop">${ICO('inbox')} Drop PDFs, Word files, text, CSV or images here<br><span class="hint">…or use Add files, Web page or Paste text above. ${syOn()?'Files are encrypted and follow you to your other devices.':'Files stay in this browser; turn on Sync to carry them to your other devices.'}</span></label>`}
   </aside>`}
 function nbNotes(n){const B=state.nb;const notes=n.notes||[];
   return `<aside class="nb-notes ${B.tab==='notes'?'on':''}"><div class="nb-ph"><h3>Notes <span class="count">${notes.length}</span></h3><button class="btn ghost" data-nb="noteadd" data-id="${esc(n.id)}">${ICO('plus')}Note</button></div>
    ${B.noteNew?`<div class="nb-paste"><textarea id="nb-ntext" placeholder="Write a note…" aria-label="Note"></textarea><div class="crow"><button class="btn primary" data-nb="notesave" data-id="${esc(n.id)}">Save note</button><button class="btn ghost" data-nb="noteadd" data-id="${esc(n.id)}">Cancel</button></div></div>`:''}
-   ${notes.length?`<div class="nb-list">${notes.map(x=>`<details class="nb-n"><summary><span class="nb-sn">${esc(x.title)}</span><span class="nb-sm">${aiWhen(x.at)}</span></summary><div class="nb-nb ai-text">${mdFull(x.text)}</div><div class="crow"><button class="mini" data-nb="notecopy" data-nid="${esc(x.id)}">Copy</button><button class="mini" data-nb="notedel" data-nid="${esc(x.id)}">${ICO('trash')}Delete</button></div></details>`).join('')}</div>`
+   ${notes.length?`<div class="nb-list">${notes.map(x=>`<details class="nb-n"><summary><span class="nb-sn">${esc(x.title)}</span><span class="nb-sm">${aiWhen(x.at)}</span></summary><div class="nb-nb ai-text">${mdFull(x.text)}</div><div class="crow"><button class="mini" data-nb="notecopy" data-nid="${esc(x.id)}">Copy</button>${x.note&&get(x.note)&&!get(x.note).archived?`<a class="mini" style="text-decoration:none" href="#item-${esc(x.note)}">${ICO('check-circle')}In Notes · Open</a>`:`<button class="mini" data-nb="notesend" data-nid="${esc(x.id)}">${ICO('note')}Send to Notes</button>`}<button class="mini" data-nb="notedel" data-nid="${esc(x.id)}">${ICO('trash')}Delete</button></div></details>`).join('')}</div>`
    :'<p class="hint nb-empty">Save any reply here with “Save to notebook”, or write your own notes.</p>'}</aside>`}
 function nbPage(id){const n=nbGet(id);if(!n)return `<div class="page narrow"><h1>Notebook not found</h1><p class="hint">It may have been deleted. <a href="#notebooks">Back to notebooks</a></p></div>`;
   const B=state.nb;const c=nbConvo(id);const srcs=n.sources||[];const chips=[...(n.qs||[]).slice(0,4).map(q=>[q,'askq',0,q]),...NB_CHIPS.map(([l,q])=>[l,'askq',0,q])];
@@ -4202,20 +4260,25 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-nb]');if(!
   const n=nbGet(id);
   if(k==='tab'){B.tab=a.dataset.k;render();return}
   if(k==='upload'){$('#nb-file')?.click();return}
-  if(k==='paste'){B.paste=!B.paste;render();if(B.paste)setTimeout(()=>$('#nb-ptext')?.focus(),30);return}
+  if(k==='paste'){B.paste=!B.paste;if(B.paste)B.url=false;render();if(B.paste)setTimeout(()=>$('#nb-ptext')?.focus(),30);return}
   if(k==='pasteadd'){nbAddText(id,$('#nb-pname')?.value,$('#nb-ptext')?.value);return}
+  if(k==='url'){B.url=!B.url;if(B.url)B.paste=false;render();if(B.url)setTimeout(()=>$('#nb-purl')?.focus(),30);return}
+  if(k==='urladd'){if(!B.busy[id])nbAddUrl(id,$('#nb-purl')?.value);return}
   if(k==='toggle'){B.open[a.dataset.sid]=!B.open[a.dataset.sid];render();return}
   if(k==='guide'){nbGuide(id,a.dataset.sid);return}
   if(k==='sdel'){if(B.sdel===a.dataset.sid)nbRemoveSource(id,a.dataset.sid);else{B.sdel=a.dataset.sid;render();setTimeout(()=>{if(B.sdel===a.dataset.sid){B.sdel=null;render()}},3000)}return}
   if(k==='noteadd'){B.noteNew=!B.noteNew;render();if(B.noteNew)setTimeout(()=>$('#nb-ntext')?.focus(),30);return}
   if(k==='notesave'){nbAddNote(id,$('#nb-ntext')?.value);B.noteNew=false;render();return}
   if(k==='notedel'){nbDelNote(id,a.dataset.nid);return}
+  if(k==='notesend'){const x=n&&(n.notes||[]).find(y=>y.id===a.dataset.nid);if(!x)return;if(x.note&&get(x.note)&&!get(x.note).archived){location.hash='item-'+x.note;return}
+    const nt=create({kind:'note',title:String(x.title||'Note').slice(0,120),body:String(x.text||'').slice(0,60000),ntype:'Note'});x.note=nt.id;touch(n,false);render();toast('Sent to Notes');return}
   if(k==='notecopy'){const x=n&&(n.notes||[]).find(y=>y.id===a.dataset.nid);if(x&&navigator.clipboard)navigator.clipboard.writeText(x.text).then(()=>toast('Copied'),()=>toast('Couldn’t copy'));return}
   if(k==='rename'){B.rename=true;render();const i=$('#nb-rename');if(i){i.focus();i.select()}return}
   if(k==='del'){if(B.del===id)nbDelete(id);else{B.del=id;render();setTimeout(()=>{if(B.del===id){B.del=null;render()}},3000)}return}
 });
 function nbRenameDone(){const id=state.route.startsWith('nb-')?state.route.slice(3):'';const n=nbGet(id);if(n){const t=$('#nb-rename'),d=$('#nb-desc');if(t)n.title=t.value.trim().slice(0,120)||n.title;if(d)n.desc=d.value.trim().slice(0,300);const c=n.convo&&get(n.convo);if(c){c.title=n.title;touch(c,false)}touch(n,false)}state.nb.rename=false;render()}
-document.addEventListener('keydown',e=>{if(e.target.id==='nb-rename'||e.target.id==='nb-desc'){if(e.key==='Enter'){e.preventDefault();nbRenameDone()}else if(e.key==='Escape'){state.nb.rename=false;render()}}});
+document.addEventListener('keydown',e=>{if(e.target.id==='nb-purl'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();$('[data-nb="urladd"]')?.click();return}
+  if(e.target.id==='nb-rename'||e.target.id==='nb-desc'){if(e.key==='Enter'){e.preventDefault();nbRenameDone()}else if(e.key==='Escape'){state.nb.rename=false;render()}}});
 document.addEventListener('focusout',e=>{if((e.target.id==='nb-rename'||e.target.id==='nb-desc')&&state.nb.rename)setTimeout(()=>{const f=document.activeElement;if(f&&(f.id==='nb-rename'||f.id==='nb-desc'))return;if(state.nb.rename)nbRenameDone()},0)});
 document.addEventListener('change',e=>{if(e.target.id==='nb-file'){const id=state.route.startsWith('nb-')?state.route.slice(3):'';nbAddFiles(id,e.target.files);e.target.value=''}});
 ['dragover','dragleave','drop'].forEach(ev=>document.addEventListener(ev,e=>{const z=e.target.closest?.('.nb-src');if(!z||!e.dataTransfer?.types?.includes('Files'))return;e.preventDefault();e.stopPropagation();z.classList.toggle('over',ev==='dragover');if(ev==='drop'){const id=state.route.startsWith('nb-')?state.route.slice(3):'';nbAddFiles(id,e.dataTransfer.files)}},true));
@@ -4778,6 +4841,7 @@ document.addEventListener('click',e=>{
   else if(act==='aidel'){if(state.ai.del===a.dataset.id)aiDelete(a.dataset.id);else{state.ai.del=a.dataset.id;render();setTimeout(()=>{if(state.ai.del===a.dataset.id){state.ai.del=null;render()}},3000)}}
   else if(act==='airename'){state.ai.rename=true;render();const i=$('#ai-rename');if(i){i.focus();i.select()}}
   else if(act==='aiattach'){$('#ai-file')?.click()}
+  else if(act==='aimic'){aiMic()}
   else if(act==='aiunfile'){state.ai.files=state.ai.files.filter((_,k)=>k!==+a.dataset.i);aiPaintComposer()}
   else if(act==='aisave'){if(cv&&cv.nb)nbSaveNote(cv,+a.dataset.m);else if(cv)aiSaveNote(cv,+a.dataset.m)}
   else if(act==='airetry'){aiRetry(cv)}
@@ -4836,11 +4900,18 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.dataset?.mem)retur
   if(t.dataset.mem==='edit'){const v=t.value.replace(/\s+/g,' ').trim().slice(0,300);if(!v){M.list=M.list.filter(x=>x.id!==m.id);touch(M,false);openBackup();return}m.text=v}
   else if(t.dataset.mem==='scope')m.scope=MEM_SC[t.value]?t.value:'all';touch(M,false)});
 document.addEventListener('keydown',e=>{if(e.target.id==='mem-new'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();$('[data-mem="add"]')?.click()}});
+/* A gentle nudge on Home when the last backup is over a month old (or there has never been one). */
+const BK_LAST='second-brain-last-backup',BK_SNOOZE='second-brain-backup-snooze',BK_FIRST='second-brain-first-run';
+function bkStamp(){try{localStorage.setItem(BK_LAST,String(Date.now()))}catch(e){}if(state.route==='home')render()}
+function backupBanner(){if(!STANDALONE)return '';let last=0,snooze=0,first=0;
+  try{last=+localStorage.getItem(BK_LAST)||0;snooze=+localStorage.getItem(BK_SNOOZE)||0;first=+localStorage.getItem(BK_FIRST)||0;if(!first){first=Date.now();localStorage.setItem(BK_FIRST,String(first))}}catch(e){return ''}
+  const since=Date.now()-(last||first);if(since<30*864e5||snooze>Date.now())return '';const days=Math.floor(since/864e5);
+  return `<div class="callout bk-banner"><span class="ci">${ICO('save')}</span><span><b>${last?`Your last backup was ${days} days ago.`:'You haven’t downloaded a backup yet.'}</b> A monthly copy keeps everything safe if this device or browser is lost.</span><span class="crow"><button class="btn primary" data-action="bkdl">${ICO('download')}Download backup</button><button class="btn ghost" data-action="bksnooze">Remind me next week</button></span></div>`}
 async function downloadBackup(){
   const data=backupData();const fn='second-brain-backup-'+today()+'.json';
   let dl=null;try{dl=window.claude?await claude.use('downloads'):null}catch(e){}
-  if(dl){try{await dl.save({filename:fn,data});toast('Backup saved');return}catch(e){if(e&&e.code==='cancelled')return}}
-  if(STANDALONE){try{const u=URL.createObjectURL(new Blob([data],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Backup downloaded');return}catch(e){}}
+  if(dl){try{await dl.save({filename:fn,data});toast('Backup saved');bkStamp();return}catch(e){if(e&&e.code==='cancelled')return}}
+  if(STANDALONE){try{const u=URL.createObjectURL(new Blob([data],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Backup downloaded');bkStamp();return}catch(e){}}
   showCopy(data);toast('Copy this text into a .json file to keep it');
 }
 async function restoreBackup(){
@@ -4861,7 +4932,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-action]');
   else if(ac==='keysave'){const v=($('#api-key').value||'').trim();try{if(v)localStorage.setItem(AK,v);localStorage.setItem(AM,$('#api-model').value)}catch(e){}toast(v?'API key saved on this PC':'Model saved');openSettings();render()}
   else if(ac==='keydel'){try{localStorage.removeItem(AK)}catch(e){}openSettings();render()}
   else if(ac==='keytest'){const st=$('#key-status');st.textContent='Testing…';apiJson('Reply with only this JSON: {"ok":true}',{maxTokens:50}).then(r=>{st.textContent=r&&r.ok?'✅ Key works':'Got a reply, but not the expected one'},e=>{st.textContent='❌ '+errCopy(e)})}
-  if(a.dataset.action==='backup'){$('#modal').classList.remove('sheet');openBackup()}else if(a.dataset.action==='bkdl'){downloadBackup()}else if(a.dataset.action==='bkrestore'){restoreBackup()}});
+  if(a.dataset.action==='backup'){$('#modal').classList.remove('sheet');openBackup()}else if(a.dataset.action==='bkdl'){downloadBackup()}else if(a.dataset.action==='bksnooze'){try{localStorage.setItem(BK_SNOOZE,String(Date.now()+7*864e5))}catch(e){}render();toast('OK, I’ll ask again next week')}else if(a.dataset.action==='bkrestore'){restoreBackup()}});
 document.addEventListener('change',async e=>{if(e.target.id!=='bk-file')return;const f=e.target.files&&e.target.files[0];if(!f)return;
   try{const j=JSON.parse(await f.text());if(!j||!Array.isArray(j.items))throw 0;restorePending={name:f.name,items:j.items,deleted:j.deleted||{}};}catch(err){restorePending=null;toast('That isn’t a Second Brain backup file')}openBackup()});
 /* ---------- Calendar (Google) ---------- */
@@ -5753,6 +5824,7 @@ function homePhone(o){const t=o.t;const pt=live('todo').filter(x=>x.status!=='do
   const open=o.md.filter(x=>x.status!=='done');
   return `<div class="page hp">
   <section class="hp-hero"><div class="hp-greet">${o.greet}, Umair</div><div class="hp-now">${esc(longDate(t))}. ${o.nowBits.join(' ')}</div></section>
+  ${backupBanner()}
   <div class="hp-tiles">
    <a class="hp-tile" href="#myday"><b>${open.length}</b><span>in My Day</span></a>
    <a class="hp-tile ${o.overdue.length?'warn':''}" href="#tasks"><b>${o.overdue.length}</b><span>overdue</span></a>
