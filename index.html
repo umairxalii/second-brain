@@ -2260,6 +2260,10 @@ a.lnk,.jb-link{color:var(--accent)}
 }
 /* ===== Personal to-dos ===== */
 .pt-add{display:flex;gap:8px;margin:6px 0 6px}
+.pt-views{margin:4px 0 10px}.pt-views .ct{color:var(--faint);font-weight:500;margin-left:2px}
+.pt-qa{display:none;gap:4px;margin-left:6px;flex-wrap:wrap}.pt-row.has-qa:hover .pt-qa,.pt-row.has-qa:focus-within .pt-qa{display:inline-flex}
+.pt-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.pt-chips .fchip{min-height:34px}
+.pt-h.late{color:var(--red)}.pt-h .h-act{color:var(--muted)}
 .pt-add input{flex:1;min-width:0;border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:10px 14px;font-size:var(--fs-md);outline:none;color:var(--text)}
 .pt-add input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--hover)}
 .pt-add .btn{flex:none}
@@ -2288,6 +2292,11 @@ a.lnk,.jb-link{color:var(--accent)}
 .pt-e-notes{width:100%;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card);padding:8px 10px;color:var(--text);resize:vertical;margin-bottom:12px;font:inherit}
 @media (max-width:760px){
   .pt-row{min-height:50px;padding:8px 4px}
+.pt-row.has-qa{flex-wrap:wrap}.pt-row.has-qa .pt-qa{display:flex;flex-basis:100%;margin:6px 0 0 34px}.pt-row.has-qa .pt-qa .mini{min-height:36px;padding:0 10px}
+.pt-addwrap{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:14;padding:8px 12px 10px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+.pt-addwrap .pt-prev{margin:0 2px 6px}.pt-addwrap .pt-prev:has(.hint){display:none}.pt-addwrap .pt-add{margin:0}
+body:has(.page.pt) .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
+.page.pt{padding-bottom:calc(230px + env(safe-area-inset-bottom))}
   .pt-row .check{width:22px;height:22px}
   .pt-row .meta{max-width:52%;flex-wrap:wrap;justify-content:flex-end;row-gap:4px}
   .pt-add input{font-size:16px;padding:12px 14px}
@@ -5753,7 +5762,7 @@ V.notetaker=()=>{
    on the phone as a notification with Done / Snooze 1 hr, in the desktop app as a pop-up. */
 const PT_LISTS=[['home','Home','home','blue'],['errands','Errands','map-pin','orange'],['bills','Bills','receipt','red'],['family','Family','users','purple'],['health','Health','heart','green'],['shopping','Shopping','tag','yellow']];
 const PT_REP={'':'Doesn’t repeat',d1:'Every day',wd:'Every weekday',w1:'Every week',w2:'Every 2 weeks',m1:'Every month',m3:'Every 3 months',y1:'Every year'};
-state.pt={list:'all',del:null};
+state.pt={list:'all',del:null,view:'today'};
 const ptLive=()=>live('todo');
 const ptList=k=>PT_LISTS.find(l=>l[0]===k)||PT_LISTS[0];
 const ptUnit={d:'day',w:'week',m:'month',y:'year'};
@@ -5773,7 +5782,7 @@ function ptNext(due,rep,dom){
 function ptDone(it,upto){
   if(it.status==='done'){it.status='todo';it.doneAt=0;touch(it,false);ntSoon();return}
   if(upto&&it.due&&it.due>upto)return; // already moved past that reminder
-  if(it.rep&&it.due){const lim=upto&&upto>today()?upto:today();let n=ptNext(it.due,it.rep,it.dom);for(let i=0;i<400&&n&&n<=lim;i++)n=ptNext(n,it.rep,it.dom);
+  if(it.rep&&it.due){const lim=upto&&upto>today()?upto:today();let n=ptNext(it.repFrom==='done'?today():it.due,it.rep,it.dom);for(let i=0;i<400&&n&&n<=lim;i++)n=ptNext(n,it.rep,it.dom);
     it.due=n||it.due;it.doneN=(it.doneN||0)+1;it.lastDone=Date.now();touch(it,false);toast('Done · next: '+fmtDate(it.due)+(it.at?' '+fmtClock(ptMin(it.at)):''))}
   else{it.status='done';it.doneAt=Date.now();touch(it,false);toast('Done')}
   ntSoon()}
@@ -5782,8 +5791,11 @@ function ptDone(it,upto){
 const PT_WD='(sun(?:day)?|mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:rs?|rsday)?|fri(?:day)?|sat(?:urday)?)';
 const PT_MO='(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
 function ptParse(raw){
-  let s=' '+String(raw||'').replace(/\s+/g,' ')+' ';const r={title:'',due:'',at:'',rep:'',list:''};const t=today();
+  let s=' '+String(raw||'').replace(/\s+/g,' ')+' ';const r={title:'',due:'',at:'',rep:'',list:'',someday:false,repFrom:'',early:0};const t=today();
   const take=re=>{const m=re.exec(s);if(m)s=s.slice(0,m.index)+' '+s.slice(m.index+m[0].length);return m};
+  if(take(/\bsomeday\b/i))r.someday=true;
+  if(take(/\b(?:after (?:done|completion|finishing)|from completion|when done)\b/i))r.repFrom='done';
+  {let m;if(m=take(/\bremind(?: me)? (\d{1,2}) days? (?:before|early)\b/i))r.early=+m[1];else if(take(/\b(?:a )?day (?:before|early)\b/i))r.early=1}
   const wdi=x=>['sun','mon','tue','wed','thu','fri','sat'].indexOf(x.slice(0,3).toLowerCase());
   const nextWd=(w,skipToday)=>{const d=new Date(t+'T00:00:00');let k=(w-d.getDay()+7)%7;if(!k&&skipToday)k=7;d.setDate(d.getDate()+k);return iso(d)};
   const MO=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
@@ -5792,6 +5804,7 @@ function ptParse(raw){
   // #list
   if(m=/\s#([a-z]+)/i.exec(s)){const q=m[1].toLowerCase();const l=q.length>1&&PT_LISTS.find(l=>l[0].startsWith(q)||l[1].toLowerCase().startsWith(q));if(l){r.list=l[0];take(/\s#[a-z]+/i)}}
   // repeats
+  if(/\bevery!/i.test(s)){r.repFrom='done';s=s.replace(/\bevery!/gi,'every')}
   if(m=take(new RegExp('\\b(?:every|each)\\s+'+PT_WD+'\\b','i'))){r.rep='w1';r.due=nextWd(wdi(m[1]),false)}
   else if(m=take(/\b(?:every|each)\s+(\d{1,3})\s*(day|week|month|year)s?\b/i))r.rep=m[2][0].toLowerCase()+Math.max(1,+m[1]);
   else if(take(/\b(?:every|each)\s+weekdays?\b|\bweekdays\b/i))r.rep='wd';
@@ -5827,47 +5840,77 @@ function ptParse(raw){
   for(let i=0;i<3;i++)x=x.replace(/[\s,;:-]+(?:on|at|by|in|for|the|from|and)?\s*$/i,'').replace(/^(?:on|at|by)\s+/i,'').trim();
   r.title=x.charAt(0).toUpperCase()+x.slice(1);
   if(!r.list){const lo=x.toLowerCase();r.list=/\b(pay|bills?|rent|fees?|recharge|installment|invoice)\b/.test(lo)?'bills':/\b(buy|groceries|grocery|order)\b/.test(lo)?'shopping':/\b(doctor|dentist|medicine|meds|checkup|pharmacy)\b/.test(lo)?'health':''}
+  if(!r.list){const w=' '+r.title.toLowerCase()+' ';if(/\b(bill|bills|pay|payment|recharge|fee|fees|rent|invoice|tax)\b/.test(w))r.list='bills';else if(/\b(doctor|dr|dentist|medicine|medicines|pharmacy|checkup|hospital|vaccine|clinic)\b/.test(w))r.list='health';else if(/\b(buy|grocery|groceries|shopping)\b/.test(w))r.list='shopping';else if(/\b(mama|papa|abbu|ammi|bhai|baji|family|wife|kids|nani|dadi|chacha|mamu)\b/.test(w))r.list='family';else if(/\b(pick up|pickup|drop|post office|bank|mechanic|wash|tailor|market)\b/.test(w))r.list='errands'}
   return r}
 const ptWhen=(it,full)=>{const t=today();const d=!it.due?'':!full&&(it.due===t||it.due===addDays(t,1))?'':fmtDate(it.due);const c=it.at?fmtClock(ptMin(it.at)):'';return [d,c].filter(Boolean).join(' ')};
 const PT_HINT=`<span class="hint">Type it how you’d say it: “Pay electricity bill fri 6pm”, “Gas cylinder every 2 weeks”, “Call mama tomorrow evening #family”</span>`;
 function ptPreview(){const el=$('#pt-prev');if(!el)return;const v=($('#pt-q')?.value||'').trim();if(!v){el.innerHTML=PT_HINT;return}
   const p=ptParse(v);const l=ptList(p.list||(state.pt.list!=='all'?state.pt.list:'home'));
-  el.innerHTML=[p.due?`<span class="chip plain">${ICO('calendar')}${esc(ptWhen(p,true))}</span>`:'',p.at?`<span class="chip blue">${ICO('bell')}reminder</span>`:'',p.rep?`<span class="chip plain">${ICO('repeat')}${esc(ptRepLabel(p.rep))}</span>`:'',`<span class="chip ${l[3]}">${esc(l[1])}</span>`].join('')}
+  el.innerHTML=[p.someday?`<span class="chip plain">Someday</span>`:'',p.due?`<span class="chip plain">${ICO('calendar')}${esc(ptWhen(p,true))}</span>`:'',p.at?`<span class="chip blue">${ICO('bell')}reminder${p.early?' · '+p.early+'d before':''}</span>`:'',p.rep?`<span class="chip plain">${ICO('repeat')}${esc(ptRepLabel(p.rep))}${p.repFrom==='done'?' after done':''}</span>`:'',`<span class="chip ${l[3]}">${esc(l[1])}</span>`].join('')}
 function ptAdd(){const q=$('#pt-q');const v=(q?.value||'').trim();if(!v)return;const p=ptParse(v);if(!p.title){toast('Add what to do, too');return}
-  create({kind:'todo',title:p.title.slice(0,300),list:p.list||(state.pt.list!=='all'?state.pt.list:'home'),due:p.due,at:p.at,rep:p.rep,dom:/^m|^y/.test(p.rep)&&p.due?+p.due.slice(8,10):0,status:'todo',notes:''});
-  q.value='';render();ptPreview();ntSoon();toast(p.at?'Added · you’ll get a reminder':'Added')}
+  const list=p.list||(state.pt.list!=='all'?state.pt.list:'home');const repFrom=p.rep?(p.repFrom||(['home','errands','health','shopping'].includes(list)?'done':'')):'';
+  create({kind:'todo',title:p.title.slice(0,300),list,due:p.someday?'':p.due,at:p.someday?'':p.at,rep:p.rep,repFrom,early:p.early||(list==='bills'&&p.at?1:0),someday:!!p.someday,dom:/^m|^y/.test(p.rep)&&p.due?+p.due.slice(8,10):0,status:'todo',notes:''});
+  q.value='';render();ptPreview();ntSoon();toast(p.someday?'Parked in Someday':p.at?'Added · you’ll get a reminder':'Added')}
 
 V.personal=()=>{
-  const P=state.pt;const t=today();const now=ptNowHM();const all=ptLive();
+  const P=state.pt;const t=today();const now=ptNowHM();const all=ptLive();const ph=PHONE();
   const inList=x=>P.list==='all'||x.list===P.list;
-  const open=all.filter(x=>x.status!=='done'&&inList(x)).sort((a,b)=>((a.due||'9999')+(a.at||'99:99')).localeCompare((b.due||'9999')+(b.at||'99:99'))||(a.created||0)-(b.created||0));
-  const done=all.filter(x=>x.status==='done'&&inList(x)&&Date.now()-(x.doneAt||0)<3*DAY).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
+  const byWhen=(a,b)=>((a.due||'9999')+(a.at||'99:99')).localeCompare((b.due||'9999')+(b.at||'99:99'))||(a.created||0)-(b.created||0);
+  const open=all.filter(x=>x.status!=='done'&&inList(x)).sort(byWhen);
   const t1=addDays(t,1),t7=addDays(t,7);
-  const groups=[['Overdue',x=>x.due&&x.due<t],['Today',x=>x.due===t],['Tomorrow',x=>x.due===t1],['Next 7 days',x=>x.due>t1&&x.due<=t7],['Later',x=>x.due>t7],['Anytime',x=>!x.due]];
-  const row=(it,full)=>{const l=ptList(it.list);const late=it.status!=='done'&&it.due&&(it.due<t||it.due===t&&it.at&&it.at<now);const w=ptWhen(it,full);
-    return `<div class="row pt-row ${it.status==='done'?'done':''}" data-pt="edit" data-id="${esc(it.id)}"><button class="check ${it.status==='done'?'on':''}" data-pt="done" data-id="${esc(it.id)}" aria-label="${it.status==='done'?'Mark not done':'Mark done'}">✓</button><span class="t">${esc(it.title||'Untitled')}</span><span class="meta">${w?`<span class="chip ${late?'red':'plain'}">${it.at?ICO('bell'):''}${esc(w)}</span>`:''}${it.rep?`<span class="pt-rep" title="${esc(ptRepLabel(it.rep))}">${ICO('repeat')}</span>`:''}${P.list==='all'?`<span class="chip ${l[3]}">${esc(l[1])}</span>`:''}</span></div>`};
+  const od=open.filter(x=>x.due&&x.due<t),tdT=open.filter(x=>x.due===t&&x.at&&x.at<'18:00'),tdE=open.filter(x=>x.due===t&&x.at&&x.at>='18:00'),tdA=open.filter(x=>x.due===t&&!x.at);
+  const any=open.filter(x=>!x.due&&!x.someday),some=open.filter(x=>!x.due&&x.someday),up=open.filter(x=>x.due&&x.due>t);
+  const doneToday=all.filter(x=>x.status==='done'&&inList(x)&&x.doneAt&&iso(new Date(x.doneAt))===t).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
+  const doneAll=all.filter(x=>x.status==='done'&&inList(x)).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0)).slice(0,60);
+  const mv=it=>`<span class="pt-qa"><button class="mini" data-pt="mv" data-id="${esc(it.id)}" data-to="today">Today</button><button class="mini" data-pt="mv" data-id="${esc(it.id)}" data-to="tomorrow">Tomorrow</button><button class="mini" data-pt="mv" data-id="${esc(it.id)}" data-to="nextweek">Next week</button><button class="mini" data-pt="mv" data-id="${esc(it.id)}" data-to="someday">Someday</button></span>`;
+  const row=(it,full,opt={})=>{const l=ptList(it.list);const late=it.status!=='done'&&it.due&&(it.due<t||it.due===t&&it.at&&it.at<now);const w=ptWhen(it,full);
+    return `<div class="row pt-row ${it.status==='done'?'done':''} ${opt.mv?'has-qa':''}" data-pt="edit" data-id="${esc(it.id)}"><button class="check ${it.status==='done'?'on':''}" data-pt="done" data-id="${esc(it.id)}" aria-label="${it.status==='done'?'Mark not done':'Mark done'}">✓</button><span class="t">${esc(it.title||'Untitled')}</span><span class="meta">${w?`<span class="chip ${late?'red':'plain'}">${it.at?ICO('bell'):''}${esc(w)}</span>`:''}${it.rep?`<span class="pt-rep" title="${esc(ptRepLabel(it.rep))}${it.repFrom==='done'?' after done':''}">${ICO('repeat')}</span>`:''}${P.list==='all'?`<span class="chip ${l[3]}">${esc(l[1])}</span>`:''}</span>${opt.mv?mv(it):''}</div>`};
+  const sec=(h,l,opt={})=>l.length?`<h2 class="pt-h ${opt.cls||''}">${esc(h)} <span class="count">${l.length}</span>${opt.act||''}</h2><div class="list">${l.map(x=>row(x,opt.full,opt)).join('')}</div>`:'';
   const cnt=k=>all.filter(x=>x.status!=='done'&&(k==='all'||x.list===k)).length;
   const remOff=!ntOnHere()?`<div class="callout" style="margin:0 0 14px"><span class="ci">${ICO('bell')}</span><span>Reminders need notifications on this ${NT_DEV}. Turn them on in <a class="lnk" href="#notifications">Notifications</a>.</span></div>`:'';
-  const secs=groups.map(([h,f])=>{const l=open.filter(f);return l.length?`<h2 class="pt-h ${h==='Overdue'?'late':''}">${esc(h)} <span class="count">${l.length}</span></h2><div class="list">${l.map(x=>row(x,h!=='Today'&&h!=='Tomorrow')).join('')}</div>`:''}).join('');
+  const V=P.view||'today';let body='';
+  if(V==='today'){
+    body=sec('Earlier',od,{cls:'late',full:true,mv:true,act:`<button class="mini h-act" data-pt="odtoday">Move all to today</button>`})
+      +sec('Today',tdT)+sec('Anytime today',tdA)+sec('This evening',tdE)
+      +(!od.length&&!tdT.length&&!tdA.length&&!tdE.length?`<div class="empty es"><b>${doneToday.length?'All done for today':'Nothing planned for today'}</b><span>${any.length?`${any.length} undated to-do${any.length===1?'':'s'} in Anytime. Give one a day to see it here.`:'Add something like “Pay electricity bill fri 6pm” or “Call mama tomorrow evening”.'}</span></div>`:'')
+      +(doneToday.length?`<details class="pt-done" open><summary>Done today <span class="count">${doneToday.length}</span></summary><div class="list">${doneToday.map(x=>row(x,true)).join('')}</div></details>`:'');
+  }else if(V==='upcoming'){
+    const g={};up.forEach(x=>(g[x.due]=g[x.due]||[]).push(x));const days=Object.keys(g).sort();
+    body=days.filter(d=>d<=t7).map(d=>sec(d===t1?'Tomorrow':longDate(d).split(',')[0]+' · '+fmtDate(d),g[d]))
+      .join('')+sec('Later',days.filter(d=>d>t7).flatMap(d=>g[d]),{full:true})
+      ||`<div class="empty es"><b>Nothing scheduled ahead</b><span>Type a day in the add box, like “sat”, “next week” or “20 dec”.</span></div>`;
+  }else if(V==='anytime'){
+    body=sec('Anytime',any,{mv:true})+sec('Someday',some,{mv:true})||`<div class="empty es"><b>Nothing undated</b><span>To-dos without a day land here. Add “someday” to park an idea.</span></div>`;
+  }else{
+    body=doneAll.length?`<div class="list">${doneAll.map(x=>row(x,true)).join('')}</div>`:`<div class="empty es"><b>Nothing done yet</b><span>Tick a to-do and it shows here.</span></div>`;
+  }
+  const n={today:od.length+tdT.length+tdA.length+tdE.length,upcoming:up.length,anytime:any.length+some.length,done:doneAll.length};
+  const views=[['today','Today'],['upcoming','Upcoming'],['anytime','Anytime'],['done','Done']];
+  const addBox=`<div class="pt-addwrap"><div class="pt-prev" id="pt-prev">${PT_HINT}</div><div class="pt-add"><input id="pt-q" placeholder="${V==='anytime'?'Add a to-do for whenever…':'Add a to-do… “Pay bill fri 6pm”, “Gas every 2 weeks”'}" autocomplete="off" enterkeyhint="done" aria-label="Add a personal to-do"><button class="btn primary" data-pt="add" aria-label="Add">${ICO('plus')}<span class="hide-m"> Add</span></button></div></div>`;
   return `<div class="page narrow pt"><div class="ph"><div class="ph-emoji">${ICO('list')}</div><div class="ph-t"><h1>Personal</h1><p class="sub">Home, errands, bills and family, kept apart from work. Give a to-do a time and you get a reminder.</p></div></div>
   ${remOff}
-  <div class="pt-add"><input id="pt-q" placeholder="Add a personal to-do…" autocomplete="off" enterkeyhint="done" aria-label="Add a personal to-do"><button class="btn primary" data-pt="add" aria-label="Add">${ICO('plus')}<span class="hide-m"> Add</span></button></div>
-  <div class="pt-prev" id="pt-prev">${PT_HINT}</div>
+  ${ph?'':addBox}
+  <div class="tabs pt-views">${views.map(([k,l])=>`<button class="tab ${V===k?'on':''}" data-pt="view" data-k="${k}">${l}${n[k]?` <span class="ct">${n[k]}</span>`:''}</button>`).join('')}</div>
   <div class="pt-lists">${[['all','All','list','']].concat(PT_LISTS).map(([k,l,ic])=>`<button class="fchip ${P.list===k?'on':''}" data-pt="list" data-k="${k}">${ICO(ic)}${esc(l)}${cnt(k)?` <span class="ct">${cnt(k)}</span>`:''}</button>`).join('')}</div>
-  ${secs||`<div class="empty pt-empty">${P.list==='all'?'Nothing to do. Add your first personal to-do above.':'Nothing in '+esc(ptList(P.list)[1])+'.'}</div>`}
-  ${done.length?`<details class="pt-done"><summary>Done recently <span class="count">${done.length}</span></summary><div class="list">${done.map(x=>row(x,true)).join('')}</div></details>`:''}
+  ${body}
+  ${ph?addBox:''}
   </div>`};
 
 function ptOpen(id){const it=get(id);if(!it)return;state.pt.del=null;const m=$('#modal');
   const reps=Object.entries(PT_REP).concat(it.rep&&!PT_REP[it.rep]?[[it.rep,ptRepLabel(it.rep)]]:[]);
   m.innerHTML=`<div class="pal pt-ed" role="dialog" aria-label="Edit to-do">
    <input class="pt-e-title" data-pte="title" data-id="${esc(id)}" value="${esc(it.title||'')}" placeholder="What to do" aria-label="To-do">
+   <div class="pt-chips">${[['today','Today'],['tomorrow','Tomorrow'],['weekend','Weekend'],['nextweek','Next week'],['someday','Someday'],['none','No day']].map(([k,l])=>`<button class="fchip ${ptDateIs(it,k)?'on':''}" data-pt="mv" data-id="${esc(id)}" data-to="${k}" data-stay="1">${l}</button>`).join('')}</div>
+   <div class="pt-chips">${[['09:00','Morning 9'],['15:00','Afternoon 3'],['19:00','Evening 7'],['22:00','Night 10'],['','No time']].map(([k,l])=>`<button class="fchip ${(it.at||'')===k?'on':''}" data-pt="at" data-id="${esc(id)}" data-k="${k}">${l}</button>`).join('')}</div>
    <div class="pt-e-grid">
     <label>List<select data-pte="list" data-id="${esc(id)}">${PT_LISTS.map(l=>`<option value="${l[0]}" ${it.list===l[0]?'selected':''}>${l[1]}</option>`).join('')}</select></label>
     <label>Repeat<select data-pte="rep" data-id="${esc(id)}">${reps.map(([k,l])=>`<option value="${k}" ${(it.rep||'')===k?'selected':''}>${esc(l)}</option>`).join('')}</select></label>
     <label>Date<input type="date" data-pte="due" data-id="${esc(id)}" value="${esc(it.due||'')}"></label>
     <label>Reminder time<input type="time" data-pte="at" data-id="${esc(id)}" value="${esc(it.at||'')}"></label>
+    ${it.rep?`<label>Next date counts from<select data-pte="repFrom" data-id="${esc(id)}"><option value="" ${it.repFrom!=='done'?'selected':''}>the due date (bills, fixed days)</option><option value="done" ${it.repFrom==='done'?'selected':''}>when I tick it done (chores)</option></select></label>`:''}
+    ${it.at?`<label>Also remind<select data-pte="early" data-id="${esc(id)}">${[[0,'Only at the time'],[1,'1 day before'],[2,'2 days before'],[3,'3 days before'],[7,'A week before']].map(([k,l])=>`<option value="${k}" ${(+it.early||0)===k?'selected':''}>${l}</option>`).join('')}</select></label>`:''}
    </div>
+   ${it.doneN?`<div class="hint" style="margin:-4px 0 10px">Done ${it.doneN} time${it.doneN===1?'':'s'}${it.lastDone?' · last '+esc(fmtDate(iso(new Date(it.lastDone)))):''}</div>`:''}
    <textarea class="pt-e-notes" data-pte="notes" data-id="${esc(id)}" rows="3" placeholder="Notes">${esc(it.notes||'')}</textarea>
    <div class="crow"><button class="btn danger" data-pt="del" data-id="${esc(id)}">${ICO('trash')}Delete</button><button class="btn primary" data-pt="close" style="margin-left:auto">Done</button></div></div>`;
   m.classList.add('open')}
@@ -5876,7 +5919,9 @@ document.addEventListener('input',e=>{const el=e.target;
   const k=el.dataset?.pte;if(!k)return;const it=get(el.dataset.id);if(!it)return;
   if(k==='title'||k==='notes'){it[k]=el.value.slice(0,k==='title'?300:5000);touch(it,true);return}
   if(k==='list')it.list=PT_LISTS.some(l=>l[0]===el.value)?el.value:'home';
-  else if(k==='rep'){it.rep=el.value;if(it.rep&&!it.due)it.due=today()}
+  else if(k==='repFrom'){it.repFrom=el.value==='done'?'done':''}
+  else if(k==='early'){it.early=+el.value||0}
+  else if(k==='rep'){it.rep=el.value;if(it.rep&&!it.due){it.due=today();it.someday=false}if(it.rep&&!it.repFrom&&['home','errands','health','shopping'].includes(it.list))it.repFrom='done'}
   else if(k==='due')it.due=/^\d{4}-\d{2}-\d{2}$/.test(el.value)?el.value:'';
   else if(k==='at'){it.at=/^\d{2}:\d{2}$/.test(el.value)?el.value:'';if(it.at&&!it.due)it.due=it.at>ptNowHM()?today():addDays(today(),1)}
   it.dom=/^[my]/.test(it.rep||'')&&it.due?+it.due.slice(8,10):0;
@@ -5885,9 +5930,16 @@ document.addEventListener('input',e=>{const el=e.target;
   if(state.route==='personal')render()});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pt-q'&&!e.isComposing){e.preventDefault();ptAdd()}
   else if(e.key==='Enter'&&e.target.dataset?.pte==='title'){e.preventDefault();closeModal();render()}});
+function ptDateFor(k){const t=today();const d=new Date(t+'T00:00:00');if(k==='today')return t;if(k==='tomorrow')return addDays(t,1);if(k==='weekend'){let n=(6-d.getDay()+7)%7;if(!n)n=7;return addDays(t,n)}if(k==='nextweek'){let n=(8-d.getDay())%7||7;return addDays(t,n)}return ''}
+function ptDateIs(it,k){if(k==='someday')return !it.due&&!!it.someday;if(k==='none')return !it.due&&!it.someday;return !!it.due&&it.due===ptDateFor(k)}
+function ptMove(it,k){if(k==='someday'){it.due='';it.at='';it.someday=true}else if(k==='none'){it.due='';it.someday=false}else{it.due=ptDateFor(k);it.someday=false}it.dom=/^[my]/.test(it.rep||'')&&it.due?+it.due.slice(8,10):0;touch(it,false);ntSoon()}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-pt]');if(!a)return;const k=a.dataset.pt;const it=a.dataset.id?get(a.dataset.id):null;
   if(k==='add')ptAdd();
   else if(k==='list'){state.pt.list=a.dataset.k;render();ptPreview()}
+  else if(k==='view'){state.pt.view=a.dataset.k;render();ptPreview()}
+  else if(k==='odtoday'){const t=today();const l=ptLive().filter(x=>x.status!=='done'&&x.due&&x.due<t);l.forEach(x=>{x.due=t;touch(x,false)});ntSoon();render();toast(l.length+' moved to today')}
+  else if(k==='mv'&&it){e.stopPropagation();ptMove(it,a.dataset.to);if(a.dataset.stay)ptOpen(it.id);else toast({today:'Moved to today',tomorrow:'Moved to tomorrow',weekend:'Moved to the weekend',nextweek:'Moved to next week',someday:'Parked in Someday',none:'Day removed'}[a.dataset.to]||'Moved');render()}
+  else if(k==='at'&&it){e.stopPropagation();it.at=a.dataset.k||'';if(it.at&&!it.due){it.due=it.at>ptNowHM()?today():addDays(today(),1);it.someday=false}touch(it,false);ntSoon();ptOpen(it.id);render()}
   else if(k==='done'&&it){e.stopPropagation();ptDone(it);render()}
   else if(k==='edit'&&it)ptOpen(it.id);
   else if(k==='close'){closeModal();render()}
@@ -5905,6 +5957,7 @@ function ptReminders(days=7){const out=[];const now=Date.now(),end=now+days*DAY;
   ptLive().forEach(it=>{if(it.status==='done'||!it.due||ptMin(it.at)===null)return;let d=it.due;
     for(let i=0;i<40&&d;i++){const at=new Date(d+'T'+it.at+':00').getTime();if(at>end)break;
       if(at>now-60e3)out.push({id:(it.id+'.'+d).slice(0,80),tid:it.id,date:d,at,title:String(it.title||'To-do').slice(0,200),body:ptList(it.list)[1]+(it.rep?' · '+ptRepLabel(it.rep):'')});
+      if(+it.early>0){const e=at-(+it.early)*DAY;if(e>now-60e3&&e<=end)out.push({id:(it.id+'.'+d+'e').slice(0,80),tid:it.id,date:d,at:e,title:String(it.title||'To-do').slice(0,200),body:'In '+(+it.early)+' day'+(+it.early===1?'':'s')+' · '+ptList(it.list)[1]})}
       if(!it.rep)break;d=ptNext(d,it.rep,it.dom)}});
   return out.sort((a,b)=>a.at-b.at).slice(0,200)}
 /* Today's open personal to-dos (and overdue ones) for the phone's home-screen widget. */
