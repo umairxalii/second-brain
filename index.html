@@ -4744,7 +4744,7 @@ function ntUpcoming(hours=24){
     if(R.namaz.on)PRAYERS.forEach(([k,l])=>{const t=hm(R.namaz.times[k]);if(t===null)return;out.push({at:fromW(wd+(t-R.namaz.lead)*6e4),kind:'mosque',title:R.namaz.lead?`${l} jamaat in ${R.namaz.lead} min`:`${l} jamaat now`,body:`Jamaat at ${fmtClock(t)}`})});
     if(R.checks.on&&R.checks.days.includes(dow))R.checks.list.forEach(c=>{const t=hm(c.at);if(t===null)return;
       out.push({at:fromW(wd+t*6e4),kind:'briefcase',title:`${c.type==='out'?'Check out':'Check in'} · ${c.name}`,body:`${CK_APPS[c.app]}${c.msg?' · “'+c.msg+'”':''}`,join:c.url,copy:c.msg,chat:true,sticky:true})})}
-  if(R.meet.on)ntCachedMeetings().forEach(m=>{if(R.meet.lead)out.push({at:m.at-R.meet.lead*6e4,kind:'video',title:m.title,body:`Starts in ${R.meet.lead} min`,join:m.url});if(R.meet.start)out.push({at:m.at,kind:'video',title:'Starting now: '+m.title,body:'Meeting starts',join:m.url})});
+  if(R.meet.on)ntCachedMeetings().forEach(m=>{if(R.meet.lead)out.push({at:m.at-R.meet.lead*6e4,kind:'video',title:m.title,body:`Starts in ${R.meet.lead} min`,join:m.url,mid:m.id,start:m.at,end:m.end,color:m.c||'',phase:'lead'});if(R.meet.start)out.push({at:m.at,kind:'video',title:'Starting now: '+m.title,body:'Meeting starts',join:m.url,mid:m.id,start:m.at,end:m.end,color:m.c||'',phase:'start'})});
   ptReminders(Math.ceil(hours/24)+1).forEach(x=>out.push({at:x.at,kind:'list',title:x.title,body:'Personal · '+x.body,sticky:true}));
   return out.filter(x=>x.at>now&&x.at<end).sort((a,b)=>a.at-b.at)}
 const ntClock=at=>{const w=toW(at);const t=Math.round((w-wDay(w))/6e4);return (wDay(w)===wDay(toW(Date.now()))?'':'Tomorrow ')+fmtClock(t)};
@@ -4758,6 +4758,7 @@ V.notifications=()=>{
   if(on&&!DESK&&state.nt.accs===undefined){state.nt.accs=null;ntStatus()}
   const bg=(state.nt.accs||[]);const bgOk=bg.filter(a=>a.ok).length;const bgBad=bg.filter(a=>a.err&&a.err!=='pending');
   const meetLine=!accs?'Connect Google Calendar on the <a class="lnk" href="#calendar">Calendar</a> page first.'
+    :DESK?`Like Notion Calendar: a meeting with a link pops up at the top right before it starts, with a live countdown and a Join button, and stays until you act. The tray shows the next meeting; Ctrl+Shift+J joins it from anywhere.`
     :bgOk?`Checked every 10 minutes, even when the app is closed (${bgOk} account${bgOk===1?'':'s'}). Reminders come with a Join button for Meet, Zoom and Teams.`
     :`${meet.length} meeting${meet.length===1?'':'s'} in the next 7 days from Google Calendar, with a Join button.`;
   const meetWarn=bgBad.length?`<span class="nt-warn">${ICO('alert')}<span>${bgBad.map(a=>esc(a.email)).join(', ')} can’t be checked in the background. Reconnect ${bgBad.length>1?'them':'it'} on the <a class="lnk" href="#calendar">Calendar</a> page.</span></span>`:'';
@@ -4793,7 +4794,7 @@ V.notifications=()=>{
       <span class="hint"><b>Slack:</b> right-click the channel → Copy → Copy link. <b>Google Chat:</b> open the group in the browser and copy the address.</span></div></div>
    <div class="nt-row"><span class="nt-ic">${ICO('video')}</span><div class="nt-tx"><b>Meetings</b><span>${meetLine}</span>${meetWarn}
      <label class="nt-chk"><input type="checkbox" data-ntf="meet.start" ${S.meet.start?'checked':''}> Also when it starts</label></div>
-    <div class="nt-ctl"><select class="btn" data-ntf="meet.lead" aria-label="When to remind">${leadOpts(S.meet.lead,[0,1,5,10,15,30])}</select></div>${ntSw(S.meet.on,'meet','Meeting reminders')}</div>
+    <div class="nt-ctl"><select class="btn" data-ntf="meet.lead" aria-label="When to remind">${leadOpts(S.meet.lead,DESK?[1,2,3,5,10]:[0,1,5,10,15,30])}</select></div>${ntSw(S.meet.on,'meet','Meeting reminders')}</div>
   </section>
 
   ${ntWidgetCard(on)}
@@ -4839,7 +4840,9 @@ function deskTick(){
   if(nset().meet.on&&(!m||Date.now()-m.at>10*6e4)&&!state.nt.deskBusy){state.nt.deskBusy=true;ntMeetings().catch(()=>{}).finally(()=>{state.nt.deskBusy=false})}
   const now=Date.now();let shown=[];try{shown=JSON.parse(ntLs(NT_SHOWN)||'[]')}catch(e){}
   for(const [k,x] of ntQ){if(x.at>now||now-x.at>5*6e4||shown.includes(k))continue;shown.push(k);
+    if(x.kind==='video'&&x.mid&&DESK.meeting){if(x.phase==='start'&&nset().meet.lead)continue;DESK.meeting({id:x.mid,title:x.title.replace(/^Starting now: /,''),start:x.start,end:x.end,join:joinHref(x.join||'',''),color:x.color||''});continue}
     DESK.notify({title:x.title,body:x.body,kind:x.kind||'',at:x.at,url:{mosque:'habits',briefcase:'myday',video:'calendar',list:'personal'}[x.kind]||'home',join:x.chat?(x.join||''):joinHref(x.join||'',''),copy:x.chat&&x.join?x.copy||'':'',chat:!!x.chat,sticky:x.sticky!==undefined?x.sticky:x.kind!=='briefcase'})}
+  if(DESK.agenda){const end=now+12*3600e3;DESK.agenda(ntCachedMeetings().filter(m=>(m.end||m.at+3600e3)>now&&m.at<end).slice(0,30).map(m=>({id:m.id,title:m.title,start:m.at,end:m.end||0,join:joinHref(m.url||'','')})))}
   const keep=[...ntQ].filter(([k,x])=>x.at>now);ntQ.clear();keep.forEach(([k,x])=>ntQ.set(k,x));
   ntUpcoming(2).forEach(x=>ntQ.set(x.at+'|'+x.title,x));
   ntLs(NT_SHOWN,JSON.stringify(shown.slice(-100)))}
