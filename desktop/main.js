@@ -131,6 +131,13 @@ function createTray() {
     { label: 'My Day', click: () => goto('myday') },
     { type: 'separator' },
     ...(updateReady ? [{ label: 'Restart to update to ' + updateReady, click: installUpdate }] : updater && app.isPackaged ? [{ label: 'Check for updates', click: () => checkUpdates(true) }] : []),
+    { label: 'Banner position', submenu: [
+      { label: 'Bottom right', type: 'radio', checked: bannerPos() === 'bottom', click: () => setBannerPos('bottom') },
+      { label: 'Top right', type: 'radio', checked: bannerPos() === 'top', click: () => setBannerPos('top') },
+      { type: 'separator' },
+      { label: 'Second monitor', type: 'radio', checked: bannerScreen() === 'secondary', click: () => setBannerScreen('secondary') },
+      { label: 'Main monitor', type: 'radio', checked: bannerScreen() === 'primary', click: () => setBannerScreen('primary') },
+      { label: 'Monitor the mouse is on', type: 'radio', checked: bannerScreen() === 'mouse', click: () => setBannerScreen('mouse') }] },
     { label: 'Start with Windows', type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin,
       click: i => app.setLoginItemSettings({ openAtLogin: i.checked, args: ['--hidden'] }) },
     { label: 'Reload', click: loadFresh },
@@ -203,10 +210,24 @@ function cardWindow() {
   return nwin;
 }
 // Banners go on the monitor the mouse is on (the one being looked at), not wherever the app window happens to sit
+// Where banners sit: bottom right (like Windows notifications) by default, or top right (like Notion Calendar) from the tray menu
+const bannerPos = () => (readSettings().bannerPos === 'top' ? 'top' : 'bottom');
+function setBannerPos(p) { saveSettings({ bannerPos: p === 'top' ? 'top' : 'bottom' }); refreshTray(); try { if (nwin && !nwin.isDestroyed() && nwin.isVisible()) placeCards(nwin.getBounds().height); } catch (e) {} }
+// Which monitor banners go on: the second monitor by default (falls back to the main one when only one is connected),
+// or the main monitor, or whichever the mouse is on; chosen from the tray menu and remembered.
+const bannerScreen = () => { const v = readSettings().bannerScreen; return v === 'primary' || v === 'mouse' ? v : 'secondary'; };
+function setBannerScreen(v) { saveSettings({ bannerScreen: v }); refreshTray(); try { if (nwin && !nwin.isDestroyed() && nwin.isVisible()) placeCards(nwin.getBounds().height); } catch (e) {} }
+function bannerDisplay() {
+  const primary = screen.getPrimaryDisplay(); const mode = bannerScreen();
+  if (mode === 'mouse') { try { return screen.getDisplayNearestPoint(screen.getCursorScreenPoint()) || primary; } catch (e) { return primary; } }
+  if (mode === 'secondary') { const others = screen.getAllDisplays().filter(d => d.id !== primary.id).sort((a, b) => a.bounds.x - b.bounds.x); return others[0] || primary; }
+  return primary;
+}
 function placeCards(h) {
-  let d = null; try { d = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()); } catch (e) {} if (!d) d = screen.getPrimaryDisplay();
+  const d = bannerDisplay();
   const a = d.workArea; const height = Math.max(1, Math.min(h, a.height - 32));
-  nwin.setBounds({ x: a.x + a.width - CARD_W - 16, y: a.y + 16, width: CARD_W, height });
+  const top = bannerPos() === 'top';
+  nwin.setBounds({ x: a.x + a.width - CARD_W - 16, y: top ? a.y + 16 : a.y + a.height - height - 16, width: CARD_W, height });
 }
 ipcMain.on('sbn:size', (e, h) => {
   if (!nwin || nwin.isDestroyed() || e.sender !== nwin.webContents) return;
