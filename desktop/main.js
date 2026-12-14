@@ -163,7 +163,7 @@ function setupUpdates() {
   updater.on('error', () => { if (manualCheck) infoCard('Couldn’t check for updates', 'Check your internet connection and try again from the tray menu.'); manualCheck = false; });
   setTimeout(() => checkUpdates(false), 20e3); setInterval(() => checkUpdates(false), 6 * 3600e3);
 }
-function infoCard(title, body, update) { try { nativeToast({ title, body, url: 'home', sound: false, update: !!update }); } catch (e) {} }
+function infoCard(title, body, update) { try { addCard({ id: 'c' + (++cardSeq), title, body, kind: 'info', at: Date.now(), url: 'home', join: '', copy: '', chat: false, sticky: !!update, sound: false, update: !!update }); } catch (e) { nativeToast({ title, body, url: 'home', sound: false, update: !!update }); } }
 
 // Only the Second Brain page itself may ask for notifications.
 const fromApp = e => isApp(e.senderFrame ? e.senderFrame.url : '');
@@ -173,7 +173,7 @@ const fromApp = e => isApp(e.senderFrame ? e.senderFrame.url : '');
 //    (notify.html): title, "in 1m · 8 – 9:30 AM", a "Join Zoom / Meet / Teams" button, an email-participants
 //    button, a snooze menu and a small ×. It stays until acted on, plays a sound once, shows over full-screen
 //    apps and through Do Not Disturb, and is skipped if the meeting was already joined.
-//  - everything else (namaz, check-ins, personal to-dos, updates) is a normal Windows notification.
+//  - everything else (namaz, check-ins, personal to-dos, updates) uses the same banner with one action and a snooze menu.
 //  - the tray shows the next meeting with a countdown and an agenda with Join; Ctrl+Shift+J joins the next meeting.
 const CARD_W = 400;
 let nwin = null, nReady = false; const nQueue = [], cards = new Map(), muted = {};
@@ -246,7 +246,7 @@ const fmtAt = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute:
 const JOIN_SHORTCUT = 'CommandOrControl+Shift+J';
 function joinNext() {
   const now = Date.now(); const m = agenda.filter(x => x.join && (x.end || x.start + 3600e3) > now && x.start - now < 10 * 60e3).sort((a, b) => a.start - b.start)[0];
-  if (!m) { nativeToast({ title: 'No meeting to join right now', body: nextMeeting() ? 'Next: ' + nextMeeting().title + ' ' + fmtIn(nextMeeting()) : 'Nothing coming up in the next 12 hours.', url: 'calendar' }); return; }
+  if (!m) { infoCard('No meeting to join right now', nextMeeting() ? 'Next: ' + nextMeeting().title + ' ' + fmtIn(nextMeeting()) : 'Nothing coming up in the next 12 hours.'); return; }
   joined.set(m.id, now); openOutside(m.join);
 }
 // Plain Windows notification (used for everything that is not an upcoming meeting)
@@ -268,7 +268,7 @@ ipcMain.on('sb:notify', (e, o) => {
     copy: typeof o.copy === 'string' ? o.copy.slice(0, 1000) : '', chat: !!o.chat, sticky: !!o.sticky, sound: o.sound !== false,
   };
   if (c.kind && muted[c.kind] > Date.now() && c.kind !== 'test') return;
-  nativeToast(c);
+  try { addCard({ ...c, sticky: true }); } catch (err) { cards.delete(c.id); nativeToast(c); }
 });
 ipcMain.on('sb:show', e => { if (fromApp(e)) showWin(); });
 

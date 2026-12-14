@@ -18,6 +18,8 @@
   .join:hover{background:#4b4b50}
   .join .pv{width:16px;height:16px;border-radius:4px;display:grid;place-items:center;font-size:10px;font-weight:700}
   .pv.meet{background:#1a73e8}.pv.zoom{background:#2d8cff}.pv.teams{background:#5059c9}.pv.other{background:#6b6b70}
+  .pv.mosque{background:#2e9e6b}.pv.briefcase{background:#c98a1b}.pv.list{background:#7c5cbf}.pv.bell{background:#6b6b70}.pv.update{background:#2383e2}
+  .join.plain{background:#3e3e42}.ban.info{background:#303033}
   .pv svg{width:11px;height:11px;fill:#fff}
   .ic{width:28px;height:28px;border:0;border-radius:6px;background:transparent;color:#a3a3a7;display:grid;place-items:center;cursor:pointer}
   .ic:hover{background:#3e3e42;color:#fff}
@@ -49,8 +51,40 @@
   }
   // in 5m → in <1m → now → 3m ago (ticks every second)
   const countText = c => { const d = c.start - Date.now(); if (d > 60e3) return ['in ' + Math.round(d / 60e3) + 'm', '']; if (d > 0) return ['in <1m', '']; if (d > -60e3) return ['now', 'now']; return [Math.round(-d / 60e3) + 'm ago', 'now']; };
+  const ICONS = {
+    mosque: '<svg viewBox="0 0 24 24"><path d="M4 21V12l8-6 8 6v9M9 21v-5a3 3 0 016 0v5M2 21h20"/></svg>',
+    briefcase: '<svg viewBox="0 0 24 24"><path d="M3 8h18v12H3zM8 8V5h8v3M3 13h18"/></svg>',
+    list: '<svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
+    bell: '<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/></svg>',
+    update: '<svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg>',
+  };
+  const mark = kind => { const pv = el('span', 'pv ' + (ICONS[kind] ? kind : 'bell')); pv.innerHTML = (ICONS[kind] || ICONS.bell).replace('<svg', '<svg style="fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"'); return pv; };
+  // Namaz, check-ins, personal to-dos, tests and update notices: the same banner, with one action and a snooze menu
+  function addPlain(c) {
+    const ban = el('div', 'ban' + (c.kind === 'info' ? ' info' : '')); ban.dataset.id = c.id;
+    const x = el('button', 'x', '×'); x.title = 'Dismiss'; x.onclick = ev => { ev.stopPropagation(); remove(ban, 'close'); };
+    const meta = el('div', 'meta'); meta.append(el('div', 'title', c.title || 'Second Brain'));
+    const line = el('div', 'line'); if (c.snoozed) { const inn = el('span', 'in', 'snoozed'); line.append(inn, ' · '); } line.append(c.body || clock(c.at || Date.now())); meta.append(line);
+    const acts = el('div', 'acts');
+    const primary = (label, act, kind) => { const j = el('button', 'join' + (kind ? '' : ' plain')); if (kind) j.append(mark(kind)); j.append(label); j.onclick = ev => { ev.stopPropagation(); remove(ban, act); }; return j; };
+    if (c.update) acts.append(primary('Restart now', 'update', 'update'));
+    else if (c.chat && c.join) acts.append(primary('Open chat', 'join', 'briefcase'));
+    else if (c.kind !== 'info') acts.append(primary('Open', 'open', c.kind === 'mosque' ? 'mosque' : c.kind === 'list' ? 'list' : 'bell'));
+    if (c.kind !== 'info' && !c.update) {
+      const s = el('button', 'ic'); s.title = 'Snooze'; s.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 3h6"/></svg>';
+      const menu = el('div', 'menu'); menu.append(el('span', 'h', 'Remind me again:'));
+      const opts = [['in 5 min', 'snooze5'], ['in 10 min', 'snooze10'], ['in 1 hour', 'snooze60']]; if (c.kind === 'briefcase') opts.push(['Not again today', 'mute']);
+      opts.forEach(([l, a]) => { const b = el('button', '', l); b.onclick = ev => { ev.stopPropagation(); remove(ban, a); }; menu.append(b); });
+      s.onclick = ev => { ev.stopPropagation(); menu.classList.toggle('open'); sendSize(); }; acts.append(s); ban.append(x, meta, acts, menu);
+      ban.onclick = () => { if (menu.classList.contains('open')) { menu.classList.remove('open'); return; } remove(ban, c.chat && c.join ? 'join' : 'open'); };
+    } else { ban.append(x, meta, acts); ban.onclick = () => remove(ban, c.update ? 'update' : 'open'); }
+    if (c.kind === 'info' && !c.update) setTimeout(() => remove(ban, 'close'), 15000);
+    stack.append(ban); sendSize();
+    if (c.sound !== false) chime();
+  }
   function add(c) {
     while (stack.children.length >= MAX) stack.firstElementChild.remove();
+    if (c.kind !== 'meeting') return addPlain(c);
     const ban = el('div', 'ban'); ban.dataset.id = c.id;
     const x = el('button', 'x', '×'); x.title = 'Dismiss'; x.onclick = ev => { ev.stopPropagation(); remove(ban, 'close'); };
     const meta = el('div', 'meta'); meta.append(el('div', 'title', c.title || 'Meeting'));
