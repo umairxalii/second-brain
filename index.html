@@ -5998,7 +5998,7 @@ V.notetaker=()=>{
   const S=state.mt;
   const noKey=!aiReady()&&sampleFn!==undefined&&(DESK||!NO_REC())?`<div class="callout" style="margin:0 0 14px"><span class="ci">${ICO('key')}</span><span>Recording works now. To turn meetings into notes and action points, add your Claude key in <a class="lnk" href="#claude">My Claude</a>.</span></div>`:'';
   const busy=rec.on||rec.finishing;
-  return `<div class="page narrow"><div class="ph-emoji">${ICO('mic')}</div><div class="ph-t"><h1>Notetaker</h1><p class="sub">Every meeting is saved with its notes and action points. Open one and pick what goes into your tasks.</p></div></div>
+  return `<div class="page narrow"><div class="ph"><div class="ph-emoji">${ICO('mic')}</div><div class="ph-t"><h1>Notetaker</h1><p class="sub">Every meeting is saved with its notes and action points. Open one and pick what goes into your tasks.</p></div></div>
   ${noKey}${busy?notetakerCard():S.cur&&get(S.cur)?mtDetail(S.cur):`${notetakerCard()}<div class="nt-notes">${meetingView()}</div>${mtList()}`}</div>`;
 };
 /* ===== Personal: home chores, errands, bills, family, kept apart from company work =====
