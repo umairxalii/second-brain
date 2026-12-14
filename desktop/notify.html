@@ -1,86 +1,72 @@
 <!doctype html>
 <html><head><meta charset="utf-8"><title>Upcoming meeting</title>
 <style>
-  :root{color-scheme:light dark;--bg:#fff;--fg:#1f1f1f;--mut:#6b6b6b;--line:#e6e6e6;--hover:#f2f2f2;--blue:#2383e2;--blue2:#1b6fc2;--shadow:0 10px 30px rgba(0,0,0,.18),0 0 0 1px rgba(0,0,0,.06)}
-  @media (prefers-color-scheme:dark){:root{--bg:#252525;--fg:#ededed;--mut:#9b9b9b;--line:#3a3a3a;--hover:#333;--blue:#2e8fe8;--blue2:#3b9bf0;--shadow:0 10px 30px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08)}}
   html,body{margin:0;background:transparent;overflow:hidden;font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;user-select:none}
-  #stack{display:flex;flex-direction:column;gap:10px;padding:4px 4px 12px}
-  .card{position:relative;background:var(--bg);color:var(--fg);border-radius:12px;box-shadow:var(--shadow);padding:14px 14px 12px;overflow:hidden;animation:in .22s cubic-bezier(.2,.8,.2,1);cursor:default}
-  .card.out{animation:out .18s ease-in forwards}
-  @keyframes in{from{opacity:0;transform:translateY(-10px) scale(.98)}to{opacity:1;transform:none}}
-  @keyframes out{to{opacity:0;transform:translateX(24px)}}
-  .head{display:flex;align-items:flex-start;gap:10px}
-  .dot{flex:none;width:10px;height:10px;border-radius:3px;margin-top:5px;background:var(--blue)}
+  #stack{display:flex;flex-direction:column;gap:8px;padding:10px 6px 12px 12px}
+  .ban{position:relative;display:flex;align-items:center;gap:10px;background:#2b2b2d;color:#fff;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.06);padding:10px 10px 10px 14px;animation:in .2s cubic-bezier(.2,.8,.2,1);cursor:default;min-height:52px}
+  .ban.out{animation:out .16s ease-in forwards}
+  @keyframes in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+  @keyframes out{to{opacity:0;transform:translateX(20px)}}
+  .x{position:absolute;left:-7px;top:-7px;width:18px;height:18px;border-radius:50%;border:0;background:#4a4a4d;color:#d6d6d8;font-size:12px;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+  .x:hover{background:#5a5a5e;color:#fff}
   .meta{flex:1;min-width:0}
-  .title{font-size:15px;font-weight:600;line-height:1.3;word-wrap:break-word}
-  .when{font-size:12.5px;color:var(--mut);margin-top:2px}
-  .x{flex:none;width:26px;height:26px;border:0;border-radius:6px;background:transparent;color:var(--mut);cursor:pointer;font-size:17px;line-height:1;display:grid;place-items:center;margin:-4px -6px 0 0}
-  .x:hover{background:var(--hover);color:var(--fg)}
-  .count{margin:10px 0 0;font-size:22px;font-weight:700;letter-spacing:-.01em;line-height:1.1}
-  .count.now{color:#d9730d}.count.late{color:#e03e3e}
-  .sub{font-size:12px;color:var(--mut);margin-top:2px}
-  .join{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;height:38px;border:0;border-radius:8px;background:var(--blue);color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-  .join:hover{background:var(--blue2)}
-  .join svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-  .row{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:var(--mut)}
-  .row button{border:0;background:transparent;color:var(--mut);font:inherit;font-size:12px;padding:4px 8px;border-radius:6px;cursor:pointer}
-  .row button:hover{background:var(--hover);color:var(--fg)}
-  .row .open{margin-left:auto;color:var(--fg);border:1px solid var(--line)}
-  .row .sep{opacity:.5}
-  .prov{display:inline-flex;align-items:center;gap:5px}
+  .title{font-size:13.5px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .line{font-size:11.5px;color:#a3a3a7;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .line .in{color:#f0a63a;font-weight:600}.line .in.now{color:#ff6b57}
+  .acts{display:flex;align-items:center;gap:6px;flex:none}
+  .join{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:0;border-radius:6px;background:#3e3e42;color:#fff;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .join:hover{background:#4b4b50}
+  .join .pv{width:16px;height:16px;border-radius:4px;display:grid;place-items:center;font-size:10px;font-weight:700}
+  .pv.meet{background:#1a73e8}.pv.zoom{background:#2d8cff}.pv.teams{background:#5059c9}.pv.other{background:#6b6b70}
+  .pv svg{width:11px;height:11px;fill:#fff}
+  .ic{width:28px;height:28px;border:0;border-radius:6px;background:transparent;color:#a3a3a7;display:grid;place-items:center;cursor:pointer}
+  .ic:hover{background:#3e3e42;color:#fff}
+  .ic svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .ban{flex-wrap:wrap}
+  .menu{flex-basis:100%;display:none;flex-wrap:wrap;align-items:center;gap:4px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08)}
+  .menu.open{display:flex}
+  .menu button{border:0;background:#3e3e42;color:#eee;font:inherit;font-size:12px;padding:6px 10px;border-radius:6px;cursor:pointer}
+  .menu button:hover{background:#4b4b50}
+  .menu .h{font-size:11px;color:#9a9a9e;padding:0 6px 0 0}
 </style></head>
 <body><div id="stack"></div>
 <script>
 (() => {
   const stack = document.getElementById('stack');
   const MAX = 3;
-  const PROV = u => { try { const h = new URL(u).hostname; if (/meet\.google\.com/.test(h)) return 'Google Meet'; if (/zoom\.us|zoommtg/.test(h + u)) return 'Zoom'; if (/teams\.microsoft|teams\.live|msteams/.test(h + u)) return 'Microsoft Teams'; if (/webex/.test(h)) return 'Webex'; if (/whereby/.test(h)) return 'Whereby'; } catch (e) {} return u ? 'Video call' : ''; };
-  const clock = at => { const d = new Date(at); let h = d.getHours(); const m = d.getMinutes(); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return h + ':' + (m < 10 ? '0' : '') + m + ' ' + ap; };
-  const span = (s, e) => e && e > s ? clock(s).replace(/ (AM|PM)$/, (x, ap) => clock(e).endsWith(ap) ? '' : ' ' + ap) + ' – ' + clock(e) : clock(s);
+  const PROV = u => { try { const h = new URL(u).hostname; if (/meet\.google\.com/.test(h)) return ['Meet', 'meet']; if (/zoom\.us/.test(h) || /^zoommtg:/.test(u)) return ['Zoom', 'zoom']; if (/teams\.microsoft|teams\.live/.test(h) || /^msteams:/.test(u)) return ['Teams', 'teams']; if (/webex/.test(h)) return ['Webex', 'other']; } catch (e) {} return u ? ['meeting', 'other'] : ['', '']; };
+  const clock = at => { const d = new Date(at); let h = d.getHours(); const m = d.getMinutes(); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return h + (m ? ':' + (m < 10 ? '0' : '') + m : '') + ' ' + ap; };
+  // "8 – 9:30 AM" (one AM/PM when both sides share it, like Cron)
+  const span = (s, e) => { if (!e || e <= s) return clock(s); const a = clock(s), b = clock(e); const ap = a.slice(-3); return (b.endsWith(ap) ? a.slice(0, -3) : a) + ' – ' + b; };
   const sendSize = () => sbCards.size(stack.children.length ? stack.scrollHeight : 0);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   let audio = null;
-  function chime() {
-    try {
-      audio = audio || new AudioContext(); const t = audio.currentTime;
-      [[659.3, 0], [880, 0.14]].forEach(([f, dt]) => { const o = audio.createOscillator(), g = audio.createGain(); o.type = 'sine'; o.frequency.value = f; o.connect(g); g.connect(audio.destination);
-        g.gain.setValueAtTime(0.0001, t + dt); g.gain.exponentialRampToValueAtTime(0.1, t + dt + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dt + 0.5); o.start(t + dt); o.stop(t + dt + 0.55); });
-    } catch (e) {}
+  function chime() { try { audio = audio || new AudioContext(); const t = audio.currentTime; const o = audio.createOscillator(), g = audio.createGain(); o.type = 'sine'; o.frequency.value = 830; o.connect(g); g.connect(audio.destination); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.09, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45); o.start(t); o.stop(t + 0.5); } catch (e) {} }
+  function remove(ban, act) {
+    if (!ban || ban.classList.contains('out')) return;
+    clearInterval(ban._t); sbCards.act(ban.dataset.id, act || 'close');
+    ban.classList.add('out'); setTimeout(() => { ban.remove(); sendSize(); }, 160);
   }
-  function remove(card, act) {
-    if (!card || card.classList.contains('out')) return;
-    clearInterval(card._t);
-    sbCards.act(card.dataset.id, act || 'close');
-    card.classList.add('out');
-    setTimeout(() => { card.remove(); sendSize(); }, 180);
-  }
-  // "in 4 min" → "in 30 s" → "Starting now" → "Started 2 min ago" (updates every second, like Notion Calendar)
-  function countText(c) {
-    const d = c.start - Date.now();
-    if (d > 60e3) return ['in ' + Math.round(d / 60e3) + ' min', ''];
-    if (d > 0) return ['in ' + Math.max(1, Math.round(d / 1e3)) + ' s', ''];
-    if (d > -60e3) return ['Starting now', 'now'];
-    if (c.end && Date.now() > c.end) return ['Ended', 'late'];
-    return ['Started ' + Math.round(-d / 60e3) + ' min ago', 'late'];
-  }
+  // in 5m → in <1m → now → 3m ago (ticks every second)
+  const countText = c => { const d = c.start - Date.now(); if (d > 60e3) return ['in ' + Math.round(d / 60e3) + 'm', '']; if (d > 0) return ['in <1m', '']; if (d > -60e3) return ['now', 'now']; return [Math.round(-d / 60e3) + 'm ago', 'now']; };
   function add(c) {
     while (stack.children.length >= MAX) stack.firstElementChild.remove();
-    const card = el('div', 'card'); card.dataset.id = c.id;
-    const head = el('div', 'head'); const dot = el('span', 'dot'); if (c.color) dot.style.background = c.color;
+    const ban = el('div', 'ban'); ban.dataset.id = c.id;
+    const x = el('button', 'x', '×'); x.title = 'Dismiss'; x.onclick = ev => { ev.stopPropagation(); remove(ban, 'close'); };
     const meta = el('div', 'meta'); meta.append(el('div', 'title', c.title || 'Meeting'));
-    const prov = PROV(c.join); meta.append(el('div', 'when', span(c.start, c.end) + (prov ? ' · ' + prov : '') + (c.loc ? ' · ' + c.loc : '')));
-    const x = el('button', 'x', '×'); x.title = 'Dismiss'; x.onclick = ev => { ev.stopPropagation(); remove(card, 'close'); };
-    head.append(dot, meta, x); card.append(head);
-    const count = el('div', 'count'); const sub = el('div', 'sub', c.snoozed ? 'Snoozed reminder' : 'Upcoming meeting'); card.append(count, sub);
-    const tick = () => { const [t, cls] = countText(c); count.textContent = t; count.className = 'count ' + cls; }; tick(); card._t = setInterval(tick, 1000);
-    if (c.join) { const j = el('button', 'join'); j.innerHTML = '<svg viewBox="0 0 24 24"><path d="M15 10l5-3v10l-5-3M3 7h12v10H3z"/></svg>'; j.append(' Join ' + (prov && prov !== 'Video call' ? prov : 'meeting')); j.onclick = ev => { ev.stopPropagation(); remove(card, 'join'); }; card.append(j); }
-    const row = el('div', 'row', 'Snooze');
-    const sb = (label, act) => { const b = el('button', '', label); b.onclick = ev => { ev.stopPropagation(); remove(card, act); }; row.append(b); };
-    sb('1 min', 'snooze1'); row.append(el('span', 'sep', '·')); sb('5 min', 'snooze5'); row.append(el('span', 'sep', '·')); sb('At start', 'snoozestart');
-    const o = el('button', 'open', 'Open event'); o.onclick = ev => { ev.stopPropagation(); remove(card, 'open'); }; row.append(o);
-    card.append(row);
-    card.onclick = () => remove(card, 'open');
-    stack.append(card); sendSize();
+    const line = el('div', 'line'); const inn = el('span', 'in'); line.append(inn, ' · ' + span(c.start, c.end)); if (c.loc) line.append(' · ' + c.loc); meta.append(line);
+    const tick = () => { const [t, cls] = countText(c); inn.textContent = t; inn.className = 'in ' + cls; }; tick(); ban._t = setInterval(tick, 1000);
+    const acts = el('div', 'acts');
+    const [pname, pcls] = PROV(c.join);
+    if (c.join) { const j = el('button', 'join'); const pv = el('span', 'pv ' + pcls); pv.innerHTML = '<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h9a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7zm14 3.5l4-2.5v8l-4-2.5v-3z"/></svg>'; j.append(pv, 'Join ' + pname); j.title = c.join; j.onclick = ev => { ev.stopPropagation(); remove(ban, 'join'); }; acts.append(j); }
+    if (c.emails && c.emails.length) { const m = el('button', 'ic'); m.title = 'Email participants (running late?)'; m.innerHTML = '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>'; m.onclick = ev => { ev.stopPropagation(); remove(ban, 'email'); }; acts.append(m); }
+    const s = el('button', 'ic'); s.title = 'Snooze'; s.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 3h6"/></svg>';
+    const menu = el('div', 'menu'); menu.append(el('span', 'h', 'Remind me again:'));
+    [['in 1 min', 'snooze1'], ['in 5 min', 'snooze5'], ['at start', 'snoozestart'], ['Open event', 'open']].forEach(([l, a]) => { const b = el('button', '', l); b.onclick = ev => { ev.stopPropagation(); remove(ban, a); }; menu.append(b); });
+    s.onclick = ev => { ev.stopPropagation(); menu.classList.toggle('open'); sendSize(); }; acts.append(s);
+    ban.append(x, meta, acts, menu);
+    ban.onclick = () => { if (menu.classList.contains('open')) { menu.classList.remove('open'); return; } remove(ban, 'open'); };
+    stack.append(ban); sendSize();
     if (c.sound !== false) chime();
   }
   sbCards.onAdd(add);
