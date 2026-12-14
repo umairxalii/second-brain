@@ -476,7 +476,7 @@ h1,.title-input{font-weight:650;letter-spacing:-.025em}
 .seg button.on.missed{background:var(--p-missed);border-color:var(--p-missed);color:var(--on-strong)}
 .streaks{display:flex;gap:14px;flex-wrap:wrap;font-size:var(--fs-sm);color:var(--muted);margin-top:10px}
 .hcard.az{grid-column:1/-1}.az-tabs{margin-bottom:10px}.az-tabs .ct{color:var(--faint);font-weight:500;margin-left:2px}
-.az-top{display:flex;align-items:center;gap:10px}.az-top .mini{margin-left:auto}
+.az-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.az-top .mini{margin-left:auto}.az-len{margin-left:auto}.az-len button{min-height:30px;padding:0 10px;font-size:var(--fs-sm)}.az-len+.mini{margin-left:0}
 .az-list{display:flex;flex-direction:column;gap:8px}
 .az-row{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);cursor:pointer;transition:background .15s,border-color .15s}.az-row:hover{border-color:color-mix(in srgb,#7c5cbf 45%,var(--line))}
 .az-row.done{opacity:.6}.az-row.done .az-ar{text-decoration:none}
@@ -3329,22 +3329,25 @@ async function azLoad(k){const A=state.az;if(A.data[k]||A.busy[k])return;A.busy[
   catch(e){A.err[k]=navigator.onLine?'Couldn’t load the azkar. Try again.':'Offline, and the azkar aren’t saved on this device yet.'}
   A.busy[k]=false;if(state.route==='habits')render()}
 const azCounts=(h,k)=>(h?.azkar?.[k]?.c)||{};
-const azDoneN=(h,k,L)=>(L||state.az.data[k]||[]).reduce((a,x,i)=>a+((azCounts(h,k)[i]||0)>=x.n?1:0),0);
+const AZ_SHORT=160;
+const azShort=()=>hset().azShort!==false;
+const azItems=k=>(state.az.data[k]||[]).map((x,i)=>({...x,i})).filter(x=>!azShort()||x.t.length<=AZ_SHORT);
+const azDoneN=(h,k,L)=>(L||azItems(k)).reduce((a,x)=>a+((azCounts(h,k)[x.i??0]||0)>=x.n?1:0),0);
 const azDone=(h,k)=>!!(h?.azkar?.[k]?.done);
-function azSet(k,i,v){const h=hEntry(hdate());const L=state.az.data[k]||[];const c={...azCounts(h,k)};if(i===null)L.forEach((x,j)=>c[j]=x.n);else c[i]=Math.max(0,Math.min(L[i]?.n||1,v));
-  const done=L.length>0&&L.every((x,j)=>(c[j]||0)>=x.n);h.azkar={...(h.azkar||{}),[k]:{c,done}};touch(h,false);if(done&&i!==null)toast(AZ_L[k][0]+' azkar complete · Alhamdulillah');ntSoon()}
-function azCard(h){const A=state.az;const k=azTab();const L=A.data[k];if(!L&&!A.busy[k]&&!A.err[k])setTimeout(()=>azLoad(k),0);qrFonts();
-  const c=azCounts(h,k);const dn=L?azDoneN(h,k,L):0;const tot=L?L.length:0;const pct=tot?Math.round(dn/tot*100):0;
+function azSet(k,i,v){const h=hEntry(hdate());const all=state.az.data[k]||[];const L=azItems(k);const c={...azCounts(h,k)};if(i===null)L.forEach(x=>c[x.i]=x.n);else c[i]=Math.max(0,Math.min(all[i]?.n||1,v));
+  const done=L.length>0&&L.every(x=>(c[x.i]||0)>=x.n);h.azkar={...(h.azkar||{}),[k]:{c,done}};touch(h,false);if(done&&i!==null)toast(AZ_L[k][0]+' azkar complete · Alhamdulillah');ntSoon()}
+function azCard(h){const A=state.az;const k=azTab();const all=A.data[k];if(!all&&!A.busy[k]&&!A.err[k])setTimeout(()=>azLoad(k),0);qrFonts();
+  const L=all?azItems(k):null;const c=azCounts(h,k);const dn=L?azDoneN(h,k,L):0;const tot=L?L.length:0;const pct=tot?Math.round(dn/tot*100):0;
   const rows=!L?(A.err[k]?`<div class="empty es"><b>${esc(A.err[k])}</b><button class="btn" data-az="retry" data-k="${k}">Try again</button></div>`:'<div class="empty">Loading azkar…</div>')
-    :L.map((x,i)=>{const got=c[i]||0;const left=Math.max(0,x.n-got);const done=left===0;const key=k+':'+i;const mean=A.mean[key];
+    :L.map(x=>{const i=x.i;const got=c[i]||0;const left=Math.max(0,x.n-got);const done=left===0;const key=k+':'+i;const mean=A.mean[key];
       return `<div class="az-row ${done?'done':''}" data-az="tap" data-k="${k}" data-i="${i}">
         <button class="az-cnt ${done?'on':''}" data-az="tap" data-k="${k}" data-i="${i}" aria-label="${done?'Done':'Count one'}">${done?'✓':x.n>1?`<b>${left}</b><span>left</span>`:'<b>1</b><span>×</span>'}</button>
         <div class="az-main"><div class="az-ar qr-f">${esc(x.t)}</div>
          <div class="az-foot"><span class="hint" style="margin:0">${x.n>1?x.n+' times':'once'}${got&&!done?' · '+got+' done':''}</span>${x.b?`<button class="mini" data-az="info" data-key="${key}" data-stop="1">${A.info[key]?'Hide':'فضیلت'}</button>`:''}<button class="mini" data-az="mean" data-key="${key}" data-k="${k}" data-i="${i}" data-stop="1">${mean?'Urdu ✓':A.meanBusy[key]?'…':'Urdu'}</button>${done?`<button class="mini" data-az="reset" data-k="${k}" data-i="${i}" data-stop="1" title="Undo">↺</button>`:''}</div>
          ${A.info[key]&&x.b?`<div class="az-bless">${esc(x.b)}</div>`:''}${mean?`<div class="az-mean"><span class="qp-sl">${ICO('sparkle')} AI ترجمہ</span>${esc(mean)}</div>`:''}</div></div>`}).join('');
   return `<div class="hcard az"><h3><svg class=i aria-hidden=true><use href=#i-sun></use></svg> Azkar <span class="hs">${esc(AZ_L[k][1])} · ${AZ_L[k][2]}</span></h3>
-   <div class="tabs az-tabs">${['sabah','masa'].map(t=>`<button class="tab ${k===t?'on':''}" data-az="tab" data-k="${t}">${AZ_L[t][0]}${A.data[t]?` <span class="ct">${azDoneN(h,t)}/${A.data[t].length}</span>`:azDone(h,t)?' ✓':''}</button>`).join('')}</div>
-   ${L?`<div class="az-top"><span class="hint" style="margin:0"><b>${dn}</b> of ${tot} done${azDone(h,k)?' · complete ✓':''}</span><button class="mini" data-az="all" data-k="${k}">Mark all done</button></div><div class="bar big" style="margin:8px 0 10px"><i style="width:${pct}%;background:#7c5cbf"></i></div>`:''}
+   <div class="tabs az-tabs">${['sabah','masa'].map(t=>`<button class="tab ${k===t?'on':''}" data-az="tab" data-k="${t}">${AZ_L[t][0]}${A.data[t]?` <span class="ct">${azDoneN(h,t)}/${azItems(t).length}</span>`:azDone(h,t)?' ✓':''}</button>`).join('')}</div>
+   ${L?`<div class="az-top"><span class="hint" style="margin:0"><b>${dn}</b> of ${tot} done${azDone(h,k)?' · complete ✓':''}</span><div class="ai-switch az-len" role="group" aria-label="Set"><button class="${azShort()?'on':''}" data-az="len" data-k="1" aria-pressed="${azShort()}">Short · ${all.filter(x=>x.t.length<=AZ_SHORT).length}</button><button class="${azShort()?'':'on'}" data-az="len" data-k="0" aria-pressed="${!azShort()}">All · ${all.length}</button></div><button class="mini" data-az="all" data-k="${k}">Mark all done</button></div><div class="bar big" style="margin:8px 0 10px"><i style="width:${pct}%;background:#7c5cbf"></i></div>`:''}
    <div class="az-list">${rows}</div>
    <div class="streaks"><span>Subah: <b>${streak(x=>azDone(x,'sabah'))}</b> day streak</span><span>Shaam: <b>${streak(x=>azDone(x,'masa'))}</b> day streak</span><span class="hint" style="margin:0">Tap a dhikr to count it. Texts from Hisn al-Muslim.</span></div></div>`}
 const AZ_MEAN_K='sb-az-mean';
@@ -3359,6 +3362,7 @@ async function azMean(k,i){const A=state.az;const x=A.data[k]?.[i];if(!x)return;
 document.addEventListener('click',e=>{const a=e.target.closest('[data-az]');if(!a)return;const k=a.dataset.az;const A=state.az;
   if(k==='tab'){A.tab=a.dataset.k;render();return}
   if(k==='retry'){A.err[a.dataset.k]='';render();return}
+  if(k==='len'){const S=hset();S.azShort=a.dataset.k==='1';touch(S,false);render();return}
   if(k==='tap'){e.stopPropagation();const t=a.dataset.k,i=+a.dataset.i;const h=hEntry(hdate());const got=azCounts(h,t)[i]||0;const n=A.data[t]?.[i]?.n||1;if(got>=n)return;azSet(t,i,got+1);render();return}
   if(k==='reset'){e.stopPropagation();azSet(a.dataset.k,+a.dataset.i,0);render();return}
   if(k==='all'){azSet(a.dataset.k,null,0);toast(AZ_L[a.dataset.k][0]+' azkar marked done');render();return}
