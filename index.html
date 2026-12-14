@@ -475,6 +475,16 @@ h1,.title-input{font-weight:650;letter-spacing:-.025em}
 .seg button.on.qaza{background:var(--p-qaza);border-color:var(--p-qaza);color:var(--on-strong)}
 .seg button.on.missed{background:var(--p-missed);border-color:var(--p-missed);color:var(--on-strong)}
 .streaks{display:flex;gap:14px;flex-wrap:wrap;font-size:var(--fs-sm);color:var(--muted);margin-top:10px}
+.hcard.az{grid-column:1/-1}.az-tabs{margin-bottom:10px}.az-tabs .ct{color:var(--faint);font-weight:500;margin-left:2px}
+.az-top{display:flex;align-items:center;gap:10px}.az-top .mini{margin-left:auto}
+.az-list{display:flex;flex-direction:column;gap:8px}
+.az-row{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);cursor:pointer;transition:background .15s,border-color .15s}.az-row:hover{border-color:color-mix(in srgb,#7c5cbf 45%,var(--line))}
+.az-row.done{opacity:.6}.az-row.done .az-ar{text-decoration:none}
+.az-cnt{flex:none;width:54px;height:54px;border-radius:50%;border:2px solid #7c5cbf;background:transparent;color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;font-weight:700;cursor:pointer}.az-cnt b{font-size:var(--fs-lg)}.az-cnt span{font-size:10px;color:var(--muted);font-weight:500;margin-top:2px}.az-cnt.on{background:#7c5cbf;color:#fff;font-size:22px}
+.az-main{flex:1;min-width:0}.az-ar{direction:rtl;text-align:right;font-size:22px;line-height:1.95;color:var(--text)}
+.az-foot{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}.az-foot .mini{min-height:30px}
+.az-bless{direction:rtl;text-align:right;margin-top:8px;padding:8px 10px;border-radius:var(--r-sm);background:color-mix(in srgb,#7c5cbf 10%,transparent);color:var(--muted);font-family:"Noto Naskh Arabic","Amiri","Scheherazade New","Traditional Arabic",serif;font-size:var(--fs-lg);line-height:1.9}
+.az-mean{direction:rtl;text-align:right;margin-top:8px;padding:8px 10px;border-left:3px solid #7c5cbf;border-radius:0 8px 8px 0;background:color-mix(in srgb,#7c5cbf 8%,transparent);color:var(--text);font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Noto Naskh Arabic",serif;font-size:var(--fs-lg);line-height:2.2}.az-mean .qp-sl{display:block;direction:ltr;text-align:left;font-family:inherit;font-size:var(--fs-xs);color:var(--muted);margin-bottom:4px}
 .streaks b{color:var(--text);font-size:var(--fs-lg)}
 .numin{width:76px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card);padding:4px 6px;outline:none}
 .numin:focus{border-color:var(--accent)}
@@ -847,6 +857,7 @@ body.wco .aiw .ai-head{top:40px}
 @media (max-width:1100px){.ai-side{width:220px}}
 @media (max-width:760px){
   .kpis{grid-template-columns:1fr 1fr}
+  .az-ar{font-size:20px;line-height:1.9}.az-cnt{width:48px;height:48px}.az-row{padding:10px}
   .lane-h{flex-wrap:wrap}.lane-h .ls{flex-basis:100%;margin-left:0;text-align:left;padding-left:20px}.lane-h .ls:empty{display:none}.lane-e{display:none}
   .page.ai.aiw{padding:0;flex-direction:column;min-height:0}
   .ai-side{display:none}
@@ -3305,6 +3316,54 @@ function streak(test){let d=today();if(!test(hGet(d)))d=addDays(d,-1);let n=0;wh
 function weekStart(d){const x=new Date(d+'T00:00:00');const dow=(x.getDay()+6)%7;return addDays(d,-dow)}
 function sumDays(from,to,fn){let s=0,d=from;while(d<=to){s+=fn(hGet(d))||0;d=addDays(d,1)}return s}
 function hdate(){return state.hdate||today()}
+/* ===== Morning and evening azkar (Hisn al-Muslim set from muslimKit, free; cached on the device) ===== */
+const AZ_SRC={sabah:'https://ahegazy.github.io/muslimKit/json/azkar_sabah.json',masa:'https://ahegazy.github.io/muslimKit/json/azkar_massa.json'};
+const AZ_L={sabah:['Subah','صبح کے اذکار','after Fajr'],masa:['Shaam','شام کے اذکار','after Asr']};
+state.az={tab:'',data:{},busy:{},err:{},info:{},mean:{},meanBusy:{}};
+const azTab=()=>state.az.tab||(new Date().getHours()<15?'sabah':'masa');
+async function azLoad(k){const A=state.az;if(A.data[k]||A.busy[k])return;A.busy[k]=true;A.err[k]='';const u=AZ_SRC[k];
+  try{let c=null;try{c=await caches.open('sb-quran')}catch(e){}let j=null;if(c){const r=await c.match(u);if(r){try{j=await r.json()}catch(e){}}}
+    if(!j){const r=await fetch(u);if(!r.ok)throw new Error('http');j=await r.json();if(c){try{await c.put(u,new Response(JSON.stringify(j),{headers:{'content-type':'application/json'}}))}catch(e){}}}
+    const L=(j.content||[]).map(x=>({t:String(x.zekr||'').replace(/\uFEFF/g,'').trim(),n:Math.max(1,parseInt(x.repeat)||1),b:String(x.bless||'').trim()})).filter(x=>x.t);
+    if(!L.length)throw new Error('empty');A.data[k]=L}
+  catch(e){A.err[k]=navigator.onLine?'Couldn’t load the azkar. Try again.':'Offline, and the azkar aren’t saved on this device yet.'}
+  A.busy[k]=false;if(state.route==='habits')render()}
+const azCounts=(h,k)=>(h?.azkar?.[k]?.c)||{};
+const azDoneN=(h,k,L)=>(L||state.az.data[k]||[]).reduce((a,x,i)=>a+((azCounts(h,k)[i]||0)>=x.n?1:0),0);
+const azDone=(h,k)=>!!(h?.azkar?.[k]?.done);
+function azSet(k,i,v){const h=hEntry(hdate());const L=state.az.data[k]||[];const c={...azCounts(h,k)};if(i===null)L.forEach((x,j)=>c[j]=x.n);else c[i]=Math.max(0,Math.min(L[i]?.n||1,v));
+  const done=L.length>0&&L.every((x,j)=>(c[j]||0)>=x.n);h.azkar={...(h.azkar||{}),[k]:{c,done}};touch(h,false);if(done&&i!==null)toast(AZ_L[k][0]+' azkar complete · Alhamdulillah');ntSoon()}
+function azCard(h){const A=state.az;const k=azTab();const L=A.data[k];if(!L&&!A.busy[k]&&!A.err[k])setTimeout(()=>azLoad(k),0);qrFonts();
+  const c=azCounts(h,k);const dn=L?azDoneN(h,k,L):0;const tot=L?L.length:0;const pct=tot?Math.round(dn/tot*100):0;
+  const rows=!L?(A.err[k]?`<div class="empty es"><b>${esc(A.err[k])}</b><button class="btn" data-az="retry" data-k="${k}">Try again</button></div>`:'<div class="empty">Loading azkar…</div>')
+    :L.map((x,i)=>{const got=c[i]||0;const left=Math.max(0,x.n-got);const done=left===0;const key=k+':'+i;const mean=A.mean[key];
+      return `<div class="az-row ${done?'done':''}" data-az="tap" data-k="${k}" data-i="${i}">
+        <button class="az-cnt ${done?'on':''}" data-az="tap" data-k="${k}" data-i="${i}" aria-label="${done?'Done':'Count one'}">${done?'✓':x.n>1?`<b>${left}</b><span>left</span>`:'<b>1</b><span>×</span>'}</button>
+        <div class="az-main"><div class="az-ar qr-f">${esc(x.t)}</div>
+         <div class="az-foot"><span class="hint" style="margin:0">${x.n>1?x.n+' times':'once'}${got&&!done?' · '+got+' done':''}</span>${x.b?`<button class="mini" data-az="info" data-key="${key}" data-stop="1">${A.info[key]?'Hide':'فضیلت'}</button>`:''}<button class="mini" data-az="mean" data-key="${key}" data-k="${k}" data-i="${i}" data-stop="1">${mean?'Urdu ✓':A.meanBusy[key]?'…':'Urdu'}</button>${done?`<button class="mini" data-az="reset" data-k="${k}" data-i="${i}" data-stop="1" title="Undo">↺</button>`:''}</div>
+         ${A.info[key]&&x.b?`<div class="az-bless">${esc(x.b)}</div>`:''}${mean?`<div class="az-mean"><span class="qp-sl">${ICO('sparkle')} AI ترجمہ</span>${esc(mean)}</div>`:''}</div></div>`}).join('');
+  return `<div class="hcard az"><h3><svg class=i aria-hidden=true><use href=#i-sun></use></svg> Azkar <span class="hs">${esc(AZ_L[k][1])} · ${AZ_L[k][2]}</span></h3>
+   <div class="tabs az-tabs">${['sabah','masa'].map(t=>`<button class="tab ${k===t?'on':''}" data-az="tab" data-k="${t}">${AZ_L[t][0]}${A.data[t]?` <span class="ct">${azDoneN(h,t)}/${A.data[t].length}</span>`:azDone(h,t)?' ✓':''}</button>`).join('')}</div>
+   ${L?`<div class="az-top"><span class="hint" style="margin:0"><b>${dn}</b> of ${tot} done${azDone(h,k)?' · complete ✓':''}</span><button class="mini" data-az="all" data-k="${k}">Mark all done</button></div><div class="bar big" style="margin:8px 0 10px"><i style="width:${pct}%;background:#7c5cbf"></i></div>`:''}
+   <div class="az-list">${rows}</div>
+   <div class="streaks"><span>Subah: <b>${streak(x=>azDone(x,'sabah'))}</b> day streak</span><span>Shaam: <b>${streak(x=>azDone(x,'masa'))}</b> day streak</span><span class="hint" style="margin:0">Tap a dhikr to count it. Texts from Hisn al-Muslim.</span></div></div>`}
+const AZ_MEAN_K='sb-az-mean';
+async function azMean(k,i){const A=state.az;const x=A.data[k]?.[i];if(!x)return;const key=k+':'+i;if(A.mean[key]||A.meanBusy[key])return;
+  let m={};try{m=JSON.parse(localStorage.getItem(AZ_MEAN_K)||'{}')}catch(e){}const ck=x.t.slice(0,60);if(m[ck]){A.mean[key]=m[ck];render();return}
+  if(!aiReady()){toast('Add your Claude key in My Claude to get Urdu meanings');return}
+  A.meanBusy[key]=true;render();
+  try{const r=await apiStream({system:'You translate short Islamic adhkar (remembrances and duas) from Arabic into simple, respectful Urdu in Urdu script. Give only the faithful Urdu meaning of the text, nothing else: no transliteration, no commentary, no headings.',maxTokens:400,model:MODELS[1][0],messages:[{role:'user',content:'Translate into Urdu:\n\n'+x.t.slice(0,2000)}]});
+    const t=String(r.text||'').trim();if(t){A.mean[key]=t;m[ck]=t;try{localStorage.setItem(AZ_MEAN_K,JSON.stringify(m))}catch(e){}}}
+  catch(e){toast('Couldn’t get the meaning right now')}
+  A.meanBusy[key]=false;render()}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-az]');if(!a)return;const k=a.dataset.az;const A=state.az;
+  if(k==='tab'){A.tab=a.dataset.k;render();return}
+  if(k==='retry'){A.err[a.dataset.k]='';render();return}
+  if(k==='tap'){e.stopPropagation();const t=a.dataset.k,i=+a.dataset.i;const h=hEntry(hdate());const got=azCounts(h,t)[i]||0;const n=A.data[t]?.[i]?.n||1;if(got>=n)return;azSet(t,i,got+1);render();return}
+  if(k==='reset'){e.stopPropagation();azSet(a.dataset.k,+a.dataset.i,0);render();return}
+  if(k==='all'){azSet(a.dataset.k,null,0);toast(AZ_L[a.dataset.k][0]+' azkar marked done');render();return}
+  if(k==='info'){e.stopPropagation();A.info[a.dataset.key]=!A.info[a.dataset.key];render();return}
+  if(k==='mean'){e.stopPropagation();azMean(a.dataset.k,+a.dataset.i);return}},true);
 V.habits=()=>{
   const d=hdate();const h=hGet(d)||{prayers:{},quran:{},gym:{},checks:{}};const S=hset();
   const ws=weekStart(d),we=addDays(ws,6);
@@ -3331,6 +3390,7 @@ V.habits=()=>{
     <div class="crow" style="margin-top:12px"><button class="btn primary" data-action="qread"><svg class=i aria-hidden=true><use href=#i-book-open></use></svg> ${S.qrMark?.n?'Continue · '+esc(S.qrMark.label)+' · page '+S.qrMark.page:'Read page '+Math.min(QPAGES,(+S.quranPage||0)+1)}</button><span class="hint" style="margin:0">Mushaf page view with Urdu or English on tap, saved on this ${NT_DEV} for offline reading. Stop at any ayah or ruku and continue from there next time.</span></div>
     <div class="streaks"><span><svg class=i aria-hidden=true><use href=#i-book-open></use></svg> Reading streak: <b>${streak(quranDone)}</b> days</span></div></div>
 
+   ${azCard(h)}
    <div class="hcard"><h3><svg class=i aria-hidden=true><use href=#i-check-circle></use></svg> Daily habits</h3>
     ${habits().map(x=>{const dots=days7.map(dd=>`<i class="${hGet(dd)?.checks?.[x.id]?'on':''}" title="${esc(fmtDate(dd))}"></i>`).join('');const st=streak(hh=>hh?.checks?.[x.id]);return `<div class="habit-row"><button class="check ${h.checks?.[x.id]?'on':''}" data-action="hcheck" data-id="${esc(x.id)}" aria-label="Toggle ${esc(x.title)}">✓</button><span class="hn">${esc(x.emoji||'')} ${esc(x.title||'Untitled')}</span><span class="dots7">${dots}</span><span class="chip plain"><svg class=i aria-hidden=true><use href=#i-flame></use></svg> ${st}</span><button class="mini" data-action="hdel" data-id="${esc(x.id)}" title="Remove habit">✕</button></div>`}).join('')||'<div class="empty">Add habits you want to keep daily.</div>'}
     <div class="addrow"><span><svg class=i aria-hidden=true><use href=#i-plus></use></svg></span><input id="habit-add" data-enter="habit" placeholder="New habit, e.g. Morning adhkar, Sleep by 12, 10k steps"></div></div>
@@ -3338,6 +3398,7 @@ V.habits=()=>{
     <div class="week7"><span></span>${days7.map(dd=>`<span class="wh">${esc(DOW[new Date(dd+'T00:00:00').getDay()].slice(0,2))}</span>`).join('')}
      ${PRAYERS.map(([k,l])=>`<span class="wl">${l}</span>${days7.map(dd=>{const v=hGet(dd)?.prayers?.[k];return cell(PCOL[v],v==='masjid'?'<svg class=i aria-hidden=true><use href=#i-mosque></use></svg>':'')}).join('')}`).join('')}
      <span class="wl"><svg class=i aria-hidden=true><use href=#i-book-open></use></svg> Quran</span>${days7.map(dd=>{const p=+hGet(dd)?.quran?.pages||0;return cell(quranDone(hGet(dd))?'#c9971c':'',p||'')}).join('')}
+     <span class="wl"><svg class=i aria-hidden=true><use href=#i-sun></use></svg> Azkar</span>${days7.map(dd=>{const hh=hGet(dd);const a=azDone(hh,'sabah'),b=azDone(hh,'masa');return cell(a&&b?'#7c5cbf':a||b?'#b9a6e0':'',a&&b?'✓':a?'ص':b?'ش':'')}).join('')}
      ${habits().map(x=>`<span class="wl">${esc(x.title||'')}</span>${days7.map(dd=>cell(hGet(dd)?.checks?.[x.id]?'#1f9e9e':'','')).join('')}`).join('')}</div>
     <div class="hint" style="margin-top:8px"><span style="color:var(--p-masjid)">■</span> masjid <span style="color:var(--p-home)">■</span> home <span style="color:var(--p-qaza)">■</span> qaza <span style="color:var(--p-missed)">■</span> missed</div></div>
   </div></div>`;
