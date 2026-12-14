@@ -4781,7 +4781,7 @@ V.notifications=()=>{
   const up=on?ntUpcoming(24).slice(0,8):[];
   return `<div class="page narrow"><div class="ph"><div class="ph-emoji">${ICO('bell')}</div><div class="ph-t"><h1>Notifications</h1><p class="sub">Namaz, check-in and meeting reminders on this ${NT_DEV}, even when the app is closed.</p></div></div>
   <section class="nt-card nt-status ${status.cls}"><span class="nt-st-ic">${ICO(status.ic)}</span><div class="nt-st-t"><b>${status.t}</b><span>${status.d}</span></div>
-   <div class="nt-st-a">${!sup||perm==='denied'?'':on?`<button class="btn" data-nt="test" ${busy?'disabled':''}>${busy==='test'?'Sending…':'Send a test'}</button><button class="btn ghost" data-nt="off" ${busy?'disabled':''}>Turn off</button>`:`<button class="btn primary" data-nt="on" ${busy?'disabled':''}>${ICO('bell')} ${busy==='on'?'Turning on…':'Turn on notifications'}</button>`}</div></section>
+   <div class="nt-st-a">${!sup||perm==='denied'?'':on?`<button class="btn" data-nt="test" ${busy?'disabled':''}>${busy==='test'?'Sending…':'Send a test'}</button>${DESK&&DESK.meeting?`<button class="btn" data-nt="preview" title="Shows the meeting pop-up for a pretend meeting that starts in a minute">${ICO('video')} Preview meeting pop-up</button>`:''}<button class="btn ghost" data-nt="off" ${busy?'disabled':''}>Turn off</button>`:`<button class="btn primary" data-nt="on" ${busy?'disabled':''}>${ICO('bell')} ${busy==='on'?'Turning on…':'Turn on notifications'}</button>`}</div></section>
   ${state.nt.err==='setup'?`<div class="callout" style="margin-bottom:16px"><span class="ci">${ICO('alert')}</span><span><b>The reminder service isn’t set up yet.</b> In Cloudflare, bind a KV namespace named <code>PUSH</code> to the sign-in helper Worker, add a Cron Trigger <code>* * * * *</code>, and deploy the latest Worker code. Then click Turn on again.</span></div>`
     :state.nt.err?`<div class="callout" style="margin-bottom:16px"><span class="ci">${ICO('alert')}</span><span>${esc(state.nt.err)}</span></div>`:''}
   ${ntHealthCard(on)}
@@ -4826,7 +4826,7 @@ V.notifications=()=>{
    </ol></section></div>`}`;
 };
 document.addEventListener('click',e=>{const a=e.target.closest('[data-nt]');if(!a)return;const k=a.dataset.nt;
-  if(k==='on')ntTurnOn();else if(k==='test')ntTest();else if(k==='off')ntOff();else if(k==='recheck'){state.nt.health=null;render();ntStatus()}else if(k==='syncnow'){state.nt.busy='sync';render();ntSync(true).finally(()=>{state.nt.busy='';state.nt.health=null;render();ntStatus()})}
+  if(k==='on')ntTurnOn();else if(k==='test')ntTest();else if(k==='preview'){if(DESK&&DESK.meeting){const s=Date.now()+60e3;DESK.meeting({id:'preview-'+Date.now(),title:'Preview · Weekly SEO sync',start:s,end:s+30*60e3,join:'https://meet.google.com/abc-defg-hij',emails:[]});toast('Pop-up sent to the top right of your screen')}}else if(k==='off')ntOff();else if(k==='recheck'){state.nt.health=null;render();ntStatus()}else if(k==='syncnow'){state.nt.busy='sync';render();ntSync(true).finally(()=>{state.nt.busy='';state.nt.health=null;render();ntStatus()})}
   else if(k==='widget')ntWidgetConnect();
   else if(k==='wcopy'){navigator.clipboard.writeText(CAL_WORKER+'#'+ntWidgetCode()).then(()=>{toast('Widget code copied. Paste it in the widget app.');ntSoon()},()=>toast('Couldn’t copy. Try again.'))}
   else if(k==='tog'&&a.dataset.k.startsWith('ck-')){const S=nset();const c=S.checks[+a.dataset.k.slice(3)];if(c){c.on=!c.on;touch(S,false);render();ntSoon()}}
