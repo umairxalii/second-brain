@@ -2297,6 +2297,11 @@ a.lnk,.jb-link{color:var(--accent)}
 .qr-n{display:inline-block;min-width:26px;height:26px;line-height:24px;border:1px solid #c9971c;border-radius:50%;font-size:12px;text-align:center;color:var(--muted);vertical-align:middle;margin:0 6px 0 2px;font-family:var(--font,inherit)}
 .qr-tr{margin:6px 0 0;color:var(--muted);font-size:var(--fs-md);line-height:1.7}.qr-tr.rtl{direction:rtl;text-align:right;font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Noto Naskh Arabic","Noto Sans Arabic",serif;line-height:2.2;font-size:var(--fs-lg)}
 .qr-foot{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line)}.qr-foot .btn{margin-left:auto;min-height:40px}
+.qr-page{direction:rtl;text-align:justify;text-align-last:center;font-family:"Noto Naskh Arabic","Amiri","Scheherazade New","KFGQPC Uthmanic Script HAFS","Traditional Arabic","Noto Sans Arabic",serif;line-height:2.3;margin:0 0 14px;word-spacing:2px}
+.qr-ay{cursor:pointer;border-radius:6px;padding:0 2px;transition:background .15s}.qr-ay:hover{background:var(--hover)}.qr-ay.rd,.qr-a.rd .qr-ar{opacity:.42}.qr-ay.mk,.qr-a.mk .qr-ar{opacity:1;background:color-mix(in srgb,#c9971c 22%,transparent)}.qr-ay.sel{background:color-mix(in srgb,var(--accent) 22%,transparent);opacity:1}
+.qr-rk{display:inline-block;margin:0 2px;color:#c9971c;font-size:.62em;border:1px solid #c9971c;border-radius:5px;padding:0 5px;line-height:1.6;vertical-align:middle;cursor:pointer;font-family:inherit}
+.qr-tip{margin:6px 0 0;text-align:center}
+.qr-pop{border-top:1px solid var(--line);background:var(--card);padding:10px 12px;display:flex;flex-direction:column;gap:8px;max-height:38%;overflow:auto;flex:none}.qp-h{display:flex;align-items:center;gap:8px;font-weight:600;flex-wrap:wrap}.qp-h .btn.primary{margin-left:auto;min-height:38px}.qp-t{color:var(--text);line-height:1.7;font-size:var(--fs-md)}.qp-t.rtl{direction:rtl;text-align:right;font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Noto Naskh Arabic","Noto Sans Arabic",serif;line-height:2.2;font-size:var(--fs-lg)}
 .pt-ed .pt-e-title{width:100%;border:0;background:transparent;font-size:var(--fs-xl);font-weight:600;outline:none;color:var(--text);padding:4px 0;margin-bottom:12px}
 .pt-e-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .pt-e-grid label{display:flex;flex-direction:column;gap:4px;font-size:var(--fs-sm);color:var(--muted);min-width:0}
@@ -3304,7 +3309,7 @@ V.habits=()=>{
     <div class="bar big" style="margin-top:12px"><i style="width:${Math.min(100,Math.round((+h.quran?.pages||0)/(+S.quranTarget||1)*100))}%;background:var(--p-masjid)"></i></div>
     <div class="crow" style="margin-top:12px"><span>Khatam progress: page</span><input class="numin" type="number" min="0" max="${QPAGES}" id="hq-pos" data-hs="quranPage" value="${esc(S.quranPage||0)}"><span class="hint" style="margin:0">of ${QPAGES} · ${qPct}%${S.khatams?` · ${S.khatams} khatam${S.khatams>1?'s':''} completed`:''}</span></div>
     <div class="bar"><i style="width:${qPct}%;background:#c9971c"></i></div>
-    <div class="crow" style="margin-top:12px"><button class="btn primary" data-action="qread"><svg class=i aria-hidden=true><use href=#i-book-open></use></svg> Read page ${Math.min(QPAGES,(+S.quranPage||0)+1)}</button><span class="hint" style="margin:0">Arabic with Urdu or English, saved on this ${NT_DEV} for offline reading. Mark each page read and the khatam moves on.</span></div>
+    <div class="crow" style="margin-top:12px"><button class="btn primary" data-action="qread"><svg class=i aria-hidden=true><use href=#i-book-open></use></svg> ${S.qrMark?.n?'Continue · '+esc(S.qrMark.label)+' · page '+S.qrMark.page:'Read page '+Math.min(QPAGES,(+S.quranPage||0)+1)}</button><span class="hint" style="margin:0">Mushaf page view with Urdu or English on tap, saved on this ${NT_DEV} for offline reading. Stop at any ayah or ruku and continue from there next time.</span></div>
     <div class="streaks"><span><svg class=i aria-hidden=true><use href=#i-book-open></use></svg> Reading streak: <b>${streak(quranDone)}</b> days</span></div></div>
 
    <div class="hcard"><h3><svg class=i aria-hidden=true><use href=#i-check-circle></use></svg> Daily habits</h3>
@@ -3356,46 +3361,71 @@ function homeHabitsCard(){const h=hGet(today());const S=hset();
 function setPray(k,v){const h=hEntry(hdate());h.prayers={...h.prayers,[k]:h.prayers[k]===v?'':v};touch(h,false);render()}
 function addQuran(n){const h=hEntry(hdate());const old=+h.quran.pages||0;h.quran={...h.quran,pages:String(Math.max(0,old+n))};touch(h,false);advanceQuran(n);render()}
 function advanceQuran(delta){if(!delta)return;const S=hset();let p=(+S.quranPage||0)+delta;let k=+S.khatams||0;if(p>=QPAGES){p-=QPAGES;k++;toast('🎉 Khatam completed, Alhamdulillah!')}S.quranPage=Math.max(0,p);S.khatams=k;touch(S,false)}
-/* ===== Quran reader: Al Quran Cloud (free, no key). Each page is saved in the browser cache so it reads offline afterwards. ===== */
+/* ===== Quran reader: Al Quran Cloud (free, no key). Each page is saved in the browser cache so it reads offline afterwards.
+   Page view flows like a mushaf page; tap any ayah (or a ruku mark ع) to stop there, and Read opens from that spot next time. ===== */
 const QR_API='https://api.alquran.cloud/v1/page/';
 const QR_TR=[['','Arabic only'],['ur.jalandhry','Urdu · Jalandhry'],['ur.maududi','Urdu · Maududi'],['ur.kanzuliman','Urdu · Kanzul Iman'],['ur.junagarhi','Urdu · Junagarhi'],['en.sahih','English · Sahih International'],['en.pickthall','English · Pickthall']];
-const QR_FONT='"Noto Naskh Arabic","Amiri","Scheherazade New","KFGQPC Uthmanic Script HAFS","Traditional Arabic","Noto Sans Arabic",serif';
-state.qr={page:0,busy:false,err:'',ar:null,tr:null};
+state.qr={page:0,busy:false,err:'',ar:null,tr:null,next:null,sel:0};
 async function qrFetch(n,ed){const u=QR_API+n+'/'+ed;let c=null;try{c=await caches.open('sb-quran')}catch(e){}
   if(c){const r=await c.match(u);if(r){try{const j=await r.json();if(j?.data)return j.data}catch(e){}}}
   const r=await fetch(u);if(!r.ok)throw new Error('http_'+r.status);const j=await r.json();if(j.code!==200||!j.data||!Array.isArray(j.data.ayahs))throw new Error('bad');
   if(c){try{await c.put(u,new Response(JSON.stringify(j),{headers:{'content-type':'application/json'}}))}catch(e){}}
   return j.data}
-function qrOpen(n){const S=hset();state.qr.page=Math.min(QPAGES,Math.max(1,n||(+S.quranPage||0)+1));qrLoad()}
-async function qrLoad(){const Q=state.qr;const n=Q.page;const S=hset();const tr=S.qrTr||'';Q.busy=true;Q.err='';Q.ar=null;Q.tr=null;qrRender();
+const qrMark=()=>{const m=hset().qrMark;return m&&m.n&&m.page?m:null};
+function qrOpen(n){const S=hset();const m=qrMark();state.qr.page=Math.min(QPAGES,Math.max(1,n||(m?m.page:(+S.quranPage||0)+1)));state.qr.sel=0;qrLoad()}
+async function qrLoad(){const Q=state.qr;const n=Q.page;const S=hset();const tr=S.qrTr||'';Q.busy=true;Q.err='';Q.ar=null;Q.tr=null;Q.next=null;Q.sel=0;qrRender();
   try{const [ar,t]=await Promise.all([qrFetch(n,'quran-uthmani'),tr?qrFetch(n,tr).catch(()=>null):null]);if(Q.page!==n)return;Q.ar=ar;Q.tr=t;Q.busy=false;qrRender();
-    if(n<QPAGES){qrFetch(n+1,'quran-uthmani').catch(()=>{});if(tr)qrFetch(n+1,tr).catch(()=>{})}}
+    const m=qrMark();if(m&&m.page===n){const el=document.querySelector('.qr-ay.mk');if(el)el.scrollIntoView({block:'center'})}
+    if(n<QPAGES){qrFetch(n+1,'quran-uthmani').then(d=>{if(Q.page===n){Q.next=d;qrRender()}}).catch(()=>{});if(tr)qrFetch(n+1,tr).catch(()=>{})}}
   catch(e){if(Q.page!==n)return;Q.busy=false;Q.err=navigator.onLine?'Couldn’t load this page. Check your internet and try again.':'You’re offline and this page isn’t saved on this device yet.';qrRender()}}
 const QR_BSM=/^[\s\uFEFF]*بِسْمِ\s+\S+\s+\S+\s+\S+\s*/;
-function qrRender(){const m=$('#modal');if(!m)return;const Q=state.qr;const S=hset();const n=Q.page;const fs=Math.min(44,Math.max(18,+S.qrFs||26));
-  const ar=Q.ar;const trMap={};(Q.tr?.ayahs||[]).forEach(a=>trMap[a.number]=a.text);const urdu=/^ur/.test(S.qrTr||'');
+const qrRef=a=>`${a.surah.englishName} ${a.surah.number}:${a.numberInSurah}`;
+function qrRender(){const m=$('#modal');if(!m)return;const Q=state.qr;const S=hset();const n=Q.page;const fs=Math.min(44,Math.max(18,+S.qrFs||26));const view=S.qrView==='list'?'list':'page';
+  const ar=Q.ar;const trMap={};(Q.tr?.ayahs||[]).forEach(a=>trMap[a.number]=a.text);const urdu=/^ur/.test(S.qrTr||'');const mk=qrMark();
   const surahs=ar?[...new Set(ar.ayahs.map(a=>a.surah.englishName))]:[];const juz=ar?ar.ayahs[0].juz:'';
+  const keep=$('#qr-body')?.scrollTop||0;
   let body='';
   if(Q.busy)body=`<div class="empty qr-wait">Loading page ${n}…</div>`;
   else if(Q.err)body=`<div class="empty es"><b>${esc(Q.err)}</b><button class="btn" data-action="qrretry">Try again</button></div>`;
-  else if(ar){let cur=0;body=ar.ayahs.map(a=>{let h='';let t=String(a.text||'').replace(/\uFEFF/g,'');
-      if(a.surah.number!==cur){cur=a.surah.number;h+=`<div class="qr-sh"><span class="qr-shn">${esc(a.surah.name)}</span><span class="qr-she">${esc(a.surah.englishName)} · ${esc(a.surah.englishNameTranslation)} · ${a.surah.numberOfAyahs} ayahs</span></div>`;
-        if(a.numberInSurah===1&&cur!==1&&cur!==9&&QR_BSM.test(t)){h+=`<p class="qr-bsm">${esc(t.match(QR_BSM)[0].trim())}</p>`;t=t.replace(QR_BSM,'')}}
-      return h+`<div class="qr-a"><p class="qr-ar" style="font-size:${fs}px">${esc(t)} <span class="qr-n">${a.numberInSurah}</span></p>${trMap[a.number]?`<p class="qr-tr ${urdu?'rtl':''}">${esc(trMap[a.number])}</p>`:''}</div>`}).join('')}
+  else if(ar){const A=ar.ayahs;const rukuEnd=i=>{const a=A[i],b=A[i+1]||(Q.next?.ayahs||[])[0];return !!b&&b.ruku!==a.ruku};
+    let cur=0,out='',open=false;
+    A.forEach((a,i)=>{let t=String(a.text||'').replace(/\uFEFF/g,'');
+      if(a.surah.number!==cur){cur=a.surah.number;if(open){out+=view==='page'?'</p>':'';open=false}
+        out+=`<div class="qr-sh"><span class="qr-shn">${esc(a.surah.name)}</span><span class="qr-she">${esc(a.surah.englishName)} · ${esc(a.surah.englishNameTranslation)} · ${a.surah.numberOfAyahs} ayahs</span></div>`;
+        if(a.numberInSurah===1&&cur!==1&&cur!==9&&QR_BSM.test(t)){out+=`<p class="qr-bsm">${esc(t.match(QR_BSM)[0].trim())}</p>`;t=t.replace(QR_BSM,'')}}
+      const rd=mk&&a.number<=mk.n,isMk=mk&&a.number===mk.n,sel=Q.sel===a.number;
+      const rk=rukuEnd(i)?`<span class="qr-rk" data-qa="${a.number}" title="End of ruku · tap to stop here">ع</span>`:'';
+      if(view==='page'){if(!open){out+=`<p class="qr-page" style="font-size:${fs}px">`;open=true}
+        out+=`<span class="qr-ay ${rd?'rd':''} ${isMk?'mk':''} ${sel?'sel':''}" data-qa="${a.number}">${esc(t)} <span class="qr-n">${a.numberInSurah}</span></span>${rk} `}
+      else out+=`<div class="qr-a ${rd?'rd':''} ${isMk?'mk':''}"><p class="qr-ar" style="font-size:${fs}px"><span class="qr-ay ${sel?'sel':''}" data-qa="${a.number}">${esc(t)} <span class="qr-n">${a.numberInSurah}</span></span>${rk}</p>${trMap[a.number]?`<p class="qr-tr ${urdu?'rtl':''}">${esc(trMap[a.number])}</p>`:''}</div>`});
+    if(open)out+='</p>';body=out}
+  const selA=ar&&Q.sel?ar.ayahs.find(a=>a.number===Q.sel):null;
+  const pop=selA?`<div class="qr-pop"><div class="qp-h"><span>${esc(qrRef(selA))}</span><span class="hint" style="margin:0">juz ${selA.juz} · ruku ${selA.ruku}${selA.sajda?' · sajda':''}</span><button class="btn primary" data-action="qrstop" data-n="${selA.number}">${mk&&mk.n===selA.number?'Stopped here ✓':'Stop here'}</button><button class="btn ghost" data-action="qrsel" data-n="0" aria-label="Close">✕</button></div>${trMap[selA.number]?`<div class="qp-t ${urdu?'rtl':''}">${esc(trMap[selA.number])}</div>`:(S.qrTr?'':'<div class="hint" style="margin:0">Pick a translation above to see it here.</div>')}</div>`:'';
   const read=(+S.quranPage||0)>=n;
   m.innerHTML=`<div class="pal qr" role="dialog" aria-label="Quran reader">
    <div class="qr-top"><button class="btn ghost" data-action="qrnav" data-n="-1" aria-label="Previous page" ${n<=1?'disabled':''}>←</button><div class="qr-ttl"><b>Page ${n} <span class="hint" style="margin:0;font-weight:400">of ${QPAGES}</span></b><span>${surahs.length?esc(surahs.join(' · '))+(juz?' · Juz '+juz:''):'&nbsp;'}</span></div><button class="btn ghost" data-action="qrnav" data-n="1" aria-label="Next page" ${n>=QPAGES?'disabled':''}>→</button><button class="btn ghost" data-action="close" aria-label="Close">✕</button></div>
-   <div class="qr-tools"><select data-qr="tr" aria-label="Translation">${QR_TR.map(([k,l])=>`<option value="${k}" ${(S.qrTr||'')===k?'selected':''}>${l}</option>`).join('')}</select><span class="qr-fs"><button class="mini" data-action="qrfs" data-n="-2" aria-label="Smaller text">A−</button><button class="mini" data-action="qrfs" data-n="2" aria-label="Larger text">A+</button></span><label class="qr-go">Go to <input type="number" min="1" max="${QPAGES}" value="${n}" data-qr="go" aria-label="Page number" enterkeyhint="go"></label></div>
-   <div class="qr-body" id="qr-body">${body}</div>
-   <div class="qr-foot"><span class="hint" style="margin:0">${read?'Counted in your khatam already':'Khatam so far: page '+(+S.quranPage||0)+' of '+QPAGES}</span><button class="btn primary" data-action="qrdone" ${Q.busy||Q.err?'disabled':''}>${read?'Next page →':'Mark page read ✓'}</button></div></div>`;
-  m.classList.add('open')}
-function qrDone(){const Q=state.qr;const S=hset();const n=Q.page;if(!Q.ar)return;
+   <div class="qr-tools"><select data-qr="view" aria-label="View"><option value="page" ${view==='page'?'selected':''}>Page view</option><option value="list" ${view==='list'?'selected':''}>Ayah by ayah</option></select><select data-qr="tr" aria-label="Translation">${QR_TR.map(([k,l])=>`<option value="${k}" ${(S.qrTr||'')===k?'selected':''}>${l}</option>`).join('')}</select><span class="qr-fs"><button class="mini" data-action="qrfs" data-n="-2" aria-label="Smaller text">A−</button><button class="mini" data-action="qrfs" data-n="2" aria-label="Larger text">A+</button></span><label class="qr-go">Go to <input type="number" min="1" max="${QPAGES}" value="${n}" data-qr="go" aria-label="Page number" enterkeyhint="go"></label></div>
+   <div class="qr-body" id="qr-body">${body}${ar&&!Q.sel&&view==='page'?'<div class="hint qr-tip">Tap an ayah or a ruku mark ع to stop there. Dimmed text is already read.</div>':''}</div>
+   ${pop}
+   <div class="qr-foot"><span class="hint" style="margin:0">${mk?'Bookmark: '+esc(mk.label)+' · page '+mk.page:'Khatam so far: page '+(+S.quranPage||0)+' of '+QPAGES}</span><button class="btn primary" data-action="qrdone" ${Q.busy||Q.err?'disabled':''}>${read?'Next page →':'Whole page read ✓'}</button></div></div>`;
+  m.classList.add('open');const bd=$('#qr-body');if(bd&&keep)bd.scrollTop=keep}
+/* "Stop here": bookmark that ayah; pages fully finished before it count toward today and the khatam */
+function qrStop(num){const Q=state.qr;const S=hset();const ar=Q.ar;if(!ar)return;const a=ar.ayahs.find(x=>x.number===num);if(!a)return;
+  const last=ar.ayahs[ar.ayahs.length-1].number===num;const donePage=last?Q.page:Q.page-1;
+  S.qrMark={n:num,page:Q.page,s:a.surah.number,a:a.numberInSurah,label:qrRef(a)};
+  if(donePage>(+S.quranPage||0)){const h=hEntry(hdate());h.quran={...h.quran,pages:String((+h.quran.pages||0)+(donePage-(+S.quranPage||0)))};touch(h,false);
+    if(donePage>=QPAGES){S.quranPage=0;S.khatams=(+S.khatams||0)+1;toast('🎉 Khatam completed, Alhamdulillah!')}else S.quranPage=donePage}
+  touch(S,false);Q.sel=0;toast('Stopped at '+qrRef(a)+' · Read opens here next time');render();qrRender()}
+function qrDone(){const Q=state.qr;const S=hset();const n=Q.page;if(!Q.ar)return;const lastA=Q.ar.ayahs[Q.ar.ayahs.length-1];
   if((+S.quranPage||0)<n){const h=hEntry(hdate());h.quran={...h.quran,pages:String((+h.quran.pages||0)+1)};touch(h,false);
-    if(n>=QPAGES){S.quranPage=0;S.khatams=(+S.khatams||0)+1;toast('🎉 Khatam completed, Alhamdulillah!')}else{S.quranPage=n;toast('Page '+n+' read · khatam at '+n+' of '+QPAGES)}touch(S,false);render()}
+    if(n>=QPAGES){S.quranPage=0;S.khatams=(+S.khatams||0)+1;toast('🎉 Khatam completed, Alhamdulillah!')}else{S.quranPage=n;toast('Page '+n+' read · khatam at '+n+' of '+QPAGES)}}
+  S.qrMark={n:lastA.number,page:n,s:lastA.surah.number,a:lastA.numberInSurah,label:qrRef(lastA)};touch(S,false);render();
   if(n<QPAGES){Q.page=n+1;qrLoad()}else closeModal()}
 document.addEventListener('change',e=>{const el=e.target;if(!el.dataset)return;
   if(el.dataset.qr==='tr'){const S=hset();S.qrTr=el.value;touch(S,false);qrLoad()}
+  else if(el.dataset.qr==='view'){const S=hset();S.qrView=el.value;touch(S,false);qrRender()}
   else if(el.dataset.qr==='go'){const n=Math.min(QPAGES,Math.max(1,+el.value||1));if(n!==state.qr.page){state.qr.page=n;qrLoad()}else el.value=n}});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-qa]');if(!a||!document.querySelector('.pal.qr'))return;e.stopPropagation();const n=+a.dataset.qa;state.qr.sel=state.qr.sel===n?0:n;qrRender()});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-action]');if(!a)return;const ac=a.dataset.action;
   if(ac==='pray')setPray(a.dataset.k,a.dataset.v);
   else if(ac==='prayall'){const h=hEntry(hdate());PRAYERS.forEach(([k])=>h.prayers[k]='masjid');h.prayers={...h.prayers};touch(h,false);render()}
@@ -3405,6 +3435,8 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-action]');
   else if(ac==='qrretry')qrLoad();
   else if(ac==='qrfs'){const S=hset();S.qrFs=Math.min(44,Math.max(18,(+S.qrFs||26)+(+a.dataset.n)));touch(S,false);qrRender()}
   else if(ac==='qrdone')qrDone();
+  else if(ac==='qrstop')qrStop(+a.dataset.n);
+  else if(ac==='qrsel'){state.qr.sel=+a.dataset.n||0;qrRender()}
   else if(ac==='gstart')loadRoutine(a.dataset.t);
   else if(ac==='gload')loadRoutine(a.dataset.t);
   else if(ac==='routtoggle'){state.routEdit=!state.routEdit}
