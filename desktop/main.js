@@ -168,13 +168,14 @@ function infoCard(title, body, update) { try { nativeToast({ title, body, url: '
 // Only the Second Brain page itself may ask for notifications.
 const fromApp = e => isApp(e.senderFrame ? e.senderFrame.url : '');
 
-// Reminders work like Notion Calendar's:
-//  - an upcoming MEETING (one with a conference link) gets the app's own pop-up at the top right (notify.html):
-//    title, time, a live countdown, a big "Join" button, snooze, dismiss. It stays until acted on, plays a sound
-//    once, shows over full-screen apps and through Do Not Disturb, and is skipped if the meeting was already joined.
+// Reminders work like Notion Calendar's (ex-Cron):
+//  - an upcoming MEETING (one with a conference link) gets the app's own compact banner at the top right
+//    (notify.html): title, "in 1m · 8 – 9:30 AM", a "Join Zoom / Meet / Teams" button, an email-participants
+//    button, a snooze menu and a small ×. It stays until acted on, plays a sound once, shows over full-screen
+//    apps and through Do Not Disturb, and is skipped if the meeting was already joined.
 //  - everything else (namaz, check-ins, personal to-dos, updates) is a normal Windows notification.
 //  - the tray shows the next meeting with a countdown and an agenda with Join; Ctrl+Shift+J joins the next meeting.
-const CARD_W = 360;
+const CARD_W = 400;
 let nwin = null, nReady = false; const nQueue = [], cards = new Map(), muted = {};
 const SNOOZE_MS = { snooze1: 60e3, snooze5: 5 * 60e3, snooze10: 10 * 60e3, snooze60: 60 * 60e3 };
 const joined = new Map(); // meeting id -> time it was joined (no pop-up again for that meeting)
@@ -217,6 +218,7 @@ ipcMain.on('sbn:act', (e, o) => {
   const c = cards.get(String(o.id || '')); if (!c) return; cards.delete(c.id);
   if (o.act === 'open') { showWin(); if (c.url && win && !win.isDestroyed()) win.webContents.send('sb:goto', c.url); }
   else if (o.act === 'join') { if (c.mid) joined.set(c.mid, Date.now()); if (c.copy) clipboard.writeText(c.copy); if (c.join) openOutside(c.join); }
+  else if (o.act === 'email') { if (c.emails && c.emails.length) openOutside('mailto:' + c.emails.join(',') + '?subject=' + encodeURIComponent('Running a few minutes late: ' + c.title)); }
   else if (o.act === 'snoozestart') { const ms = Math.max(1000, (c.start || 0) - Date.now()); setTimeout(() => { try { if (!joined.has(c.mid)) addCard({ ...c, id: 'c' + (++cardSeq), snoozed: true }); } catch (e) {} }, Math.min(ms, 6 * 3600e3) * snoozeScale); }
   else if (SNOOZE_MS[o.act]) { setTimeout(() => { try { if (!c.mid || !joined.has(c.mid)) addCard({ ...c, id: 'c' + (++cardSeq), snoozed: true, sticky: true }); } catch (e) {} }, SNOOZE_MS[o.act] * snoozeScale); }
   else if (o.act === 'mute') { if (c.kind) muted[c.kind] = endOfToday(); }
@@ -231,7 +233,8 @@ ipcMain.on('sb:meeting', (e, o) => {
   if (shownMeet.get(mid) === start) return; // already on screen (or dismissed) for this start time
   shownMeet.set(mid, start); if (shownMeet.size > 200) shownMeet.delete(shownMeet.keys().next().value);
   const c = { id: 'c' + (++cardSeq), mid, kind: 'meeting', title: String(o.title || 'Meeting').slice(0, 140), start, end: +o.end || 0, join, loc: String(o.loc || '').slice(0, 120),
-    color: /^#[0-9a-fA-F]{6}$/.test(String(o.color || '')) ? String(o.color) : '', url: 'calendar', sound: o.sound !== false, sticky: true };
+    color: /^#[0-9a-fA-F]{6}$/.test(String(o.color || '')) ? String(o.color) : '', url: 'calendar', sound: o.sound !== false, sticky: true,
+    emails: (Array.isArray(o.emails) ? o.emails : []).map(x => String(x || '').trim()).filter(x => /^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/.test(x)).slice(0, 20) };
   try { addCard(c); } catch (err) { cards.delete(c.id); nativeToast({ title: c.title, body: 'Starts at ' + new Date(start).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }), url: 'calendar', join }); }
 });
 // Agenda for the tray: next meetings with their links (the page refreshes it every few seconds)

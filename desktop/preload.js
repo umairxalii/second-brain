@@ -11,6 +11,7 @@ contextBridge.exposeInMainWorld('sbDesktop', {
   meeting: o => ipcRenderer.send('sb:meeting', {
     id: String(o && o.id || ''), title: String(o && o.title || ''), start: +(o && o.start) || 0, end: +(o && o.end) || 0,
     join: String(o && o.join || ''), loc: String(o && o.loc || ''), color: String(o && o.color || ''), sound: !(o && o.sound === false),
+    emails: (Array.isArray(o && o.emails) ? o.emails : []).slice(0, 20).map(x => String(x || '')),
   }),
   agenda: list => ipcRenderer.send('sb:agenda', (Array.isArray(list) ? list : []).slice(0, 30).map(x => ({ id: String(x && x.id || ''), title: String(x && x.title || ''), start: +(x && x.start) || 0, end: +(x && x.end) || 0, join: String(x && x.join || '') }))),
   show: () => ipcRenderer.send('sb:show'),

@@ -482,6 +482,7 @@ h1,.title-input{font-weight:650;letter-spacing:-.025em}
 .az-row.done{opacity:.6}.az-row.done .az-ar{text-decoration:none}
 .az-cnt{flex:none;width:54px;height:54px;border-radius:50%;border:2px solid #7c5cbf;background:transparent;color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;font-weight:700;cursor:pointer}.az-cnt b{font-size:var(--fs-lg)}.az-cnt span{font-size:10px;color:var(--muted);font-weight:500;margin-top:2px}.az-cnt.on{background:#7c5cbf;color:#fff;font-size:22px}
 .az-main{flex:1;min-width:0}.az-ar{direction:rtl;text-align:right;font-size:22px;line-height:1.95;color:var(--text)}
+.az-lat{direction:ltr;text-align:left;margin-top:4px;color:var(--muted);font-size:var(--fs-md);line-height:1.6;font-style:italic}
 .az-foot{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}.az-foot .mini{min-height:30px}
 .az-bless{direction:rtl;text-align:right;margin-top:8px;padding:8px 10px;border-radius:var(--r-sm);background:color-mix(in srgb,#7c5cbf 10%,transparent);color:var(--muted);font-family:"Noto Naskh Arabic","Amiri","Scheherazade New","Traditional Arabic",serif;font-size:var(--fs-lg);line-height:1.9}
 .az-mean{direction:rtl;text-align:right;margin-top:8px;padding:8px 10px;border-left:3px solid #7c5cbf;border-radius:0 8px 8px 0;background:color-mix(in srgb,#7c5cbf 8%,transparent);color:var(--text);font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Noto Naskh Arabic",serif;font-size:var(--fs-lg);line-height:2.2}.az-mean .qp-sl{display:block;direction:ltr;text-align:left;font-family:inherit;font-size:var(--fs-xs);color:var(--muted);margin-bottom:4px}
@@ -3339,26 +3340,34 @@ function azSet(k,i,v){const h=hEntry(hdate());const all=state.az.data[k]||[];con
 function azCard(h){const A=state.az;const k=azTab();const all=A.data[k];if(!all&&!A.busy[k]&&!A.err[k])setTimeout(()=>azLoad(k),0);qrFonts();
   const L=all?azItems(k):null;const c=azCounts(h,k);const dn=L?azDoneN(h,k,L):0;const tot=L?L.length:0;const pct=tot?Math.round(dn/tot*100):0;
   const rows=!L?(A.err[k]?`<div class="empty es"><b>${esc(A.err[k])}</b><button class="btn" data-az="retry" data-k="${k}">Try again</button></div>`:'<div class="empty">Loading azkar…</div>')
-    :L.map(x=>{const i=x.i;const got=c[i]||0;const left=Math.max(0,x.n-got);const done=left===0;const key=k+':'+i;const mean=A.mean[key];
+    :L.map(x=>{const i=x.i;const got=c[i]||0;const left=Math.max(0,x.n-got);const done=left===0;const key=k+':'+i;const T=azTexts()[azKey(x.t)]||{};const lat=T.lat||'',mean=T.ur||'';const bl=A.meanBusy[key+':lat'],bu=A.meanBusy[key+':ur'];
       return `<div class="az-row ${done?'done':''}" data-az="tap" data-k="${k}" data-i="${i}">
         <button class="az-cnt ${done?'on':''}" data-az="tap" data-k="${k}" data-i="${i}" aria-label="${done?'Done':'Count one'}">${done?'✓':x.n>1?`<b>${left}</b><span>left</span>`:'<b>1</b><span>×</span>'}</button>
-        <div class="az-main"><div class="az-ar qr-f">${esc(x.t)}</div>
-         <div class="az-foot"><span class="hint" style="margin:0">${x.n>1?x.n+' times':'once'}${got&&!done?' · '+got+' done':''}</span>${x.b?`<button class="mini" data-az="info" data-key="${key}" data-stop="1">${A.info[key]?'Hide':'فضیلت'}</button>`:''}<button class="mini" data-az="mean" data-key="${key}" data-k="${k}" data-i="${i}" data-stop="1">${mean?'Urdu ✓':A.meanBusy[key]?'…':'Urdu'}</button>${done?`<button class="mini" data-az="reset" data-k="${k}" data-i="${i}" data-stop="1" title="Undo">↺</button>`:''}</div>
+        <div class="az-main"><div class="az-ar qr-f">${esc(x.t)}</div>${lat?`<div class="az-lat">${esc(lat)}</div>`:''}
+         <div class="az-foot"><span class="hint" style="margin:0">${x.n>1?x.n+' times':'once'}${got&&!done?' · '+got+' done':''}</span>${x.b?`<button class="mini" data-az="info" data-key="${key}" data-stop="1">${A.info[key]?'Hide':'فضیلت'}</button>`:''}${lat?'':`<button class="mini" data-az="gen" data-kind="lat" data-k="${k}" data-i="${i}" data-stop="1">${bl?'…':'Roman'}</button>`}<button class="mini" data-az="gen" data-kind="ur" data-k="${k}" data-i="${i}" data-stop="1">${mean?'Urdu ✓':bu?'…':'Urdu'}</button>${done?`<button class="mini" data-az="reset" data-k="${k}" data-i="${i}" data-stop="1" title="Undo">↺</button>`:''}</div>
          ${A.info[key]&&x.b?`<div class="az-bless">${esc(x.b)}</div>`:''}${mean?`<div class="az-mean"><span class="qp-sl">${ICO('sparkle')} AI ترجمہ</span>${esc(mean)}</div>`:''}</div></div>`}).join('');
   return `<div class="hcard az"><h3><svg class=i aria-hidden=true><use href=#i-sun></use></svg> Azkar <span class="hs">${esc(AZ_L[k][1])} · ${AZ_L[k][2]}</span></h3>
    <div class="tabs az-tabs">${['sabah','masa'].map(t=>`<button class="tab ${k===t?'on':''}" data-az="tab" data-k="${t}">${AZ_L[t][0]}${A.data[t]?` <span class="ct">${azDoneN(h,t)}/${azItems(t).length}</span>`:azDone(h,t)?' ✓':''}</button>`).join('')}</div>
-   ${L?`<div class="az-top"><span class="hint" style="margin:0"><b>${dn}</b> of ${tot} done${azDone(h,k)?' · complete ✓':''}</span><div class="ai-switch az-len" role="group" aria-label="Set"><button class="${azShort()?'on':''}" data-az="len" data-k="1" aria-pressed="${azShort()}">Short · ${all.filter(x=>x.t.length<=AZ_SHORT).length}</button><button class="${azShort()?'':'on'}" data-az="len" data-k="0" aria-pressed="${!azShort()}">All · ${all.length}</button></div><button class="mini" data-az="all" data-k="${k}">Mark all done</button></div><div class="bar big" style="margin:8px 0 10px"><i style="width:${pct}%;background:#7c5cbf"></i></div>`:''}
+   ${L?`<div class="az-top"><span class="hint" style="margin:0"><b>${dn}</b> of ${tot} done${azDone(h,k)?' · complete ✓':''}</span><div class="ai-switch az-len" role="group" aria-label="Set"><button class="${azShort()?'on':''}" data-az="len" data-k="1" aria-pressed="${azShort()}">Short · ${all.filter(x=>x.t.length<=AZ_SHORT).length}</button><button class="${azShort()?'':'on'}" data-az="len" data-k="0" aria-pressed="${!azShort()}">All · ${all.length}</button></div><button class="mini" data-az="genall" data-kind="lat" data-k="${k}" ${A.bulk?'disabled':''}>${A.bulk?'Writing…':'Roman English for all'}</button><button class="mini" data-az="all" data-k="${k}">Mark all done</button></div><div class="bar big" style="margin:8px 0 10px"><i style="width:${pct}%;background:#7c5cbf"></i></div>`:''}
    <div class="az-list">${rows}</div>
    <div class="streaks"><span>Subah: <b>${streak(x=>azDone(x,'sabah'))}</b> day streak</span><span>Shaam: <b>${streak(x=>azDone(x,'masa'))}</b> day streak</span><span class="hint" style="margin:0">Tap a dhikr to count it. Texts from Hisn al-Muslim.</span></div></div>`}
-const AZ_MEAN_K='sb-az-mean';
-async function azMean(k,i){const A=state.az;const x=A.data[k]?.[i];if(!x)return;const key=k+':'+i;if(A.mean[key]||A.meanBusy[key])return;
-  let m={};try{m=JSON.parse(localStorage.getItem(AZ_MEAN_K)||'{}')}catch(e){}const ck=x.t.slice(0,60);if(m[ck]){A.mean[key]=m[ck];render();return}
-  if(!aiReady()){toast('Add your Claude key in My Claude to get Urdu meanings');return}
-  A.meanBusy[key]=true;render();
-  try{const r=await apiStream({system:'You translate short Islamic adhkar (remembrances and duas) from Arabic into simple, respectful Urdu in Urdu script. Give only the faithful Urdu meaning of the text, nothing else: no transliteration, no commentary, no headings.',maxTokens:400,model:MODELS[1][0],messages:[{role:'user',content:'Translate into Urdu:\n\n'+x.t.slice(0,2000)}]});
-    const t=String(r.text||'').trim();if(t){A.mean[key]=t;m[ck]=t;try{localStorage.setItem(AZ_MEAN_K,JSON.stringify(m))}catch(e){}}}
-  catch(e){toast('Couldn’t get the meaning right now')}
-  A.meanBusy[key]=false;render()}
+/* Roman English (transliteration) and Urdu meaning for each dhikr, written once by Claude and kept with the habit
+   settings so they sync to the phone. Keyed by the first 60 letters of the Arabic. */
+const azKey=t=>String(t||'').slice(0,60);
+const azTexts=()=>{const S=hset();if(!S.azT||typeof S.azT!=='object')S.azT={};return S.azT};
+const AZ_ROMAN_SYS='You transliterate Arabic adhkar (remembrances and duas) into Roman English the way they are commonly written in Pakistan and India, for someone who cannot read Arabic script. Example style: "A\u2019oozu billahi minash shaitanir rajeem", "SubhanAllahi wa bihamdihi", "Allahumma bika asbahna wa bika amsayna". Keep the words in order, mark long vowels naturally, use \u2019 for hamza/ayn where helpful. Output only the transliteration, nothing else.';
+const AZ_URDU_SYS='You translate short Islamic adhkar (remembrances and duas) from Arabic into simple, respectful Urdu in Urdu script. Give only the faithful Urdu meaning of the text, nothing else: no transliteration, no commentary, no headings.';
+async function azGen(k,i,kind){const A=state.az;const x=A.data[k]?.[i];if(!x)return;const key=azKey(x.t);const T=azTexts();T[key]=T[key]||{};if(T[key][kind])return;
+  const bk=k+':'+i+':'+kind;if(A.meanBusy[bk])return;if(!aiReady()){toast('Add your Claude key in My Claude to get '+(kind==='lat'?'Roman English':'Urdu meanings'));return false}
+  A.meanBusy[bk]=true;render();
+  try{const r=await apiStream({system:kind==='lat'?AZ_ROMAN_SYS:AZ_URDU_SYS,maxTokens:450,model:MODELS[1][0],messages:[{role:'user',content:(kind==='lat'?'Transliterate into Roman English:\n\n':'Translate into Urdu:\n\n')+x.t.slice(0,2000)}]});
+    const t=String(r.text||'').trim().replace(/^["“”']+|["“”']+$/g,'');if(t){T[key][kind]=t;touch(hset(),false)}}
+  catch(e){toast('Couldn’t get it right now')}
+  A.meanBusy[bk]=false;render();return true}
+async function azGenAll(k,kind){const L=azItems(k);const T=azTexts();const todo=L.filter(x=>!(T[azKey(x.t)]||{})[kind]);if(!todo.length){toast('Already added for every dhikr here');return}
+  if(!aiReady()){toast('Add your Claude key in My Claude first');return}state.az.bulk=true;render();toast('Writing '+(kind==='lat'?'Roman English':'Urdu')+' for '+todo.length+' azkar…');
+  for(let i=0;i<todo.length;i+=3){await Promise.all(todo.slice(i,i+3).map(x=>azGen(k,x.i,kind)))}
+  state.az.bulk=false;render();toast('Done')}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-az]');if(!a)return;const k=a.dataset.az;const A=state.az;
   if(k==='tab'){A.tab=a.dataset.k;render();return}
   if(k==='retry'){A.err[a.dataset.k]='';render();return}
@@ -3367,7 +3376,8 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-az]');if(!
   if(k==='reset'){e.stopPropagation();azSet(a.dataset.k,+a.dataset.i,0);render();return}
   if(k==='all'){azSet(a.dataset.k,null,0);toast(AZ_L[a.dataset.k][0]+' azkar marked done');render();return}
   if(k==='info'){e.stopPropagation();A.info[a.dataset.key]=!A.info[a.dataset.key];render();return}
-  if(k==='mean'){e.stopPropagation();azMean(a.dataset.k,+a.dataset.i);return}},true);
+  if(k==='gen'){e.stopPropagation();azGen(a.dataset.k,+a.dataset.i,a.dataset.kind==='lat'?'lat':'ur');return}
+  if(k==='genall'){e.stopPropagation();azGenAll(a.dataset.k,a.dataset.kind==='lat'?'lat':'ur');return}},true);
 V.habits=()=>{
   const d=hdate();const h=hGet(d)||{prayers:{},quran:{},gym:{},checks:{}};const S=hset();
   const ws=weekStart(d),we=addDays(ws,6);
@@ -4669,7 +4679,7 @@ async function ntMeetings(){
   await Promise.all(st.accounts.filter(calLive).map(async acc=>{try{await Promise.all((acc.calendars||[]).filter(c=>c.on).map(async c=>{
     const j=await gapi(acc,`calendars/${enc(c.id)}/events?singleEvents=true&orderBy=startTime&maxResults=250&timeMin=${tmin}&timeMax=${tmax}`);
     (j.items||[]).forEach(e=>{const x=calParse(e,c,acc);if(x&&!x.ad&&x.me!=='declined'&&x.busy&&x.si>now)out.push(x)})}))}catch(e){}}));
-  const seen=new Set();const vid=x=>x.meet||((x.loc+' '+x.desc).match(NT_VIDEO)||[''])[0];const list=out.sort((a,b)=>a.si-b.si).filter(x=>!seen.has(x.k)&&seen.add(x.k)).slice(0,300).map(x=>({id:x.k.slice(0,120),at:x.si,end:x.ei,title:x.t,url:vid(x),acc:x.acc,c:/^#[0-9a-fA-F]{6}$/.test(x.c||'')?x.c:''}));
+  const seen=new Set();const vid=x=>x.meet||((x.loc+' '+x.desc).match(NT_VIDEO)||[''])[0];const list=out.sort((a,b)=>a.si-b.si).filter(x=>!seen.has(x.k)&&seen.add(x.k)).slice(0,300).map(x=>({id:x.k.slice(0,120),at:x.si,end:x.ei,title:x.t,url:vid(x),acc:x.acc,c:/^#[0-9a-fA-F]{6}$/.test(x.c||'')?x.c:'',att:(x.att||[]).filter(a=>a.email&&!a.self&&!a.res).map(a=>a.email).slice(0,20)}));
   ntLs(NT_MEET,JSON.stringify({at:Date.now(),list}));return list}
 function ntAccounts(){const S=nset();if(!S.meet.on)return [];return calStore().accounts.filter(a=>a.rt).map(a=>({email:a.email,rt:a.rt,cals:(a.calendars||[]).filter(c=>c.on).map(c=>c.id)}))}
 async function ntStatus(){try{const j=await ntPost('/push/status',{id:ntId()});state.nt.accs=j.accounts||[];
@@ -4744,7 +4754,7 @@ function ntUpcoming(hours=24){
     if(R.namaz.on)PRAYERS.forEach(([k,l])=>{const t=hm(R.namaz.times[k]);if(t===null)return;out.push({at:fromW(wd+(t-R.namaz.lead)*6e4),kind:'mosque',title:R.namaz.lead?`${l} jamaat in ${R.namaz.lead} min`:`${l} jamaat now`,body:`Jamaat at ${fmtClock(t)}`})});
     if(R.checks.on&&R.checks.days.includes(dow))R.checks.list.forEach(c=>{const t=hm(c.at);if(t===null)return;
       out.push({at:fromW(wd+t*6e4),kind:'briefcase',title:`${c.type==='out'?'Check out':'Check in'} · ${c.name}`,body:`${CK_APPS[c.app]}${c.msg?' · “'+c.msg+'”':''}`,join:c.url,copy:c.msg,chat:true,sticky:true})})}
-  if(R.meet.on)ntCachedMeetings().forEach(m=>{if(R.meet.lead)out.push({at:m.at-R.meet.lead*6e4,kind:'video',title:m.title,body:`Starts in ${R.meet.lead} min`,join:m.url,mid:m.id,start:m.at,end:m.end,color:m.c||'',phase:'lead'});if(R.meet.start)out.push({at:m.at,kind:'video',title:'Starting now: '+m.title,body:'Meeting starts',join:m.url,mid:m.id,start:m.at,end:m.end,color:m.c||'',phase:'start'})});
+  if(R.meet.on)ntCachedMeetings().forEach(m=>{if(R.meet.lead)out.push({at:m.at-R.meet.lead*6e4,kind:'video',title:m.title,body:`Starts in ${R.meet.lead} min`,join:m.url,mid:m.id,start:m.at,end:m.end,color:m.c||'',emails:m.att||[],phase:'lead'});if(R.meet.start)out.push({at:m.at,kind:'video',title:'Starting now: '+m.title,body:'Meeting starts',join:m.url,mid:m.id,start:m.at,end:m.end,color:m.c||'',phase:'start'})});
   ptReminders(Math.ceil(hours/24)+1).forEach(x=>out.push({at:x.at,kind:'list',title:x.title,body:'Personal · '+x.body,sticky:true}));
   return out.filter(x=>x.at>now&&x.at<end).sort((a,b)=>a.at-b.at)}
 const ntClock=at=>{const w=toW(at);const t=Math.round((w-wDay(w))/6e4);return (wDay(w)===wDay(toW(Date.now()))?'':'Tomorrow ')+fmtClock(t)};
@@ -4840,7 +4850,7 @@ function deskTick(){
   if(nset().meet.on&&(!m||Date.now()-m.at>10*6e4)&&!state.nt.deskBusy){state.nt.deskBusy=true;ntMeetings().catch(()=>{}).finally(()=>{state.nt.deskBusy=false})}
   const now=Date.now();let shown=[];try{shown=JSON.parse(ntLs(NT_SHOWN)||'[]')}catch(e){}
   for(const [k,x] of ntQ){if(x.at>now||now-x.at>5*6e4||shown.includes(k))continue;shown.push(k);
-    if(x.kind==='video'&&x.mid&&DESK.meeting){if(x.phase==='start'&&nset().meet.lead)continue;DESK.meeting({id:x.mid,title:x.title.replace(/^Starting now: /,''),start:x.start,end:x.end,join:joinHref(x.join||'',''),color:x.color||''});continue}
+    if(x.kind==='video'&&x.mid&&DESK.meeting){if(x.phase==='start'&&nset().meet.lead)continue;DESK.meeting({id:x.mid,title:x.title.replace(/^Starting now: /,''),start:x.start,end:x.end,join:joinHref(x.join||'',''),color:x.color||'',emails:x.emails||[]});continue}
     DESK.notify({title:x.title,body:x.body,kind:x.kind||'',at:x.at,url:{mosque:'habits',briefcase:'myday',video:'calendar',list:'personal'}[x.kind]||'home',join:x.chat?(x.join||''):joinHref(x.join||'',''),copy:x.chat&&x.join?x.copy||'':'',chat:!!x.chat,sticky:x.sticky!==undefined?x.sticky:x.kind!=='briefcase'})}
   if(DESK.agenda){const end=now+12*3600e3;DESK.agenda(ntCachedMeetings().filter(m=>(m.end||m.at+3600e3)>now&&m.at<end).slice(0,30).map(m=>({id:m.id,title:m.title,start:m.at,end:m.end||0,join:joinHref(m.url||'','')})))}
   const keep=[...ntQ].filter(([k,x])=>x.at>now);ntQ.clear();keep.forEach(([k,x])=>ntQ.set(k,x));
