@@ -2315,6 +2315,11 @@ a.lnk,.jb-link{color:var(--accent)}
 .qr-tr{margin:6px 0 0;color:var(--qr-dim);font-size:var(--fs-md);line-height:1.75}.qr-tr.rtl,.qp-t.rtl{direction:rtl;text-align:right;font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Noto Naskh Arabic","Noto Sans Arabic",serif;line-height:2.3;font-size:var(--fs-lg)}
 .qr-pop{border-top:2px solid var(--qr-gold);background:var(--qr-paper);color:var(--qr-ink);padding:10px 14px;display:flex;flex-direction:column;gap:8px;max-height:38%;overflow:auto;flex:none}
 .qp-h{display:flex;align-items:center;gap:8px;font-weight:600;flex-wrap:wrap}.qp-h .hint{color:var(--qr-dim)!important}.qp-h .btn.primary{margin-left:auto;min-height:38px;border-radius:999px}.qp-h .btn.ghost{color:var(--qr-ink)}.qp-t{color:var(--qr-ink);line-height:1.75;font-size:var(--fs-md)}
+.qp-taf{border-top:1px dashed var(--qr-line);padding-top:8px;display:flex;flex-direction:column;gap:6px}.qp-l{display:flex;align-items:center;gap:8px}.qp-sel{border:1px solid var(--qr-line);border-radius:999px;background:var(--qr-paper2);padding:4px 10px;color:var(--qr-ink);font:inherit;font-size:var(--fs-sm)}
+.qp-tt{font-size:var(--fs-md)}.qp-taf .mini{align-self:flex-start;border:1px solid var(--qr-line);background:var(--qr-paper2);color:var(--qr-ink)}
+.qp-sum{border-left:3px solid var(--qr-gold);padding:6px 10px;background:color-mix(in srgb,var(--qr-gold) 9%,transparent);border-radius:0 8px 8px 0;display:flex;flex-direction:column;gap:6px}.qp-sl{font-size:var(--fs-sm);color:var(--qr-dim);display:inline-flex;align-items:center;gap:4px}.qp-sum .btn{align-self:flex-start;border:1px solid var(--qr-gold);background:var(--qr-paper);color:var(--qr-ink);border-radius:999px}
+.qr-ps{border:1px solid var(--qr-gold);background:var(--qr-paper);color:var(--qr-ink);border-radius:999px;min-height:34px;padding:0 12px}
+.qr-pop{max-height:50%}
 .qr-foot{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--qr-line)}.qr-foot .hint{color:var(--qr-dim)!important}.qr-foot .btn{margin-left:auto;min-height:40px;border-radius:999px}
 .pt-ed .pt-e-title{width:100%;border:0;background:transparent;font-size:var(--fs-xl);font-weight:600;outline:none;color:var(--text);padding:4px 0;margin-bottom:12px}
 .pt-e-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
@@ -3379,7 +3384,52 @@ function advanceQuran(delta){if(!delta)return;const S=hset();let p=(+S.quranPage
    Page view flows like a mushaf page; tap any ayah (or a ruku mark ع) to stop there, and Read opens from that spot next time. ===== */
 const QR_API='https://api.alquran.cloud/v1/page/';
 const QR_TR=[['','Arabic only'],['ur.jalandhry','Urdu · Jalandhry'],['ur.maududi','Urdu · Maududi'],['ur.kanzuliman','Urdu · Kanzul Iman'],['ur.junagarhi','Urdu · Junagarhi'],['en.sahih','English · Sahih International'],['en.pickthall','English · Pickthall']];
-state.qr={page:0,busy:false,err:'',ar:null,tr:null,next:null,sel:0};
+state.qr={page:0,busy:false,err:'',ar:null,tr:null,next:null,sel:0,taf:null,tafFull:false,sum:null,psum:null};
+/* Urdu tafseer per ayah from the open tafsir_api mirror on jsDelivr (free, cached like the pages) */
+const QR_TAF_API='https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir/';
+const QR_TAF=[['ur-tazkirul-quran','Tazkirul Quran · short'],['ur-tafsir-bayan-ul-quran','Bayan ul Quran · Dr Israr'],['ur-tafseer-ibn-e-kaseer','Ibn Kathir'],['','No tafseer']];
+const qrTafId=()=>{const S=hset();return S.qrTaf===undefined?QR_TAF[0][0]:S.qrTaf};
+async function qrTafFetch(slug,sn,an){const u=QR_TAF_API+slug+'/'+sn+'/'+an+'.json';let c=null;try{c=await caches.open('sb-quran')}catch(e){}
+  if(c){const r=await c.match(u);if(r){try{const j=await r.json();if(typeof j?.text==='string')return j.text}catch(e){}}}
+  const r=await fetch(u);if(!r.ok)throw new Error('http_'+r.status);const j=await r.json();if(typeof j?.text!=='string')throw new Error('bad');
+  if(c){try{await c.put(u,new Response(JSON.stringify(j),{headers:{'content-type':'application/json'}}))}catch(e){}}
+  return j.text}
+async function qrTafLoad(){const Q=state.qr;const a=Q.ar?.ayahs.find(x=>x.number===Q.sel);const slug=qrTafId();if(!a||!slug){Q.taf=null;return}
+  const key=slug+'|'+a.surah.number+':'+a.numberInSurah;if(Q.taf&&Q.taf.key===key)return;Q.taf={key,text:'',busy:true,err:''};Q.tafFull=false;qrRender();
+  try{const t=await qrTafFetch(slug,a.surah.number,a.numberInSurah);if(Q.taf?.key!==key)return;Q.taf={key,text:t.trim(),busy:false,err:''}}
+  catch(e){if(Q.taf?.key!==key)return;Q.taf={key,text:'',busy:false,err:navigator.onLine?'Tafseer couldn’t load for this ayah.':'Offline, and this tafseer isn’t saved yet.'}}
+  qrRender()}
+/* Short Urdu "what is this about" summaries by Claude, grounded only in the tafseer text; kept on this device so they cost once */
+const QR_SUM_K='sb-quran-sum';
+const qrSumGet=k=>{try{return JSON.parse(localStorage.getItem(QR_SUM_K)||'{}')[k]||''}catch(e){return ''}};
+const qrSumPut=(k,v)=>{try{const m=JSON.parse(localStorage.getItem(QR_SUM_K)||'{}');m[k]=v;const ks=Object.keys(m);if(ks.length>400)ks.slice(0,ks.length-400).forEach(x=>delete m[x]);localStorage.setItem(QR_SUM_K,JSON.stringify(m))}catch(e){}};
+const QR_SUM_SYS='You explain the Quran in simple, respectful Urdu (Urdu script) for a reader in Pakistan. Use ONLY the tafseer text you are given; do not add claims, rulings or stories that are not in it. Write 2 to 4 short sentences: what this part is about, who or what it refers to, and any background (shan-e-nuzool) the tafseer mentions. Plain prose, no headings, no bullet points, no Arabic quotes unless the tafseer quotes them.';
+async function qrSummarise(kind){const Q=state.qr;const S=hset();if(!aiReady()){toast('Add your Claude key in My Claude to get short summaries');return}
+  const slug=qrTafId()||QR_TAF[0][0];const ar=Q.ar;if(!ar)return;
+  if(kind==='ayah'){const a=ar.ayahs.find(x=>x.number===Q.sel);if(!a)return;const key='a|'+slug+'|'+a.surah.number+':'+a.numberInSurah;const hit=qrSumGet(key);if(hit){Q.sum={key,text:hit,busy:false};qrRender();return}
+    Q.sum={key,text:'',busy:true};qrRender();
+    try{const t=Q.taf?.key===slug+'|'+a.surah.number+':'+a.numberInSurah&&Q.taf.text?Q.taf.text:await qrTafFetch(slug,a.surah.number,a.numberInSurah);
+      const r=await apiStream({system:QR_SUM_SYS,maxTokens:450,model:MODELS[1][0],messages:[{role:'user',content:`Ayah: ${qrRef(a)}
+
+Tafseer text:
+${String(t).slice(0,6000)}
+
+In Urdu, 2 to 4 sentences: what is this ayah about and what does it refer to?`}]});
+      const text=String(r.text||'').trim();if(Q.sum?.key!==key)return;Q.sum={key,text:text||'(no answer)',busy:false};if(text)qrSumPut(key,text)}
+    catch(e){if(Q.sum?.key!==key)return;Q.sum={key,text:'',busy:false,err:'Couldn’t get a summary right now.'}}
+    qrRender()}
+  else{const key='p|'+slug+'|'+Q.page;const hit=qrSumGet(key);if(hit){Q.psum={key,text:hit,busy:false};Q.sel=0;qrRender();return}
+    Q.psum={key,text:'',busy:true};Q.sel=0;qrRender();
+    try{const parts=await Promise.all(ar.ayahs.map(async a=>{try{const t=await qrTafFetch(slug,a.surah.number,a.numberInSurah);return `[${qrRef(a)}] ${String(t).slice(0,1400)}`}catch(e){return ''}}));
+      const r=await apiStream({system:QR_SUM_SYS.replace('2 to 4 short sentences','4 to 7 short sentences'),maxTokens:700,model:MODELS[1][0],messages:[{role:'user',content:`Page ${Q.page} of the mushaf (${ar.ayahs[0]?qrRef(ar.ayahs[0]):''} to ${ar.ayahs[ar.ayahs.length-1]?qrRef(ar.ayahs[ar.ayahs.length-1]):''}).
+
+Tafseer texts for the ayahs on this page:
+${parts.filter(Boolean).join('\n\n').slice(0,14000)}
+
+In Urdu, 4 to 7 sentences: what is this page about, what is the background, and what is it referring to?`}]});
+      const text=String(r.text||'').trim();if(Q.psum?.key!==key)return;Q.psum={key,text:text||'(no answer)',busy:false};if(text)qrSumPut(key,text)}
+    catch(e){if(Q.psum?.key!==key)return;Q.psum={key,text:'',busy:false,err:'Couldn’t get a page summary right now.'}}
+    qrRender()}}
 async function qrFetch(n,ed){const u=QR_API+n+'/'+ed;let c=null;try{c=await caches.open('sb-quran')}catch(e){}
   if(c){const r=await c.match(u);if(r){try{const j=await r.json();if(j?.data)return j.data}catch(e){}}}
   const r=await fetch(u);if(!r.ok)throw new Error('http_'+r.status);const j=await r.json();if(j.code!==200||!j.data||!Array.isArray(j.data.ayahs))throw new Error('bad');
@@ -3388,7 +3438,7 @@ async function qrFetch(n,ed){const u=QR_API+n+'/'+ed;let c=null;try{c=await cach
 const qrMark=()=>{const m=hset().qrMark;return m&&m.n&&m.page?m:null};
 function qrFonts(){if(document.getElementById('qr-fonts'))return;const l=document.createElement('link');l.id='qr-fonts';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Noto+Naskh+Arabic:wght@400;500&family=Noto+Nastaliq+Urdu&display=swap';document.head.appendChild(l)}
 function qrOpen(n){qrFonts();const S=hset();const m=qrMark();state.qr.page=Math.min(QPAGES,Math.max(1,n||(m?m.page:(+S.quranPage||0)+1)));state.qr.sel=0;qrLoad()}
-async function qrLoad(){const Q=state.qr;const n=Q.page;const S=hset();const tr=S.qrTr||'';Q.busy=true;Q.err='';Q.ar=null;Q.tr=null;Q.next=null;Q.sel=0;qrRender();
+async function qrLoad(){const Q=state.qr;const n=Q.page;const S=hset();const tr=S.qrTr||'';Q.busy=true;Q.err='';Q.ar=null;Q.tr=null;Q.next=null;Q.sel=0;Q.taf=null;Q.sum=null;Q.psum=null;qrRender();
   try{const [ar,t]=await Promise.all([qrFetch(n,'quran-uthmani'),tr?qrFetch(n,tr).catch(()=>null):null]);if(Q.page!==n)return;Q.ar=ar;Q.tr=t;Q.busy=false;qrRender();
     const m=qrMark();if(m&&m.page===n){const el=document.querySelector('.qr-ay.mk');if(el)el.scrollIntoView({block:'center'})}
     if(n<QPAGES){qrFetch(n+1,'quran-uthmani').then(d=>{if(Q.page===n){Q.next=d;qrRender()}}).catch(()=>{});if(tr)qrFetch(n+1,tr).catch(()=>{})}}
@@ -3415,11 +3465,19 @@ function qrRender(){const m=$('#modal');if(!m)return;const Q=state.qr;const S=hs
       else out+=`<div class="qr-a ${rd?'rd':''} ${isMk?'mk':''}"><p class="qr-ar qr-f" style="font-size:${fs}px"><span class="qr-ay ${sel?'sel':''}" data-qa="${a.number}">${esc(t)} <span class="qr-n">${a.numberInSurah}</span></span>${rk}</p>${trMap[a.number]?`<p class="qr-tr ${urdu?'rtl':''}">${esc(trMap[a.number])}</p>`:''}</div>`});
     if(open)out+='</p>';body=`<div class="qr-paper"><div class="qr-corner"><span>${esc(surahs.join(' · '))}</span><span>Juz ${juz}</span></div>${out}<div class="qr-pno">${n}</div></div>`}
   const selA=ar&&Q.sel?ar.ayahs.find(a=>a.number===Q.sel):null;
-  const pop=selA?`<div class="qr-pop"><div class="qp-h"><span>${esc(qrRef(selA))}</span><span class="hint" style="margin:0">juz ${selA.juz} · ruku ${selA.ruku}${selA.sajda?' · sajda':''}</span><button class="btn primary" data-action="qrstop" data-n="${selA.number}">${mk&&mk.n===selA.number?'Stopped here ✓':'Stop here'}</button><button class="btn ghost" data-action="qrsel" data-n="0" aria-label="Close">✕</button></div>${trMap[selA.number]?`<div class="qp-t ${urdu?'rtl':''}">${esc(trMap[selA.number])}</div>`:(S.qrTr?'':'<div class="hint" style="margin:0">Pick a translation above to see it here.</div>')}</div>`:'';
+  const tafSel=`<select data-qr="taf" aria-label="Tafseer" class="qp-sel">${QR_TAF.map(([k,l])=>`<option value="${k}" ${qrTafId()===k?'selected':''}>${l}</option>`).join('')}</select>`;
+  const tafBlock=(()=>{if(!selA)return '';if(!qrTafId())return `<div class="qp-taf"><div class="qp-l">${tafSel}</div></div>`;const T=Q.taf;if(!T||T.busy)return `<div class="qp-taf"><div class="qp-l">${tafSel}</div><div class="hint" style="margin:0">Loading tafseer…</div></div>`;
+    if(T.err)return `<div class="qp-taf"><div class="qp-l">${tafSel}</div><div class="hint" style="margin:0">${esc(T.err)}</div></div>`;
+    const long=T.text.length>520&&!Q.tafFull;const txt=long?T.text.slice(0,520).replace(/\s+\S*$/,'')+'…':T.text;
+    return `<div class="qp-taf"><div class="qp-l">${tafSel}</div><div class="qp-t rtl qp-tt">${esc(txt)}</div>${long?`<button class="mini" data-action="qrtaffull">پورا پڑھیں · Read all</button>`:''}</div>`})();
+  const sumKey=selA?'a|'+(qrTafId()||QR_TAF[0][0])+'|'+selA.surah.number+':'+selA.numberInSurah:'';const sum=selA&&Q.sum&&Q.sum.key===sumKey?Q.sum:null;const cached=selA&&!sum?qrSumGet(sumKey):'';
+  const sumBlock=!selA?'':sum?.busy?`<div class="qp-sum"><span class="qp-sl">${ICO('sparkle')} AI خلاصہ</span><div class="hint" style="margin:0">Asking Claude…</div></div>`:(sum?.text||cached)?`<div class="qp-sum"><span class="qp-sl">${ICO('sparkle')} AI خلاصہ · from ${esc((QR_TAF.find(x=>x[0]===(qrTafId()||QR_TAF[0][0]))||[])[1]||'')}</span><div class="qp-t rtl">${esc(sum?.text||cached)}</div></div>`:sum?.err?`<div class="qp-sum"><div class="hint" style="margin:0">${esc(sum.err)}</div></div>`:`<div class="qp-sum"><button class="btn" data-action="qrsum" data-k="ayah">${ICO('sparkle')} اس آیت کا پس منظر · Short summary in Urdu</button>${aiReady()?'':'<span class="hint" style="margin:0">Needs your Claude key (My Claude page).</span>'}</div>`;
+  const pop=selA?`<div class="qr-pop"><div class="qp-h"><span>${esc(qrRef(selA))}</span><span class="hint" style="margin:0">juz ${selA.juz} · ruku ${selA.ruku}${selA.sajda?' · sajda':''}</span><button class="btn primary" data-action="qrstop" data-n="${selA.number}">${mk&&mk.n===selA.number?'Stopped here ✓':'Stop here'}</button><button class="btn ghost" data-action="qrsel" data-n="0" aria-label="Close">✕</button></div>${trMap[selA.number]?`<div class="qp-t ${urdu?'rtl':''}">${esc(trMap[selA.number])}</div>`:(S.qrTr?'':'<div class="hint" style="margin:0">Pick a translation above to see it here.</div>')}${sumBlock}${tafBlock}</div>`
+    :Q.psum?`<div class="qr-pop"><div class="qp-h"><span>${ICO('sparkle')} اس صفحے کا پس منظر · Page ${n}</span><span class="hint" style="margin:0">from ${esc((QR_TAF.find(x=>x[0]===(qrTafId()||QR_TAF[0][0]))||[])[1]||'')}</span><button class="btn ghost" data-action="qrpsum" data-n="0" aria-label="Close" style="margin-left:auto">✕</button></div>${Q.psum.busy?'<div class="hint" style="margin:0">Reading the tafseer of every ayah on this page and asking Claude…</div>':Q.psum.err?`<div class="hint" style="margin:0">${esc(Q.psum.err)}</div>`:`<div class="qp-t rtl">${esc(Q.psum.text)}</div>`}</div>`:'';
   const read=(+S.quranPage||0)>=n;
   m.innerHTML=`<div class="pal qr" role="dialog" aria-label="Quran reader">
    <div class="qr-top"><button class="btn ghost" data-action="qrnav" data-n="-1" aria-label="Previous page" ${n<=1?'disabled':''}>←</button><div class="qr-ttl"><b>Page ${n} <span class="hint" style="margin:0;font-weight:400">of ${QPAGES}</span></b><span>${surahs.length?esc(surahs.join(' · '))+(juz?' · Juz '+juz:''):'&nbsp;'}</span></div><button class="btn ghost" data-action="qrnav" data-n="1" aria-label="Next page" ${n>=QPAGES?'disabled':''}>→</button><button class="btn ghost" data-action="close" aria-label="Close">✕</button></div>
-   <div class="qr-tools"><select data-qr="view" aria-label="View"><option value="page" ${view==='page'?'selected':''}>Page view</option><option value="list" ${view==='list'?'selected':''}>Ayah by ayah</option></select><select data-qr="tr" aria-label="Translation">${QR_TR.map(([k,l])=>`<option value="${k}" ${(S.qrTr||'')===k?'selected':''}>${l}</option>`).join('')}</select><span class="qr-fs"><button class="mini" data-action="qrfs" data-n="-2" aria-label="Smaller text">A−</button><button class="mini" data-action="qrfs" data-n="2" aria-label="Larger text">A+</button></span><label class="qr-go">Go to <input type="number" min="1" max="${QPAGES}" value="${n}" data-qr="go" aria-label="Page number" enterkeyhint="go"></label></div>
+   <div class="qr-tools"><select data-qr="view" aria-label="View"><option value="page" ${view==='page'?'selected':''}>Page view</option><option value="list" ${view==='list'?'selected':''}>Ayah by ayah</option></select><select data-qr="tr" aria-label="Translation">${QR_TR.map(([k,l])=>`<option value="${k}" ${(S.qrTr||'')===k?'selected':''}>${l}</option>`).join('')}</select><span class="qr-fs"><button class="mini" data-action="qrfs" data-n="-2" aria-label="Smaller text">A−</button><button class="mini" data-action="qrfs" data-n="2" aria-label="Larger text">A+</button></span><label class="qr-go">Go to <input type="number" min="1" max="${QPAGES}" value="${n}" data-qr="go" aria-label="Page number" enterkeyhint="go"></label><button class="mini qr-ps" data-action="qrsum" data-k="page" title="Short Urdu background of this whole page, from the tafseer" ${Q.busy||Q.err?'disabled':''}>${ICO('sparkle')} صفحے کا پس منظر</button></div>
    <div class="qr-body" id="qr-body">${body}${ar&&!Q.sel&&view==='page'?'<div class="hint qr-tip">Tap an ayah or a ruku mark ع to stop there. Dimmed text is already read.</div>':''}</div>
    ${pop}
    <div class="qr-foot"><span class="hint" style="margin:0">${mk?'Bookmark: '+esc(mk.label)+' · page '+mk.page:'Khatam so far: page '+(+S.quranPage||0)+' of '+QPAGES}</span><button class="btn primary" data-action="qrdone" ${Q.busy||Q.err?'disabled':''}>${read?'Next page →':'Whole page read ✓'}</button></div></div>`;
@@ -3439,8 +3497,9 @@ function qrDone(){const Q=state.qr;const S=hset();const n=Q.page;if(!Q.ar)return
 document.addEventListener('change',e=>{const el=e.target;if(!el.dataset)return;
   if(el.dataset.qr==='tr'){const S=hset();S.qrTr=el.value;touch(S,false);qrLoad()}
   else if(el.dataset.qr==='view'){const S=hset();S.qrView=el.value;touch(S,false);qrRender()}
+  else if(el.dataset.qr==='taf'){const S=hset();S.qrTaf=el.value;touch(S,false);state.qr.taf=null;state.qr.sum=null;state.qr.psum=null;qrRender();if(state.qr.sel)qrTafLoad()}
   else if(el.dataset.qr==='go'){const n=Math.min(QPAGES,Math.max(1,+el.value||1));if(n!==state.qr.page){state.qr.page=n;qrLoad()}else el.value=n}});
-document.addEventListener('click',e=>{const a=e.target.closest('[data-qa]');if(!a||!document.querySelector('.pal.qr'))return;e.stopPropagation();const n=+a.dataset.qa;state.qr.sel=state.qr.sel===n?0:n;qrRender()});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-qa]');if(!a||!document.querySelector('.pal.qr'))return;e.stopPropagation();const n=+a.dataset.qa;state.qr.sel=state.qr.sel===n?0:n;state.qr.psum=null;qrRender();if(state.qr.sel)qrTafLoad()});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-action]');if(!a)return;const ac=a.dataset.action;
   if(ac==='pray')setPray(a.dataset.k,a.dataset.v);
   else if(ac==='prayall'){const h=hEntry(hdate());PRAYERS.forEach(([k])=>h.prayers[k]='masjid');h.prayers={...h.prayers};touch(h,false);render()}
@@ -3451,7 +3510,10 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-action]');
   else if(ac==='qrfs'){const S=hset();S.qrFs=Math.min(44,Math.max(18,(+S.qrFs||26)+(+a.dataset.n)));touch(S,false);qrRender()}
   else if(ac==='qrdone')qrDone();
   else if(ac==='qrstop')qrStop(+a.dataset.n);
-  else if(ac==='qrsel'){state.qr.sel=+a.dataset.n||0;qrRender()}
+  else if(ac==='qrsel'){state.qr.sel=+a.dataset.n||0;qrRender();if(state.qr.sel)qrTafLoad()}
+  else if(ac==='qrsum')qrSummarise(a.dataset.k);
+  else if(ac==='qrpsum'){state.qr.psum=null;qrRender()}
+  else if(ac==='qrtaffull'){state.qr.tafFull=true;qrRender()}
   else if(ac==='gstart')loadRoutine(a.dataset.t);
   else if(ac==='gload')loadRoutine(a.dataset.t);
   else if(ac==='routtoggle'){state.routEdit=!state.routEdit}
