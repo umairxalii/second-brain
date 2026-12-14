@@ -2286,22 +2286,36 @@ a.lnk,.jb-link{color:var(--accent)}
 .pt-done{margin-top:22px}
 .pt-done summary{cursor:pointer;color:var(--muted);font-weight:500;padding:6px 0}
 .pt-ed{padding:18px}
-.pal.qr{width:min(780px,94vw);display:flex;flex-direction:column;max-height:88vh}
-.qr-top{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}.qr-ttl{flex:1;min-width:0;display:flex;flex-direction:column;text-align:center}.qr-ttl span{font-size:var(--fs-sm);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.qr-tools{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}.qr-tools select{max-width:230px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card);padding:5px 8px;color:var(--text);font:inherit;font-size:var(--fs-sm)}.qr-fs{display:inline-flex;gap:4px}.qr-fs .mini{min-width:38px;min-height:32px}.qr-go{margin-left:auto;font-size:var(--fs-sm);color:var(--muted);display:inline-flex;gap:6px;align-items:center}.qr-go input{width:64px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card);padding:5px 6px;color:var(--text);font:inherit}
-.qr-body{flex:1;min-height:120px;overflow-y:auto;overscroll-behavior:contain;padding:14px 18px 18px}.qr-wait{text-align:center;padding:48px 0}
-.qr-sh{text-align:center;margin:6px 0 10px;padding:10px;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}.qr-shn{display:block;font-family:"Noto Naskh Arabic","Amiri","Scheherazade New","Traditional Arabic","Noto Sans Arabic",serif;font-size:26px;line-height:1.6}.qr-she{font-size:var(--fs-sm);color:var(--muted)}
-.qr-bsm{text-align:center;font-family:"Noto Naskh Arabic","Amiri","Scheherazade New","Traditional Arabic","Noto Sans Arabic",serif;font-size:24px;margin:2px 0 12px;line-height:1.8}
-.qr-a{margin:0 0 10px;padding-bottom:10px;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}.qr-a:last-child{border-bottom:0}
-.qr-ar{direction:rtl;text-align:right;font-family:"Noto Naskh Arabic","Amiri","Scheherazade New","KFGQPC Uthmanic Script HAFS","Traditional Arabic","Noto Sans Arabic",serif;line-height:2.15;margin:0;word-spacing:2px}
-.qr-n{display:inline-block;min-width:26px;height:26px;line-height:24px;border:1px solid #c9971c;border-radius:50%;font-size:12px;text-align:center;color:var(--muted);vertical-align:middle;margin:0 6px 0 2px;font-family:var(--font,inherit)}
-.qr-tr{margin:6px 0 0;color:var(--muted);font-size:var(--fs-md);line-height:1.7}.qr-tr.rtl{direction:rtl;text-align:right;font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Noto Naskh Arabic","Noto Sans Arabic",serif;line-height:2.2;font-size:var(--fs-lg)}
-.qr-foot{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line)}.qr-foot .btn{margin-left:auto;min-height:40px}
-.qr-page{direction:rtl;text-align:justify;text-align-last:center;font-family:"Noto Naskh Arabic","Amiri","Scheherazade New","KFGQPC Uthmanic Script HAFS","Traditional Arabic","Noto Sans Arabic",serif;line-height:2.3;margin:0 0 14px;word-spacing:2px}
-.qr-ay{cursor:pointer;border-radius:6px;padding:0 2px;transition:background .15s}.qr-ay:hover{background:var(--hover)}.qr-ay.rd,.qr-a.rd .qr-ar{opacity:.42}.qr-ay.mk,.qr-a.mk .qr-ar{opacity:1;background:color-mix(in srgb,#c9971c 22%,transparent)}.qr-ay.sel{background:color-mix(in srgb,var(--accent) 22%,transparent);opacity:1}
-.qr-rk{display:inline-block;margin:0 2px;color:#c9971c;font-size:.62em;border:1px solid #c9971c;border-radius:5px;padding:0 5px;line-height:1.6;vertical-align:middle;cursor:pointer;font-family:inherit}
-.qr-tip{margin:6px 0 0;text-align:center}
-.qr-pop{border-top:1px solid var(--line);background:var(--card);padding:10px 12px;display:flex;flex-direction:column;gap:8px;max-height:38%;overflow:auto;flex:none}.qp-h{display:flex;align-items:center;gap:8px;font-weight:600;flex-wrap:wrap}.qp-h .btn.primary{margin-left:auto;min-height:38px}.qp-t{color:var(--text);line-height:1.7;font-size:var(--fs-md)}.qp-t.rtl{direction:rtl;text-align:right;font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Noto Naskh Arabic","Noto Sans Arabic",serif;line-height:2.2;font-size:var(--fs-lg)}
+:root{--qr-paper:#fcf7ea;--qr-paper2:#f4edda;--qr-ink:#2a2416;--qr-gold:#b4862a;--qr-line:#e3d7b9;--qr-dim:#8f8468}
+@media (prefers-color-scheme:dark){:root{--qr-paper:#1c1913;--qr-paper2:#141210;--qr-ink:#ebe3d0;--qr-gold:#d6aa4f;--qr-line:#3b3426;--qr-dim:#8a7f69}}
+.qr-f{font-family:"Amiri Quran","Amiri","KFGQPC Uthmanic Script HAFS","Noto Naskh Arabic","Scheherazade New","Traditional Arabic","Noto Sans Arabic",serif}
+.pal.qr{width:min(820px,94vw);display:flex;flex-direction:column;max-height:90vh;background:var(--qr-paper2);color:var(--qr-ink)}
+.qr-top{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--qr-line)}.qr-top .btn.ghost{color:var(--qr-ink);min-width:40px;min-height:40px;justify-content:center;border-radius:10px}.qr-top .btn.ghost:hover{background:color-mix(in srgb,var(--qr-gold) 14%,transparent)}
+.qr-ttl{flex:1;min-width:0;display:flex;flex-direction:column;text-align:center}.qr-ttl b{font-size:var(--fs-lg);letter-spacing:.01em}.qr-ttl span,.qr-ttl .hint{color:var(--qr-dim)!important;font-size:var(--fs-sm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qr-tools{display:flex;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--qr-line);flex-wrap:wrap}
+.qr-tools select,.qr-go input{border:1px solid var(--qr-line);border-radius:999px;background:var(--qr-paper);padding:6px 12px;color:var(--qr-ink);font:inherit;font-size:var(--fs-sm);min-height:34px}.qr-tools select{max-width:230px}
+.qr-fs{display:inline-flex;gap:0;border:1px solid var(--qr-line);border-radius:999px;overflow:hidden;background:var(--qr-paper)}.qr-fs .mini{min-width:42px;min-height:34px;border:0;border-radius:0;background:transparent;color:var(--qr-ink);font-weight:600}.qr-fs .mini+.mini{border-left:1px solid var(--qr-line)}
+.qr-go{margin-left:auto;font-size:var(--fs-sm);color:var(--qr-dim);display:inline-flex;gap:6px;align-items:center}.qr-go input{width:70px;text-align:center}
+.qr-body{flex:1;min-height:120px;overflow-y:auto;overscroll-behavior:contain;padding:12px 14px 16px}.qr-wait{text-align:center;padding:48px 0;color:var(--qr-dim)}
+.qr-paper{background:var(--qr-paper);border:1px solid var(--qr-gold);outline:3px double var(--qr-line);outline-offset:3px;border-radius:6px;padding:16px 22px 12px;margin:6px 5px 12px}
+.qr-corner{display:flex;justify-content:space-between;gap:10px;font-size:var(--fs-sm);color:var(--qr-dim);margin-bottom:10px;letter-spacing:.03em}
+.qr-pno{text-align:center;color:var(--qr-dim);font-size:var(--fs-sm);margin-top:12px;letter-spacing:.12em}
+.qr-sh{text-align:center;margin:8px 0 10px;padding:8px 44px;border:1px solid var(--qr-gold);border-radius:12px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--qr-gold) 16%,transparent),transparent);position:relative}
+.qr-sh::before,.qr-sh::after{content:"۞";position:absolute;top:50%;transform:translateY(-50%);color:var(--qr-gold);font-size:20px}.qr-sh::before{left:14px}.qr-sh::after{right:14px}
+.qr-shn{display:block;font-size:30px;line-height:1.5;color:var(--qr-ink)}.qr-she{font-size:var(--fs-xs);color:var(--qr-dim);letter-spacing:.08em;text-transform:uppercase}
+.qr-bsm{text-align:center;font-size:27px;margin:2px 0 12px;line-height:1.8;color:var(--qr-ink)}
+.qr-page{direction:rtl;text-align:justify;text-align-last:center;line-height:2.35;margin:0 0 6px;word-spacing:.08em;color:var(--qr-ink)}
+.qr-ay{cursor:pointer;border-radius:8px;padding:0 3px;transition:background .15s;box-decoration-break:clone;-webkit-box-decoration-break:clone}.qr-ay:hover{background:color-mix(in srgb,var(--qr-gold) 14%,transparent)}
+.qr-ay.rd,.qr-a.rd .qr-ar{opacity:.38}.qr-ay.mk,.qr-a.mk .qr-ar{opacity:1;background:color-mix(in srgb,var(--qr-gold) 24%,transparent);box-shadow:inset 0 -3px 0 var(--qr-gold)}.qr-ay.sel{background:color-mix(in srgb,var(--accent) 20%,transparent);opacity:1}
+.qr-n{display:inline-flex;align-items:center;justify-content:center;width:1.25em;height:1.25em;border:1.5px solid var(--qr-gold);border-radius:50%;font-size:.48em;color:var(--qr-gold);vertical-align:middle;margin:0 .3em;font-family:Inter,system-ui,sans-serif;font-weight:600;background:var(--qr-paper);box-shadow:0 0 0 2px var(--qr-paper),0 0 0 2.5px color-mix(in srgb,var(--qr-gold) 45%,transparent)}
+.qr-rk{display:inline-block;margin:0 .25em;color:var(--qr-gold);font-size:.55em;border:1.5px solid var(--qr-gold);border-radius:7px;padding:0 .5em;line-height:1.75;vertical-align:middle;cursor:pointer;font-family:inherit;background:var(--qr-paper)}
+.qr-tip{margin:4px 0 0;text-align:center;color:var(--qr-dim)!important}
+.qr-a{margin:0 0 10px;padding-bottom:10px;border-bottom:1px solid var(--qr-line)}.qr-a:last-child{border-bottom:0}
+.qr-ar{direction:rtl;text-align:right;line-height:2.25;margin:0;word-spacing:.08em;color:var(--qr-ink)}
+.qr-tr{margin:6px 0 0;color:var(--qr-dim);font-size:var(--fs-md);line-height:1.75}.qr-tr.rtl,.qp-t.rtl{direction:rtl;text-align:right;font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Noto Naskh Arabic","Noto Sans Arabic",serif;line-height:2.3;font-size:var(--fs-lg)}
+.qr-pop{border-top:2px solid var(--qr-gold);background:var(--qr-paper);color:var(--qr-ink);padding:10px 14px;display:flex;flex-direction:column;gap:8px;max-height:38%;overflow:auto;flex:none}
+.qp-h{display:flex;align-items:center;gap:8px;font-weight:600;flex-wrap:wrap}.qp-h .hint{color:var(--qr-dim)!important}.qp-h .btn.primary{margin-left:auto;min-height:38px;border-radius:999px}.qp-h .btn.ghost{color:var(--qr-ink)}.qp-t{color:var(--qr-ink);line-height:1.75;font-size:var(--fs-md)}
+.qr-foot{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--qr-line)}.qr-foot .hint{color:var(--qr-dim)!important}.qr-foot .btn{margin-left:auto;min-height:40px;border-radius:999px}
 .pt-ed .pt-e-title{width:100%;border:0;background:transparent;font-size:var(--fs-xl);font-weight:600;outline:none;color:var(--text);padding:4px 0;margin-bottom:12px}
 .pt-e-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .pt-e-grid label{display:flex;flex-direction:column;gap:4px;font-size:var(--fs-sm);color:var(--muted);min-width:0}
@@ -3372,7 +3386,8 @@ async function qrFetch(n,ed){const u=QR_API+n+'/'+ed;let c=null;try{c=await cach
   if(c){try{await c.put(u,new Response(JSON.stringify(j),{headers:{'content-type':'application/json'}}))}catch(e){}}
   return j.data}
 const qrMark=()=>{const m=hset().qrMark;return m&&m.n&&m.page?m:null};
-function qrOpen(n){const S=hset();const m=qrMark();state.qr.page=Math.min(QPAGES,Math.max(1,n||(m?m.page:(+S.quranPage||0)+1)));state.qr.sel=0;qrLoad()}
+function qrFonts(){if(document.getElementById('qr-fonts'))return;const l=document.createElement('link');l.id='qr-fonts';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Noto+Naskh+Arabic:wght@400;500&family=Noto+Nastaliq+Urdu&display=swap';document.head.appendChild(l)}
+function qrOpen(n){qrFonts();const S=hset();const m=qrMark();state.qr.page=Math.min(QPAGES,Math.max(1,n||(m?m.page:(+S.quranPage||0)+1)));state.qr.sel=0;qrLoad()}
 async function qrLoad(){const Q=state.qr;const n=Q.page;const S=hset();const tr=S.qrTr||'';Q.busy=true;Q.err='';Q.ar=null;Q.tr=null;Q.next=null;Q.sel=0;qrRender();
   try{const [ar,t]=await Promise.all([qrFetch(n,'quran-uthmani'),tr?qrFetch(n,tr).catch(()=>null):null]);if(Q.page!==n)return;Q.ar=ar;Q.tr=t;Q.busy=false;qrRender();
     const m=qrMark();if(m&&m.page===n){const el=document.querySelector('.qr-ay.mk');if(el)el.scrollIntoView({block:'center'})}
@@ -3391,14 +3406,14 @@ function qrRender(){const m=$('#modal');if(!m)return;const Q=state.qr;const S=hs
     let cur=0,out='',open=false;
     A.forEach((a,i)=>{let t=String(a.text||'').replace(/\uFEFF/g,'');
       if(a.surah.number!==cur){cur=a.surah.number;if(open){out+=view==='page'?'</p>':'';open=false}
-        out+=`<div class="qr-sh"><span class="qr-shn">${esc(a.surah.name)}</span><span class="qr-she">${esc(a.surah.englishName)} · ${esc(a.surah.englishNameTranslation)} · ${a.surah.numberOfAyahs} ayahs</span></div>`;
-        if(a.numberInSurah===1&&cur!==1&&cur!==9&&QR_BSM.test(t)){out+=`<p class="qr-bsm">${esc(t.match(QR_BSM)[0].trim())}</p>`;t=t.replace(QR_BSM,'')}}
+        out+=`<div class="qr-sh"><span class="qr-shn qr-f">${esc(a.surah.name)}</span><span class="qr-she">${esc(a.surah.englishName)} · ${esc(a.surah.englishNameTranslation)} · ${a.surah.numberOfAyahs} ayahs</span></div>`;
+        if(a.numberInSurah===1&&cur!==1&&cur!==9&&QR_BSM.test(t)){out+=`<p class="qr-bsm qr-f">${esc(t.match(QR_BSM)[0].trim())}</p>`;t=t.replace(QR_BSM,'')}}
       const rd=mk&&a.number<=mk.n,isMk=mk&&a.number===mk.n,sel=Q.sel===a.number;
       const rk=rukuEnd(i)?`<span class="qr-rk" data-qa="${a.number}" title="End of ruku · tap to stop here">ع</span>`:'';
-      if(view==='page'){if(!open){out+=`<p class="qr-page" style="font-size:${fs}px">`;open=true}
+      if(view==='page'){if(!open){out+=`<p class="qr-page qr-f" style="font-size:${fs}px">`;open=true}
         out+=`<span class="qr-ay ${rd?'rd':''} ${isMk?'mk':''} ${sel?'sel':''}" data-qa="${a.number}">${esc(t)} <span class="qr-n">${a.numberInSurah}</span></span>${rk} `}
-      else out+=`<div class="qr-a ${rd?'rd':''} ${isMk?'mk':''}"><p class="qr-ar" style="font-size:${fs}px"><span class="qr-ay ${sel?'sel':''}" data-qa="${a.number}">${esc(t)} <span class="qr-n">${a.numberInSurah}</span></span>${rk}</p>${trMap[a.number]?`<p class="qr-tr ${urdu?'rtl':''}">${esc(trMap[a.number])}</p>`:''}</div>`});
-    if(open)out+='</p>';body=out}
+      else out+=`<div class="qr-a ${rd?'rd':''} ${isMk?'mk':''}"><p class="qr-ar qr-f" style="font-size:${fs}px"><span class="qr-ay ${sel?'sel':''}" data-qa="${a.number}">${esc(t)} <span class="qr-n">${a.numberInSurah}</span></span>${rk}</p>${trMap[a.number]?`<p class="qr-tr ${urdu?'rtl':''}">${esc(trMap[a.number])}</p>`:''}</div>`});
+    if(open)out+='</p>';body=`<div class="qr-paper"><div class="qr-corner"><span>${esc(surahs.join(' · '))}</span><span>Juz ${juz}</span></div>${out}<div class="qr-pno">${n}</div></div>`}
   const selA=ar&&Q.sel?ar.ayahs.find(a=>a.number===Q.sel):null;
   const pop=selA?`<div class="qr-pop"><div class="qp-h"><span>${esc(qrRef(selA))}</span><span class="hint" style="margin:0">juz ${selA.juz} · ruku ${selA.ruku}${selA.sajda?' · sajda':''}</span><button class="btn primary" data-action="qrstop" data-n="${selA.number}">${mk&&mk.n===selA.number?'Stopped here ✓':'Stop here'}</button><button class="btn ghost" data-action="qrsel" data-n="0" aria-label="Close">✕</button></div>${trMap[selA.number]?`<div class="qp-t ${urdu?'rtl':''}">${esc(trMap[selA.number])}</div>`:(S.qrTr?'':'<div class="hint" style="margin:0">Pick a translation above to see it here.</div>')}</div>`:'';
   const read=(+S.quranPage||0)>=n;
