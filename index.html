@@ -3387,7 +3387,7 @@ const QR_TR=[['','Arabic only'],['ur.jalandhry','Urdu · Jalandhry'],['ur.maudud
 state.qr={page:0,busy:false,err:'',ar:null,tr:null,next:null,sel:0,taf:null,tafFull:false,sum:null,psum:null};
 /* Urdu tafseer per ayah from the open tafsir_api mirror on jsDelivr (free, cached like the pages) */
 const QR_TAF_API='https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir/';
-const QR_TAF=[['ur-tazkirul-quran','Tazkirul Quran · short'],['ur-tafsir-bayan-ul-quran','Bayan ul Quran · Dr Israr'],['ur-tafseer-ibn-e-kaseer','Ibn Kathir'],['','No tafseer']];
+const QR_TAF=[['ur-tafsir-bayan-ul-quran','Bayan ul Quran · Dr Israr Ahmed'],['ur-tazkirul-quran','Tazkirul Quran · short'],['ur-tafseer-ibn-e-kaseer','Ibn Kathir'],['','No tafseer']];
 const qrTafId=()=>{const S=hset();return S.qrTaf===undefined?QR_TAF[0][0]:S.qrTaf};
 async function qrTafFetch(slug,sn,an){const u=QR_TAF_API+slug+'/'+sn+'/'+an+'.json';let c=null;try{c=await caches.open('sb-quran')}catch(e){}
   if(c){const r=await c.match(u);if(r){try{const j=await r.json();if(typeof j?.text==='string')return j.text}catch(e){}}}
@@ -3396,7 +3396,7 @@ async function qrTafFetch(slug,sn,an){const u=QR_TAF_API+slug+'/'+sn+'/'+an+'.js
   return j.text}
 async function qrTafLoad(){const Q=state.qr;const a=Q.ar?.ayahs.find(x=>x.number===Q.sel);const slug=qrTafId();if(!a||!slug){Q.taf=null;return}
   const key=slug+'|'+a.surah.number+':'+a.numberInSurah;if(Q.taf&&Q.taf.key===key)return;Q.taf={key,text:'',busy:true,err:''};Q.tafFull=false;qrRender();
-  try{const t=await qrTafFetch(slug,a.surah.number,a.numberInSurah);if(Q.taf?.key!==key)return;Q.taf={key,text:t.trim(),busy:false,err:''}}
+  try{const t=await qrTafFetch(slug,a.surah.number,a.numberInSurah);if(Q.taf?.key!==key)return;Q.taf={key,text:t.replace(/^\s*آیت\s*\d+\s*/,'').trim(),busy:false,err:''}}
   catch(e){if(Q.taf?.key!==key)return;Q.taf={key,text:'',busy:false,err:navigator.onLine?'Tafseer couldn’t load for this ayah.':'Offline, and this tafseer isn’t saved yet.'}}
   qrRender()}
 /* Short Urdu "what is this about" summaries by Claude, grounded only in the tafseer text; kept on this device so they cost once */
