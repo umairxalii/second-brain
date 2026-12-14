@@ -175,7 +175,7 @@ const fromApp = e => isApp(e.senderFrame ? e.senderFrame.url : '');
 //    apps and through Do Not Disturb, and is skipped if the meeting was already joined.
 //  - everything else (namaz, check-ins, personal to-dos, updates) uses the same banner with one action and a snooze menu.
 //  - the tray shows the next meeting with a countdown and an agenda with Join; Ctrl+Shift+J joins the next meeting.
-const CARD_W = 400;
+const CARD_W = 480;
 let nwin = null, nReady = false; const nQueue = [], cards = new Map(), muted = {};
 const SNOOZE_MS = { snooze1: 60e3, snooze5: 5 * 60e3, snooze10: 10 * 60e3, snooze60: 60 * 60e3 };
 const joined = new Map(); // meeting id -> time it was joined (no pop-up again for that meeting)
@@ -202,8 +202,9 @@ function cardWindow() {
   nwin.loadFile(path.join(__dirname, 'notify.html'));
   return nwin;
 }
+// Banners go on the monitor the mouse is on (the one being looked at), not wherever the app window happens to sit
 function placeCards(h) {
-  const d = win && !win.isDestroyed() && win.isVisible() ? screen.getDisplayMatching(win.getBounds()) : screen.getPrimaryDisplay();
+  let d = null; try { d = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()); } catch (e) {} if (!d) d = screen.getPrimaryDisplay();
   const a = d.workArea; const height = Math.max(1, Math.min(h, a.height - 32));
   nwin.setBounds({ x: a.x + a.width - CARD_W - 16, y: a.y + 16, width: CARD_W, height });
 }
