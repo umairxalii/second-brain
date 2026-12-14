@@ -120,6 +120,11 @@ function createTray() {
   tray = new Tray(nativeImage.createFromPath(ICON).resize({ width: 16, height: 16 }));
   tray.setToolTip('Second Brain');
   const menu = () => Menu.buildFromTemplate([
+    ...(() => { const nx = nextMeeting(); if (!nx) return [{ label: 'No meetings in the next 12 hours', enabled: false }, { type: 'separator' }];
+      const now = Date.now(); const items = agenda.filter(x => (x.end || x.start + 3600e3) > now && x.start - now < 12 * 3600e3).sort((a, b) => a.start - b.start).slice(0, 6);
+      return [{ label: (nx.join ? 'Join: ' : 'Next: ') + nx.title.slice(0, 40) + ' · ' + fmtIn(nx), click: () => { if (nx.join) { joined.set(nx.id, Date.now()); openOutside(nx.join); } else goto('calendar'); } },
+        ...items.slice(nx.join ? 0 : 1).filter(x => x !== nx || !nx.join).map(x => ({ label: fmtAt(x.start) + '  ' + x.title.slice(0, 40) + (x.join ? '  ·  Join' : ''), click: () => { if (x.join) { joined.set(x.id, Date.now()); openOutside(x.join); } else goto('calendar'); } })),
+        { label: 'Join next meeting', accelerator: JOIN_SHORTCUT, click: joinNext }, { type: 'separator' }]; })(),
     { label: 'Open Second Brain', accelerator: SHORTCUT, click: showWin },
     { label: 'Quick capture', click: () => goto('capture') },
     { label: 'Record a meeting', click: () => goto('notetaker') },
@@ -135,7 +140,8 @@ function createTray() {
   tray.setContextMenu(menu());
   tray.on('right-click', () => tray.setContextMenu(menu()));
   tray.on('click', showWin);
-  refreshTray = () => { try { tray.setContextMenu(menu()); } catch (e) {} };
+  refreshTray = () => { try { tray.setContextMenu(menu()); const nx = nextMeeting(); tray.setToolTip(nx ? nx.title.slice(0, 60) + ' · ' + fmtIn(nx) : 'Second Brain'); } catch (e) {} };
+  setInterval(refreshTray, 30e3);
 }
 let refreshTray = () => {};
 
@@ -151,26 +157,29 @@ function setupUpdates() {
   updater.autoDownload = true; updater.autoInstallOnAppQuit = true; updater.allowPrerelease = false; updater.logger = null;
   updater.on('update-downloaded', info => {
     updateReady = String(info && info.version || ''); refreshTray();
-    addCard({ id: 'c' + (++cardSeq), title: 'Second Brain ' + updateReady + ' is ready', body: 'Restart to update now, or it installs by itself the next time the app quits.', kind: 'update', at: Date.now(), url: 'home', join: '', copy: '', chat: false, sticky: true, sound: false, update: true });
+    infoCard('Second Brain ' + updateReady + ' is ready', 'Click to restart and update now, or it installs by itself the next time the app quits.', true);
   });
   updater.on('update-not-available', () => { if (manualCheck) infoCard('You’re on the latest version', 'Second Brain ' + app.getVersion() + ' is up to date.'); manualCheck = false; });
   updater.on('error', () => { if (manualCheck) infoCard('Couldn’t check for updates', 'Check your internet connection and try again from the tray menu.'); manualCheck = false; });
   setTimeout(() => checkUpdates(false), 20e3); setInterval(() => checkUpdates(false), 6 * 3600e3);
 }
-function infoCard(title, body) { try { addCard({ id: 'c' + (++cardSeq), title, body, kind: 'info', at: Date.now(), url: 'home', join: '', copy: '', chat: false, sticky: false, sound: false }); } catch (e) {} }
+function infoCard(title, body, update) { try { nativeToast({ title, body, url: 'home', sound: false, update: !!update }); } catch (e) {} }
 
 // Only the Second Brain page itself may ask for notifications.
 const fromApp = e => isApp(e.senderFrame ? e.senderFrame.url : '');
 
-// Reminders are the app's own cards (notify.html) at the top right of the screen, in the style of a calendar
-// app's pop-ups: a title, the time, and buttons. "Open" shows the app on the right page; a meeting gets a
-// "Join" button; a check-in gets "Open chat" (and copies the message), but never opens the chat by itself.
-// Being the app's own window, they also show while Windows has Do Not Disturb on.
-// Each card can also be snoozed (10 minutes or 1 hour), and a check-in card has "Not again today",
-// which skips every other check-in reminder until midnight.
-const CARD_W = 380;
+// Reminders work like Notion Calendar's:
+//  - an upcoming MEETING (one with a conference link) gets the app's own pop-up at the top right (notify.html):
+//    title, time, a live countdown, a big "Join" button, snooze, dismiss. It stays until acted on, plays a sound
+//    once, shows over full-screen apps and through Do Not Disturb, and is skipped if the meeting was already joined.
+//  - everything else (namaz, check-ins, personal to-dos, updates) is a normal Windows notification.
+//  - the tray shows the next meeting with a countdown and an agenda with Join; Ctrl+Shift+J joins the next meeting.
+const CARD_W = 360;
 let nwin = null, nReady = false; const nQueue = [], cards = new Map(), muted = {};
-const SNOOZE_MS = { snooze10: 10 * 60e3, snooze60: 60 * 60e3 };
+const SNOOZE_MS = { snooze1: 60e3, snooze5: 5 * 60e3, snooze10: 10 * 60e3, snooze60: 60 * 60e3 };
+const joined = new Map(); // meeting id -> time it was joined (no pop-up again for that meeting)
+const shownMeet = new Map(); // meeting id -> start time it was shown for
+let agenda = []; // next meetings from the page: {id,title,start,end,join}
 const snoozeScale = process.env.SB_TEST_FAST ? 1 / 200 : 1; // test runs only: 10 minutes become 3 seconds
 const endOfToday = () => { const d = new Date(); d.setHours(23, 59, 59, 999); return d.getTime(); };
 function addCard(c) { cards.set(c.id, c); const w = cardWindow(); if (nReady) w.webContents.send('sbn:add', c); else nQueue.push(c); }
@@ -178,7 +187,7 @@ function cardWindow() {
   if (nwin && !nwin.isDestroyed()) return nwin;
   nReady = false;
   nwin = new BrowserWindow({
-    width: CARD_W, height: 10, show: false, frame: false, transparent: true, alwaysOnTop: true, skipTaskbar: true, focusable: false,
+    width: CARD_W, height: 10, show: false, frame: false, transparent: true, alwaysOnTop: true, skipTaskbar: true, focusable: true,
     resizable: false, movable: false, minimizable: false, maximizable: false, fullscreenable: false, hasShadow: false, backgroundColor: '#00000000',
     webPreferences: { preload: path.join(__dirname, 'notify-preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: false },
   });
@@ -207,11 +216,44 @@ ipcMain.on('sbn:act', (e, o) => {
   if (!nwin || nwin.isDestroyed() || e.sender !== nwin.webContents || !o || typeof o !== 'object') return;
   const c = cards.get(String(o.id || '')); if (!c) return; cards.delete(c.id);
   if (o.act === 'open') { showWin(); if (c.url && win && !win.isDestroyed()) win.webContents.send('sb:goto', c.url); }
-  else if (o.act === 'join') { if (c.copy) clipboard.writeText(c.copy); if (c.join) openOutside(c.join); }
-  else if (SNOOZE_MS[o.act]) { setTimeout(() => { try { addCard({ ...c, id: 'c' + (++cardSeq), snoozed: true, sticky: true }); } catch (e) {} }, SNOOZE_MS[o.act] * snoozeScale); }
+  else if (o.act === 'join') { if (c.mid) joined.set(c.mid, Date.now()); if (c.copy) clipboard.writeText(c.copy); if (c.join) openOutside(c.join); }
+  else if (o.act === 'snoozestart') { const ms = Math.max(1000, (c.start || 0) - Date.now()); setTimeout(() => { try { if (!joined.has(c.mid)) addCard({ ...c, id: 'c' + (++cardSeq), snoozed: true }); } catch (e) {} }, Math.min(ms, 6 * 3600e3) * snoozeScale); }
+  else if (SNOOZE_MS[o.act]) { setTimeout(() => { try { if (!c.mid || !joined.has(c.mid)) addCard({ ...c, id: 'c' + (++cardSeq), snoozed: true, sticky: true }); } catch (e) {} }, SNOOZE_MS[o.act] * snoozeScale); }
   else if (o.act === 'mute') { if (c.kind) muted[c.kind] = endOfToday(); }
   else if (o.act === 'update') { installUpdate(); }
 });
+// Upcoming-meeting pop-up (the page sends it at the lead time it was set to; 1 to 10 minutes before)
+ipcMain.on('sb:meeting', (e, o) => {
+  if (!fromApp(e) || !o || typeof o !== 'object') return;
+  const mid = String(o.id || '').slice(0, 120); const start = +o.start || 0; if (!mid || !start) return;
+  const join = typeof o.join === 'string' && /^(https|zoommtg|msteams):\/\//.test(o.join) ? o.join : '';
+  if (joined.has(mid)) return; // already joined this one
+  if (shownMeet.get(mid) === start) return; // already on screen (or dismissed) for this start time
+  shownMeet.set(mid, start); if (shownMeet.size > 200) shownMeet.delete(shownMeet.keys().next().value);
+  const c = { id: 'c' + (++cardSeq), mid, kind: 'meeting', title: String(o.title || 'Meeting').slice(0, 140), start, end: +o.end || 0, join, loc: String(o.loc || '').slice(0, 120),
+    color: /^#[0-9a-fA-F]{6}$/.test(String(o.color || '')) ? String(o.color) : '', url: 'calendar', sound: o.sound !== false, sticky: true };
+  try { addCard(c); } catch (err) { cards.delete(c.id); nativeToast({ title: c.title, body: 'Starts at ' + new Date(start).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }), url: 'calendar', join }); }
+});
+// Agenda for the tray: next meetings with their links (the page refreshes it every few seconds)
+ipcMain.on('sb:agenda', (e, list) => { if (!fromApp(e) || !Array.isArray(list)) return; agenda = list.filter(x => x && x.start && x.title).slice(0, 30); refreshTray(); });
+const nextMeeting = () => { const now = Date.now(); return agenda.filter(x => (x.end || x.start + 3600e3) > now && x.start - now < 12 * 3600e3).sort((a, b) => a.start - b.start)[0] || null; };
+const fmtIn = x => { const d = x.start - Date.now(); if (d > 0) return d < 60e3 ? 'in <1m' : d < 3600e3 ? 'in ' + Math.round(d / 60e3) + 'm' : 'in ' + Math.floor(d / 3600e3) + 'h ' + Math.round(d % 3600e3 / 60e3) + 'm'; const left = (x.end || x.start + 3600e3) - Date.now(); return left > 0 ? Math.max(1, Math.round(left / 60e3)) + 'm left' : 'ended'; };
+const fmtAt = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+// Ctrl+Shift+J anywhere: join the meeting that is on now or starts within 10 minutes
+const JOIN_SHORTCUT = 'CommandOrControl+Shift+J';
+function joinNext() {
+  const now = Date.now(); const m = agenda.filter(x => x.join && (x.end || x.start + 3600e3) > now && x.start - now < 10 * 60e3).sort((a, b) => a.start - b.start)[0];
+  if (!m) { nativeToast({ title: 'No meeting to join right now', body: nextMeeting() ? 'Next: ' + nextMeeting().title + ' ' + fmtIn(nextMeeting()) : 'Nothing coming up in the next 12 hours.', url: 'calendar' }); return; }
+  joined.set(m.id, now); openOutside(m.join);
+}
+// Plain Windows notification (used for everything that is not an upcoming meeting)
+function nativeToast(c) {
+  try {
+    const n = new Notification({ title: c.title, body: c.body || '', icon: ICON, silent: c.sound === false, timeoutType: c.sticky ? 'never' : 'default' });
+    n.on('click', () => { if (c.chat && c.join) { if (c.copy) clipboard.writeText(c.copy); openOutside(c.join); return; } if (c.update) { installUpdate(); return; } showWin(); if (c.url && win && !win.isDestroyed()) win.webContents.send('sb:goto', c.url); });
+    n.show();
+  } catch (e) {}
+}
 let cardSeq = 0;
 ipcMain.on('sb:notify', (e, o) => {
   if (!fromApp(e) || !o || typeof o !== 'object') return;
@@ -222,16 +264,8 @@ ipcMain.on('sb:notify', (e, o) => {
     join: typeof o.join === 'string' && /^(https|zoommtg|msteams):\/\//.test(o.join) ? o.join : '',
     copy: typeof o.copy === 'string' ? o.copy.slice(0, 1000) : '', chat: !!o.chat, sticky: !!o.sticky, sound: o.sound !== false,
   };
-  if (c.kind && muted[c.kind] > Date.now() && c.kind !== 'test') return; // "Not again today" was pressed on this kind of reminder
-  try {
-    addCard(c);
-  } catch (err) {
-    // the card window failed: fall back to a plain Windows notification
-    cards.delete(c.id);
-    const n = new Notification({ title: c.title, body: c.body, icon: ICON, silent: false, timeoutType: c.sticky ? 'never' : 'default' });
-    n.on('click', () => { showWin(); if (win && !win.isDestroyed()) win.webContents.send('sb:goto', c.url); });
-    n.show();
-  }
+  if (c.kind && muted[c.kind] > Date.now() && c.kind !== 'test') return;
+  nativeToast(c);
 });
 ipcMain.on('sb:show', e => { if (fromApp(e)) showWin(); });
 
@@ -342,6 +376,7 @@ app.whenReady().then(() => {
   createWindow();
   createTray();
   try { if (!globalShortcut.register(SHORTCUT, toggleWin)) console.warn('Second Brain: the shortcut ' + SHORTCUT + ' is taken by another program.'); } catch (e) {}
+  try { if (!globalShortcut.register(JOIN_SHORTCUT, joinNext)) console.warn('Second Brain: the shortcut ' + JOIN_SHORTCUT + ' is taken by another program.'); } catch (e) {}
   setupUpdates();
   if (process.env.SB_TEST_GOTO) setTimeout(() => goto(process.env.SB_TEST_GOTO), 4000); // test runs only
 });

@@ -1,99 +1,85 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><title>Reminders</title>
+<html><head><meta charset="utf-8"><title>Upcoming meeting</title>
 <style>
+  :root{color-scheme:light dark;--bg:#fff;--fg:#1f1f1f;--mut:#6b6b6b;--line:#e6e6e6;--hover:#f2f2f2;--blue:#2383e2;--blue2:#1b6fc2;--shadow:0 10px 30px rgba(0,0,0,.18),0 0 0 1px rgba(0,0,0,.06)}
+  @media (prefers-color-scheme:dark){:root{--bg:#252525;--fg:#ededed;--mut:#9b9b9b;--line:#3a3a3a;--hover:#333;--blue:#2e8fe8;--blue2:#3b9bf0;--shadow:0 10px 30px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08)}}
   html,body{margin:0;background:transparent;overflow:hidden;font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;user-select:none}
-  #stack{display:flex;flex-direction:column;gap:10px;padding:4px 4px 10px}
-  .card{position:relative;background:#18181b;color:#fafafa;border:2px solid #f59e0b;border-radius:10px;box-shadow:0 12px 28px rgba(0,0,0,.45);padding:12px 14px 12px;overflow:hidden;animation:in .22s cubic-bezier(.2,.8,.2,1)}
+  #stack{display:flex;flex-direction:column;gap:10px;padding:4px 4px 12px}
+  .card{position:relative;background:var(--bg);color:var(--fg);border-radius:12px;box-shadow:var(--shadow);padding:14px 14px 12px;overflow:hidden;animation:in .22s cubic-bezier(.2,.8,.2,1);cursor:default}
   .card.out{animation:out .18s ease-in forwards}
-  @keyframes in{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:none}}
+  @keyframes in{from{opacity:0;transform:translateY(-10px) scale(.98)}to{opacity:1;transform:none}}
   @keyframes out{to{opacity:0;transform:translateX(24px)}}
-  .top{display:flex;align-items:center;gap:8px;font-size:12px;color:#a1a1aa}
-  .kind{display:inline-flex;align-items:center;gap:5px;font-weight:600;color:#f59e0b;letter-spacing:.02em;text-transform:uppercase;font-size:11px}
-  .kind svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-  .time{margin-left:auto}
-  .x{width:24px;height:24px;border:0;border-radius:6px;background:transparent;color:#a1a1aa;cursor:pointer;font-size:16px;line-height:1;display:grid;place-items:center;margin-right:-6px}
-  .x:hover{background:#27272a;color:#fafafa}
-  .title{font-size:15px;font-weight:600;margin:6px 0 2px;line-height:1.3;word-wrap:break-word}
-  .body{font-size:13px;color:#d4d4d8;line-height:1.45;word-wrap:break-word;white-space:pre-wrap}
-  .acts{display:flex;gap:8px;margin-top:10px}
-  .acts button{border:0;border-radius:8px;padding:0 14px;height:32px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;background:#27272a;color:#fafafa}
-  .acts button:hover{background:#3f3f46}
-  .acts button.primary{background:#2563eb;color:#fff}
-  .acts button.primary:hover{background:#1d4ed8}
-  .snz{display:flex;align-items:center;gap:2px;margin-top:8px;font-size:12px;color:#71717a}
-  .snz button{border:0;background:transparent;color:#a1a1aa;font:inherit;font-size:12px;padding:3px 6px;border-radius:6px;cursor:pointer}
-  .snz button:hover{background:#27272a;color:#fafafa}
-  .snz .sep{margin:0 2px}
-  .tag{margin-left:6px;font-size:10px;font-weight:700;color:#18181b;background:#f59e0b;border-radius:4px;padding:1px 5px;letter-spacing:.03em}
-  .bar{position:absolute;left:0;bottom:0;height:3px;background:#f59e0b;opacity:.7;transform-origin:left;animation:bar linear forwards}
-  @keyframes bar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
-  .card:hover .bar{animation-play-state:paused}
+  .head{display:flex;align-items:flex-start;gap:10px}
+  .dot{flex:none;width:10px;height:10px;border-radius:3px;margin-top:5px;background:var(--blue)}
+  .meta{flex:1;min-width:0}
+  .title{font-size:15px;font-weight:600;line-height:1.3;word-wrap:break-word}
+  .when{font-size:12.5px;color:var(--mut);margin-top:2px}
+  .x{flex:none;width:26px;height:26px;border:0;border-radius:6px;background:transparent;color:var(--mut);cursor:pointer;font-size:17px;line-height:1;display:grid;place-items:center;margin:-4px -6px 0 0}
+  .x:hover{background:var(--hover);color:var(--fg)}
+  .count{margin:10px 0 0;font-size:22px;font-weight:700;letter-spacing:-.01em;line-height:1.1}
+  .count.now{color:#d9730d}.count.late{color:#e03e3e}
+  .sub{font-size:12px;color:var(--mut);margin-top:2px}
+  .join{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;height:38px;border:0;border-radius:8px;background:var(--blue);color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+  .join:hover{background:var(--blue2)}
+  .join svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .row{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:var(--mut)}
+  .row button{border:0;background:transparent;color:var(--mut);font:inherit;font-size:12px;padding:4px 8px;border-radius:6px;cursor:pointer}
+  .row button:hover{background:var(--hover);color:var(--fg)}
+  .row .open{margin-left:auto;color:var(--fg);border:1px solid var(--line)}
+  .row .sep{opacity:.5}
+  .prov{display:inline-flex;align-items:center;gap:5px}
 </style></head>
 <body><div id="stack"></div>
 <script>
 (() => {
   const stack = document.getElementById('stack');
-  const AUTO_MS = 30000, MAX = 4;
-  const ICONS = {
-    video: '<svg viewBox="0 0 24 24"><path d="M15 10l5-3v10l-5-3M3 7h12v10H3z"/></svg>',
-    briefcase: '<svg viewBox="0 0 24 24"><path d="M3 8h18v12H3zM8 8V5h8v3M3 13h18"/></svg>',
-    mosque: '<svg viewBox="0 0 24 24"><path d="M4 21V12l8-6 8 6v9M9 21v-5a3 3 0 016 0v5M2 21h20"/></svg>',
-    list: '<svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
-    bell: '<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/></svg>',
-    update: '<svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg>',
-    info: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>',
-  };
-  const LABEL = { video: 'Meeting', briefcase: 'Check-in', mosque: 'Namaz', list: 'Personal', test: 'Test', update: 'Update', info: 'Second Brain' };
-  const clock = at => { const d = at ? new Date(at) : new Date(); let h = d.getHours(); const m = d.getMinutes(); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return h + ':' + (m < 10 ? '0' : '') + m + ' ' + ap; };
+  const MAX = 3;
+  const PROV = u => { try { const h = new URL(u).hostname; if (/meet\.google\.com/.test(h)) return 'Google Meet'; if (/zoom\.us|zoommtg/.test(h + u)) return 'Zoom'; if (/teams\.microsoft|teams\.live|msteams/.test(h + u)) return 'Microsoft Teams'; if (/webex/.test(h)) return 'Webex'; if (/whereby/.test(h)) return 'Whereby'; } catch (e) {} return u ? 'Video call' : ''; };
+  const clock = at => { const d = new Date(at); let h = d.getHours(); const m = d.getMinutes(); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return h + ':' + (m < 10 ? '0' : '') + m + ' ' + ap; };
+  const span = (s, e) => e && e > s ? clock(s).replace(/ (AM|PM)$/, (x, ap) => clock(e).endsWith(ap) ? '' : ' ' + ap) + ' – ' + clock(e) : clock(s);
   const sendSize = () => sbCards.size(stack.children.length ? stack.scrollHeight : 0);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   let audio = null;
   function chime() {
     try {
-      audio = audio || new AudioContext();
-      const t = audio.currentTime;
-      [[880, 0], [1174.7, 0.12]].forEach(([f, dt]) => {
-        const o = audio.createOscillator(), g = audio.createGain();
-        o.type = 'sine'; o.frequency.value = f; o.connect(g); g.connect(audio.destination);
-        g.gain.setValueAtTime(0.0001, t + dt); g.gain.exponentialRampToValueAtTime(0.12, t + dt + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dt + 0.45);
-        o.start(t + dt); o.stop(t + dt + 0.5);
-      });
+      audio = audio || new AudioContext(); const t = audio.currentTime;
+      [[659.3, 0], [880, 0.14]].forEach(([f, dt]) => { const o = audio.createOscillator(), g = audio.createGain(); o.type = 'sine'; o.frequency.value = f; o.connect(g); g.connect(audio.destination);
+        g.gain.setValueAtTime(0.0001, t + dt); g.gain.exponentialRampToValueAtTime(0.1, t + dt + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dt + 0.5); o.start(t + dt); o.stop(t + dt + 0.55); });
     } catch (e) {}
   }
   function remove(card, act) {
     if (!card || card.classList.contains('out')) return;
+    clearInterval(card._t);
     sbCards.act(card.dataset.id, act || 'close');
     card.classList.add('out');
     setTimeout(() => { card.remove(); sendSize(); }, 180);
   }
+  // "in 4 min" → "in 30 s" → "Starting now" → "Started 2 min ago" (updates every second, like Notion Calendar)
+  function countText(c) {
+    const d = c.start - Date.now();
+    if (d > 60e3) return ['in ' + Math.round(d / 60e3) + ' min', ''];
+    if (d > 0) return ['in ' + Math.max(1, Math.round(d / 1e3)) + ' s', ''];
+    if (d > -60e3) return ['Starting now', 'now'];
+    if (c.end && Date.now() > c.end) return ['Ended', 'late'];
+    return ['Started ' + Math.round(-d / 60e3) + ' min ago', 'late'];
+  }
   function add(c) {
     while (stack.children.length >= MAX) stack.firstElementChild.remove();
     const card = el('div', 'card'); card.dataset.id = c.id;
-    const top = el('div', 'top');
-    const kind = el('span', 'kind'); kind.innerHTML = ICONS[c.kind] || ICONS.bell; kind.append(' ' + (LABEL[c.kind] || 'Reminder')); if (c.snoozed) kind.append(el('span', 'tag', 'SNOOZED'));
+    const head = el('div', 'head'); const dot = el('span', 'dot'); if (c.color) dot.style.background = c.color;
+    const meta = el('div', 'meta'); meta.append(el('div', 'title', c.title || 'Meeting'));
+    const prov = PROV(c.join); meta.append(el('div', 'when', span(c.start, c.end) + (prov ? ' · ' + prov : '') + (c.loc ? ' · ' + c.loc : '')));
     const x = el('button', 'x', '×'); x.title = 'Dismiss'; x.onclick = ev => { ev.stopPropagation(); remove(card, 'close'); };
-    top.append(kind, el('span', 'time', clock(c.at)), x);
-    card.append(top, el('div', 'title', c.title || 'Second Brain'));
-    if (c.body) card.append(el('div', 'body', c.body));
-    const acts = el('div', 'acts');
-    if (c.update) {
-      const b = el('button', 'primary', 'Restart now'); b.onclick = ev => { ev.stopPropagation(); remove(card, 'update'); }; acts.append(b);
-      const l = el('button', '', 'Later'); l.onclick = ev => { ev.stopPropagation(); remove(card, 'close'); }; acts.append(l);
-      card.append(acts); card.onclick = null;
-    } else {
-      if (c.join) { const b = el('button', 'primary', c.chat ? (c.copy ? 'Open chat · message copied' : 'Open chat') : 'Join'); b.onclick = ev => { ev.stopPropagation(); remove(card, 'join'); }; acts.append(b); }
-      const o = el('button', c.join ? '' : 'primary', 'Open'); o.onclick = ev => { ev.stopPropagation(); remove(card, 'open'); }; acts.append(o);
-      card.append(acts);
-      if (c.kind !== 'info') {
-        const snz = el('div', 'snz', 'Snooze');
-        const sb = (label, act, title) => { const b = el('button', '', label); if (title) b.title = title; b.onclick = ev => { ev.stopPropagation(); remove(card, act); }; snz.append(b); };
-        sb('10 min', 'snooze10', 'Show this again in 10 minutes'); snz.append(el('span', 'sep', '·')); sb('1 hour', 'snooze60', 'Show this again in an hour');
-        if (c.kind === 'briefcase') { snz.append(el('span', 'sep', '·')); sb('Not again today', 'mute', 'Skip the other check-in reminders until midnight'); }
-        card.append(snz);
-      }
-    }
-    if (!c.sticky) { const bar = el('div', 'bar'); bar.style.animationDuration = AUTO_MS + 'ms'; bar.addEventListener('animationend', () => remove(card, 'close')); card.append(bar); }
-    if (!c.update) card.onclick = () => remove(card, 'open');
+    head.append(dot, meta, x); card.append(head);
+    const count = el('div', 'count'); const sub = el('div', 'sub', c.snoozed ? 'Snoozed reminder' : 'Upcoming meeting'); card.append(count, sub);
+    const tick = () => { const [t, cls] = countText(c); count.textContent = t; count.className = 'count ' + cls; }; tick(); card._t = setInterval(tick, 1000);
+    if (c.join) { const j = el('button', 'join'); j.innerHTML = '<svg viewBox="0 0 24 24"><path d="M15 10l5-3v10l-5-3M3 7h12v10H3z"/></svg>'; j.append(' Join ' + (prov && prov !== 'Video call' ? prov : 'meeting')); j.onclick = ev => { ev.stopPropagation(); remove(card, 'join'); }; card.append(j); }
+    const row = el('div', 'row', 'Snooze');
+    const sb = (label, act) => { const b = el('button', '', label); b.onclick = ev => { ev.stopPropagation(); remove(card, act); }; row.append(b); };
+    sb('1 min', 'snooze1'); row.append(el('span', 'sep', '·')); sb('5 min', 'snooze5'); row.append(el('span', 'sep', '·')); sb('At start', 'snoozestart');
+    const o = el('button', 'open', 'Open event'); o.onclick = ev => { ev.stopPropagation(); remove(card, 'open'); }; row.append(o);
+    card.append(row);
+    card.onclick = () => remove(card, 'open');
     stack.append(card); sendSize();
     if (c.sound !== false) chime();
   }
