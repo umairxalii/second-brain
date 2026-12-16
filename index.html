@@ -2266,7 +2266,8 @@ a.lnk,.jb-link{color:var(--accent)}
   #modal:not(.sheet){align-items:flex-end;padding:0}
   #modal:not(.sheet)>.pal{width:100%!important;max-width:none!important;max-height:90vh!important;overflow-y:auto;overscroll-behavior:contain;border-radius:22px 22px 0 0;border-bottom:0;padding-bottom:calc(env(safe-area-inset-bottom) + 14px)!important;position:relative}
   #modal:not(.sheet)>.pal::before{content:"";display:block;width:38px;height:4px;border-radius:2px;background:var(--line);margin:8px auto 4px}
-  #modal:not(.sheet)>.pal.qr{overflow:hidden;max-height:94vh!important;padding-bottom:0!important}.pal.qr .qr-foot{padding-bottom:calc(env(safe-area-inset-bottom) + 10px)}.qr-ttl span{white-space:normal}.qr-go{margin-left:0}
+  #modal:not(.sheet)>.pal.qr{overflow:hidden;max-height:94vh!important;padding-bottom:0!important}
+  .pal.qr .ql{flex-wrap:wrap;justify-content:flex-start;gap:.05em .4em;margin-bottom:.15em}.pal.qr .ql.ctr{justify-content:center}.pal.qr .ql.rom{gap:.1em .55em;margin-bottom:.3em}.pal.qr .qr-paper{padding:12px 10px 10px}.pal.qr .qr-foot{padding-bottom:calc(env(safe-area-inset-bottom) + 10px)}.qr-ttl span{white-space:normal}.qr-go{margin-left:0}
   #modal:not(.sheet).open>.pal{animation:mo-sheet .38s var(--out) both}
   #modal:not(.sheet).closing>.pal{animation:mo-sheet-out .2s var(--in) forwards}
   /* search stays at the top so the keyboard doesn't cover the results */
@@ -2342,7 +2343,16 @@ a.lnk,.jb-link{color:var(--accent)}
 .qr-ay{cursor:pointer;border-radius:6px;padding:0 1px;transition:background .15s;box-decoration-break:clone;-webkit-box-decoration-break:clone}.qr-ay:hover{background:color-mix(in srgb,var(--qr-gold) 14%,transparent)}
 .qr-ay.rd,.qr-a.rd .qr-ar{opacity:.38}.qr-ay.mk,.qr-a.mk .qr-ar{opacity:1;background:color-mix(in srgb,var(--qr-gold) 24%,transparent);box-shadow:inset 0 -3px 0 var(--qr-gold)}.qr-ay.sel{background:color-mix(in srgb,var(--accent) 20%,transparent);opacity:1}
 .qr-n{display:inline-flex;align-items:center;justify-content:center;width:1.2em;height:1.2em;border:1.5px solid var(--qr-gold);border-radius:50%;font-size:.46em;color:var(--qr-gold);vertical-align:middle;margin:0 .2em;font-family:Inter,system-ui,sans-serif;font-weight:600;background:var(--qr-paper);box-shadow:0 0 0 2px var(--qr-paper),0 0 0 2.5px color-mix(in srgb,var(--qr-gold) 45%,transparent)}
-.qr-rk{display:inline-block;margin:0 .25em;color:var(--qr-gold);font-size:.55em;border:1.5px solid var(--qr-gold);border-radius:7px;padding:0 .5em;line-height:1.75;vertical-align:middle;cursor:pointer;font-family:inherit;background:var(--qr-paper)}
+.ql{display:flex;flex-direction:row;justify-content:space-between;align-items:flex-end;direction:rtl;gap:.2em;margin:0 0 .15em;color:var(--qr-ink)}.ql.ctr{justify-content:center;gap:.5em}
+.qw{display:inline-flex;flex:none;flex-direction:column;align-items:center;cursor:pointer;border-radius:6px;padding:0 .12em;transition:background .12s}
+.qw .qa{line-height:1.85;white-space:nowrap}.ql.rom .qw .qa{line-height:1.5}.qw .qt{font-family:Inter,"Segoe UI",system-ui,sans-serif;font-size:.44em;line-height:1.2;color:var(--qr-dim);direction:ltr;margin-top:.1em;padding-bottom:.3em;white-space:nowrap;letter-spacing:.01em}.ql.rom{margin-bottom:.35em}
+.qw:hover{background:color-mix(in srgb,var(--qr-gold) 14%,transparent)}.qw.rd{opacity:.38}.qw.sel{background:color-mix(in srgb,var(--accent) 16%,transparent);opacity:1}.qw.hit{background:color-mix(in srgb,var(--accent) 34%,transparent)}
+.qw.mk .qa{box-shadow:inset 0 -3px 0 var(--qr-gold)}
+.qw.qe .qn2{display:inline-flex;align-items:center;justify-content:center;width:1.2em;height:1.2em;border:1.5px solid var(--qr-gold);border-radius:50%;font-size:.46em;color:var(--qr-gold);font-family:Inter,system-ui,sans-serif;font-weight:600;background:var(--qr-paper);box-shadow:0 0 0 2px var(--qr-paper),0 0 0 2.5px color-mix(in srgb,var(--qr-gold) 45%,transparent);margin:0 .2em;line-height:1.85}
+.qr-act{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 10px;padding:8px 10px;border:1px solid var(--qr-gold);border-radius:10px;background:color-mix(in srgb,var(--qr-gold) 9%,var(--qr-paper));font-size:var(--fs-sm);color:var(--qr-dim)}
+.qr-aw{display:inline-flex;align-items:baseline;gap:8px;color:var(--qr-ink)}.qr-aw b{font-size:20px;font-weight:400;direction:rtl}.qr-aw span{font-style:italic}.qr-aw em{font-style:normal;color:var(--qr-dim)}
+.qr-ab{margin-left:auto;display:inline-flex;gap:6px;flex-wrap:wrap}.qr-ab .btn{min-height:32px;padding:0 10px;border-radius:999px}.qr-ab .btn.primary{background:var(--qr-gold);color:#1b1500;border:0}.qr-ab .btn:not(.primary){background:var(--qr-paper);color:var(--qr-ink);border:1px solid var(--qr-line)}
+.qr-rom{border:1px solid var(--qr-line);border-radius:999px;background:var(--qr-paper);color:var(--qr-ink);min-height:34px;padding:0 12px}.qr-rom.on{background:color-mix(in srgb,var(--qr-gold) 22%,var(--qr-paper));border-color:var(--qr-gold)}
 .qr-tip{margin:4px 0 0;text-align:center;color:var(--qr-dim)!important}
 .qr-a{margin:0 0 10px;padding-bottom:10px;border-bottom:1px solid var(--qr-line)}.qr-a:last-child{border-bottom:0}
 .qr-ar{direction:rtl;text-align:right;line-height:1.95;margin:0;word-spacing:0;color:var(--qr-ink)}
@@ -3490,7 +3500,15 @@ function advanceQuran(delta){if(!delta)return;const S=hset();let p=(+S.quranPage
    Page view flows like a mushaf page; tap any ayah (or a ruku mark ع) to stop there, and Read opens from that spot next time. ===== */
 const QR_API='https://api.alquran.cloud/v1/page/';
 const QR_TR=[['','Arabic only'],['ur.jalandhry','Urdu · Jalandhry'],['ur.maududi','Urdu · Maududi'],['ur.kanzuliman','Urdu · Kanzul Iman'],['ur.junagarhi','Urdu · Junagarhi'],['en.sahih','English · Sahih International'],['en.pickthall','English · Pickthall']];
-state.qr={page:0,busy:false,err:'',ar:null,tr:null,next:null,sel:0,taf:null,tafFull:false,sum:null,psum:null};
+state.qr={page:0,busy:false,err:'',ar:null,tr:null,next:null,sel:0,selW:null,panel:'',wd:null,taf:null,tafFull:false,sum:null,psum:null};
+/* Word-by-word data (Uthmani text, Roman transliteration, English meaning, mushaf line number) from Quran.com's open API; cached like the pages */
+const QR_WAPI='https://api.qurancdn.com/api/qdc/verses/by_page/';
+async function qrWords(n){const u=QR_WAPI+n+'?words=true&word_fields=text_uthmani,transliteration&per_page=50';let c=null;try{c=await caches.open('sb-quran')}catch(e){}
+  if(c){const r=await c.match(u);if(r){try{const j=await r.json();if(Array.isArray(j?.verses))return j.verses}catch(e){}}}
+  const r=await fetch(u,{headers:{accept:'application/json'}});if(!r.ok)throw new Error('http_'+r.status);const j=await r.json();if(!Array.isArray(j?.verses))throw new Error('bad');
+  const slim={verses:j.verses.map(v=>({verse_key:v.verse_key,verse_number:v.verse_number,ruku_number:v.ruku_number,juz_number:v.juz_number,words:(v.words||[]).map(w=>({c:w.char_type_name,t:w.text_uthmani||w.text||'',l:w.line_number,tl:(w.transliteration&&w.transliteration.text)||'',en:(w.translation&&w.translation.text)||''}))}))};
+  if(c){try{await c.put(u,new Response(JSON.stringify(slim),{headers:{'content-type':'application/json'}}))}catch(e){}}
+  return slim.verses}
 /* Urdu tafseer per ayah from the open tafsir_api mirror on jsDelivr (free, cached like the pages) */
 const QR_TAF_API='https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir/';
 const QR_TAF=[['ur-tafsir-bayan-ul-quran','Bayan ul Quran · Dr Israr Ahmed'],['ur-tazkirul-quran','Tazkirul Quran · short'],['ur-tafseer-ibn-e-kaseer','Ibn Kathir'],['','No tafseer']];
@@ -3544,47 +3562,64 @@ async function qrFetch(n,ed){const u=QR_API+n+'/'+ed;let c=null;try{c=await cach
 const qrMark=()=>{const m=hset().qrMark;return m&&m.n&&m.page?m:null};
 function qrFonts(){if(document.getElementById('qr-fonts'))return;const l=document.createElement('link');l.id='qr-fonts';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Noto+Naskh+Arabic:wght@400;500&family=Noto+Nastaliq+Urdu&display=swap';document.head.appendChild(l)}
 function qrOpen(n){qrFonts();const S=hset();const m=qrMark();state.qr.page=Math.min(QPAGES,Math.max(1,n||(m?m.page:(+S.quranPage||0)+1)));state.qr.sel=0;qrLoad()}
-async function qrLoad(){const Q=state.qr;const n=Q.page;const S=hset();const tr=S.qrTr||'';Q.busy=true;Q.err='';Q.ar=null;Q.tr=null;Q.next=null;Q.sel=0;Q.taf=null;Q.sum=null;Q.psum=null;qrRender();
-  try{const [ar,t]=await Promise.all([qrFetch(n,'quran-uthmani'),tr?qrFetch(n,tr).catch(()=>null):null]);if(Q.page!==n)return;Q.ar=ar;Q.tr=t;Q.busy=false;qrRender();
-    const m=qrMark();if(m&&m.page===n){const el=document.querySelector('.qr-ay.mk');if(el)el.scrollIntoView({block:'center'})}
-    if(n<QPAGES){qrFetch(n+1,'quran-uthmani').then(d=>{if(Q.page===n){Q.next=d;qrRender()}}).catch(()=>{});if(tr)qrFetch(n+1,tr).catch(()=>{})}}
+async function qrLoad(){const Q=state.qr;const n=Q.page;const S=hset();const tr=S.qrTr||'';Q.busy=true;Q.err='';Q.ar=null;Q.tr=null;Q.next=null;Q.sel=0;Q.selW=null;Q.panel='';Q.wd=null;Q.taf=null;Q.sum=null;Q.psum=null;qrRender();
+  try{const [ar,t,wd]=await Promise.all([qrFetch(n,'quran-uthmani'),tr?qrFetch(n,tr).catch(()=>null):null,qrWords(n).catch(()=>null)]);if(Q.page!==n)return;Q.ar=ar;Q.tr=t;Q.wd=wd;Q.busy=false;qrRender();
+    const m=qrMark();if(m&&m.page===n){const el=document.querySelector('.qw.mk,.qr-ay.mk');if(el)el.scrollIntoView({block:'center'})}
+    if(n<QPAGES){qrFetch(n+1,'quran-uthmani').then(d=>{if(Q.page===n){Q.next=d;qrRender()}}).catch(()=>{});qrWords(n+1).catch(()=>{});if(tr)qrFetch(n+1,tr).catch(()=>{})}}
   catch(e){if(Q.page!==n)return;Q.busy=false;Q.err=navigator.onLine?'Couldn’t load this page. Check your internet and try again.':'You’re offline and this page isn’t saved on this device yet.';qrRender()}}
 const QR_BSM=/^[\s\uFEFF]*بِسْمِ\s+\S+\s+\S+\s+\S+\s*/;
 const qrRef=a=>`${a.surah.englishName} ${a.surah.number}:${a.numberInSurah}`;
-function qrRender(){const m=$('#modal');if(!m)return;const Q=state.qr;const S=hset();const n=Q.page;const fs=Math.min(40,Math.max(16,+S.qrFs||24));const view=S.qrView==='list'?'list':'page';
+function qrRender(){const m=$('#modal');if(!m)return;const Q=state.qr;const S=hset();const n=Q.page;const fs=Math.min(40,Math.max(16,+S.qrFs||24));const view=S.qrView==='list'?'list':'page';const roman=!!S.qrRoman;
   const ar=Q.ar;const trMap={};(Q.tr?.ayahs||[]).forEach(a=>trMap[a.number]=a.text);const urdu=/^ur/.test(S.qrTr||'');const mk=qrMark();
   const surahs=ar?[...new Set(ar.ayahs.map(a=>a.surah.englishName))]:[];const juz=ar?ar.ayahs[0].juz:'';
   const keep=$('#qr-body')?.scrollTop||0;
+  const sh=a=>`<div class="qr-sh"><span class="qr-shn qr-f">${esc(a.surah.name)}</span><span class="qr-she">${esc(a.surah.englishName)} · ${esc(a.surah.englishNameTranslation)} · ${a.surah.numberOfAyahs} ayahs</span></div>`;
+  const bsm=`<p class="qr-bsm qr-f">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>`;
+  const selA=ar&&Q.sel?ar.ayahs.find(a=>a.number===Q.sel):null;
+  // inline bar under the tapped line: word meaning, ayah ref, Stop here / Meaning / Tafseer
+  const actBar=selA?`<div class="qr-act" dir="ltr">${Q.selW?`<span class="qr-aw"><b class="qr-f">${esc(Q.selW.t)}</b><span>${esc(Q.selW.tl||'')}</span>${Q.selW.en?`<em>${esc(Q.selW.en)}</em>`:''}</span>`:''}<span class="qr-ar2">${esc(qrRef(selA))} · juz ${selA.juz} · ruku ${selA.ruku}</span><span class="qr-ab"><button class="btn primary" data-action="qrstop" data-n="${selA.number}">${mk&&mk.n===selA.number?'Stopped here ✓':'Stop here'}</button><button class="btn" data-action="qrpanel" data-k="tr">Meaning</button><button class="btn" data-action="qrpanel" data-k="taf">Tafseer</button><button class="btn ghost" data-action="qrsel" data-n="0" aria-label="Close">✕</button></span></div>`:'';
   let body='';
   if(Q.busy)body=`<div class="empty qr-wait">Loading page ${n}…</div>`;
   else if(Q.err)body=`<div class="empty es"><b>${esc(Q.err)}</b><button class="btn" data-action="qrretry">Try again</button></div>`;
-  else if(ar){const A=ar.ayahs;const rukuEnd=i=>{const a=A[i],b=A[i+1]||(Q.next?.ayahs||[])[0];return !!b&&b.ruku!==a.ruku};
-    let cur=0,out='',open=false;
+  else if(ar&&view==='page'&&Q.wd){
+    const A=ar.ayahs;const g={};A.forEach(a=>g[a.surah.number+':'+a.numberInSurah]=a);
+    const lines=[];const byLine={};let wi=0;
+    Q.wd.forEach(v=>{const a=g[v.verse_key];if(!a)return;
+      v.words.forEach(w=>{const L=w.l||0;if(!byLine[L]){byLine[L]={no:L,items:[],first:a};lines.push(byLine[L])}
+        if(w.c==='end')byLine[L].items.push({end:true,num:a.numberInSurah,a});else byLine[L].items.push({t:String(w.t||'').replace(/\uFEFF/g,''),tl:w.tl,en:w.en,a,i:wi++})});
+      if(v.verse_number===1){const first=v.words.find(w=>w.c!=='end');const L=first?first.l:0;if(byLine[L])byLine[L].head=byLine[L].head||a}});
+    lines.sort((x,y)=>x.no-y.no);
+    let out='';
+    lines.forEach(ln=>{if(ln.head){out+=sh(ln.head);if(ln.head.surah.number!==1&&ln.head.surah.number!==9)out+=bsm}
+      const words=ln.items.filter(x=>!x.end).length;
+      out+=`<div class="ql ${words<=4?'ctr':''} ${roman?'rom':''}" style="font-size:${fs}px">`+ln.items.map(it=>{const a=it.a;const rd=mk&&a.number<=mk.n,isMk=mk&&a.number===mk.n,sel=Q.sel===a.number;const cls=`${rd?'rd':''} ${isMk?'mk':''} ${sel?'sel':''}`;
+        if(it.end)return `<span class="qw qe ${cls}" data-qa="${a.number}"><span class="qn2">${it.num}</span></span>`;
+        const hit=Q.selW&&Q.selW.i===it.i;return `<span class="qw ${cls} ${hit?'hit':''}" data-qa="${a.number}" data-w="${it.i}" data-t="${esc(it.t)}" data-tl="${esc(it.tl||'')}" data-en="${esc(it.en||'')}"><span class="qa qr-f">${esc(it.t)}</span>${roman?`<span class="qt">${esc(it.tl||'')}</span>`:''}</span>`}).join('')+'</div>';
+      if(selA&&ln.items.some(x=>x.a.number===selA.number)&&(Q.selW?ln.items.some(x=>x.i===Q.selW.i):ln.items.filter(x=>x.a.number===selA.number).length&&!lines.slice(0,lines.indexOf(ln)).some(l2=>l2.items.some(x=>x.a.number===selA.number))))out+=actBar});
+    body=`<div class="qr-paper"><div class="qr-corner"><span>${esc(surahs.join(' · '))}</span><span>Juz ${juz}</span></div>${out}<div class="qr-pno">${n}</div></div>`}
+  else if(ar){const A=ar.ayahs;let cur=0,out='',open=false;
     A.forEach((a,i)=>{let t=String(a.text||'').replace(/\uFEFF/g,'');
       if(a.surah.number!==cur){cur=a.surah.number;if(open){out+=view==='page'?'</p>':'';open=false}
-        out+=`<div class="qr-sh"><span class="qr-shn qr-f">${esc(a.surah.name)}</span><span class="qr-she">${esc(a.surah.englishName)} · ${esc(a.surah.englishNameTranslation)} · ${a.surah.numberOfAyahs} ayahs</span></div>`;
-        if(a.numberInSurah===1&&cur!==1&&cur!==9&&QR_BSM.test(t)){out+=`<p class="qr-bsm qr-f">${esc(t.match(QR_BSM)[0].trim())}</p>`;t=t.replace(QR_BSM,'')}}
+        out+=sh(a);if(a.numberInSurah===1&&cur!==1&&cur!==9&&QR_BSM.test(t)){out+=`<p class="qr-bsm qr-f">${esc(t.match(QR_BSM)[0].trim())}</p>`;t=t.replace(QR_BSM,'')}}
       const rd=mk&&a.number<=mk.n,isMk=mk&&a.number===mk.n,sel=Q.sel===a.number;
-      const rk=rukuEnd(i)?`<span class="qr-rk" data-qa="${a.number}" title="End of ruku · tap to stop here">ع</span>`:'';
       if(view==='page'){if(!open){out+=`<p class="qr-page qr-f" style="font-size:${fs}px">`;open=true}
-        out+=`<span class="qr-ay ${rd?'rd':''} ${isMk?'mk':''} ${sel?'sel':''}" data-qa="${a.number}">${esc(t)} <span class="qr-n">${a.numberInSurah}</span></span>${rk} `}
-      else out+=`<div class="qr-a ${rd?'rd':''} ${isMk?'mk':''}"><p class="qr-ar qr-f" style="font-size:${fs}px"><span class="qr-ay ${sel?'sel':''}" data-qa="${a.number}">${esc(t)} <span class="qr-n">${a.numberInSurah}</span></span>${rk}</p>${trMap[a.number]?`<p class="qr-tr ${urdu?'rtl':''}">${esc(trMap[a.number])}</p>`:''}</div>`});
-    if(open)out+='</p>';body=`<div class="qr-paper"><div class="qr-corner"><span>${esc(surahs.join(' · '))}</span><span>Juz ${juz}</span></div>${out}<div class="qr-pno">${n}</div></div>`}
-  const selA=ar&&Q.sel?ar.ayahs.find(a=>a.number===Q.sel):null;
+        out+=`<span class="qr-ay ${rd?'rd':''} ${isMk?'mk':''} ${sel?'sel':''}" data-qa="${a.number}">${esc(t)} <span class="qr-n">${a.numberInSurah}</span></span> `}
+      else out+=`<div class="qr-a ${rd?'rd':''} ${isMk?'mk':''}"><p class="qr-ar qr-f" style="font-size:${fs}px"><span class="qr-ay ${sel?'sel':''}" data-qa="${a.number}">${esc(t)} <span class="qr-n">${a.numberInSurah}</span></span></p>${trMap[a.number]?`<p class="qr-tr ${urdu?'rtl':''}">${esc(trMap[a.number])}</p>`:''}${sel?actBar:''}</div>`});
+    if(open)out+='</p>';body=`<div class="qr-paper"><div class="qr-corner"><span>${esc(surahs.join(' · '))}</span><span>Juz ${juz}</span></div>${out}${view==='page'&&selA?actBar:''}<div class="qr-pno">${n}</div></div>`}
   const tafSel=`<select data-qr="taf" aria-label="Tafseer" class="qp-sel">${QR_TAF.map(([k,l])=>`<option value="${k}" ${qrTafId()===k?'selected':''}>${l}</option>`).join('')}</select>`;
-  const tafBlock=(()=>{if(!selA)return '';if(!qrTafId())return `<div class="qp-taf"><div class="qp-l">${tafSel}</div></div>`;const T=Q.taf;if(!T||T.busy)return `<div class="qp-taf"><div class="qp-l">${tafSel}</div><div class="hint" style="margin:0">Loading tafseer…</div></div>`;
+  const tafBlock=(()=>{if(!selA||Q.panel!=='taf')return '';if(!qrTafId())return `<div class="qp-taf"><div class="qp-l">${tafSel}</div></div>`;const T=Q.taf;if(!T||T.busy)return `<div class="qp-taf"><div class="qp-l">${tafSel}</div><div class="hint" style="margin:0">Loading tafseer…</div></div>`;
     if(T.err)return `<div class="qp-taf"><div class="qp-l">${tafSel}</div><div class="hint" style="margin:0">${esc(T.err)}</div></div>`;
     const long=T.text.length>520&&!Q.tafFull;const txt=long?T.text.slice(0,520).replace(/\s+\S*$/,'')+'…':T.text;
     return `<div class="qp-taf"><div class="qp-l">${tafSel}</div><div class="qp-t rtl qp-tt">${esc(txt)}</div>${long?`<button class="mini" data-action="qrtaffull">پورا پڑھیں · Read all</button>`:''}</div>`})();
   const sumKey=selA?'a|'+(qrTafId()||QR_TAF[0][0])+'|'+selA.surah.number+':'+selA.numberInSurah:'';const sum=selA&&Q.sum&&Q.sum.key===sumKey?Q.sum:null;const cached=selA&&!sum?qrSumGet(sumKey):'';
-  const sumBlock=!selA?'':sum?.busy?`<div class="qp-sum"><span class="qp-sl">${ICO('sparkle')} AI خلاصہ</span><div class="hint" style="margin:0">Asking Claude…</div></div>`:(sum?.text||cached)?`<div class="qp-sum"><span class="qp-sl">${ICO('sparkle')} AI خلاصہ · from ${esc((QR_TAF.find(x=>x[0]===(qrTafId()||QR_TAF[0][0]))||[])[1]||'')}</span><div class="qp-t rtl">${esc(sum?.text||cached)}</div></div>`:sum?.err?`<div class="qp-sum"><div class="hint" style="margin:0">${esc(sum.err)}</div></div>`:`<div class="qp-sum"><button class="btn" data-action="qrsum" data-k="ayah">${ICO('sparkle')} اس آیت کا پس منظر · Short summary in Urdu</button>${aiReady()?'':'<span class="hint" style="margin:0">Needs your Claude key (My Claude page).</span>'}</div>`;
-  const pop=selA?`<div class="qr-pop"><div class="qp-h"><span>${esc(qrRef(selA))}</span><span class="hint" style="margin:0">juz ${selA.juz} · ruku ${selA.ruku}${selA.sajda?' · sajda':''}</span><button class="btn primary" data-action="qrstop" data-n="${selA.number}">${mk&&mk.n===selA.number?'Stopped here ✓':'Stop here'}</button><button class="btn ghost" data-action="qrsel" data-n="0" aria-label="Close">✕</button></div>${trMap[selA.number]?`<div class="qp-t ${urdu?'rtl':''}">${esc(trMap[selA.number])}</div>`:(S.qrTr?'':'<div class="hint" style="margin:0">Pick a translation above to see it here.</div>')}${sumBlock}${tafBlock}</div>`
+  const sumBlock=!selA||Q.panel!=='taf'?'':sum?.busy?`<div class="qp-sum"><span class="qp-sl">${ICO('sparkle')} AI خلاصہ</span><div class="hint" style="margin:0">Asking Claude…</div></div>`:(sum?.text||cached)?`<div class="qp-sum"><span class="qp-sl">${ICO('sparkle')} AI خلاصہ · from ${esc((QR_TAF.find(x=>x[0]===(qrTafId()||QR_TAF[0][0]))||[])[1]||'')}</span><div class="qp-t rtl">${esc(sum?.text||cached)}</div></div>`:sum?.err?`<div class="qp-sum"><div class="hint" style="margin:0">${esc(sum.err)}</div></div>`:`<div class="qp-sum"><button class="btn" data-action="qrsum" data-k="ayah">${ICO('sparkle')} اس آیت کا پس منظر · Short summary in Urdu</button>${aiReady()?'':'<span class="hint" style="margin:0">Needs your Claude key (My Claude page).</span>'}</div>`;
+  const pop=selA&&Q.panel?`<div class="qr-pop"><div class="qp-h"><span>${esc(qrRef(selA))}</span><span class="hint" style="margin:0">${Q.panel==='taf'?'Tafseer':'Meaning'}</span><button class="btn ghost" data-action="qrpanel" data-k="" aria-label="Close" style="margin-left:auto">✕</button></div>${trMap[selA.number]?`<div class="qp-t ${urdu?'rtl':''}">${esc(trMap[selA.number])}</div>`:(S.qrTr?'<div class="hint" style="margin:0">Translation for this page is still loading or unavailable.</div>':`<div class="hint" style="margin:0">Pick a translation (Urdu or English) in the toolbar to see the meaning here.</div>`)}${sumBlock}${tafBlock}</div>`
     :Q.psum?`<div class="qr-pop"><div class="qp-h"><span>${ICO('sparkle')} اس صفحے کا پس منظر · Page ${n}</span><span class="hint" style="margin:0">from ${esc((QR_TAF.find(x=>x[0]===(qrTafId()||QR_TAF[0][0]))||[])[1]||'')}</span><button class="btn ghost" data-action="qrpsum" data-n="0" aria-label="Close" style="margin-left:auto">✕</button></div>${Q.psum.busy?'<div class="hint" style="margin:0">Reading the tafseer of every ayah on this page and asking Claude…</div>':Q.psum.err?`<div class="hint" style="margin:0">${esc(Q.psum.err)}</div>`:`<div class="qp-t rtl">${esc(Q.psum.text)}</div>`}</div>`:'';
   const read=(+S.quranPage||0)>=n;
   m.innerHTML=`<div class="pal qr" role="dialog" aria-label="Quran reader">
    <div class="qr-top"><button class="btn ghost" data-action="qrnav" data-n="-1" aria-label="Previous page" ${n<=1?'disabled':''}>←</button><div class="qr-ttl"><b>Page ${n} <span class="hint" style="margin:0;font-weight:400">of ${QPAGES}</span></b><span>${surahs.length?esc(surahs.join(' · '))+(juz?' · Juz '+juz:''):'&nbsp;'}</span></div><button class="btn ghost" data-action="qrnav" data-n="1" aria-label="Next page" ${n>=QPAGES?'disabled':''}>→</button><button class="btn ghost" data-action="close" aria-label="Close">✕</button></div>
-   <div class="qr-tools"><select data-qr="view" aria-label="View"><option value="page" ${view==='page'?'selected':''}>Page view</option><option value="list" ${view==='list'?'selected':''}>Ayah by ayah</option></select><select data-qr="tr" aria-label="Translation">${QR_TR.map(([k,l])=>`<option value="${k}" ${(S.qrTr||'')===k?'selected':''}>${l}</option>`).join('')}</select><span class="qr-fs"><button class="mini" data-action="qrfs" data-n="-2" aria-label="Smaller text">A−</button><button class="mini" data-action="qrfs" data-n="2" aria-label="Larger text">A+</button></span><label class="qr-go">Go to <input type="number" min="1" max="${QPAGES}" value="${n}" data-qr="go" aria-label="Page number" enterkeyhint="go"></label><button class="mini qr-ps" data-action="qrsum" data-k="page" title="Short Urdu background of this whole page, from the tafseer" ${Q.busy||Q.err?'disabled':''}>${ICO('sparkle')} صفحے کا پس منظر</button></div>
-   <div class="qr-body" id="qr-body">${body}${ar&&!Q.sel&&view==='page'?'<div class="hint qr-tip">Tap an ayah or a ruku mark ع to stop there. Dimmed text is already read.</div>':''}</div>
+   <div class="qr-tools"><select data-qr="view" aria-label="View"><option value="page" ${view==='page'?'selected':''}>Page view</option><option value="list" ${view==='list'?'selected':''}>Ayah by ayah</option></select><button class="mini qr-rom ${roman?'on':''}" data-action="qrroman" aria-pressed="${roman}" title="Roman English under every word">Roman English</button><select data-qr="tr" aria-label="Translation">${QR_TR.map(([k,l])=>`<option value="${k}" ${(S.qrTr||'')===k?'selected':''}>${l}</option>`).join('')}</select><span class="qr-fs"><button class="mini" data-action="qrfs" data-n="-2" aria-label="Smaller text">A−</button><button class="mini" data-action="qrfs" data-n="2" aria-label="Larger text">A+</button></span><label class="qr-go">Go to <input type="number" min="1" max="${QPAGES}" value="${n}" data-qr="go" aria-label="Page number" enterkeyhint="go"></label><button class="mini qr-ps" data-action="qrsum" data-k="page" title="Short Urdu background of this whole page, from the tafseer" ${Q.busy||Q.err?'disabled':''}>${ICO('sparkle')} صفحے کا پس منظر</button></div>
+   <div class="qr-body" id="qr-body">${body}${ar&&!Q.sel&&view==='page'?'<div class="hint qr-tip">Tap any word: its meaning shows, with Stop here, Meaning and Tafseer. Dimmed text is already read.</div>':''}</div>
    ${pop}
    <div class="qr-foot"><span class="hint" style="margin:0">${mk?'Bookmark: '+esc(mk.label)+' · page '+mk.page:'Khatam so far: page '+(+S.quranPage||0)+' of '+QPAGES}</span><button class="btn primary" data-action="qrdone" ${Q.busy||Q.err?'disabled':''}>${read?'Next page →':'Whole page read ✓'}</button></div></div>`;
   m.classList.add('open');const bd=$('#qr-body');if(bd&&keep)bd.scrollTop=keep}
@@ -3594,7 +3629,7 @@ function qrStop(num){const Q=state.qr;const S=hset();const ar=Q.ar;if(!ar)return
   S.qrMark={n:num,page:Q.page,s:a.surah.number,a:a.numberInSurah,label:qrRef(a)};
   if(donePage>(+S.quranPage||0)){const h=hEntry(hdate());h.quran={...h.quran,pages:String((+h.quran.pages||0)+(donePage-(+S.quranPage||0)))};touch(h,false);
     if(donePage>=QPAGES){S.quranPage=0;S.khatams=(+S.khatams||0)+1;toast('🎉 Khatam completed, Alhamdulillah!')}else S.quranPage=donePage}
-  touch(S,false);Q.sel=0;toast('Stopped at '+qrRef(a)+' · Read opens here next time');render();qrRender()}
+  touch(S,false);Q.sel=0;Q.selW=null;Q.panel='';toast('Stopped at '+qrRef(a)+' · Read opens here next time');render();qrRender()}
 function qrDone(){const Q=state.qr;const S=hset();const n=Q.page;if(!Q.ar)return;const lastA=Q.ar.ayahs[Q.ar.ayahs.length-1];
   if((+S.quranPage||0)<n){const h=hEntry(hdate());h.quran={...h.quran,pages:String((+h.quran.pages||0)+1)};touch(h,false);
     if(n>=QPAGES){S.quranPage=0;S.khatams=(+S.khatams||0)+1;toast('🎉 Khatam completed, Alhamdulillah!')}else{S.quranPage=n;toast('Page '+n+' read · khatam at '+n+' of '+QPAGES)}}
@@ -3603,9 +3638,12 @@ function qrDone(){const Q=state.qr;const S=hset();const n=Q.page;if(!Q.ar)return
 document.addEventListener('change',e=>{const el=e.target;if(!el.dataset)return;
   if(el.dataset.qr==='tr'){const S=hset();S.qrTr=el.value;touch(S,false);qrLoad()}
   else if(el.dataset.qr==='view'){const S=hset();S.qrView=el.value;touch(S,false);qrRender()}
-  else if(el.dataset.qr==='taf'){const S=hset();S.qrTaf=el.value;touch(S,false);state.qr.taf=null;state.qr.sum=null;state.qr.psum=null;qrRender();if(state.qr.sel)qrTafLoad()}
+  else if(el.dataset.qr==='taf'){const S=hset();S.qrTaf=el.value;touch(S,false);state.qr.taf=null;state.qr.sum=null;state.qr.psum=null;qrRender();if(state.qr.sel&&state.qr.panel==='taf')qrTafLoad()}
   else if(el.dataset.qr==='go'){const n=Math.min(QPAGES,Math.max(1,+el.value||1));if(n!==state.qr.page){state.qr.page=n;qrLoad()}else el.value=n}});
-document.addEventListener('click',e=>{const a=e.target.closest('[data-qa]');if(!a||!document.querySelector('.pal.qr'))return;e.stopPropagation();const n=+a.dataset.qa;state.qr.sel=state.qr.sel===n?0:n;state.qr.psum=null;qrRender();if(state.qr.sel)qrTafLoad()});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-qa]');if(!a||!document.querySelector('.pal.qr'))return;e.stopPropagation();const Q=state.qr;const n=+a.dataset.qa;
+  const w=a.dataset.w!==undefined?{i:+a.dataset.w,t:a.dataset.t||'',tl:a.dataset.tl||'',en:a.dataset.en||''}:null;
+  if(Q.sel===n&&(!w||(Q.selW&&Q.selW.i===w.i))){Q.sel=0;Q.selW=null;Q.panel=''}else{Q.sel=n;Q.selW=w}
+  Q.psum=null;qrRender();if(Q.sel&&Q.panel==='taf')qrTafLoad()});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-action]');if(!a)return;const ac=a.dataset.action;
   if(ac==='pray')setPray(a.dataset.k,a.dataset.v);
   else if(ac==='prayall'){const h=hEntry(hdate());PRAYERS.forEach(([k])=>h.prayers[k]='masjid');h.prayers={...h.prayers};touch(h,false);render()}
@@ -3616,7 +3654,9 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-action]');
   else if(ac==='qrfs'){const S=hset();S.qrFs=Math.min(40,Math.max(16,(+S.qrFs||24)+(+a.dataset.n)));touch(S,false);qrRender()}
   else if(ac==='qrdone')qrDone();
   else if(ac==='qrstop')qrStop(+a.dataset.n);
-  else if(ac==='qrsel'){state.qr.sel=+a.dataset.n||0;qrRender();if(state.qr.sel)qrTafLoad()}
+  else if(ac==='qrroman'){const S=hset();S.qrRoman=!S.qrRoman;touch(S,false);qrRender()}
+  else if(ac==='qrpanel'){state.qr.panel=a.dataset.k||'';qrRender();if(state.qr.panel==='taf')qrTafLoad()}
+  else if(ac==='qrsel'){state.qr.sel=+a.dataset.n||0;if(!state.qr.sel){state.qr.selW=null;state.qr.panel=''}qrRender();if(state.qr.sel&&state.qr.panel==='taf')qrTafLoad()}
   else if(ac==='qrsum')qrSummarise(a.dataset.k);
   else if(ac==='qrpsum'){state.qr.psum=null;qrRender()}
   else if(ac==='qrtaffull'){state.qr.tafFull=true;qrRender()}
