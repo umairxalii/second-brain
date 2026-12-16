@@ -97,6 +97,10 @@ body.wco #topbar{-webkit-app-region:drag;min-height:env(titlebar-area-height,40p
 body.wco #topbar .btn,body.wco #topbar a{-webkit-app-region:no-drag}
 body.wco #sidebar .ws{-webkit-app-region:drag;min-height:calc(env(titlebar-area-height,40px) - 12px)}
 body.wco #sidebar .ws .collapse{-webkit-app-region:no-drag}
+/* desktop app: the window's minimise / maximise / close buttons float over the top right, so the drawer header keeps clear of them */
+body.wco #drawer .dr-top{padding-right:calc(100vw - env(titlebar-area-x,0px) - env(titlebar-area-width,100vw) + 14px);min-height:env(titlebar-area-height,40px);-webkit-app-region:drag}
+body.wco #drawer .dr-top *{-webkit-app-region:no-drag}
+body.wco #modal>.pal{margin-top:env(titlebar-area-height,40px)}
 #banner{display:none;background:var(--c-yellow);color:var(--t-yellow);padding:8px 16px;font-size:var(--fs-md)}
 #banner.on{display:block}
 .page{max-width:1120px;margin:0 auto;padding:30px 56px 120px}
