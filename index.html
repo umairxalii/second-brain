@@ -1061,6 +1061,12 @@ body.wco .aiw .ai-head{top:40px}
 .cl-ev{position:absolute;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:3px 7px;border-radius:var(--r-xs);overflow:hidden;font-size:var(--fs-sm);line-height:1.3;background:color-mix(in srgb,var(--c) 34%,var(--card));color:color-mix(in srgb,var(--c) 30%,var(--text));cursor:pointer;z-index:1;box-shadow:0 0 0 1px var(--card);transition:filter .15s,box-shadow .15s,opacity .15s}
 .cl-ev:hover{filter:brightness(1.08);z-index:5}
 .cl-ev[data-edit]{cursor:grab}
+.cl-ev.todo{background:color-mix(in srgb,var(--c) 14%,var(--card));box-shadow:inset 3px 0 0 var(--c),0 0 0 1px var(--card)}
+.cl-ev.todo.done,.cl-chip.todo.done,.cl-mev.todo.done{opacity:.5;text-decoration:line-through}
+.cl-chip.todo{box-shadow:inset 3px 0 0 var(--c)}.cl-mev.todo i{border-radius:2px}
+.cl-kind{margin:0 0 10px;align-self:flex-start}.cl-kind button{display:inline-flex;align-items:center;gap:6px}
+.cl-connect{margin:0 0 10px;align-items:center}.cl-connect .btn{margin-left:auto;flex:none;align-self:center;white-space:nowrap;min-height:38px}
+@media (max-width:760px){.cl-connect{flex-wrap:wrap}.cl-connect .btn{margin-left:34px;min-height:40px;padding:0 14px}}
 .cl-ev.dragging{cursor:grabbing;z-index:6;box-shadow:var(--lift),0 0 0 1px var(--c);opacity:.95}
 .cl-ev.sel{box-shadow:0 0 0 2px var(--c);z-index:5}
 .cl-ev b{font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:0 1 auto}
@@ -5511,7 +5517,11 @@ async function calDelete(k){
   catch(e){cal.err=calErrMsg(e);render()}
 }
 function writableCals(){const st=calStore();const out=[];st.accounts.filter(canWrite).forEach(a=>(a.calendars||[]).filter(c=>c.role==='owner'||c.role==='writer').forEach(c=>out.push({key:a.email+' '+c.id,email:a.email,name:c.name,color:c.color,prim:st.primary===a.email+' '+c.id})));return out.sort((a,b)=>b.prim-a.prim)}
-function calNew(s,e){const w=writableCals();cal.draft={s,e,ad:false,title:'',guests:'',meet:true,loc:'',desc:'',rep:'',cal:(w.find(c=>c.prim)||w[0]||{}).key||''};cal.panel='new';cal.selK='';cal.confirmDel=false;render();setTimeout(()=>document.getElementById('dr-title')?.focus(),40)}
+function calNew(s,e){const w=writableCals();cal.draft={s,e,ad:false,title:'',guests:'',meet:true,loc:'',desc:'',rep:'',cal:(w.find(c=>c.prim)||w[0]||{}).key||'',kind:w.length?(cal.lastKind||'event'):'reminder',list:'home'};cal.panel='new';cal.selK='';cal.confirmDel=false;render();setTimeout(()=>document.getElementById('dr-title')?.focus(),40)}
+function ptFromDraft(){const d=cal.draft;if(!d)return;const title=String(d.title||'').trim();if(!title){toast('Give the reminder a name');document.getElementById('dr-title')?.focus();return}
+  const due=wISO(d.s);const at=d.ad?'':wHM(d.s);const rep={DAILY:'d1',WEEKLY:'w1',MONTHLY:'m1',YEARLY:'y1'}[d.rep]||'';
+  create({kind:'todo',title:title.slice(0,300),list:PT_LISTS.some(l=>l[0]===d.list)?d.list:'home',due,at,rep,repFrom:'',early:0,someday:false,dom:/^[my]/.test(rep)?+due.slice(8,10):0,status:'todo',notes:String(d.desc||'').slice(0,5000)});
+  cal.panel='';cal.draft=null;ntSoon();toast(at?'Reminder set · you’ll get a notification at '+wT(d.s):'Reminder added for '+fmtDate(due));render()}
 async function calCreate(){
   const d=cal.draft;if(!d)return;const w=writableCals();const target=w.find(c=>c.key===d.cal);
   if(!target){cal.err='Pick a calendar you can edit (reconnect an account and tick “edit events” if none are listed).';render();return}
@@ -5599,8 +5609,20 @@ function evPanel(ev){
   ${ev.canEdit?`<div class="cp-sec">${cal.confirmDel?`<div class="cp-del"><span>Delete this event${ppl.length?' and notify guests':''}?</span><button class="btn danger" data-cal="delyes">Delete</button><button class="btn ghost" data-cal="delno">Cancel</button></div>`:`<button class="btn ghost danger" data-cal="del">${ICO('trash')}Delete event</button>`}<p class="hint">Drag the event to move it, or drag its bottom edge to change the length.</p></div>`:''}
   </div>`;
 }
-function newPanel(){const d=cal.draft;const w=writableCals();const sel=w.find(c=>c.key===d.cal);const zs=calZones();const hasG=/@/.test(d.guests||'');
-  return `<div class="cp-h"><span>New event</span><button class="cl-ib" data-cal="close" aria-label="Close">${ICO('x')}</button></div><div class="cp-b">
+function newPanel(){const d=cal.draft;const w=writableCals();const sel=w.find(c=>c.key===d.cal);const zs=calZones();const hasG=/@/.test(d.guests||'');const rem=d.kind==='reminder';
+  const kindSw=`<div class="ai-switch cl-kind" role="group" aria-label="Type"><button class="${rem?'':'on'}" data-cal="kind" data-v="event" aria-pressed="${!rem}">${ICO('calendar')} Event</button><button class="${rem?'on':''}" data-cal="kind" data-v="reminder" aria-pressed="${rem}">${ICO('bell')} Reminder</button></div>`;
+  if(rem)return `<div class="cp-h"><span>New reminder</span><button class="cl-ib" data-cal="close" aria-label="Close">${ICO('x')}</button></div><div class="cp-b">${kindSw}
+  <input id="dr-title" class="cp-in cp-tin" data-dr="title" placeholder="What to do, e.g. Pay electricity bill" value="${esc(d.title)}" aria-label="Reminder">
+  <div class="cp-sec"><div class="cp-r">${ICO('clock')}<div class="cp-form">
+    <input type="date" id="dr-date" class="btn" data-drt="date" value="${wISO(d.s)}" aria-label="Date">
+    ${d.ad?'':`<div class="cp-times"><input type="time" id="dr-s" class="btn" data-drt="s" step="300" value="${wHM(d.s)}" aria-label="Time"><span class="cp-mut">you get a notification at this time</span></div>`}
+    <div class="cp-times"><label class="cp-chk"><input type="checkbox" data-drt="ad" ${d.ad?'checked':''}> No time (just the day)</label><select id="dr-rep" class="btn" data-dr="rep" aria-label="Repeat">${[['','Does not repeat'],['DAILY','Every day'],['WEEKLY','Every week'],['MONTHLY','Every month'],['YEARLY','Every year']].map(([v,l])=>`<option value="${v}" ${d.rep===v?'selected':''}>${l}</option>`).join('')}</select></div>
+  </div></div></div>
+  <div class="cp-sec"><div class="cp-r">${ICO('list')}<select id="dr-list" class="cp-in" data-dr="list" aria-label="List">${PT_LISTS.map(l=>`<option value="${l[0]}" ${d.list===l[0]?'selected':''}>${l[1]}</option>`).join('')}</select></div>
+    <div class="cp-r">${ICO('note')}<textarea id="dr-desc" class="cp-in" data-dr="desc" rows="2" placeholder="Notes" aria-label="Notes">${esc(d.desc)}</textarea></div>
+    <p class="hint" style="margin:0">Saved in Personal, shown here on the calendar, and pushed to this ${NT_DEV} and your phone.</p></div>
+  <div class="cp-foot"><button class="btn primary" data-cal="save">Save reminder</button><button class="btn ghost" data-cal="close">Cancel</button></div></div>`;
+  return `<div class="cp-h"><span>New event</span><button class="cl-ib" data-cal="close" aria-label="Close">${ICO('x')}</button></div><div class="cp-b">${kindSw}
   <input id="dr-title" class="cp-in cp-tin" data-dr="title" placeholder="Event title" value="${esc(d.title)}" aria-label="Event title">
   <div class="cp-sec"><div class="cp-r">${ICO('clock')}<div class="cp-form">
     <input type="date" id="dr-date" class="btn" data-drt="date" value="${wISO(d.s)}" aria-label="Date">
@@ -5637,13 +5659,13 @@ function weekGrid(r,all){
   const cols=`style="--tzn:${zs.length};--days:${r.n}"`;
   const head=`<div class="cl-row cl-head" ${cols}>${zs.map((z,i)=>`<div class="cl-tzh">${i===0?`<button class="cl-add" data-cal="conv" title="Add a time zone" aria-label="Add a time zone">${ICO('plus')}</button>`:''}<span title="${esc(z.label)}">${esc(z.label.length>8?z.label.slice(0,7)+'…':z.label)}</span></div>`).join('')}${days.map(d=>`<button class="cl-dh ${d===today?'today':''}" data-cal="goto" data-w="${d}" data-v="day"><span>${esc(fW(d,{weekday:'short'}))}</span><b>${new Date(d).getUTCDate()}</b></button>`).join('')}</div>`;
   const adMap=days.map(d=>all.filter(e=>e.ad&&e.s<d+DAY&&e.e>d));
-  const ad=`<div class="cl-row cl-ad" ${cols}>${zs.map((z,i)=>`<div class="cl-tzh">${i===zs.length-1?'All-day':''}</div>`).join('')}${adMap.map(x=>`<div class="cl-adc">${x.map(e=>`<div class="cl-chip ${cal.selK===e.k?'sel':''}" role="button" tabindex="0" data-cal="open" data-k="${esc(e.k)}" style="--c:${esc(e.c)}">${esc(e.t)}</div>`).join('')}</div>`).join('')}</div>`;
+  const ad=`<div class="cl-row cl-ad" ${cols}>${zs.map((z,i)=>`<div class="cl-tzh">${i===zs.length-1?'All-day':''}</div>`).join('')}${adMap.map(x=>`<div class="cl-adc">${x.map(e=>`<div class="cl-chip ${cal.selK===e.k?'sel':''} ${e.todo?'todo':''} ${e.done?'done':''}" role="button" tabindex="0" data-cal="open" data-k="${esc(e.k)}" style="--c:${esc(e.c)}">${e.todo?(e.done?'✓ ':'☐ '):''}${esc(e.t)}</div>`).join('')}</div>`).join('')}</div>`;
   const gut=zs.map((z,zi)=>`<div class="cl-gut">${[...Array(24)].map((_,h)=>h?`<span style="top:${h*HH}px">${esc(wH(toW(fromW(days[0]+h*36e5),z.tz)))}</span>`:'').join('')}${zi===zs.length-1&&now>=r.from&&now<r.to?`<em class="cl-nowpill" style="top:${(now-today)/36e5*HH}px">${esc(wT(now).replace(' ',''))}</em>`:''}</div>`).join('');
   const dcols=days.map(d=>{
     const evs=all.filter(e=>!e.ad&&e.s<d+DAY&&e.e>d).map(e=>({...e,s:Math.max(e.s,d),e:Math.min(e.e,d+DAY),o:e})).sort((a,b)=>a.s-b.s||b.e-a.e);
     const blocks=calLayout(evs).map(({ev:e,col,n})=>{const t=(e.s-d)/36e5*HH,h=Math.max(18,(e.e-e.s)/36e5*HH-2);const o=e.o;
-      return `<div class="cl-ev ${o.e<now?'past':''} ${o.me==='declined'?'declined':''} ${h<36?'short':''} ${cal.selK===o.k?'sel':''}" role="button" tabindex="0" data-cal="open" data-k="${esc(o.k)}" ${o.canEdit?'data-edit="1"':''} style="--c:${esc(o.c)};top:${t}px;height:${h}px;left:calc(${col/n*100}% + 1px);width:calc(${100/n}% - 3px)"><b>${esc(o.t)}</b><span>${esc(wT(o.s))}${h<36?'':' – '+esc(wT(o.e))}</span>${o.canEdit?'<i class="cl-rs" data-rs></i>':''}</div>`}).join('');
-    const dr=cal.panel==='new'&&cal.draft&&!cal.draft.ad&&wDay(cal.draft.s)===d?`<div class="cl-ghost" style="top:${(cal.draft.s-d)/36e5*HH}px;height:${Math.max(18,(cal.draft.e-cal.draft.s)/36e5*HH-2)}px">${esc(cal.draft.title||'New event')}<span>${esc(wT(cal.draft.s))} – ${esc(wT(cal.draft.e))}</span></div>`:'';
+      return `<div class="cl-ev ${o.e<now?'past':''} ${o.me==='declined'?'declined':''} ${h<36?'short':''} ${cal.selK===o.k?'sel':''} ${o.todo?'todo':''} ${o.done?'done':''}" role="button" tabindex="0" data-cal="open" data-k="${esc(o.k)}" ${o.canEdit?'data-edit="1"':''} style="--c:${esc(o.c)};top:${t}px;height:${h}px;left:calc(${col/n*100}% + 1px);width:calc(${100/n}% - 3px)"><b>${o.todo?(o.done?'✓ ':'☐ '):''}${esc(o.t)}</b><span>${esc(wT(o.s))}${h<36?'':' – '+esc(wT(o.e))}</span>${o.canEdit?'<i class="cl-rs" data-rs></i>':''}</div>`}).join('');
+    const dr=cal.panel==='new'&&cal.draft&&!cal.draft.ad&&wDay(cal.draft.s)===d?`<div class="cl-ghost" style="top:${(cal.draft.s-d)/36e5*HH}px;height:${Math.max(18,(cal.draft.e-cal.draft.s)/36e5*HH-2)}px">${esc(cal.draft.title||(cal.draft.kind==='reminder'?'New reminder':'New event'))}<span>${esc(wT(cal.draft.s))}${cal.draft.kind==='reminder'?'':' – '+esc(wT(cal.draft.e))}</span></div>`:'';
     const nl=d===today?`<div class="cl-nowl" style="top:${(now-d)/36e5*HH}px"></div>`:'';
     return `<div class="cl-col ${d===today?'today':''}" data-day="${d}">${blocks}${dr}${nl}</div>`}).join('');
   const allLine=now>=r.from&&now<r.to?`<div class="cl-nowall" style="top:${(now-today)/36e5*HH}px"></div>`:'';
@@ -5651,7 +5673,14 @@ function weekGrid(r,all){
 }
 function monthGrid(r,all){const today=wDay(nowW());const mo=new Date(r.month).getUTCMonth();
   return `<section class="cl-main cl-month"><div class="cl-mh">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<span>${x}</span>`).join('')}</div><div class="cl-mg">${[...Array(42)].map((_,i)=>{const d=r.from+i*DAY;const evs=all.filter(e=>e.s<d+DAY&&e.e>d);
-    return `<div class="cl-mc ${new Date(d).getUTCMonth()!==mo?'out':''} ${d===today?'today':''}"><button class="cl-mn" data-cal="goto" data-w="${d}" data-v="day">${new Date(d).getUTCDate()}</button>${evs.slice(0,3).map(e=>`<div class="cl-mev ${e.ad?'ad':''}" role="button" tabindex="0" data-cal="open" data-k="${esc(e.k)}" style="--c:${esc(e.c)}">${e.ad?'':`<i></i><span class="cl-mt">${esc(wT(e.s))}</span>`}<span>${esc(e.t)}</span></div>`).join('')}${evs.length>3?`<button class="cl-more" data-cal="goto" data-w="${d}" data-v="day">+${evs.length-3} more</button>`:''}</div>`}).join('')}</div></section>`}
+    return `<div class="cl-mc ${new Date(d).getUTCMonth()!==mo?'out':''} ${d===today?'today':''}"><button class="cl-mn" data-cal="goto" data-w="${d}" data-v="day">${new Date(d).getUTCDate()}</button>${evs.slice(0,3).map(e=>`<div class="cl-mev ${e.ad?'ad':''} ${e.todo?'todo':''} ${e.done?'done':''}" role="button" tabindex="0" data-cal="open" data-k="${esc(e.k)}" style="--c:${esc(e.c)}">${e.ad?'':`<i></i><span class="cl-mt">${esc(wT(e.s))}</span>`}<span>${e.todo?(e.done?'✓ ':'☐ '):''}${esc(e.t)}</span></div>`).join('')}${evs.length>3?`<button class="cl-more" data-cal="goto" data-w="${d}" data-v="day">+${evs.length-3} more</button>`:''}</div>`}).join('')}</div></section>`}
+/* Personal to-dos on the calendar: a to-do with a time is a timed block, one with only a day is an all-day chip. Tap opens the to-do editor. */
+const PT_HEX={blue:'#3b82f6',orange:'#f59e0b',red:'#ef4444',purple:'#8b5cf6',green:'#22c55e',yellow:'#eab308'};
+function ptCalEvents(r){const from=r.from,to=r.view==='month'?r.from+42*DAY:r.to;const out=[];
+  ptLive().forEach(it=>{if(!it.due||!/^\d{4}-\d{2}-\d{2}$/.test(it.due))return;const [y,m,d]=it.due.split('-').map(Number);const day=Date.UTC(y,m-1,d);if(day>=to||day+DAY<=from)return;
+    const hm=/^(\d{2}):(\d{2})$/.exec(it.at||'');const s=hm?Date.UTC(y,m-1,d,+hm[1],+hm[2]):day;const l=ptList(it.list);
+    out.push({k:'todo:'+it.id,s,e:hm?s+30*6e4:day+DAY,t:it.title||'To-do',ad:!hm,c:PT_HEX[l[3]]||'#8b5cf6',todo:true,done:it.status==='done',list:l[1],acc:'',cid:''})});
+  return out}
 function nextMeet(){const n=nowW();const st=calStore();const on=new Set();st.accounts.forEach(a=>(a.calendars||[]).forEach(c=>{if(c.on)on.add(a.email+'\n'+c.id)}));
   const pool=[...cal.list,...(cal.events['week:'+wWeek(n)]||calCache()['week:'+wWeek(n)]||[])];
   return pool.filter(e=>!e.ad&&e.e>n&&e.s-n<12*36e5&&e.me!=='declined'&&on.has(e.acc+'\n'+e.cid)).sort((a,b)=>a.s-b.s)[0]}
@@ -5674,26 +5703,27 @@ V.calendar=()=>{if(PHONE()&&!cal.phoneView){cal.phoneView=1;if(cal.view==='week'
   if(st.accounts.some(calLive)&&cal.loadedKey!==key&&!cal.busy)setTimeout(()=>calLoad(false),0);
   const on=new Set();st.accounts.forEach(a=>(a.calendars||[]).forEach(c=>{if(c.on)on.add(a.email+'\n'+c.id)}));
   const all=(cal.events[key]||calCache()[key]||[]).filter(e=>on.has(e.acc+'\n'+e.cid));cal.list=all;
+  const todos=ptCalEvents({...r,view:cal.view});const allv=[...all,...todos];
   const mref=cal.view==='month'?r.month:cal.view==='day'?r.from:r.from+3*DAY;
   const nx=nextMeet();const n=nowW();
   const pill=nx?`<div class="cl-next ${nx.s<=n?'is-live':''}"><i class="${nx.s<=n?'live':''}"></i><span class="cl-when">${nx.s<=n?`Now · until ${esc(wT(nx.e))}`:`${esc(wT(nx.s))} · in ${esc(durTxt(nx.s-n))}`}</span><button class="cl-nt" data-cal="openx" data-k="${esc(nx.k)}" title="${esc(nx.t)}">${esc(nx.t)}</button><span class="cl-nx-a">${nx.meet?`<a class="btn primary" href="${esc(joinHref(nx.meet,nx.acc))}" target="_blank" rel="noopener">${ICO('video')}Join</a>`:''}${rec.on?'':`<button class="btn" data-rec="start" data-k="${esc(nx.k)}" title="Start the meeting notetaker">${ICO('mic')}Notes</button>`}</span></div>`:'';
   const bar=`<div class="cl-bar">
     <div class="cl-l"><button class="cl-ib" data-cal="side" aria-label="${sideOn?'Hide':'Show'} calendar sidebar" title="${sideOn?'Hide':'Show'} sidebar">${ICO('panel-left')}</button><button class="btn" data-cal="today">Today</button><span class="cl-nav"><button class="cl-ib" data-cal="prev" aria-label="Previous" title="Previous">${ICO('chev-left')}</button><button class="cl-ib" data-cal="next" aria-label="Next" title="Next">${ICO('chev-right')}</button></span><span class="cl-title"><h1>${esc(fW(mref,{month:'long',year:'numeric'}))}</h1>${cal.view==='month'?'':`<span class="cl-wk">${cal.view==='day'?esc(fW(r.from,{weekday:'long',day:'numeric'})):'Week '+calIsoWeek(r.from+DAY)}</span>`}</span>${cal.busy?'<span class="cl-sync">Syncing…</span>':''}</div>
     <div class="cl-mid">${pill}</div>
-    <div class="cl-r"><button class="cl-ib" data-cal="new" aria-label="New event" title="New event (N)">${ICO('pencil')}</button><div class="ai-switch">${[['day','Day'],['week','Week'],['month','Month']].map(([v,l])=>`<button class="${cal.view===v?'on':''}" data-cal="view" data-v="${v}">${l}</button>`).join('')}</div><button class="cl-ib ${cal.panel==='conv'?'on':''}" data-cal="conv" aria-label="Time converter" title="Time converter" aria-pressed="${cal.panel==='conv'}">${ICO('clock')}</button>${st.accounts.length?`<button class="cl-ib cl-accts ${sideOn?'on':''}" data-cal="side" aria-label="Calendars and accounts" title="Calendars and accounts">${ICO('users')}</button><button class="cl-ib" data-cal="refresh" aria-label="Refresh" title="Refresh">${ICO('repeat')}</button>`:''}</div></div>`;
+    <div class="cl-r"><button class="cl-ib" data-cal="new" aria-label="New event or reminder" title="New event or reminder (N)">${ICO('pencil')}</button><div class="ai-switch">${[['day','Day'],['week','Week'],['month','Month']].map(([v,l])=>`<button class="${cal.view===v?'on':''}" data-cal="view" data-v="${v}">${l}</button>`).join('')}</div><button class="cl-ib ${cal.panel==='conv'?'on':''}" data-cal="conv" aria-label="Time converter" title="Time converter" aria-pressed="${cal.panel==='conv'}">${ICO('clock')}</button>${st.accounts.length?`<button class="cl-ib cl-accts ${sideOn?'on':''}" data-cal="side" aria-label="Calendars and accounts" title="Calendars and accounts">${ICO('users')}</button><button class="cl-ib" data-cal="refresh" aria-label="Refresh" title="Refresh">${ICO('repeat')}</button>`:''}</div></div>`;
   const err=cal.err?`<div class="callout cl-err"><span class="ci">${ICO('alert')}</span><span>${esc(cal.err)}</span><button class="cl-ib sm" data-cal="dismiss" aria-label="Dismiss">${ICO('x')}</button></div>`:'';
   const sel=cal.panel==='event'?all.find(e=>e.k===cal.selK):null;if(cal.panel==='event'&&!sel){cal.panel='';cal.selK=''}
+  const connectNote=st.accounts.length?'':`<div class="callout cl-connect"><span class="ci">${ICO('calendar')}</span><span>Your reminders show here. Connect a Google account to see meetings too, colour-coded by calendar.</span><button class="btn primary" data-cal="connect">${ICO('plus')}Connect Google</button></div>`;
   const panel=cal.panel==='event'?evPanel(sel):cal.panel==='new'&&cal.draft?newPanel():cal.panel==='conv'?convPanel():'';
-  const main=!st.accounts.length?`<section class="cl-main cl-empty"><div class="ph-emoji">${ICO('calendar')}</div><h2>All your calendars in one view</h2><p>Connect each Google account you use, work and personal. Meetings from every account show here in Pakistan time, colour-coded by calendar.</p><button class="btn primary" data-cal="connect">${ICO('plus')}Connect Google account</button><p class="hint">When Google asks, tick both calendar permissions so you can reply to invites and create events from here. Add each account as a test user in Google Cloud first (Audience → Test users).</p></section>`
-    :cal.view==='month'?monthGrid(r,all):weekGrid(r,all);
+  const main=cal.view==='month'?monthGrid(r,allv):weekGrid(r,allv);
   setTimeout(()=>{calPlacePop();const s=document.querySelector('.cl-scroll');if(!s)return;s.addEventListener('scroll',calPlacePop,{passive:true});
     // fit all 24 hours without scrolling (between 30 and 64 px per hour; very short windows still scroll)
     if(cal.view!=='month'){const extra=s.scrollHeight-24*HH;const fit=Math.max(30,Math.min(64,Math.floor((s.clientHeight-Math.max(0,extra))/24)));if(fit!==HH&&state.route==='calendar'){HH=fit;render();return}}
     if(cal.scrollTop==null){const h=new Date(nowW()).getUTCHours();cal.scrollTop=Math.max(0,(n>=r.from&&n<r.to?h-2:8))*HH}s.scrollTop=cal.scrollTop},0);
   // phone: the calendar list (accounts, calendars, "Connect another account") opens as a bottom sheet
-  const ph=PHONE(),showSide=sideOn&&st.accounts.length;const strip=ph&&cal.view!=='month'&&st.accounts.length?calStrip(all):'';
+  const ph=PHONE(),showSide=sideOn&&st.accounts.length;const strip=ph&&cal.view!=='month'?calStrip(allv):'';
   const sheet=ph&&showSide?`<div class="cl-sheet-bg" data-cal="side"></div><div class="cl-sheet" role="dialog" aria-label="Calendars and accounts"><div class="cl-sheet-h"><b>Calendars</b><button class="cl-ib" data-cal="side" aria-label="Close">${ICO('x')}</button></div>${sideView(r)}</div>`:'';
-  return `<div class="page cl-page">${bar}${strip}${err}${sheet}<div class="cl-wrap ${showSide&&!ph?'':'noside'}">${showSide&&!ph?sideView(r):''}${main}${panel?`<aside class="cl-panel cl-pop" id="cl-pop" role="dialog" aria-label="${cal.panel==='conv'?'Time converter':'Event'}">${panel}</aside>`:''}</div></div>`;
+  return `<div class="page cl-page">${bar}${strip}${err}${connectNote}${sheet}<div class="cl-wrap ${showSide&&!ph?'':'noside'}">${showSide&&!ph?sideView(r):''}${main}${panel?`<aside class="cl-panel cl-pop" id="cl-pop" role="dialog" aria-label="${cal.panel==='conv'?'Time converter':'Event'}">${panel}</aside>`:''}</div></div>`;
 };
 /* Phone: the week around the chosen day as a strip of dates (a dot marks days with meetings), like a phone calendar app. */
 function calStrip(all){const n=nowW();const sel=wDay(cal.anchor);const from=wWeek(cal.anchor);const meets={};
@@ -5713,6 +5743,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-cal]');if(
   else if(k==='mm'){cal.mini=wAddMonths(cal.mini||wMonth(cal.anchor),+a.dataset.d);render()}
   else if(k==='side'){if(innerWidth<=1300){cal.sideN=!cal.sideN}else{cal.side=!cal.side;lsSet(CKS,cal.side?'1':'0')}render()}
   else if(k==='refresh'){if(!calStore().accounts.some(calLive)){toast('Reconnect an account first');return}calLoad(true)}
+  else if(k==='open'&&String(a.dataset.k||'').startsWith('todo:')){if(Date.now()<cal.suppressUntil)return;ptOpen(a.dataset.k.slice(5))}
   else if(k==='open'||k==='openx'){if(Date.now()<cal.suppressUntil)return;if(k==='openx'){const ev=nextMeet();if(ev&&ev.k===a.dataset.k){cal.anchor=ev.s;if(cal.view==='month')cal.view='week'}}cal.selK=a.dataset.k;cal.panel='event';cal.showAll=false;cal.confirmDel=false;render()}
   else if(k==='close'){cal.panel='';cal.selK='';cal.draft=null;cal.confirmDel=false;render()}
   else if(k==='dismiss'){cal.err='';render()}
@@ -5722,7 +5753,8 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-cal]');if(
   else if(k==='delno'){cal.confirmDel=false;render()}
   else if(k==='delyes'){calDelete(cal.selK)}
   else if(k==='new'){const n=nowW();const s=Math.ceil((n+1)/18e5)*18e5;calNew(s,s+18e5)}
-  else if(k==='save'){calCreate()}
+  else if(k==='save'){if(cal.draft&&cal.draft.kind==='reminder')ptFromDraft();else calCreate()}
+  else if(k==='kind'){if(cal.draft){cal.draft.kind=a.dataset.v==='reminder'?'reminder':'event';cal.lastKind=cal.draft.kind;render();setTimeout(()=>document.getElementById('dr-title')?.focus(),40)}}
   else if(k==='primary'){const st=calStore();st.primary=a.dataset.k;calSave(st);toast('Primary calendar set: new events go here');render()}
   else if(k==='conv'){cal.panel=cal.panel==='conv'?'':'conv';cal.selK='';render();if(cal.panel==='conv')setTimeout(()=>document.getElementById('cv-q')?.focus(),40)}
   else if(k==='cvnow'){cal.convRef=null;cal.convMsg='';render()}
