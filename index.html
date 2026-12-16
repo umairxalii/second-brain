@@ -143,6 +143,14 @@ h2 .h-act{margin-left:auto}
 .chip.purple{background:var(--c-purple);color:var(--t-purple)}.chip.yellow{background:var(--c-yellow);color:var(--t-yellow)}
 .chip.plain{background:transparent;color:var(--muted);padding:0}
 .chip.overdue{background:transparent;color:var(--red);padding:0;font-weight:500}
+.chip.due{background:transparent;color:var(--muted);padding:0;font-weight:500}.chip.due.today{color:var(--accent)}
+.row .meta .chip.co{background:transparent;padding:0;color:var(--muted);max-width:180px}
+.row{min-height:38px}.row .t{font-size:var(--fs-md)}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px}.seg button{min-height:30px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--muted);font-size:var(--fs-sm);font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.seg button:hover{color:var(--text);border-color:var(--muted)}.seg button.on{background:color-mix(in srgb,var(--accent) 16%,var(--card));border-color:var(--accent);color:var(--text)}
+.seg button.st-done.on{background:color-mix(in srgb,var(--green) 18%,var(--card));border-color:var(--green)}.seg .seg-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 30%,transparent)}
+.tq-wrap{flex-wrap:wrap;gap:8px}.tq-wrap input[type=date]{max-width:150px}
+.tq-tog{min-height:30px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--muted);font-size:var(--fs-sm);font-weight:500;display:inline-flex;align-items:center;gap:6px}.tq-tog.on{background:color-mix(in srgb,#f0a63a 20%,var(--card));border-color:#f0a63a;color:var(--text)}
 .chip.co{background:transparent;border:1px solid var(--line);color:var(--text)}
 .tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:0 0 14px;overflow-x:auto}
 .tab{padding:6px 10px;color:var(--muted);font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
@@ -169,12 +177,15 @@ h2 .h-act{margin-left:auto}
 .row .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row .meta{display:flex;gap:6px;align-items:center;flex:none}
 .row.done .t{color:var(--faint);text-decoration:line-through}
-.check{width:16px;height:16px;border:1.5px solid var(--faint);border-radius:var(--r-xs);flex:none;display:grid;place-items:center;font-size:var(--fs-xs);color:transparent}
+.check{width:18px;height:18px;border:1.5px solid var(--faint);border-radius:50%;flex:none;display:grid;place-items:center;font-size:11px;color:transparent;transition:border-color .12s,background .12s,transform .12s}
+.check:hover{border-color:var(--accent);color:var(--accent)}.check:active{transform:scale(.92)}
 .check:hover{border-color:var(--text)}
 .check.on{background:var(--accent);border-color:var(--accent);color:var(--on-strong)}
 .check.doing{border-color:var(--accent);box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 8px var(--accent)}
-.prio{width:7px;height:7px;border-radius:50%;flex:none}
-.prio.high{background:var(--red)}.prio.med{background:var(--prio-med)}.prio.low{background:var(--faint)}
+.prio{display:inline-flex;align-items:flex-end;gap:1.5px;width:12px;height:11px;flex:none}.prio i{display:block;width:3px;border-radius:1px;background:var(--line-2,var(--line))}
+.prio i:nth-child(1){height:4px}.prio i:nth-child(2){height:7px}.prio i:nth-child(3){height:10px}
+.prio.low i:nth-child(1){background:var(--muted)}.prio.med i:nth-child(-n+2){background:var(--prio-med)}.prio.high i{background:var(--red)}
+
 .addrow{display:flex;align-items:center;gap:8px;padding:6px;color:var(--faint)}
 .addrow input{flex:1;border:0;outline:none;background:transparent;padding:2px 0;min-width:0}
 .addrow input::placeholder{color:var(--faint)}
@@ -862,6 +873,7 @@ body.wco .aiw .ai-head{top:40px}
 @media (max-width:1100px){.ai-side{width:220px}}
 @media (max-width:760px){
   .kpis{grid-template-columns:1fr 1fr}
+  #drawer .props{grid-template-columns:1fr;gap:0}#drawer .pk{padding:12px 0 4px;font-size:var(--fs-sm);color:var(--faint)}#drawer .pv{padding-bottom:2px}#drawer .seg button,#drawer .tq-tog{min-height:36px}
   .az-ar{font-size:20px;line-height:1.9}.az-cnt{width:48px;height:48px}.az-row{padding:10px}
   .lane-h{flex-wrap:wrap}.lane-h .ls{flex-basis:100%;margin-left:0;text-align:left;padding-left:20px}.lane-h .ls:empty{display:none}.lane-e{display:none}
   .page.ai.aiw{padding:0;flex-direction:column;min-height:0}
@@ -2667,7 +2679,10 @@ function syInit(){if(!STANDALONE)return;
 
 /* ---------- bits ---------- */
 const chip=(t,c='')=>`<span class="chip ${c}">${esc(t)}</span>`;
-function dueChip(t){if(!t.due)return'';const od=t.status!=='done'&&t.due<today();return `<span class="chip ${od?'overdue':'plain'}">${od?'<svg class=i aria-hidden=true><use href=#i-alert></use></svg> ':''}${esc(fmtDate(t.due))}${t.at?' '+esc(t.at):''}</span>`}
+const prioIcon=p=>p&&PRIO[p]?`<span class="prio ${esc(p)}" title="${esc(PRIO[p][0])} priority" aria-label="${esc(PRIO[p][0])} priority"><i></i><i></i><i></i></span>`:'';
+/* "Today" / "Tomorrow" / "Fri" / "Dec 20" / "3d overdue", like Things and Todoist */
+function dueText(d){const t=today();if(d===t)return 'Today';if(d===addDays(t,1))return 'Tomorrow';const diff=Math.round((new Date(d+'T00:00:00')-new Date(t+'T00:00:00'))/864e5);if(diff<0)return (-diff)+'d overdue';if(diff<7)return DOW[new Date(d+'T00:00:00').getDay()].slice(0,3);return fmtDate(d)}
+function dueChip(t){if(!t.due)return'';const od=t.status!=='done'&&t.due<today();const soon=!od&&t.due===today();return `<span class="chip due ${od?'overdue':soon?'today':'plain'}" title="${esc(fmtDate(t.due))}">${od?'<svg class=i aria-hidden=true><use href=#i-alert></use></svg> ':''}${esc(t.status==='done'?fmtDate(t.due):dueText(t.due))}${t.at?' '+esc(t.at):''}</span>`}
 function coChip(id){const c=get(id);return c?`<span class="chip co">${coDot(id)}${esc(c.title||'Untitled')}</span>`:''}
 function projChip(id){const p=get(id);return p?chip((p.emoji||'🌐')+' '+(p.title||'Untitled')):''}
 function ctxChip(it){return it.project&&get(it.project)?`<span class="chip co">${coDot(coIdOf(it))}${esc(get(it.project).title||'Untitled')}</span>`:coChip(coIdOf(it))}
@@ -2683,7 +2698,7 @@ function taskRow(t,opt={}){
   const cid=opt.noCtx||opt.noCo?'':coIdOf(t);
   return `<div class="row ${done?'done':''}${cid?' coline':''}" data-open="${esc(t.id)}"${cid?` style="--co:${coColor(cid)}"`:''}>
     <button class="check ${done?'on':t.status==='doing'?'doing':''}" data-action="toggle" data-id="${esc(t.id)}" aria-label="${done?'Mark not done':'Mark done'}">✓</button>
-    ${t.priority?`<span class="prio ${esc(t.priority)}" title="${esc(PRIO[t.priority]?.[0]||'')} priority"></span>`:''}
+    ${prioIcon(t.priority)}
     ${(()=>{const u=opt.upd&&!done&&Array.isArray(t.updates)&&t.updates.length?tuList(t)[0]:null;
       return u?`<span class="t tw"><span class="tt">${esc(t.title||'Untitled')}</span><span class="tu-ln" title="${esc(u.text)}">${esc(fmtDate(u.date))} · ${esc(u.text)}</span></span>`:`<span class="t">${esc(t.title||'Untitled')}</span>`})()}
     ${opt.myday||done?'':`<span class="acts"><button class="mini ${md?'on':''}" data-action="myday" data-id="${esc(t.id)}">${md?'<svg class=i aria-hidden=true><use href=#i-sun></use></svg> In My Day':'<svg class=i aria-hidden=true><use href=#i-sun></use></svg> My Day'}</button></span>`}
@@ -3079,11 +3094,11 @@ function renderDrawer(){
   const coRow=`<div class="pk"><svg class=i aria-hidden=true><use href=#i-building></use></svg> Company</div><div class="pv"><select data-field="area">${coOpts(co)}</select></div>`;
   const prRow=`<div class="pk"><svg class=i aria-hidden=true><use href=#i-globe></use></svg> Project</div><div class="pv"><select data-field="project">${projOpts(it.project,co)}</select></div>`;
   if(k==='task')props=`${kindSel}${coRow}${prRow}
-    <div class="pk"><svg class=i aria-hidden=true><use href=#i-status></use></svg> Status</div><div class="pv"><select data-field="status">${opts(Object.entries(TSTATUS),it.status||'todo')}</select></div>
-    <div class="pk"><svg class=i aria-hidden=true><use href=#i-sun></use></svg> My Day</div><div class="pv"><input type="date" data-field="myDay" value="${esc(it.myDay||'')}"><button class="mini" data-action="myday" data-id="${esc(it.id)}">Today</button></div>
-    <div class="pk"><svg class=i aria-hidden=true><use href=#i-calendar></use></svg> Due</div><div class="pv"><input type="date" data-field="due" value="${esc(it.due||'')}"></div>
-    <div class="pk"><svg class=i aria-hidden=true><use href=#i-hourglass></use></svg> Estimate (h)</div><div class="pv"><input id="dr-est" type="number" min="0" step="0.25" data-field="est" value="${esc(it.est||'')}" placeholder="—" style="max-width:120px"></div>
-    <div class="pk"><svg class=i aria-hidden=true><use href=#i-flag></use></svg> Priority</div><div class="pv"><select data-field="priority">${opts(Object.entries(PRIO).map(([a,b])=>[a,b[0]]),it.priority,'— none —')}</select></div>`;
+    <div class="pk"><svg class=i aria-hidden=true><use href=#i-status></use></svg> Status</div><div class="pv"><div class="seg" role="group" aria-label="Status">${Object.entries(TSTATUS).map(([k,l])=>`<button class="${(it.status||'todo')===k?'on':''} st-${k}" data-tq="status" data-v="${k}" data-id="${esc(it.id)}">${k==='doing'?'<i class="seg-dot"></i>':k==='done'?'✓ ':''}${l}</button>`).join('')}</div></div>
+    <div class="pk"><svg class=i aria-hidden=true><use href=#i-flag></use></svg> Priority</div><div class="pv"><div class="seg" role="group" aria-label="Priority">${[['','None'],['low','Low'],['med','Medium'],['high','High']].map(([k,l])=>`<button class="${(it.priority||'')===k?'on':''}" data-tq="priority" data-v="${k}" data-id="${esc(it.id)}">${k?prioIcon(k):''}${l}</button>`).join('')}</div></div>
+    <div class="pk"><svg class=i aria-hidden=true><use href=#i-calendar></use></svg> Due</div><div class="pv tq-wrap"><div class="seg" role="group" aria-label="Due"><button class="${it.due===today()?'on':''}" data-tq="due" data-v="today" data-id="${esc(it.id)}">Today</button><button class="${it.due===addDays(today(),1)?'on':''}" data-tq="due" data-v="tomorrow" data-id="${esc(it.id)}">Tomorrow</button><button class="${it.due&&it.due===ptDateFor('nextweek')?'on':''}" data-tq="due" data-v="nextweek" data-id="${esc(it.id)}">Next week</button><button class="${it.due?'':'on'}" data-tq="due" data-v="" data-id="${esc(it.id)}">None</button></div><input type="date" data-field="due" value="${esc(it.due||'')}" aria-label="Due date"></div>
+    <div class="pk"><svg class=i aria-hidden=true><use href=#i-sun></use></svg> My Day</div><div class="pv tq-wrap"><button class="tq-tog ${it.myDay===today()?'on':''}" data-action="myday" data-id="${esc(it.id)}"><svg class=i aria-hidden=true><use href=#i-sun></use></svg> ${it.myDay===today()?'In My Day today':'Add to My Day'}</button><input type="date" data-field="myDay" value="${esc(it.myDay||'')}" aria-label="My Day date"></div>
+    <div class="pk"><svg class=i aria-hidden=true><use href=#i-hourglass></use></svg> Estimate</div><div class="pv tq-wrap"><div class="seg" role="group" aria-label="Estimate">${[0.5,1,2,4].map(h=>`<button class="${+it.est===h?'on':''}" data-tq="est" data-v="${h}" data-id="${esc(it.id)}">${h}h</button>`).join('')}</div><input id="dr-est" type="number" min="0" step="0.25" data-field="est" value="${esc(it.est||'')}" placeholder="hours" aria-label="Estimate in hours" style="max-width:96px"></div>`;
   else if(k==='note')props=`${kindSel}${coRow}${prRow}
     <div class="pk"><svg class=i aria-hidden=true><use href=#i-tag></use></svg> Note type</div><div class="pv"><select data-field="ntype">${opts(NTYPES.map(x=>[x,x]),it.ntype||'Note')}</select></div>
     <div class="pk"><svg class=i aria-hidden=true><use href=#i-pin></use></svg> Pinned</div><div class="pv"><label style="display:flex;gap:8px;align-items:center;padding:0 6px"><input type="checkbox" data-field="pinned" ${it.pinned?'checked':''} style="width:auto">Show on Home</label></div>`;
@@ -3378,6 +3393,12 @@ async function azGenAll(k,kind){const L=azItems(k);const T=azTexts();const todo=
   if(!aiReady()){toast('Add your Claude key in My Claude first');return}state.az.bulk=true;render();toast('Writing '+(kind==='lat'?'Roman English':'Urdu')+' for '+todo.length+' azkar…');
   for(let i=0;i<todo.length;i+=3){await Promise.all(todo.slice(i,i+3).map(x=>azGen(k,x.i,kind)))}
   state.az.bulk=false;render();toast('Done')}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-tq]');if(!a)return;e.stopPropagation();const it=get(a.dataset.id);if(!it)return;const f=a.dataset.tq,v=a.dataset.v;
+  if(f==='status')setField(it.id,'status',v,false);
+  else if(f==='priority')setField(it.id,'priority',v,false);
+  else if(f==='due')setField(it.id,'due',v?ptDateFor(v):'',false);
+  else if(f==='est')setField(it.id,'est',+it.est===+v?'':+v,false);
+  renderDrawer();render()},true);
 document.addEventListener('click',e=>{const a=e.target.closest('[data-az]');if(!a)return;const k=a.dataset.az;const A=state.az;
   if(k==='tab'){A.tab=a.dataset.k;render();return}
   if(k==='retry'){A.err[a.dataset.k]='';render();return}
