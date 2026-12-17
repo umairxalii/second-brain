@@ -101,6 +101,8 @@ body.wco #sidebar .ws .collapse{-webkit-app-region:no-drag}
 body.wco #drawer .dr-top{padding-right:calc(100vw - env(titlebar-area-x,0px) - env(titlebar-area-width,100vw) + 14px);min-height:env(titlebar-area-height,40px);-webkit-app-region:drag}
 body.wco #drawer .dr-top *{-webkit-app-region:no-drag}
 body.wco #modal>.pal{margin-top:env(titlebar-area-height,40px)}
+body.wco #cpanel .cx-h{padding-right:calc(100vw - env(titlebar-area-x,0px) - env(titlebar-area-width,100vw) + 12px);min-height:env(titlebar-area-height,40px);-webkit-app-region:drag}
+body.wco #cpanel .cx-h .btn{-webkit-app-region:no-drag}
 #banner{display:none;background:var(--c-yellow);color:var(--t-yellow);padding:8px 16px;font-size:var(--fs-md)}
 #banner.on{display:block}
 .page{max-width:1120px;margin:0 auto;padding:30px 56px 120px}
@@ -1607,6 +1609,10 @@ svg.i.ia:has(use[href="#i-users"]){animation:ia-hop .5s var(--out);transform-ori
 }
 /* ===== Job tracker ===== */
 .jb-tabs{margin-bottom:14px}
+.jb-newbar{display:flex;align-items:center;gap:10px;margin-bottom:14px;padding:8px 8px 8px 12px;border:1px dashed var(--line-2,var(--line));border-radius:var(--r-lg)}
+.jb-newbar .hint{margin:0;flex:1;min-width:0}
+.jb-cvread{margin:0 0 8px;font-size:var(--fs-xs)}
+.jb-cvgap{color:var(--orange,#d97706);font-weight:500}
 .jt-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:12px}
 .jt-stat{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--card);padding:10px 12px}
 .jt-stat b{display:block;font-size:22px;font-weight:650;line-height:1.1}
@@ -4038,23 +4044,37 @@ function jcvStore(){let x=get('jcv');if(!x){x={id:'jcv',kind:'jsettings',master:
 const cvStr=(v,n)=>String(v??'').replace(/\s+/g,' ').replace(/\s*—\s*/g,', ').trim().slice(0,n||600);
 const cvList=(a,n,m)=>(Array.isArray(a)?a:[]).map(x=>cvStr(x,m)).filter(Boolean).slice(0,n);
 /* Read his CV out of the profile once (word for word), and again only when the profile changes. */
-async function cvMaster(signal){const P=jprof();const st=jcvStore();const h=cvHash(P.text);if(st.master&&st.src===h)return st.master;
-  const r=await aiJson(`Below is a person's job profile. It contains their CV, and maybe several versions of it, case studies, rules and notes.
-Extract the CV as structured data. Copy the wording EXACTLY as written; do not rewrite, shorten or improve anything.
-If there are several CV versions, use the most complete and recent one. For each job, list in "titles" every job title the profile uses for that same job across versions (the main one first).
+/* The profile text with his CV file(s) first, so a long profile never pushes the CV past the limit */
+function cvSource(P){const parts=String(P.text||'').split(/\n(?==== From: )/);const isCV=t=>/^=== From: [^\n]*(cv|resume|r\u00e9sum\u00e9)/i.test(t);
+  return [...parts.filter(isCV),...parts.filter(t=>!isCV(t))].join('\n\n').slice(0,60000)}
+/* Deterministic check of what Claude read against the CV text itself: date ranges = jobs, and the section headings */
+function cvExpect(P){const src=cvSource(P);const part=src.split(/\n(?==== From: )/).find(t=>/^=== From: [^\n]*(cv|resume|r\u00e9sum\u00e9)/i.test(t))||src;
+  const M='(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\\.?\\s?\\d{4}';
+  const ranges=new Set((part.match(new RegExp(M+'\\s*[\\u2013\\u2014-]+\\s*(?:Present|Current|Now|'+M+')','gi'))||[]).map(x=>x.replace(/\s+/g,'').toLowerCase()));
+  return {jobs:ranges.size,certs:/certification/i.test(part),edu:/\beducation\b/i.test(part)}}
+function cvGaps(m,x){const g=[];if(x.jobs>m.experience.length)g.push(`${x.jobs} jobs (${x.jobs} date ranges) but only ${m.experience.length} were read`);if(x.certs&&!m.certs.length)g.push('a certifications section');if(x.edu&&!m.education.length)g.push('an education section');return g}
+async function cvExtract(P,signal,note){
+  const r=await aiJson(`${note}Below is a person's job profile. It contains their CV, and maybe several versions of it, case studies, rules and notes.
+Extract the CV as structured data. Copy the wording EXACTLY as written; do not rewrite, shorten or improve anything. Include every job, every bullet point, every skill, every certification and every education entry; leave nothing out.
+If there are several CV versions, use the most complete one: the one with the most jobs and the most sections. For each job, list in "titles" every job title the profile uses for that same job across versions (the main one first).
 "contact": the items of the contact line in order (phone, email, LinkedIn, location...).
 "extra": other CV sections (e.g. projects, awards, languages) only if they are part of the CV itself. Do not include case studies or notes.
 
 PROFILE:
 """
-${P.text.slice(0,30000)}
+${cvSource(P)}
 """
 
 Reply with JSON only: {"name":"","headline":"","contact":[""],"summary":"","experience":[{"title":"","titles":[""],"company":"","dates":"","location":"","bullets":[""]}],"skills":[""],"certs":[""],"education":[{"degree":"","school":""}],"extra":[{"heading":"","items":[""]}]}`,{signal,maxTokens:6000,noMem:true});
   const m={name:cvStr(r?.name,80),headline:cvStr(r?.headline,120),contact:cvList(r?.contact,6,120),summary:cvStr(r?.summary,1500),
-    experience:(Array.isArray(r?.experience)?r.experience:[]).slice(0,10).map(e=>{const title=cvStr(e?.title,120);return {title,titles:[...new Set([title,...cvList(e?.titles,5,120)])].filter(Boolean),company:cvStr(e?.company,120),dates:cvStr(e?.dates,60),location:cvStr(e?.location,60),bullets:cvList(e?.bullets,10,500)}}).filter(e=>e.company||e.title),
-    skills:cvList(r?.skills,20,140),certs:cvList(r?.certs,10,160),education:(Array.isArray(r?.education)?r.education:[]).slice(0,4).map(x=>({degree:cvStr(x?.degree,140),school:cvStr(x?.school,140)})).filter(x=>x.degree||x.school),
+    experience:(Array.isArray(r?.experience)?r.experience:[]).slice(0,10).map(e=>{const title=cvStr(e?.title,120);return {title,titles:[...new Set([title,...cvList(e?.titles,5,120)])].filter(Boolean),company:cvStr(e?.company,120),dates:cvStr(e?.dates,60),location:cvStr(e?.location,60),bullets:cvList(e?.bullets,14,500)}}).filter(e=>e.company||e.title),
+    skills:cvList(r?.skills,30,140),certs:cvList(r?.certs,10,160),education:(Array.isArray(r?.education)?r.education:[]).slice(0,4).map(x=>({degree:cvStr(x?.degree,140),school:cvStr(x?.school,140)})).filter(x=>x.degree||x.school),
     extra:(Array.isArray(r?.extra)?r.extra:[]).slice(0,3).map(x=>({heading:cvStr(x?.heading,60),items:cvList(x?.items,8,300)})).filter(x=>x.heading&&x.items.length)};
+  return m}
+async function cvMaster(signal){const P=jprof();const st=jcvStore();const h='v3:'+cvHash(P.text);if(st.master&&st.src===h)return st.master;
+  const x=cvExpect(P);let m=await cvExtract(P,signal,'');let gaps=cvGaps(m,x);
+  if(gaps.length){const m2=await cvExtract(P,signal,`IMPORTANT: this CV has ${gaps.join(', ')}. A previous reading missed that. Read the whole CV again and include every job and every section.\n\n`);const g2=cvGaps(m2,x);if(g2.length<gaps.length||m2.experience.length>m.experience.length){m=m2;gaps=g2}}
+  m.gaps=gaps;
   if(!m.name||!m.experience.length)throw {code:'no_cv'};
   st.master=m;st.src=h;touch(st,false);return m}
 function cvPrompt(m,post,prev,ask){const P=jprof();
@@ -4083,10 +4103,10 @@ How to tailor:
 - First work out what the role really is (e.g. GEO / AEO / AI search, technical SEO, SEO analyst, SEO manager or lead, local SEO, e-commerce SEO, content SEO), its industry, and the skills and keywords an ATS and the hiring manager will look for.
 - "headline": the line under his name, matching this role in the post's own wording, but only if it truthfully describes him (e.g. "SEO Manager | GEO & AI Search").
 - "summary": rewrite it for this role (55 to 75 words). Lead with what this job cares most about. Mention matching industry experience he really has (e.g. e-commerce, local services, arts and culture, hosting) when the employer is in a similar industry.
-- "experience": one entry per job in his CV, same order, with "i" = its index. "title" must be one of that job's "titles". Reorder its bullets so the most relevant come first, reword them using the job post's terms where truthful (e.g. call his AI Overview / LLM work "GEO" or "AEO" if the post uses those words; for a manager role, bring out leading, planning, reporting and coordinating), and drop weak ones. Most recent job 3 to 5 bullets, others 1 to 3. Each bullet under 32 words.
-- "skills": 8 to 10 short items (under 7 words each), most relevant first, using the post's terms for skills he really has.
+- "experience": one entry per job in his CV, same order, with "i" = its index. "title" must be one of that job's "titles". Keep EVERY bullet of that job (same count as his CV): reorder them so the most relevant come first and reword them using the job post's terms where truthful (e.g. call his AI Overview / LLM work "GEO" or "AEO" if the post uses those words; for a manager role, bring out leading, planning, reporting and coordinating). Never drop or merge bullets. Each bullet under 32 words.
+- "skills": every skill on his CV (same count or more), most relevant first, each under 7 words, using the post's terms for skills he really has. You may add a skill the post asks for only if his profile shows he has it.
 - NEVER invent employers, job titles, dates, clients, tools, numbers, certifications or results. Every fact and every number must come from his CV or profile. You may move a fact from his profile into a job's bullets only if the profile clearly says it happened at that job.
-- It must fit on one page: about 14 bullets in total at most.
+- The page layout is fixed and shrinks the text a little if needed, so keep the same amount of content as his CV: nothing missing, nothing padded.
 
 Also return:
 - "keywords": the 8 to 14 most important skills/keywords from the post, each with "have": true if his CV or profile shows it, false if not.
@@ -4095,11 +4115,16 @@ Also return:
 
 Reply with JSON only: {"headline":"","summary":"","experience":[{"i":0,"title":"","bullets":[""]}],"skills":[""],"keywords":[{"k":"","have":true}],"changes":[""],"fit":""}`}
 /* Merge Claude's version with the real CV: names, companies, dates, contact, certificates and education always come from the real CV. */
+/* Claude's list for a job (or the skills), plus whatever from his CV it left out: the least-covered originals fill the gap */
+const cvWords=t=>new Set(String(t).toLowerCase().match(/[a-z][a-z0-9+#.]{2,}/g)||[]);
+function cvTopUp(out,orig,all){const miss=all?orig.length:orig.length-out.length;if(miss<=0)return out;const got=out.map(cvWords);
+  const score=o=>{const w=cvWords(o);if(!w.size)return 1;return Math.max(0,...got.map(g=>{let n=0;w.forEach(x=>{if(g.has(x))n++});return n/w.size}))};
+  const add=orig.map(o=>[score(o),o]).sort((a,b)=>a[0]-b[0]).slice(0,miss).filter(x=>x[0]<.6).map(x=>x[1]);return [...out,...add]}
 function cvBuild(m,r){const ex=Array.isArray(r?.experience)?r.experience:[];
   const exp=m.experience.map((e,i)=>{const t=ex.find(x=>+x?.i===i)||ex[i]||{};const title=e.titles.find(x=>x.toLowerCase()===cvStr(t.title,120).toLowerCase())||e.title;
-    const b=cvList(t.bullets,6,420);return {...e,title,bullets:b.length?b:e.bullets.slice(0,i?2:4)}});
+    return {...e,title,bullets:cvTopUp(cvList(t.bullets,14,420),e.bullets)}});
   const cv={name:m.name,headline:cvStr(r?.headline,120)||m.headline,contact:m.contact,summary:cvStr(r?.summary,900)||m.summary,experience:exp,
-    skills:cvList(r?.skills,12,120).length?cvList(r?.skills,12,120):m.skills,certs:m.certs,education:m.education,extra:m.extra};
+    skills:cvTopUp(cvList(r?.skills,30,120),m.skills,true),certs:m.certs,education:m.education,extra:m.extra};
   /* every number on the page must exist in his CV or profile */
   const known=(JSON.stringify(m)+' '+jprof().text).replace(/,/g,'');const nums=t=>(String(t).replace(/,/g,'').match(/\d+(?:\.\d+)?/g)||[]);
   const odd=[...new Set([cv.headline,cv.summary,...exp.flatMap(e=>e.bullets),...cv.skills].flatMap(nums))].filter(n=>!known.includes(n));
@@ -4154,8 +4179,13 @@ async function cvMake(id,revise){const j=get(id);const J=state.jobs;if(!j||J.cvB
     j.cv=out;touch(j,false);J.cvRev='';toast(revise?'CV updated':'Tailored CV ready')}
   catch(e){J.err=e?.code==='cancelled'?'':e?.code==='no_cv'?'Couldn’t find a CV in your profile. Paste your full CV (name, contact line, summary, experience, skills, education) into your profile below.':errCopy(e)}
   J.cvBusy=false;J.cvCtl=null;render()}
+/* What Claude read out of his profile, so a missing section is obvious before the tailoring runs */
+function cvReadLine(sel){const m=jcvStore().master;if(!m)return '';const nb=m.experience.reduce((s,e)=>s+e.bullets.length,0);
+  const bits=[`${m.experience.length} job${m.experience.length===1?'':'s'}`,`${nb} bullet${nb===1?'':'s'}`,`${m.skills.length} skill${m.skills.length===1?'':'s'}`,m.certs.length?`${m.certs.length} certification${m.certs.length===1?'':'s'}`:'',m.education.length?`${m.education.length} education entr${m.education.length===1?'y':'ies'}`:'',...m.extra.map(x=>x.heading)].filter(Boolean);
+  const gap=(m.gaps||[]).length?`<span class="jb-cvgap">Your CV text also has ${esc(m.gaps.join(', '))}, which Claude didn\u2019t pick up.</span> `:'';
+  return `<p class="hint jb-cvread">Read from your profile: ${esc(bits.join(' \u00b7 '))}. ${gap}Missing something? <button class="jb-link" data-jb="cvreread" data-id="${esc(sel.id)}">Re-read my CV</button></p>`}
 function cvCard(sel){const J=state.jobs;const c=sel.cv;const busy=J.cvBusy===sel.id;
-  if(!c)return `<div class="jb-cv"><div class="jb-sh">${ICO('file')}Tailored CV</div><p class="jb-cv-intro">Your own CV on one page in its usual layout, reshaped for this job: headline, summary, bullet order and skills. It only uses facts from your CV and profile.</p>
+  if(!c)return `<div class="jb-cv"><div class="jb-sh">${ICO('file')}Tailored CV</div><p class="jb-cv-intro">Your own CV on one page in its usual layout, reshaped for this job: headline, summary, bullet order and skills. It only uses facts from your CV and profile.</p>${cvReadLine(sel)}
     <div class="jb-acts">${busy?`<button class="btn" data-jb="cvcancel">Cancel</button><button class="btn primary" disabled><span class="tp-spin"></span>Tailoring your CV…</button>`:`<button class="btn primary" data-jb="cv" data-id="${esc(sel.id)}" ${J.cvBusy?'disabled':''}>${ICO('sparkle')}Make tailored CV</button>`}</div></div>`;
   const have=c.keywords.filter(k=>k.have).length;
   return `<div class="jb-cv"><div class="jb-sh">${ICO('file')}Tailored CV${c.keywords.length?`<span class="hint">Covers ${have} of ${c.keywords.length} key skills</span>`:''}</div>
@@ -4163,6 +4193,7 @@ function cvCard(sel){const J=state.jobs;const c=sel.cv;const busy=J.cvBusy===sel
    ${c.fit?`<div class="jb-fit">${esc(c.fit)}</div>`:''}
    ${c.keywords.length?`<div class="jb-kw">${c.keywords.map(k=>`<span class="${k.have?'have':'miss'}" title="${k.have?'On your CV':'Not in your CV or profile'}">${esc(k.k)}</span>`).join('')}</div>`:''}
    ${c.changes.length?`<details class="jb-chg"><summary>What changed from your usual CV</summary><ul>${c.changes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`:''}
+   ${cvReadLine(sel)}
    <div class="cv-prev" data-id="${esc(sel.id)}">${cvHTML(c.cv)}</div>
    <div class="jb-acts">${cvDesk()?`<button class="btn primary" data-jb="cvsave" data-id="${esc(sel.id)}" ${J.cvSaving?'disabled':''}>${J.cvSaving===sel.id?'<span class="tp-spin"></span>Saving…':ICO('download')+'Save PDF to folder'}</button>${sel.cvPath&&sel.cvSavedAt?`<button class="btn" data-jb="cvshow" data-id="${esc(sel.id)}">${ICO('external')}Show in folder</button>`:''}`
       :`<button class="btn primary" data-jb="cvpdf" data-id="${esc(sel.id)}">${ICO('download')}Save as PDF</button>`}<span class="hint" style="align-self:center">${esc(cvFile(sel))}.pdf</span><span class="jb-sp"></span>
@@ -4257,28 +4288,28 @@ V.jobs=()=>{const J=state.jobs;const P=jprof();const all=jobsAll();const sel=J.s
     <div class="jb-acts"><button class="btn" data-jb="copy" data-id="${esc(sel.id)}">${ICO('clipboard')}Copy</button>
      <a class="btn primary" href="${esc(gmailUrl(sel))}" target="_blank" rel="noopener" data-jb="gmail" data-id="${esc(sel.id)}">${ICO('external')}Send via Gmail</a>
      <span class="jb-sp"></span><button class="btn ghost" data-jb="del" data-id="${esc(sel.id)}">${ICO('trash')}Delete</button></div>
-    ${cvCard(sel)}
     ${sel.learn==='ready'||sel.learn==='rules'||sel.learn==='none'||state.jobs.learnBusy===sel.id?`<div class="jb-learn">${ICO('bulb')}<div class="jb-lb">${
       state.jobs.learnBusy===sel.id?'<span class="tp-spin"></span> Comparing Claude’s draft with what you sent…'
       :sel.learn==='ready'?`<b>You edited this email before sending.</b> Claude can learn from your changes so future emails need fewer edits.<div class="jb-la"><button class="btn" data-jb="learn" data-id="${esc(sel.id)}">${ICO('sparkle')}Learn from my edits</button><button class="btn ghost" data-jb="learnno" data-id="${esc(sel.id)}">Not now</button></div>`
       :sel.learn==='rules'?`<b>Rules Claude noticed from your edits.</b> Save the ones you agree with to your Claude memory:${(sel.rules||[]).map((x,i)=>`<div class="jb-rule"><span>${esc(x)}</span><button class="mini" data-jb="rule" data-id="${esc(sel.id)}" data-i="${i}">Save</button></div>`).join('')}<div class="jb-la"><button class="btn" data-jb="rulesall" data-id="${esc(sel.id)}">Save all</button><button class="btn ghost" data-jb="learnno" data-id="${esc(sel.id)}">Dismiss</button></div>`
       :`Your edits were small, so there’s nothing new to learn here.<div class="jb-la"><button class="btn ghost" data-jb="learnno" data-id="${esc(sel.id)}">OK</button></div>`}</div></div>`:''}
-    ${(sel.answers||[]).length?`<div class="jb-ans"><div class="jb-sh">Form answers</div>${sel.answers.map((x,i)=>`<div class="jb-qa"><div class="jb-q">${esc(x.q)}</div><div class="jb-a">${esc(x.a)}</div><button class="mini" data-jb="copya" data-id="${esc(sel.id)}" data-i="${i}">Copy</button></div>`).join('')}</div>`:''}
     <div class="jb-rev"><input class="jb-in" id="jb-rev" value="${esc(J.rev)}" placeholder="Ask for changes: shorter, mention Shopify, more about leading a team…" ${busy?'disabled':''}>
      <button class="btn" data-jb="revise" data-id="${esc(sel.id)}" ${busy?'disabled':''}>${busy==='rev'?'<span class="tp-spin"></span>Rewriting…':ICO('sparkle')+'Rewrite'}</button></div>
     <label class="jb-remember"><input type="checkbox" id="jb-remember" ${J.remember?'checked':''}> Also remember this for future emails</label>
+    ${cvCard(sel)}
     ${jIvCard(sel)}${jFuCard(sel)}
+    ${(sel.answers||[]).length?`<div class="jb-ans"><div class="jb-sh">Form answers</div>${sel.answers.map((x,i)=>`<div class="jb-qa"><div class="jb-q">${esc(x.q)}</div><div class="jb-a">${esc(x.a)}</div><button class="mini" data-jb="copya" data-id="${esc(sel.id)}" data-i="${i}">Copy</button></div>`).join('')}</div>`:''}
     <details class="jb-post"><summary>Job post</summary><div>${esc(sel.post||'')}</div></details>
    </section>`:'';
   return `<div class="page narrow jb-page"><div class="ph"><div class="ph-emoji">${ICO('briefcase')}</div><div class="ph-t"><h1>Jobs</h1><p class="sub">Paste a job post. Claude writes a personalised email from your profile, ready to send from Gmail, and can tailor your CV to the job.</p></div></div>
   ${J.err?`<div class="callout" style="margin-bottom:14px"><span class="ci">${ICO('alert')}</span><span>${esc(J.err)}</span></div>`:''}
   <div class="tabs jb-tabs" role="tablist"><button class="tab ${J.tab!=='track'?'on':''}" data-jb="tab" data-k="apply" role="tab" aria-selected="${J.tab!=='track'}">Apply</button><button class="tab ${J.tab==='track'?'on':''}" data-jb="tab" data-k="track" role="tab" aria-selected="${J.tab==='track'}">Tracker <span class="count">${all.length}</span></button></div>
-  ${J.tab==='track'?jTracker(all):`<section class="jb-card">
+  ${J.tab==='track'?jTracker(all):`${sel?`<div class="jb-newbar"><span class="hint">${all.length} application${all.length===1?'':'s'} so far. Paste another job post to start a new one.</span><button class="btn" data-jb="new">${ICO('plus')}New application</button></div>`:`<section class="jb-card">
    <textarea class="jb-post-in" id="jb-post" placeholder="Paste the job post here (title, responsibilities, requirements, how to apply)…" ${busy==='new'?'disabled':''}>${esc(J.post)}</textarea>
    ${J.showQ?`<textarea class="jb-qs" id="jb-qs" placeholder="Paste the application form questions, one per line…">${esc(J.qs)}</textarea>`:''}
    <div class="jb-acts">${J.showQ?'':`<button class="btn ghost" data-jb="showq">${ICO('plus')}Form questions</button>`}<span class="jb-sp"></span>
     ${busy==='new'?`<button class="btn" data-jb="cancel">Cancel</button><button class="btn primary" disabled><span class="tp-spin"></span>Writing…</button>`:`${(()=>{const n=jobExamples().length;return n?`<span class="hint jb-learning" title="New emails match the style of the emails you actually sent">${ICO('bulb')}Matching your style from ${n} sent email${n>1?'s':''}</span>`:''})()}<span class="hint">Ctrl+Enter</span><button class="btn primary" data-jb="write">${ICO('sparkle')}Write email</button>`}</div>
-  </section>
+  </section>`}
   ${draft}
   <details class="jb-card jb-prof" ${J.showProfile||!P.text.trim()?'open':''}><summary>${ICO('users')}<b>Your profile</b><span>${P.text.trim()?`${Math.round(P.text.length/100)/10}k characters saved`:'Not set up yet'}</span></summary>
    <p class="hint">Your CV, case studies with numbers, contact line and rules (tone, format, target pay). Saved only in this app on this PC, never in the code.</p>
@@ -4306,6 +4337,8 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-jb]');if(!
   else if(k==='cv')cvMake(a.dataset.id);
   else if(k==='cvrevise')cvMake(a.dataset.id,true);
   else if(k==='cvcancel')J.cvCtl?.abort();
+  else if(k==='cvreread'){const st=jcvStore();st.master=null;st.src='';touch(st,false);if(j)cvMake(j.id);else render()}
+  else if(k==='new'){J.sel=null;J.rev='';render();setTimeout(()=>$('#jb-post')?.focus(),60)}
   else if(k==='cvpdf'&&j)cvPrint(j);
   else if(k==='cvsave'&&j)cvSave(j);
   else if(k==='cvshow'&&j)DESK?.showCV?.(j.cvPath);
@@ -5118,6 +5151,12 @@ This client's data: ${JSON.stringify(data)}`}}
     if(it){return {key:'i-'+it.id,label:it.title||'Untitled',sub:KLABEL[it.kind]||'Item',intro:`Ask anything about <b>${esc(it.title||'this item')}</b>.`,ph:'Ask Claude…',chips:[],
       rules:`He is looking at this ${it.kind}: ${JSON.stringify({id:it.id,title:it.title,body:String(it.body||'').slice(0,4000),projectId:it.project||undefined,companyId:coIdOf(it)||undefined})}. Relate your answer and any proposals to it.`}}
   }
+  if(r==='jobs'){const J=state.jobs;const j=J.sel&&get(J.sel)?.kind==='job'?get(J.sel):null;const all=jobsAll();const who=j?[j.role,j.company].filter(Boolean).join(' at '):'';
+    const data=j?{role:j.role,company:j.company,status:j.status||'draft',applied:j.appliedAt?iso(new Date(j.appliedAt)):undefined,to:j.to||undefined,subject:j.subject,email:String(j.body||'').slice(0,3000),post:String(j.post||'').slice(0,6000),cvHeadline:j.cv?.cv?.headline,cvFit:j.cv?.fit}:null;
+    const chips=j?[['Improve this email',`Make my application email for ${who} stronger: tighter, more specific, same facts. Give me the full email.`],['Likely interview questions',`What are the 8 most likely interview questions for ${who}, each with a one-line answer angle from my CV?`],['Worth applying?',`Looking at the job post and my background, is ${who} worth applying to? Be honest about fit, pay and red flags.`]]
+      :[['Which need a follow-up?','Which of my applications have gone quiet and deserve a follow-up this week?'],['How is my search going?','Summarise my job search: applied, replies, interviews, and what to change.']];
+    return {key:'r-jobs',label:who||'Jobs',sub:'Jobs',intro:j?`I can see the application for <b>${esc(who)}</b>: the job post, your email${j.cv?' and your tailored CV':''}.`:'I can see your applications. Ask about any of them.',ph:j?`Ask about ${j.company||'this application'}…`:'Ask about your applications…',chips,
+      rules:`He is on the Jobs page.${j?` The open application: ${JSON.stringify(data)}.`:''} His applications: ${JSON.stringify(all.slice(0,30).map(x=>({role:x.role,company:x.company,status:x.status||'draft',applied:x.appliedAt?iso(new Date(x.appliedAt)):undefined,interview:x.ivAt||undefined})))}. His profile (CV and rules): """${jprof().text.slice(0,12000)}"""`}}
   const pg=CP_PAGES[r]||[NAV.find(n=>n[0]===r)?.[2]||'Home','the app',[]];
   return {key:'r-'+(CP_PAGES[r]?r:'home'),label:pg[0],sub:'Page',intro:`I can see ${pg[1]}. Ask me anything, or ask me to plan, add or change things here.`,ph:`Ask about ${pg[0]}…`,chips:pg[2],
     rules:`He is on the "${pg[0]}" page of the app (${pg[1]}). Keep answers and proposals relevant to it unless he asks about something else.${r==='food'?` The day shown is ${hdate()}. When he tells you what he ate or drank, propose one log_food action per meal for that day (meal from what he says, otherwise ${mealNow()}). He is in Pakistan and writes in English, Roman Urdu or a mix. Split roti and salan into separate items; use the quantity given, otherwise one typical Pakistani serving; assume desi home-style cooking with the usual oil or ghee unless he says otherwise; count only his share of a shared dish. Names in Title Case using the usual desi name ("Chapati", "Chicken Karahi"); portion in plain words with a gram or ml estimate. In the reply, give the meal's calories and protein in one line and how that leaves his day.`:''}${r==='myday'&&state.jdate?` The day shown is ${state.jdate}.`:''}`};
