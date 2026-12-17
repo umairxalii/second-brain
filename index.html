@@ -1612,6 +1612,9 @@ svg.i.ia:has(use[href="#i-users"]){animation:ia-hop .5s var(--out);transform-ori
 .jb-newbar{display:flex;align-items:center;gap:10px;margin-bottom:14px;padding:8px 8px 8px 12px;border:1px dashed var(--line-2,var(--line));border-radius:var(--r-lg)}
 .jb-newbar .hint{margin:0;flex:1;min-width:0}
 .jb-cvread{margin:0 0 8px;font-size:var(--fs-xs)}
+.jb-vs{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.jb-vst{min-height:230px}
+.jb-tips{margin:8px 0 0;padding-left:18px;font-size:var(--fs-sm);color:var(--muted);line-height:1.5}
 .jb-cvgap{color:var(--orange,#d97706);font-weight:500}
 .jt-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:12px}
 .jt-stat{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--card);padding:10px 12px}
@@ -4260,6 +4263,54 @@ function jFuCard(sel){const J=state.jobs;const st=sel.status||'draft';if(!sel.fu
     <textarea class="jb-body" data-fu="body" data-id="${esc(sel.id)}" aria-label="Follow-up email">${esc(sel.fu.body)}</textarea>
     <div class="jb-acts"><a class="btn primary" href="${esc(gmailUrl({to:sel.to,subject:sel.fu.subject,body:sel.fu.body}))}" target="_blank" rel="noopener" data-jb="fusend" data-id="${esc(sel.id)}">${ICO('external')}Send via Gmail</a>
      <button class="btn" data-jb="fucopy" data-id="${esc(sel.id)}">${ICO('clipboard')}Copy</button><span class="jb-sp"></span><button class="btn ghost" data-jb="fu" data-id="${esc(sel.id)}" ${J.fuBusy?'disabled':''}>${J.fuBusy===sel.id?'<span class="tp-spin"></span>Writing…':ICO('repeat')+'Write again'}</button></div></div>`}
+/* Video introduction (Loom) script: 2 to 3 minutes spoken, about how he works and the value he adds, few numbers */
+const jWc=t=>(String(t||'').trim().match(/\S+/g)||[]).length;
+async function jScript(id,ask){const j=get(id);const J=state.jobs;if(!j||J.vsBusy)return;
+  if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings();return}
+  if(!jprof().text.trim()){J.showProfile=true;J.err='Paste your profile first, so the script sounds like you.';render();return}
+  J.vsBusy=id;J.err='';render();
+  try{const r=await aiJson(`Write the script for a short video introduction (Loom style) that he will record for a job application. Write as him, first person, in natural spoken English that sounds right read aloud.
+
+HIS PROFILE (facts, tone and rules):
+"""
+${jprof().text.slice(0,14000)}
+"""
+
+THE JOB: ${[j.role,j.company].filter(Boolean).join(' at ')||'see the post'}
+JOB POST:
+"""
+${String(j.post||'').slice(0,8000)}
+"""
+
+THE APPLICATION EMAIL HE WROTE (match its tone, do not repeat it word for word):
+"""
+${String(j.sentBody||j.body||'').slice(0,3000)}
+"""
+${ask&&j.script?`
+HIS PREVIOUS SCRIPT:
+"""
+${j.script.text}
+"""
+HIS CHANGE REQUEST: ${ask}
+Apply the change request and keep everything else as it was.
+`:''}
+Rules: 2 to 3 minutes when spoken, so 300 to 400 words. Plain text in short paragraphs: no headings, no bullet points, no markdown, no em dashes, no stage directions or timings. Structure: a warm one-line greeting with his first name and the role; why this role and company caught his attention (one specific thing from the post); how he actually works on a new site or client, step by step, in plain words; how he would add value for them in the first weeks and after, tied to what the post asks for; a confident one-line close thanking them for watching. At most two numbers in the whole script, and only if they really matter: the point is his process and the value he brings, not statistics. Never invent facts, tools, clients or results; everything must come from his profile. Also give 2 or 3 short recording tips specific to this script.
+
+Reply with JSON only: {"script":"","tips":[""]}`,{maxTokens:2500});
+    const text=String(r?.script||'').replace(/\s*—\s*/g,', ').replace(/\r/g,'').trim();if(!text)throw {code:'empty'};
+    j.script={text:text.slice(0,6000),tips:cvList(r?.tips,3,200),at:Date.now()};touch(j,false);J.vsRev='';toast(ask?'Script updated':'Video script ready')}
+  catch(e){J.err=e?.code==='empty'?'Claude didn’t return a script. Try again.':errCopy(e)}
+  J.vsBusy=false;render()}
+function jVsCard(sel){const J=state.jobs;const busy=J.vsBusy===sel.id;const v=sel.script;const id=esc(sel.id);
+  if(!v)return `<div class="jb-vs"><div class="jb-sh">${ICO('video')}Video script</div><p class="jb-cv-intro">For applications that ask for a Loom or video introduction: a 2 to 3 minute script in your voice about how you work and the value you’d add, with hardly any numbers.</p>
+    <div class="jb-acts"><button class="btn" data-jb="vs" data-id="${id}" ${J.vsBusy?'disabled':''}>${busy?'<span class="tp-spin"></span>Writing…':ICO('sparkle')+'Write video script'}</button></div></div>`;
+  const wc=jWc(v.text);const min=wc/140;
+  return `<div class="jb-vs" id="jb-vs"><div class="jb-sh">${ICO('video')}Video script<span class="hint" style="margin-left:auto">${wc} words · about ${min<1.75?'1½':Math.round(min)} min spoken</span></div>
+    <textarea class="jb-body jb-vst" data-vs="text" data-id="${id}" aria-label="Video script">${esc(v.text)}</textarea>
+    ${v.tips?.length?`<ul class="jb-tips">${v.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
+    <div class="jb-acts"><button class="btn primary" data-jb="vscopy" data-id="${id}">${ICO('clipboard')}Copy script</button><span class="jb-sp"></span><button class="btn ghost" data-jb="vs" data-id="${id}" ${J.vsBusy?'disabled':''}>${busy?'<span class="tp-spin"></span>Writing…':ICO('repeat')+'Write again'}</button></div>
+    <div class="jb-rev"><input class="jb-in" id="jb-vsrev" value="${esc(J.vsRev||'')}" placeholder="Ask for changes: shorter, warmer, more about reporting…" ${busy?'disabled':''}>
+     <button class="btn" data-jb="vsrevise" data-id="${id}" ${busy?'disabled':''}>${busy?'<span class="tp-spin"></span>Rewriting…':ICO('sparkle')+'Rewrite'}</button></div></div>`}
 /* Interview date: on the job, on the Google Calendar, and a shortcut to the Interview helper */
 function jIvCard(sel){if(sel.status!=='interview'&&sel.status!=='offer'&&!sel.ivAt)return '';
   return `<div class="jb-iv"><div class="jb-sh">${ICO('calendar')}Interview</div><div class="jb-iv-row">
@@ -4297,6 +4348,7 @@ V.jobs=()=>{const J=state.jobs;const P=jprof();const all=jobsAll();const sel=J.s
      <button class="btn" data-jb="revise" data-id="${esc(sel.id)}" ${busy?'disabled':''}>${busy==='rev'?'<span class="tp-spin"></span>Rewriting…':ICO('sparkle')+'Rewrite'}</button></div>
     <label class="jb-remember"><input type="checkbox" id="jb-remember" ${J.remember?'checked':''}> Also remember this for future emails</label>
     ${cvCard(sel)}
+    ${jVsCard(sel)}
     ${jIvCard(sel)}${jFuCard(sel)}
     ${(sel.answers||[]).length?`<div class="jb-ans"><div class="jb-sh">Form answers</div>${sel.answers.map((x,i)=>`<div class="jb-qa"><div class="jb-q">${esc(x.q)}</div><div class="jb-a">${esc(x.a)}</div><button class="mini" data-jb="copya" data-id="${esc(sel.id)}" data-i="${i}">Copy</button></div>`).join('')}</div>`:''}
     <details class="jb-post"><summary>Job post</summary><div>${esc(sel.post||'')}</div></details>
@@ -4337,6 +4389,9 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-jb]');if(!
   else if(k==='cv')cvMake(a.dataset.id);
   else if(k==='cvrevise')cvMake(a.dataset.id,true);
   else if(k==='cvcancel')J.cvCtl?.abort();
+  else if(k==='vs'&&j)jScript(j.id,'');
+  else if(k==='vsrevise'&&j){const ask=String(J.vsRev||'').trim();if(!ask){$('#jb-vsrev')?.focus();return}jScript(j.id,ask)}
+  else if(k==='vscopy'&&j){navigator.clipboard?.writeText(j.script?.text||'').then(()=>toast('Script copied'),()=>toast('Couldn’t copy'))}
   else if(k==='cvreread'){const st=jcvStore();st.master=null;st.src='';touch(st,false);if(j)cvMake(j.id);else render()}
   else if(k==='new'){J.sel=null;J.rev='';render();setTimeout(()=>$('#jb-post')?.focus(),60)}
   else if(k==='cvpdf'&&j)cvPrint(j);
@@ -4357,7 +4412,8 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-jb]');if(!
   else if(k==='del'&&j){if(state.delArm!==j.id){state.delArm=j.id;a.innerHTML=ICO('trash')+'Click again to delete';return}state.delArm=null;removeItem(j.id);if(J.sel===j.id)J.sel=null;render();toast('Application deleted')}
 });
 document.addEventListener('input',e=>{const t=e.target,J=state.jobs;
-  if(t.id==='jb-post')J.post=t.value;else if(t.id==='jb-qs')J.qs=t.value;else if(t.id==='jb-rev')J.rev=t.value;else if(t.id==='jb-cvrev')J.cvRev=t.value;
+  if(t.id==='jb-post')J.post=t.value;else if(t.id==='jb-qs')J.qs=t.value;else if(t.id==='jb-rev')J.rev=t.value;else if(t.id==='jb-cvrev')J.cvRev=t.value;else if(t.id==='jb-vsrev')J.vsRev=t.value;
+  else if(t.dataset?.vs){const j=get(t.dataset.id);if(j?.script){j.script.text=t.value;touch(j,true);const h=t.closest('.jb-vs')?.querySelector('.jb-sh .hint');const wc=jWc(t.value);if(h)h.textContent=`${wc} words · about ${wc/140<1.75?'1½':Math.round(wc/140)} min spoken`}}
   else if(t.dataset?.fu){const j=get(t.dataset.id);if(j?.fu){j.fu[t.dataset.fu]=t.value;touch(j,true);const g=document.querySelector(`[data-jb="fusend"][data-id="${CSS.escape(j.id)}"]`);if(g)g.href=gmailUrl({to:j.to,subject:j.fu.subject,body:j.fu.body})}}
   else if(t.dataset?.jf){const j=get(t.dataset.id);if(j){j[t.dataset.jf]=t.value;touch(j,true);const g=document.querySelector(`[data-jb="gmail"][data-id="${CSS.escape(j.id)}"]`);if(g)g.href=gmailUrl(j)}}
   if(t.id==='jb-body')autosize(t)});
