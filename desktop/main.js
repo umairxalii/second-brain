@@ -3,8 +3,9 @@
 //  - its own window + tray icon, and starts with Windows (hidden in the tray)
 //  - reminders shown as "Second Brain" notifications (so only this app needs to be allowed through Do Not Disturb)
 //  - meeting recording of the PC's sound without Chrome's screen-share picker
+//  - command-line control for a Stream Deck: --notetaker=toggle|start|stop and --goto=<page>
 // The app's pages and data still come from the website, so merged pull requests update it automatically.
-const { app, BrowserWindow, Tray, Menu, Notification, shell, session, desktopCapturer, ipcMain, nativeImage, clipboard, nativeTheme, screen, globalShortcut } = require('electron');
+const { app, BrowserWindow, Tray, Menu, Notification, shell, session, desktopCapturer, ipcMain, nativeImage, clipboard, nativeTheme, screen, globalShortcut, net } = require('electron');
 const path = require('path');
 
 const APP_URL = process.env.SB_URL || 'https://umairxalii.github.io/second-brain/';
@@ -21,7 +22,19 @@ if (!app.requestSingleInstanceLock()) { app.quit(); return; }
 app.userAgentFallback = app.userAgentFallback.replace(/\s(Electron|SecondBrain|second-brain-desktop|Second Brain)\/\S+/g, '');
 
 let win = null, tray = null, quitting = false;
-const startHidden = process.argv.includes('--hidden');
+// Command line (also from a second copy started while the app runs, e.g. a Stream Deck key):
+//   --notetaker=toggle|start|stop   start or stop the meeting notetaker without bringing the window forward
+//   --goto=<page>                   show the window on that page (capture, myday, notetaker, ...)
+function cliOf(argv) {
+  const o = { notetaker: '', goto: '' };
+  for (const a of argv || []) {
+    let m = /^--notetaker(?:=(\w+))?$/i.exec(String(a)); if (m) { const v = (m[1] || 'toggle').toLowerCase(); if (['toggle', 'start', 'stop'].includes(v)) o.notetaker = v; continue; }
+    m = /^--goto=([\w-]{1,40})$/i.exec(String(a)); if (m) o.goto = m[1];
+  }
+  return o;
+}
+const cli = cliOf(process.argv);
+const startHidden = process.argv.includes('--hidden') || (!!cli.notetaker && !cli.goto); // a notetaker command must not pop the window up
 const isApp = url => { try { const u = new URL(url); return u.origin === APP_ORIGIN && u.pathname.startsWith(APP_PATH); } catch (e) { return false; } };
 const isGoogleSignIn = url => { try { const u = new URL(url); return u.protocol === 'https:' && (u.hostname === 'accounts.google.com' || u.hostname.endsWith('.google.com')); } catch (e) { return false; } };
 // Links opened outside the app: web pages, email, and the Zoom / Teams apps (zoommtg: opens Zoom directly)
@@ -100,6 +113,11 @@ function createWindow() {
   loadFresh();
   // No internet at start-up: try again every 15 seconds.
   win.webContents.on('did-fail-load', (e, code, desc, url, isMain) => { if (isMain && code !== -3) setTimeout(loadFresh, 15000); });
+  // Command-line commands wait until the page is up (cold start, or the first load after being offline).
+  win.webContents.on('did-finish-load', () => { if (!win || !isApp(win.webContents.getURL())) return; pageReady = true; const c = pendingCli; pendingCli = null; if (c) setTimeout(() => runCli(c, true), 300); });
+  // (a real page load only, not a frame inside the page or a #hash change)
+  win.webContents.on('did-start-navigation', (e, a, b, c) => { const d = a && typeof a === 'object' ? a : { isSameDocument: b, isMainFrame: c }; if (d.isMainFrame && !d.isSameDocument) { pageReady = false; writeState({ state: 'idle' }); } });
+  win.webContents.on('render-process-gone', () => { pageReady = false; writeState({ state: 'idle' }); });
   // Closing the window keeps the app running in the tray, so reminders and recordings carry on.
   win.on('close', e => { if (!quitting) { e.preventDefault(); win.hide(); } });
   // Links: the app stays in the window, Google sign-in opens as a pop-up, everything else opens in the normal browser.
@@ -277,6 +295,7 @@ function nativeToast(c) {
     const n = new Notification({ title: c.title, body: c.body || '', icon: ICON, silent: c.sound === false, timeoutType: c.sticky ? 'never' : 'default' });
     n.on('click', () => { if (c.chat && c.join) { if (c.copy) clipboard.writeText(c.copy); openOutside(c.join); return; } if (c.update) { installUpdate(); return; } showWin(); if (c.url && win && !win.isDestroyed()) win.webContents.send('sb:goto', c.url); });
     n.show();
+    if (process.env.SB_TEST_LOG) console.log('TOAST ' + c.title + ' | ' + (c.body || '')); // test runs only
   } catch (e) {}
 }
 let cardSeq = 0;
@@ -374,11 +393,55 @@ ipcMain.handle('sb:signin', (e, hint) => {
   });
 });
 
+// Notetaker from the command line / Stream Deck. The window is left alone (he may be in a call or a game):
+// the page starts or stops the recording and answers, and a quiet notification says what happened.
+// The page reports its state, kept in notetaker-state.json in the app's data folder for a Stream Deck key to read:
+//   {"state":"idle"|"starting"|"recording"|"finishing","since":<recording start, ms>,"updated":<ms>}
+let pageReady = false; // the Second Brain page has loaded and registered its handlers
+const stateFile = () => path.join(app.getPath('userData'), 'notetaker-state.json');
+let lastState = '';
+function writeState(s) {
+  const o = { state: ['starting', 'recording', 'finishing'].includes(s && s.state) ? s.state : 'idle', since: Math.max(0, Math.round(+(s && s.since) || 0)), updated: Date.now() };
+  if (o.state === 'idle') o.since = 0;
+  const key = o.state + ':' + o.since; if (key === lastState) return; lastState = key;
+  try { const f = stateFile(), tmp = f + '.tmp'; fs.writeFileSync(tmp, JSON.stringify(o)); fs.renameSync(tmp, f); } catch (e) {} // whole file or nothing
+}
+ipcMain.on('sb:recstate', (e, o) => { if (fromApp(e)) writeState(o); });
+let ntSeq = 0; const ntWaiting = new Map(); // command id -> what to do with the page's answer
+ipcMain.on('sb:notetaker-done', (e, r) => {
+  if (!fromApp(e) || !r || typeof r !== 'object') return;
+  const id = String(r.id || ''); const done = ntWaiting.get(id); if (!done) return; ntWaiting.delete(id); done(r);
+});
+const quietToast = (title, body) => nativeToast({ title, body, url: 'notetaker', sound: false });
+function notetakerCmd(cmd) {
+  if (!win || win.isDestroyed() || !pageReady) { quietToast('Notetaker: the app isn’t ready', net.isOnline() ? 'Second Brain’s page hasn’t loaded yet. Try again in a moment.' : 'No internet connection, so Second Brain’s page couldn’t load.'); return; }
+  const id = 'n' + (++ntSeq);
+  const timer = setTimeout(() => { if (ntWaiting.delete(id)) quietToast('The notetaker didn’t answer', 'Open Second Brain and check the Notetaker page.'); }, 30e3);
+  ntWaiting.set(id, r => {
+    clearTimeout(timer);
+    if (r.ok) quietToast(r.did === 'stop' ? 'Notetaker stopped, making notes…' : 'Notetaker started', r.did === 'stop' ? 'The notes appear in Second Brain in a moment.' : 'Recording your PC’s sound and your mic.');
+    else { quietToast('The notetaker couldn’t ' + (cmd === 'stop' ? 'stop' : 'start'), String(r.reason || '').slice(0, 300)); if (r.open) goto(String(r.open)); }
+  });
+  // Chrome hands out the PC's sound only after a user gesture; an empty script run "as a user" counts as one.
+  win.webContents.executeJavaScript('0', true).catch(() => {}).finally(() => { if (win && !win.isDestroyed()) win.webContents.send('sb:notetaker', { cmd, id }); });
+}
+let pendingCli = null; // commands given before the page was up
+function runCli(c, cold) {
+  if (!c || (!c.notetaker && !c.goto)) return;
+  if (!pageReady) { if (cold) { pendingCli = c; return; } if (c.goto) { pendingCli = { goto: c.goto }; showWin(); } if (c.notetaker) notetakerCmd(c.notetaker); return; }
+  if (c.goto) goto(c.goto);
+  if (c.notetaker) notetakerCmd(c.notetaker);
+}
+
 // Opening the app again shows the window, except when Windows starts it from an old notification
 // in the notification centre (it passes -Embedding or a ToastActivated flag): that stays in the background.
-app.on('second-instance', (e, argv) => { if (!argv.some(x => /^-Embedding$|toastactivated|AppNotificationActivated/i.test(x))) showWin(); });
+// With --notetaker or --goto it runs that command instead (see cliOf above).
+app.on('second-instance', (e, argv) => {
+  const c = cliOf(argv); if (c.notetaker || c.goto) { runCli(c, false); return; }
+  if (!argv.some(x => /^-Embedding$|toastactivated|AppNotificationActivated/i.test(x))) showWin();
+});
 app.on('before-quit', () => { quitting = true; });
-app.on('will-quit', () => { try { globalShortcut.unregisterAll(); } catch (e) {} });
+app.on('will-quit', () => { try { globalShortcut.unregisterAll(); } catch (e) {} writeState({ state: 'idle' }); });
 app.on('window-all-closed', e => { /* stay in the tray */ });
 
 app.whenReady().then(() => {
@@ -398,8 +461,10 @@ app.whenReady().then(() => {
     desktopCapturer.getSources({ types: ['screen'] }).then(s => cb(s[0] ? { video: s[0], audio: 'loopback' } : {})).catch(() => cb({}));
   });
 
+  writeState({ state: 'idle' }); // nothing is recording when the app starts
   createWindow();
   createTray();
+  runCli(cli, true); // --notetaker / --goto given at start: runs once the page is up
   try { if (!globalShortcut.register(SHORTCUT, toggleWin)) console.warn('Second Brain: the shortcut ' + SHORTCUT + ' is taken by another program.'); } catch (e) {}
   try { if (!globalShortcut.register(JOIN_SHORTCUT, joinNext)) console.warn('Second Brain: the shortcut ' + JOIN_SHORTCUT + ' is taken by another program.'); } catch (e) {}
   setupUpdates();
