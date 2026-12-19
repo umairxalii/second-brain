@@ -4952,6 +4952,19 @@ const DESK=window.sbDesktop&&window.sbDesktop.isDesktop?window.sbDesktop:null;
 (()=>{const w=navigator.windowControlsOverlay;if(!DESK||!w)return;const f=()=>document.body.classList.toggle('wco',!!w.visible);f();w.addEventListener('geometrychange',f)})();
 // A reminder card's "Open" button: go to that page.
 if(DESK&&DESK.onGoto)DESK.onGoto(h=>{h=String(h||'').replace(/^#/,'');if(h==='capture'){openCapture();return}if(/^[\w-]{1,40}$/.test(h))location.hash=h});
+// Command line / Stream Deck ("Second Brain.exe" --notetaker=toggle): start or stop the notetaker without touching the window.
+// Answers with ok, or a reason the app shows as a notification ("open" = the page it switched to).
+if(DESK&&DESK.onNotetaker)DESK.onNotetaker(async cmd=>{
+  if(cmd==='toggle')cmd=rec.on||rec.starting?'stop':'start';
+  if(cmd==='stop'){if(!rec.on)return {ok:false,reason:rec.starting?'The notetaker is still starting.':rec.finishing?'The notetaker is already finishing the notes.':'The notetaker isn’t recording.'};recStop();return {ok:true,did:'stop'}}
+  if(cmd!=='start')return {ok:false,reason:'Unknown notetaker command.'};
+  if(rec.on||rec.starting)return {ok:false,reason:'The notetaker is already recording.'};
+  if(rec.finishing)return {ok:false,reason:'The notetaker is still finishing the last notes.'};
+  if(!CAL_WORKER)return {ok:false,reason:'The sign-in helper isn’t set up.'};
+  const d=recDraft();if(d&&d.segs?.length){location.hash='notetaker';render();return {ok:false,reason:'There’s an unfinished recording. Turn it into notes or discard it first.',open:'notetaker'}}
+  if(!navigator.onLine)return {ok:false,reason:'No internet connection.'};
+  await recStart(null,'desk');
+  return rec.on?{ok:true,did:'start'}:{ok:false,reason:rec.err||'Couldn’t start the notetaker.'}});
 const NT_DESK='second-brain-desk-nt',NT_SHOWN='second-brain-desk-shown';
 const ntSupported=()=>DESK?true:'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 const ntLs=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
@@ -6167,6 +6180,10 @@ function devaToRoman(t){
 const RECK='second-brain-rec-draft';
 const rec={awaitFinal:false,on:false,starting:false,finishing:false,t0:0,meet:null,mic:null,tab:null,tabAudio:false,ctx:null,dest:null,proc:null,peak:0,mr:null,mime:'',queue:[],busy:false,segs:[],err:'',warn:'',skipped:0,failed:0,tick:null};
 const recDraft=()=>{try{return JSON.parse(lsGet(RECK))}catch(e){return null}};
+// Desktop app: tell it the notetaker's state whenever it changes (it keeps a small file a Stream Deck key can read)
+let recLastState='';
+function recReport(){if(!DESK||!DESK.recState)return;const st=rec.on?'recording':rec.starting?'starting':rec.finishing?'finishing':'idle';const since=rec.on||rec.finishing?rec.t0:0;const k=st+':'+since;if(k===recLastState)return;recLastState=k;DESK.recState({state:st,since})}
+recReport();
 const recSaveDraft=()=>lsSet(RECK,JSON.stringify({t0:rec.t0,meet:rec.meet,segs:rec.segs,at:Date.now()}));
 function recClearDraft(){try{localStorage.removeItem(RECK)}catch(e){}}
 const recClock=ms=>{const s=Math.max(0,Math.floor(ms/1000));const h=Math.floor(s/3600),m=Math.floor(s/60)%60,ss=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(ss).padStart(2,'0')};
@@ -6179,7 +6196,7 @@ async function recStart(meet,mode){mode=DESK?'desk':mode==='zoom'?'zoom':'meet';
   if(!CAL_WORKER){toast('The notetaker needs the sign-in helper set up first');return}
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder||!navigator.mediaDevices.getDisplayMedia){rec.err='This browser can’t record meetings. Use Chrome on a computer.';render();return}
   const d=recDraft();if(d&&d.segs?.length){rec.err='There’s an unfinished recording below. Turn it into notes or discard it first.';location.hash='notetaker';render();return}
-  rec.starting=true;rec.err='';rec.warn='';
+  rec.starting=true;rec.err='';rec.warn='';recReport();
   let tab=null,mic=null;
   try{tab=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:mode==='zoom'?'monitor':'browser'},audio:{suppressLocalAudioPlayback:false},preferCurrentTab:false,selfBrowserSurface:'exclude',surfaceSwitching:'include',systemAudio:'include',monitorTypeSurfaces:'include'})}catch(e){tab=null}
   const how=mode==='zoom'?'For the Zoom app: in Chrome’s picker choose “Entire screen”, click your screen, and switch on “Also share system audio”.':'For Google Meet: in Chrome’s picker choose your Meet tab and keep “Also share tab audio” switched on.';
@@ -6235,7 +6252,7 @@ function recFinish(){
   if(!segs.length){recClearDraft();rec.err=rec.failed?'The recording couldn’t be transcribed. Check your internet and the Groq key, then try again.':'Nothing was heard during the recording, so there are no notes.';render();return}
   recToNotes({segs,meet,dur});
 }
-function recPaint(){
+function recPaint(){recReport();
   let bar=document.getElementById('recbar');
   if(!bar){bar=document.createElement('div');bar.id='recbar';document.body.appendChild(bar)}
   const show=rec.on||rec.finishing||rec.starting;bar.className=show?'on':'';
@@ -6602,7 +6619,7 @@ function prayFromNote(){if(!prayQ||!state.ready)return;const [k,v,d]=prayQ.split
   try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
   const P=PRAYERS.find(x=>x[0]===k);if(!P||!['masjid','home'].includes(v)||!/^\d{4}-\d{2}-\d{2}$/.test(d||''))return;
   const h=hEntry(d);h.prayers={...h.prayers,[k]:v};touch(h,false);toast(`${P[1]} marked: ${v==='masjid'?'Masjid':'Home'}`)}
-function render(){
+function render(){if(typeof rec!=='undefined')recReport();
   if(prayQ&&state.ready){prayFromNote()}
   const keep=captureFocus();
   renderSidebar();

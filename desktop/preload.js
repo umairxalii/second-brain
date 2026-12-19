@@ -1,4 +1,4 @@
-// Gives the Second Brain page a few small abilities in the desktop app: Windows notifications, bring the window forward, Google sign-in through the normal browser, saving tailored CVs as PDFs.
+// Gives the Second Brain page a few small abilities in the desktop app: Windows notifications, bring the window forward, Google sign-in through the normal browser, saving tailored CVs as PDFs, notetaker control from the command line.
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('sbDesktop', {
   isDesktop: true,
@@ -22,4 +22,11 @@ contextBridge.exposeInMainWorld('sbDesktop', {
   saveCV: (html, name) => ipcRenderer.invoke('sb:savecv', { html: String(html || ''), name: String(name || '') }),
   cvFolder: choose => ipcRenderer.invoke('sb:cvfolder', !!choose),
   showCV: file => ipcRenderer.send('sb:showcv', String(file || '')),
+  // Stream Deck / command line: the app asks the page to start or stop the notetaker; the page answers once it knows
+  onNotetaker: cb => ipcRenderer.on('sb:notetaker', async (e, o) => {
+    let r; try { r = await cb(String(o && o.cmd || '')); } catch (err) { r = { ok: false, reason: String(err && err.message || err) }; }
+    ipcRenderer.send('sb:notetaker-done', { id: String(o && o.id || ''), ok: !!(r && r.ok), did: String(r && r.did || ''), reason: String(r && r.reason || ''), open: String(r && r.open || '') });
+  }),
+  // the page reports the notetaker's state whenever it changes (idle / starting / recording / finishing)
+  recState: o => ipcRenderer.send('sb:recstate', { state: String(o && o.state || 'idle'), since: +(o && o.since) || 0 }),
 });
