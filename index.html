@@ -2596,7 +2596,7 @@ function syMark(id){if(!syOn()||syQuiet)return;sy.dirty.add(id);sySaveDirty();cl
 async function syRun(){
   if(!syOn())return;if(sy.busy){sy.again=true;return}
   sy.busy=true;sy.again=false;syPaint();
-  try{if(!sy.keys)sy.keys=await syKeysFor(syCode());await syPull();await syPush();sy.err='';sy.last=Date.now();syFileRun()}
+  try{if(!sy.keys)sy.keys=await syKeysFor(syCode());await syPull();await syPush();sy.err='';sy.last=Date.now();syFileRun();cnPull()}
   catch(e){sy.err=syErr(e)}
   sy.busy=false;syPaint();if(sy.again)setTimeout(syRun,300)}
 async function syPull(){
@@ -2651,6 +2651,60 @@ async function syFileFetch(id){if(!syOn()||!/^[\w\-.~:@+]{1,190}$/.test(id))retu
     const v=await syDec(s);if(!v||!v.kind)return null;const o={name:v.name||'file',kind:v.kind,media:v.media||'',text:v.text||'',data:v.b64?b64dec(v.b64).buffer:null};await attPut(id,o);return o}
   catch(e){return null}}
 function syFileDel(id){if(!syOn())return;syFileDrop(id);(async()=>{try{if(!sy.keys)sy.keys=await syKeysFor(syCode());await syPost('/sync/file/del',{id})}catch(e){}})()}
+/* ---------- Client connectors ----------
+   One private link per company. Added as a custom connector in a client's Claude account, it lets Claude there send
+   tasks and notes here (add only, it can't read anything). The Worker keeps each item encrypted with a key made from
+   the link until a sync collects it; the links themselves live in one synced item, so every device can collect. */
+const cn={busy:false,err:'',hash:{}};
+function cnStore(){let x=get('conn');if(!x){x={id:'conn',kind:'connectors',list:[],created:Date.now(),updated:Date.now()};state.items.set('conn',x)}if(!Array.isArray(x.list))x.list=[];return x}
+const cnList=()=>(get('conn')?.list||[]).filter(l=>l&&/^[A-Za-z0-9_-]{43}$/.test(l.secret||''));
+const cnUrl=l=>CAL_WORKER+'/mcp/'+l.secret;
+async function cnHash(secret){return cn.hash[secret]||(cn.hash[secret]=syB64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('sb-mcp:'+secret))))}
+async function cnKey(secret){const te=new TextEncoder();const base=await crypto.subtle.importKey('raw',te.encode(secret),'HKDF',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:te.encode('second-brain-mcp'),info:te.encode('inbox')},base,{name:'AES-GCM',length:256},false,['decrypt'])}
+async function cnAdd(area){if(!validCo(area)){toast('Choose a company first');return false}
+  try{if(!sy.keys)sy.keys=await syKeysFor(syCode());const secret=syB64(crypto.getRandomValues(new Uint8Array(32)));
+    await syPost('/sync/mcp/add',{link:await cnHash(secret)});
+    const s=cnStore();s.list=[...s.list,{id:uid(),secret,area,created:Date.now()}];touch(s,false);return true}
+  catch(e){toast(e&&e.code==='bad_request'?'The Cloudflare helper is out of date: paste the latest worker code first.':syErr(e));return false}}
+async function cnDel(id){const s=cnStore();const l=s.list.find(x=>x.id===id);if(!l)return;
+  try{if(!sy.keys)sy.keys=await syKeysFor(syCode());await syPost('/sync/mcp/remove',{link:await cnHash(l.secret)})}
+  catch(e){if(!(e&&e.code==='bad_request')){toast('Couldn’t remove it: '+syErr(e));return}}
+  s.list=s.list.filter(x=>x.id!==id);touch(s,false);toast('Link removed. That Claude account can’t send anything now.')}
+/* Collect what Claude sent. Each inbox row becomes one task or note with an id made from the row's id, so two devices
+   collecting at the same moment make the same item instead of a duplicate. */
+async function cnPull(){const L=cnList();if(!L.length||cn.busy)return;cn.busy=true;
+  try{const by={};for(const l of L)by[await cnHash(l.secret)]=l;
+    const r=await syPost('/sync/mcp/inbox',{});const ack=[],got={};
+    for(const row of r.items||[]){const l=by[row.link];if(!l)continue;// a link this device doesn't know yet: leave it for later
+      const id='cx-'+row.id;
+      if(!get(id)&&!tomb[id]){let x=null;
+        try{const [a,b]=String(row.data).split('.');x=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:syUnB64(a)},await cnKey(l.secret),syUnB64(b))))}catch(e){}
+        if(x&&x.title){cnMake(id,x,l);got[l.area]=(got[l.area]||0)+1}}
+      ack.push({link:row.link,id:row.id})}
+    if(ack.length)await syPost('/sync/mcp/ack',{items:ack});
+    cn.err='';const n=Object.values(got).reduce((a,b)=>a+b,0);
+    if(n){const cos=Object.keys(got);toast(`${n} item${n===1?'':'s'} arrived from ${cos.length===1?(get(cos[0])?.title||'a client')+'’s':'client'} Claude`);syRender()}}
+  catch(e){cn.err=e&&e.code==='bad_request'?'The Cloudflare helper is out of date: paste the latest worker code.':syErr(e)}
+  cn.busy=false}
+function cnMake(id,x,l){const area=validCo(l.area)||'';const pn=String(x.project||'').trim().toLowerCase();
+  const p=pn?(projects().find(q=>(!area||q.area===area)&&String(q.title||'').trim().toLowerCase()===pn)||projects().find(q=>(!area||q.area===area)&&String(q.title||'').toLowerCase().includes(pn)))?.id||'':'';
+  const from=`Sent by Claude${area?' in '+(get(area).title||'a client')+'’s account':''}${x.source?' · from '+String(x.source).slice(0,300):''}`;
+  const base={id,created:Date.now(),updated:Date.now(),project:p,area:area||get(p)?.area||'',src:'connector'};
+  if(x.k==='note')persist({...base,kind:'note',title:String(x.title).slice(0,300),body:(String(x.body||'').slice(0,60000)+'\n\n'+from).trim(),ntype:NTYPES.includes(x.type)?x.type:'Note'});
+  else persist({...base,kind:'task',title:String(x.title).slice(0,300),status:'todo',due:validDate(x.due),priority:{high:'high',medium:'med',low:'low'}[x.priority]||'',est:'',myDay:'',body:(String(x.notes||'').slice(0,4000)+'\n\n'+from).trim(),prompt:''})}
+function cnSec(){
+  const head=`<b>${ICO('link')} Client connectors</b><p class="hint" style="font-size:13px">Lets Claude in a client’s Claude account send tasks and notes here. Create a link for a company, then in that Claude account open Settings → Connectors → Add → Add custom connector, and paste it. It can only add, never read your data. Anyone with a link can add to your Second Brain, so keep each one private.</p>`;
+  if(!syOn())return head+`<div class="callout" style="margin:6px 0 10px">Turn on sync above first: connectors deliver through it.</div><hr class="sep">`;
+  const L=cnList();const cos=companies();
+  return head+(cn.err?`<div class="callout" style="margin:6px 0 10px">${ICO('alert')} ${esc(cn.err)}</div>`:'')+
+   L.map(l=>`<div class="crow" style="align-items:center">${coChip(l.area)||chip('Company deleted','plain')}<span class="hint" style="margin:0;font-family:var(--mono);font-size:12px">…${esc(l.secret.slice(-6))}</span><span style="flex:1"></span><button class="btn" data-cn="copy" data-id="${esc(l.id)}">${ICO('clipboard')}Copy link</button><button class="btn danger" data-cn="del" data-id="${esc(l.id)}">Remove</button></div>`).join('')+
+   (cos.length?`<div class="crow"><select id="cn-co" class="btn" style="flex:1;min-width:180px">${opts(cos.map(c=>[c.id,c.title||'Untitled']),'','Choose a company…')}</select><button class="btn${L.length?'':' primary'}" data-cn="add">${ICO('plus')}Create link</button></div>`:'<p class="hint" style="font-size:13px">Add a company first.</p>')+'<hr class="sep">'}
+document.addEventListener('click',async e=>{const a=e.target.closest('[data-cn]');if(!a||a.tagName==='SELECT')return;const k=a.dataset.cn;
+  if(k==='add'){a.disabled=true;if(await cnAdd($('#cn-co')?.value)){openBackup();toast('Link created. Copy it into that client’s Claude account.')}else a.disabled=false}
+  else if(k==='copy'){const l=cnList().find(x=>x.id===a.dataset.id);if(l){navigator.clipboard?.writeText(cnUrl(l));toast('Connector link copied. Paste it only into that client’s Claude account')}}
+  else if(k==='del'){if(a.dataset.arm!=='1'){a.dataset.arm='1';a.textContent='Click again to remove';setTimeout(()=>{if(a.isConnected){a.dataset.arm='';a.textContent='Remove'}},4000);return}
+    a.disabled=true;await cnDel(a.dataset.id);openBackup()}});
 /* Don't redraw under someone who is typing: wait until they leave the field. */
 function syRender(){const a=document.activeElement;
   if(a&&(a.isContentEditable||/^(TEXTAREA|INPUT|SELECT)$/.test(a.tagName))&&!$('#modal').contains(a)){if(!sy.pend){sy.pend=true;a.addEventListener('blur',()=>{sy.pend=false;setTimeout(syRender,50)},{once:true})}return}
@@ -5548,7 +5602,7 @@ let restorePending=null;
 function backupData(){return JSON.stringify({app:'umair-second-brain',version:1,exportedAt:new Date().toISOString(),items:[...state.items.values()]},null,1)}
 function openSettings(){openBackup()}
 function openBackup(){const m=$('#modal');const n=[...state.items.values()].filter(i=>KLABEL[i.kind]||i.kind==='journal').length;const key=getKey();
-  const dataSec=STANDALONE?sySec()+`<b><svg class=i aria-hidden=true><use href=#i-save></use></svg> Data file</b><p class="hint" style="font-size:13px">Everything auto-saves to one file on your PC. Put it in a Google Drive or OneDrive folder and it syncs to your other PCs too.</p>
+  const dataSec=STANDALONE?sySec()+cnSec()+`<b><svg class=i aria-hidden=true><use href=#i-save></use></svg> Data file</b><p class="hint" style="font-size:13px">Everything auto-saves to one file on your PC. Put it in a Google Drive or OneDrive folder and it syncs to your other PCs too.</p>
    <div class="callout" style="margin:6px 0 10px">${fileState==='ok'?'<svg class=i aria-hidden=true><use href=#i-check-circle></use></svg> Auto-saving to <b>'+esc(fileName)+'</b>':fileState==='needs'?'<svg class=i aria-hidden=true><use href=#i-alert></use></svg> <b>'+esc(fileName)+'</b> needs permission again':'Not linked yet, so data is only in this browser.'}</div>
    <div class="crow">${fileState==='needs'?'<button class="btn primary" data-action="fhreconnect">Reconnect</button>':''}<button class="btn ${fileState==='none'?'primary':''}" data-action="fhcreate">Create new data file</button><button class="btn" data-action="fhopen">Open existing data file</button></div><hr class="sep">`:'';
   const aiSec=STANDALONE||!sampleFn?`<b><svg class=i aria-hidden=true><use href=#i-sparkle></use></svg> Claude API key</b><p class="hint" style="font-size:13px">Lets “My Claude” work from this PC no matter which Claude account you’re signed into. Get a key at console.anthropic.com → API Keys. Billed per use on that Console account, separately from Claude subscriptions. The key is stored only in this browser on this PC, never in your data file or backups${syOn()&&syKeyOn()?', and copied to your other devices (encrypted) by Sync':''}.</p>
