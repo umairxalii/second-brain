@@ -25,6 +25,11 @@
 //
 // Web pages as notebook sources: /fetch/page fetches a public page and returns its readable text,
 // because a browser can't read other sites directly. Nothing is stored.
+//
+// Client connectors (/mcp/<private link>): add the link as a custom connector in another Claude account,
+// and Claude there can send tasks and notes into this Second Brain. It can only add, never read.
+// Each item is encrypted with a key made from that link (which is never stored here) and waits in the
+// SYNC database until the app collects it on its next sync and deletes it. Uses the same SYNC binding.
 
 const GOOGLE_CLIENT_ID = '866829463248-64s5kvv0qnnk26ncgnmqd711fv1tp47m.apps.googleusercontent.com';
 const ALLOWED_ORIGINS = ['https://umairxalii.github.io', 'http://localhost:8000'];
@@ -33,6 +38,10 @@ export default {
   async fetch(request, env) {
     // The phone widget (a native Android app, so no web Origin) reads today's agenda with its private widget code.
     if (new URL(request.url).pathname === '/widget/today' && request.method === 'POST') return widget(request, env);
+    // Client connectors: Claude (in another Claude account) calls this from Anthropic's servers, so there's no web Origin.
+    if (new URL(request.url).pathname.startsWith('/mcp/')) return mcp(request, env);
+    // Claude checks these before connecting; a plain 404 tells it the connector needs no sign-in (the private link is the key).
+    if (new URL(request.url).pathname.startsWith('/.well-known/')) return new Response('Not found', { status: 404 });
     const origin = request.headers.get('Origin') || '';
     if (!ALLOWED_ORIGINS.includes(origin)) return new Response('Forbidden', { status: 403 });
 
@@ -110,7 +119,7 @@ export default {
 // what to show, so nothing needs encrypting and the reminder text never passes through Google's push servers.
 const PRAYERS = [['fajr', 'Fajr'], ['dhuhr', 'Dhuhr'], ['asr', 'Asr'], ['maghrib', 'Maghrib'], ['isha', 'Isha']];
 const SITE = 'https://umairxalii.github.io/second-brain/';
-const VERSION = 5; // shown in the app so it can tell when this code needs re-pasting
+const VERSION = 6; // shown in the app so it can tell when this code needs re-pasting
 
 async function push(request, env, cors) {
   if (!env.PUSH) return reply({ error: 'push_not_configured', error_description: 'Bind a KV namespace named PUSH to this Worker.' }, 500, cors);
@@ -523,7 +532,178 @@ async function sync(request, env, cors) {
     await env.SYNC.prepare('DELETE FROM sync_files WHERE acct = ?1 AND id = ?2').bind(acct, id).run();
     return reply({ ok: true }, 200, cors);
   }
+  // Client connectors: the app registers each private link (only a fingerprint of it), collects what Claude sent, then deletes it.
+  if (path.startsWith('/sync/mcp/')) {
+    await mcpTables(env);
+    const okLink = l => /^[A-Za-z0-9_-]{43}$/.test(l);
+    if (path === '/sync/mcp/add') {
+      const link = String(body.link || '');
+      if (!okLink(link)) return reply({ error: 'bad_request' }, 400, cors);
+      await env.SYNC.prepare('INSERT INTO mcp_links (link, acct, ts) VALUES (?1, ?2, ?3) ON CONFLICT (link) DO NOTHING').bind(link, acct, Date.now()).run();
+      const r = await env.SYNC.prepare('SELECT acct FROM mcp_links WHERE link = ?1').bind(link).first();
+      return r && r.acct === acct ? reply({ ok: true }, 200, cors) : reply({ error: 'taken' }, 409, cors);
+    }
+    if (path === '/sync/mcp/remove') {
+      const link = String(body.link || '');
+      if (!okLink(link)) return reply({ error: 'bad_request' }, 400, cors);
+      await env.SYNC.batch([
+        env.SYNC.prepare('DELETE FROM mcp_inbox WHERE link = ?1 AND link IN (SELECT link FROM mcp_links WHERE acct = ?2)').bind(link, acct),
+        env.SYNC.prepare('DELETE FROM mcp_links WHERE link = ?1 AND acct = ?2').bind(link, acct),
+      ]);
+      return reply({ ok: true }, 200, cors);
+    }
+    if (path === '/sync/mcp/inbox') {
+      const r = await env.SYNC.prepare('SELECT i.link, i.id, i.data, i.ts FROM mcp_inbox i JOIN mcp_links l ON l.link = i.link WHERE l.acct = ?1 ORDER BY i.ts, i.id LIMIT 200').bind(acct).all();
+      return reply({ items: r.results || [] }, 200, cors);
+    }
+    if (path === '/sync/mcp/ack') {
+      const rows = Array.isArray(body.items) ? body.items.slice(0, 200) : [];
+      const stmts = rows.filter(x => x && okLink(String(x.link || '')) && /^[A-Za-z0-9_-]{1,40}$/.test(String(x.id || '')))
+        .map(x => env.SYNC.prepare('DELETE FROM mcp_inbox WHERE link = ?1 AND id = ?2 AND link IN (SELECT link FROM mcp_links WHERE acct = ?3)').bind(String(x.link), String(x.id), acct));
+      if (stmts.length) await env.SYNC.batch(stmts);
+      return reply({ ok: true }, 200, cors);
+    }
+  }
   return reply({ error: 'bad_request' }, 400, cors);
+}
+
+// ---------- Client connectors (MCP) ----------
+// A small remote MCP server, one private link per client. Claude in that client's Claude account can add tasks and
+// notes; nothing can be read back. Each item is encrypted with a key made from the link and waits for the app.
+let mcpReady = false;
+async function mcpTables(env) {
+  if (mcpReady) return;
+  await env.SYNC.batch([
+    env.SYNC.prepare('CREATE TABLE IF NOT EXISTS mcp_links (link TEXT PRIMARY KEY, acct TEXT NOT NULL, ts INTEGER NOT NULL)'),
+    env.SYNC.prepare('CREATE TABLE IF NOT EXISTS mcp_inbox (link TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY (link, id))'),
+  ]);
+  mcpReady = true;
+}
+const MCP_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
+const NOTE_TYPES = ['Note', 'Meeting', 'Client call', 'Idea', 'Audit finding', 'Reference'];
+const MCP_TOOLS = [
+  {
+    name: 'add_tasks',
+    title: 'Add tasks to Second Brain',
+    description: 'Adds one or more tasks to the user\'s personal Second Brain app, filed under the client this connector belongs to. ' +
+      'Use it for action items the user asks you to capture (from emails, Slack, meetings, tickets, documents). This connector can only add: it cannot read, change or delete anything, ' +
+      'so it cannot check for duplicates. Write each title as a short, clear action. Put context, links and who asked in notes.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        tasks: {
+          type: 'array', minItems: 1, maxItems: 50,
+          items: {
+            type: 'object',
+            properties: {
+              title: { type: 'string', maxLength: 300, description: 'The task as a short action, e.g. "Fix canonical tags on /blog pages".' },
+              notes: { type: 'string', maxLength: 4000, description: 'Context: what, why, links, who asked.' },
+              due: { type: 'string', description: 'Due date as YYYY-MM-DD, only if one is known.' },
+              priority: { type: 'string', enum: ['high', 'medium', 'low'] },
+              project: { type: 'string', description: 'Project or website name, if known. The app matches it to the user\'s projects for this client.' },
+              source: { type: 'string', maxLength: 300, description: 'Where it came from, e.g. "Slack #seo, 12 Dec" or a URL.' },
+            },
+            required: ['title'],
+          },
+        },
+      },
+      required: ['tasks'],
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  },
+  {
+    name: 'add_note',
+    title: 'Add a note to Second Brain',
+    description: 'Saves a note (meeting summary, client call notes, audit finding, idea, reference) to the user\'s personal Second Brain app, filed under the client this connector belongs to. Add only; nothing can be read back.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        title: { type: 'string', maxLength: 300 },
+        body: { type: 'string', maxLength: 60000, description: 'The note itself, in Markdown.' },
+        type: { type: 'string', enum: NOTE_TYPES },
+        project: { type: 'string', description: 'Project or website name, if known.' },
+        source: { type: 'string', maxLength: 300, description: 'Where it came from, e.g. a meeting name or URL.' },
+      },
+      required: ['title'],
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  },
+];
+async function mcp(request, env) {
+  const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { Allow: 'POST' } });
+  if (request.method !== 'POST') return new Response('Method Not Allowed', { status: 405, headers: { Allow: 'POST' } });
+  if (!env.SYNC) return json({ jsonrpc: '2.0', id: null, error: { code: -32000, message: 'The SYNC database is not set up on this Worker.' } }, 500);
+  const secret = new URL(request.url).pathname.slice(5);
+  if (!/^[A-Za-z0-9_-]{43}$/.test(secret)) return json({ jsonrpc: '2.0', id: null, error: { code: -32001, message: 'Unknown connector link.' } }, 404);
+  await mcpTables(env);
+  const link = b64u(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('sb-mcp:' + secret)));
+  if (!(await env.SYNC.prepare('SELECT 1 AS ok FROM mcp_links WHERE link = ?1').bind(link).first()))
+    return json({ jsonrpc: '2.0', id: null, error: { code: -32001, message: 'This connector link was removed in Second Brain.' } }, 404);
+  let msg;
+  try { msg = await request.json(); } catch (e) { return json({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } }, 400); }
+  const one = async m => {
+    if (!m || m.jsonrpc !== '2.0' || typeof m.method !== 'string') return m && m.id !== undefined ? { jsonrpc: '2.0', id: m.id, error: { code: -32600, message: 'Invalid request' } } : null;
+    if (m.id === undefined || m.id === null) return null; // a notification: nothing to answer
+    const ok = result => ({ jsonrpc: '2.0', id: m.id, result });
+    const p = m.params || {};
+    if (m.method === 'initialize') return ok({
+      protocolVersion: MCP_VERSIONS.includes(p.protocolVersion) ? p.protocolVersion : MCP_VERSIONS[1],
+      capabilities: { tools: { listChanged: false } },
+      serverInfo: { name: 'second-brain', title: 'Second Brain', version: String(VERSION) },
+      instructions: 'Sends tasks and notes into the user\'s personal Second Brain app, filed under the client this connector belongs to. Add-only: it cannot read anything back. When the user asks you to capture action items, gather them from their sources first, then call add_tasks once with all of them.',
+    });
+    if (m.method === 'ping') return ok({});
+    if (m.method === 'tools/list') return ok({ tools: MCP_TOOLS });
+    if (m.method === 'tools/call') return ok(await mcpCall(env, secret, link, String(p.name || ''), p.arguments || {}));
+    if (m.method === 'resources/list') return ok({ resources: [] });
+    if (m.method === 'prompts/list') return ok({ prompts: [] });
+    return { jsonrpc: '2.0', id: m.id, error: { code: -32601, message: 'Method not found' } };
+  };
+  if (Array.isArray(msg)) {
+    const out = (await Promise.all(msg.slice(0, 20).map(one))).filter(Boolean);
+    return out.length ? json(out) : new Response(null, { status: 202 });
+  }
+  const out = await one(msg);
+  return out ? json(out) : new Response(null, { status: 202 });
+}
+async function mcpCall(env, secret, link, name, a) {
+  const fail = text => ({ content: [{ type: 'text', text }], isError: true });
+  const str = (v, n) => typeof v === 'string' ? v.trim().slice(0, n) : '';
+  const day = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.trim()) ? v.trim() : '';
+  let items;
+  if (name === 'add_tasks') {
+    const list = Array.isArray(a.tasks) ? a.tasks : [];
+    if (!list.length) return fail('Give at least one task in "tasks".');
+    if (list.length > 50) return fail('At most 50 tasks per call. Split them into several calls.');
+    items = list.map(t => ({ k: 'task', title: str(t && t.title, 300), notes: str(t && t.notes, 4000), due: day(t && t.due),
+      priority: ['high', 'medium', 'low'].includes(t && t.priority) ? t.priority : '', project: str(t && t.project, 200), source: str(t && t.source, 300) }));
+    if (items.some(t => !t.title)) return fail('Every task needs a title.');
+  } else if (name === 'add_note') {
+    const title = str(a.title, 300);
+    if (!title) return fail('The note needs a title.');
+    items = [{ k: 'note', title, body: str(a.body, 60000), type: NOTE_TYPES.includes(a.type) ? a.type : 'Note', project: str(a.project, 200), source: str(a.source, 300) }];
+  } else return fail('Unknown tool: ' + name);
+  const waiting = await env.SYNC.prepare('SELECT COUNT(*) AS n FROM mcp_inbox WHERE link = ?1').bind(link).first();
+  if ((waiting && waiting.n || 0) + items.length > 500) return fail('The Second Brain inbox for this client is full. Ask the user to open the Second Brain app so it can collect what is waiting, then try again.');
+  const key = await mcpKey(secret);
+  const now = Date.now(), stmts = [];
+  for (const [i, it] of items.entries()) {
+    it.at = now;
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(it)));
+    const id = b64u(crypto.getRandomValues(new Uint8Array(16)));
+    stmts.push(env.SYNC.prepare('INSERT INTO mcp_inbox (link, id, data, ts) VALUES (?1, ?2, ?3, ?4)').bind(link, id, b64u(iv) + '.' + b64u(ct), now + i));
+  }
+  await env.SYNC.batch(stmts);
+  const what = name === 'add_note' ? 'the note "' + items[0].title + '"' : items.length === 1 ? 'the task "' + items[0].title + '"' : items.length + ' tasks';
+  return { content: [{ type: 'text', text: 'Sent ' + what + ' to Second Brain. ' + (items.length === 1 ? 'It appears' : 'They appear') + ' in the app, under this client, the next time the app syncs.' }] };
+}
+// The inbox key comes from the private link itself, which only the app and the Claude account using it know.
+async function mcpKey(secret) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), 'HKDF', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: new TextEncoder().encode('second-brain-mcp'), info: new TextEncoder().encode('inbox') },
+    base, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
 }
 
 // ---------- Web pages as notebook sources ----------
