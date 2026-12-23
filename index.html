@@ -2401,6 +2401,8 @@ a.lnk,.jb-link{color:var(--accent)}
 .vc-orb{width:88px;height:88px;margin:4px auto 0;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff;box-shadow:0 0 0 calc(var(--lv,0) * 28px) color-mix(in srgb,var(--red) 20%,transparent);transition:box-shadow .08s linear}
 .vc-orb .i{width:34px;height:34px}
 .vc-time{text-align:center;font-variant-numeric:tabular-nums;color:var(--muted);font-size:var(--fs-md)}
+.vc-lv{height:6px;border-radius:var(--r-pill);background:var(--hover);overflow:hidden;width:min(260px,80%);margin:-4px auto 0}.vc-lv i{display:block;height:100%;width:0;background:var(--green);border-radius:inherit;transition:width .08s linear}
+.vc-mic{display:flex;align-items:center;justify-content:center;gap:6px;font-size:var(--fs-sm);color:var(--muted);text-align:center}.vc-mic .i{width:14px;height:14px;flex:none}
 .vc-ex{color:var(--muted);font-size:var(--fs-sm);line-height:1.55;text-align:center}
 .vc-busy{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:var(--fs-md)}
 .vc-said{background:var(--hover);border-radius:var(--r-sm);padding:10px 12px;font-size:var(--fs-md);line-height:1.5;white-space:pre-wrap}
@@ -6633,13 +6635,13 @@ async function vcStart(){
   mr.onstop=()=>{s.getTracks().forEach(t=>t.stop());vcMeterOff();if(vc.st==='stopping'&&vc.mr===mr)vcTranscribe(new Blob(parts,{type:mr.mimeType||mime||'audio/webm'}))};
   try{if(!ctx)throw 0;if(ctx.state!=='running')await ctx.resume().catch(()=>{});const an=ctx.createAnalyser();an.fftSize=512;ctx.createMediaStreamSource(s).connect(an);vc.ctx=ctx;vc.an=an}catch(e){ctxOff();vc.ctx=null;vc.an=null}
   vc.meterOk=false;
-  Object.assign(vc,{mr,stream:s,t0:Date.now(),st:'rec'});mr.start(1000);
+  Object.assign(vc,{mr,stream:s,t0:Date.now(),st:'rec',mic:(s.getAudioTracks()[0]?.label||'').replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)\s*$/i,'')});mr.start(1000);
   vc.tick=setInterval(()=>{const el=$('#vc-time');if(el)el.textContent=recClock(Date.now()-vc.t0)+' / '+recClock(VC_MAX*1000);if(Date.now()-vc.t0>=VC_MAX*1000)vcStop()},250);
   vcMeter();vcPaint();
 }
-function vcMeter(){const an=vc.an;if(!an)return;const buf=new Uint8Array(an.fftSize);
-  const step=()=>{if(vc.st!=='rec'||vc.an!==an)return;an.getByteTimeDomainData(buf);let p=0;for(let i=0;i<buf.length;i+=4){const v=Math.abs(buf[i]-128)/128;if(v>p)p=v}
-    if(p>vc.peak)vc.peak=p;const o=$('#vc-orb');if(o)o.style.setProperty('--lv',Math.min(1,p*3).toFixed(2));vc.raf=requestAnimationFrame(step)};step()}
+function vcMeter(){const an=vc.an;if(!an)return;const buf=new Float32Array(an.fftSize);
+  const step=()=>{if(vc.st!=='rec'||vc.an!==an)return;an.getFloatTimeDomainData(buf);let p=0;for(let i=0;i<buf.length;i+=2){const v=Math.abs(buf[i]);if(v>p)p=v}
+    if(p>vc.peak)vc.peak=p;const o=$('#vc-orb');if(o)o.style.setProperty('--lv',Math.min(1,p*3).toFixed(2));const lb=$('#vc-lvl');if(lb)lb.style.width=Math.min(100,Math.round(Math.sqrt(p)*140))+'%';vc.raf=requestAnimationFrame(step)};step()}
 function vcMeterOff(){cancelAnimationFrame(vc.raf);vc.raf=0;try{vc.ctx?.close()}catch(e){}vc.ctx=null;vc.an=null}
 function vcStop(){if(vc.st!=='rec')return;vc.meterOk=vc.ctx?.state==='running';vc.st='stopping';clearInterval(vc.tick);try{vc.mr.stop()}catch(e){}vcPaint()}
 function vcCancel(){vc.st='';clearInterval(vc.tick);if(vc.ctl){try{vc.ctl.abort()}catch(e){}vc.ctl=null}
@@ -6647,14 +6649,14 @@ function vcCancel(){vc.st='';clearInterval(vc.tick);if(vc.ctl){try{vc.ctl.abort(
 function vcClose(){vcCancel();if($('#vc'))closeModal()}
 function vcOnModalClose(){if(vc.st||vc.busy)vcCancel()}// Esc or a click outside: stop recording and drop the result
 async function vcTranscribe(blob){
-  if(blob.size<1500||(vc.meterOk&&vc.peak<0.01)){vc.st='type';vc.err='I didn’t hear anything. Check your mic and try again, or type it.';vcPaint();return}
+  if(blob.size<1500){vc.st='type';vc.err='The recording came out empty. Talk for a moment before tapping Done, or type it.';vcPaint();return}
   vc.st='hear';vcPaint();
   try{const r=await fetch(CAL_WORKER+'/transcribe?prompt='+encodeURIComponent(vcHint()),{method:'POST',headers:{'content-type':blob.type||'audio/webm'},body:blob});
     const j=await r.json().catch(()=>({}));
     if(!r.ok)throw {message:r.status===429?'The speech service is busy for a moment. Try again in a minute, or type it.':j.error==='server_not_configured'?'Speech-to-text isn’t set up on the sign-in helper yet (GROQ_API_KEY). Type it for now.':'Couldn’t turn the recording into text ('+(j.error_description||j.error||r.status)+'). Try again, or type it.'};
     if(vc.st!=='hear')return;
     const text=devaToRoman(String(j.text||'').trim());
-    if(!text||HALLU.test(text)){vc.st='type';vc.err='I couldn’t make out any words. Try again, or type it.';vcPaint();return}
+    if(!text||HALLU.test(text)){vc.st='type';vc.err='I couldn’t make out any words'+(vc.mic?' from your mic “'+vc.mic+'”':'')+'. If that isn’t the mic you talk into, pick the right one as the default input in Windows (Settings → System → Sound → Input), then try again. Or type it.';vcPaint();return}
     vc.text=text;vcAnalyse()}
   catch(e){if(vc.st!=='hear')return;vc.st='type';vc.err=(e&&e.message&&!/fetch|network/i.test(e.message))?e.message:'Couldn’t reach the speech service. Check your internet, or type it.';vcPaint()}}
 async function vcAnalyse(){const ta=$('#vc-text');if(ta)vc.text=ta.value;const text=String(vc.text||'').trim();if(!text){toast('Say or type something first');return}
@@ -6687,6 +6689,7 @@ function vcPaint(){vcFab();const el=$('#vc');if(!el)return;const S=vc.st;
   const err=vc.err?`<div class="callout"><span class="ci">${ICO('alert')}</span><span>${esc(vc.err)}</span></div>`:'';
   if(S==='start'||S==='rec'){el.innerHTML=`${head(S==='rec'?'Listening…':'Starting the microphone…')}
     <div class="vc-orb" id="vc-orb">${ICO('mic')}</div><div class="vc-time" id="vc-time">${S==='rec'?recClock(Date.now()-vc.t0)+' / '+recClock(VC_MAX*1000):'&nbsp;'}</div>
+    ${S==='rec'?`<div class="vc-lv" aria-hidden="true"><i id="vc-lvl"></i></div><div class="vc-mic">${ICO('mic')}${vc.mic?'Listening on '+esc(vc.mic):'Listening on your default mic'} · the bar should move when you talk</div>`:''}
     <div class="vc-ex">Say it the way you’d tell an assistant, as many things as you like:<br>“Remind me in two days at 11 to call the bank.”<br>“Meeting with the client Friday 3 pm EST, with a Meet link.”<br>“Add a task for Lavish Cars to fix the sitemap, due Monday.”</div>
     <div class="vc-foot"><button class="btn ghost" data-vc="cancel">Cancel</button><span class="sp"></span><button class="btn primary" data-vc="stop" ${S==='rec'?'':'disabled'}>${ICO('check-circle')}Done</button></div>
     <div class="vc-key">Enter or Space to finish · Esc to cancel</div>`;return}
