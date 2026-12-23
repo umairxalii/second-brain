@@ -2396,6 +2396,7 @@ a.lnk,.jb-link{color:var(--accent)}
 .pt-addwrap{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:14;padding:8px 12px 10px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
 .pt-addwrap .pt-prev{margin:0 2px 6px}.pt-addwrap .pt-prev:has(.hint){display:none}.pt-addwrap .pt-add{margin:0}
 body:has(.page.pt) .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
+body:has(.page.pt) .vfab{bottom:calc(216px + env(safe-area-inset-bottom))}
 .page.pt{padding-bottom:calc(230px + env(safe-area-inset-bottom))}
   .pt-row .check{width:22px;height:22px}
   .pt-row .meta{max-width:52%;flex-wrap:wrap;justify-content:flex-end;row-gap:4px}
@@ -2416,6 +2417,29 @@ body:has(.page.pt) .fab{bottom:calc(150px + env(safe-area-inset-bottom))}
 .nt-hr code{font-size:var(--fs-sm);background:var(--secondary);padding:1px 6px;border-radius:var(--r-xs);white-space:nowrap}
 .nt-tips{margin-top:12px}.nt-tips summary{cursor:pointer;color:var(--muted);font-size:var(--fs-sm)}
 .nt-tips .nt-steps{margin-top:8px}
+/* ===== Voice capture: the mic button on every page and its pop-up ===== */
+.vfab{position:fixed;right:22px;bottom:76px;z-index:var(--z-fab);width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:transform .14s var(--out),background-color .15s,color .15s}
+.vfab .i{width:20px;height:20px}
+.vfab:hover{transform:translateY(-2px)}.vfab:active{transform:scale(.94)}
+.vfab.solo{bottom:22px}
+.vfab.on{background:var(--red);color:#fff;border-color:transparent;animation:vc-pulse 1.6s ease-in-out infinite}
+.vfab[hidden]{display:none}
+@keyframes vc-pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--red) 45%,transparent)}50%{box-shadow:0 0 0 10px transparent}}
+@media (max-width:760px){.vfab{width:48px;height:48px;right:19px;bottom:calc(144px + env(safe-area-inset-bottom))}.vfab.solo{bottom:calc(78px + env(safe-area-inset-bottom))}}
+.pal.vc{padding:20px;display:grid;gap:14px;max-height:84vh;overflow-y:auto}
+.vc-h{display:flex;align-items:center;gap:10px}.vc-h b{font-size:var(--fs-lg);flex:1}
+.vc-orb{width:88px;height:88px;margin:4px auto 0;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff;box-shadow:0 0 0 calc(var(--lv,0) * 28px) color-mix(in srgb,var(--red) 20%,transparent);transition:box-shadow .08s linear}
+.vc-orb .i{width:34px;height:34px}
+.vc-time{text-align:center;font-variant-numeric:tabular-nums;color:var(--muted);font-size:var(--fs-md)}
+.vc-ex{color:var(--muted);font-size:var(--fs-sm);line-height:1.55;text-align:center}
+.vc-busy{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:var(--fs-md)}
+.vc-said{background:var(--hover);border-radius:var(--r-sm);padding:10px 12px;font-size:var(--fs-md);line-height:1.5;white-space:pre-wrap}
+.vc-lbl{font-size:var(--fs-sm);color:var(--faint);margin-bottom:-8px}
+#vc-text{width:100%;min-height:76px;resize:vertical;border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px;font:inherit;font-size:var(--fs-md);line-height:1.5;background:var(--card);color:var(--text);box-sizing:border-box}
+.vc-reply{font-size:var(--fs-md);line-height:1.5}
+.vc .ai-acts{margin:0}
+.vc-foot{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.vc-foot .sp{flex:1}
+.vc-key{font-size:var(--fs-xs);color:var(--faint);text-align:center}
 </style>
 </head>
 <body>
@@ -3380,7 +3404,7 @@ function showCopy(txt){const m=$('#modal');m.innerHTML=`<div class="pal" style="
 let palCache=[];
 function openCapture(){const m=$('#modal');m.innerHTML=`<div class="pal" style="padding:14px">${captureBox('cap-modal')}</div>`;m.classList.add('open');setTimeout(()=>$('#cap-modal').focus(),30)}
 function openPalette(){const m=$('#modal');state.palSel=0;m.innerHTML=`<div class="pal pal-q"><input id="pal-q" placeholder="Search tasks, notes, chats, notebooks… or jump to a page" autocomplete="off"><div class="res" id="pal-res"></div></div>`;m.classList.add('open');renderPal();setTimeout(()=>$('#pal-q').focus(),30)}
-function closeModal(){if(state.qr&&state.qr.play)qrPlayStop(true);const m=$('#modal');if(!m.classList.contains('open')||MO_RM.matches){m.classList.remove('open','sheet','closing');m.innerHTML='';return}
+function closeModal(){if(state.qr&&state.qr.play)qrPlayStop(true);try{vcOnModalClose()}catch(e){}const m=$('#modal');if(!m.classList.contains('open')||MO_RM.matches){m.classList.remove('open','sheet','closing');m.innerHTML='';return}
   if(m.classList.contains('closing'))return;m.classList.add('closing');clearTimeout(m._moT);m._moT=setTimeout(()=>{if(!m.classList.contains('closing'))return;m.classList.remove('open','sheet','closing');m.innerHTML=''},m.classList.contains('sheet')?200:150)}
 $('#modal').addEventListener('mousedown',e=>{if(e.target.id==='modal')closeModal()});
 function palItems(){
@@ -5005,7 +5029,7 @@ const DESK=window.sbDesktop&&window.sbDesktop.isDesktop?window.sbDesktop:null;
 // Desktop app with the window buttons floating over the page: tell the CSS so the top bar leaves them room and drags the window.
 (()=>{const w=navigator.windowControlsOverlay;if(!DESK||!w)return;const f=()=>document.body.classList.toggle('wco',!!w.visible);f();w.addEventListener('geometrychange',f)})();
 // A reminder card's "Open" button: go to that page.
-if(DESK&&DESK.onGoto)DESK.onGoto(h=>{h=String(h||'').replace(/^#/,'');if(h==='capture'){openCapture();return}if(/^[\w-]{1,40}$/.test(h))location.hash=h});
+if(DESK&&DESK.onGoto)DESK.onGoto(h=>{h=String(h||'').replace(/^#/,'');if(h==='capture'){openCapture();return}if(h==='voice'){vcStart();return}if(/^[\w-]{1,40}$/.test(h))location.hash=h});
 // Command line / Stream Deck ("Second Brain.exe" --notetaker=toggle): start or stop the notetaker without touching the window.
 // Answers with ok, or a reason the app shows as a notification ("open" = the page it switched to).
 if(DESK&&DESK.onNotetaker)DESK.onNotetaker(async cmd=>{
@@ -6618,6 +6642,164 @@ function ptReminders(days=7){const out=[];const now=Date.now(),end=now+days*DAY;
 /* Today's open personal to-dos (and overdue ones) for the phone's home-screen widget. */
 function ptWidget(){const t=today();return ptLive().filter(it=>it.status!=='done'&&it.due&&it.due<=t).sort((a,b)=>((a.due||'')+(a.at||'')).localeCompare((b.due||'')+(b.at||''))).slice(0,40)
   .map(it=>({id:it.id,title:String(it.title||'To-do').slice(0,120),due:it.due,at:ptMin(it.at)===null?'':it.at,list:it.list||''}))}
+/* ===== Voice capture: talk to the app from any page =====
+   The mic button records you, Whisper (through the sign-in helper, like the notetaker) writes it down,
+   and Claude works out what each thing is: a reminder (with a notification), a work task, a Google Calendar
+   meeting, a note or food. You see the list, untick anything wrong, and tap Add. */
+const VC_MAX=180;// longest recording, in seconds
+const VC_TYPES=['add_reminder','add_task','add_event','add_note','log_food'];
+const vc={st:'',mr:null,stream:null,ctx:null,an:null,raf:0,peak:0,parts:[],t0:0,tick:null,text:'',reply:'',acts:[],sel:{},done:{},err:'',ctl:null,busy:false};
+const vchip=(ic,t,c='plain')=>`<span class="chip ${c}">${ic?ICO(ic):''}${esc(t)}</span>`;
+const vcList=k=>PT_LISTS.some(l=>l[0]===k)?k:'home';
+const vcAutoDue=at=>at>ptNowHM()?today():addDays(today(),1);// a time with no day: today if it's still ahead, else tomorrow
+const vcGuests=a=>[...new Set((Array.isArray(a.guests)?a.guests:[]).map(x=>String(x||'').trim().toLowerCase()).filter(x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)))].slice(0,30);
+const vcTz=a=>a.timeZone&&validTz(a.timeZone)?a.timeZone:TZ;
+const vcCal=a=>{const w=writableCals();return w.find(c=>c.key===a.calendar)||w.find(c=>c.prim)||w[0]||null};
+// start and end of a timed event as clock times in its own zone ("2026-12-25T15:00:00"); an end before the start runs past midnight
+function vcRange(a){const s=validTime(a.start)||'09:00';const st=Date.parse(a.date+'T'+s+':00Z');const e=validTime(a.end);let en=e?Date.parse(a.date+'T'+e+':00Z'):0;
+  if(en&&en<=st)en+=DAY;if(!en)en=st+Math.max(5,Math.min(720,+a.durationMin||30))*6e4;const x=new Date(en).toISOString();return {s,e:x.slice(11,16),sISO:a.date+'T'+s+':00',eISO:x.slice(0,19),st}}
+ACT.add_reminder={ok:a=>String(a.title||'').trim()&&(!a.date||validDate(a.date)),
+  d:a=>{const at=validTime(a.time);const due=validDate(a.date)||(at?vcAutoDue(at):'');const l=ptList(vcList(a.list));const rep=a.repeat&&PT_REP[a.repeat]?a.repeat:'';
+    return `${ICO('bell')} Reminder <b>${esc(String(a.title).trim())}</b> ${due?vchip(at?'bell':'calendar',ptWhen({due,at},true),at?'blue':'plain'):''}${rep?vchip('repeat',ptRepLabel(rep)):''}${+a.earlyDays>0?vchip('','also '+Math.round(+a.earlyDays)+'d before'):''}${vchip('',l[1],l[3])}`},
+  run:a=>{const list=vcList(a.list);const at=validTime(a.time);const rep=a.repeat&&PT_REP[a.repeat]?a.repeat:'';let due=validDate(a.date)||(at?vcAutoDue(at):'');if(rep&&!due)due=today();
+    create({kind:'todo',title:String(a.title).trim().slice(0,300),list,due,at,rep,repFrom:rep&&['home','errands','health','shopping'].includes(list)?'done':'',
+      early:+a.earlyDays>0?Math.min(30,Math.round(+a.earlyDays)):(list==='bills'&&at?1:0),someday:false,dom:/^[my]/.test(rep)&&due?+due.slice(8,10):0,status:'todo',notes:String(a.notes||'').slice(0,5000)})}};
+ACT.add_event={ok:a=>String(a.title||'').trim()&&validDate(a.date)&&(a.allDay||validTime(a.start))&&!!vcCal(a),
+  d:a=>{const tz=vcTz(a);const c=vcCal(a);const g=vcGuests(a);let when;
+    if(a.allDay)when=fmtDate(a.date)+' · all day';
+    else{const r=vcRange(a);when=fmtDate(a.date)+' '+fmtClock(toMin(r.s))+' – '+fmtClock(toMin(r.e));if(tz!==TZ){const mine=toW(fromW(r.st,tz));when+=' '+tzCity(tz)+' time (= '+wT(mine)+(wISO(mine)!==a.date?' '+fmtDate(wISO(mine)):'')+' yours)'}}
+    return `${ICO('calendar')} Calendar <b>${esc(String(a.title).trim())}</b> ${vchip('clock',when,'blue')}${a.meet?vchip('video','Meet link'):''}${g.length?vchip('users',g.length+' invite'+(g.length>1?'s':'')+' sent'):''}${c&&writableCals().length>1?vchip('',c.name):''}`},
+  run:async a=>{const t=vcCal(a);if(!t)throw {message:'No Google Calendar you can edit is connected.'};const acc=accOf(t.email);const cid=t.key.slice(t.email.length+1);const g=vcGuests(a);
+    const body={summary:String(a.title).trim().slice(0,300),reminders:{useDefault:true}};
+    if(a.location)body.location=String(a.location).slice(0,300);if(a.description)body.description=String(a.description).slice(0,4000);
+    if(a.allDay){body.start={date:a.date};body.end={date:addDays(a.date,1)}}
+    else{const r=vcRange(a);const tz=vcTz(a);body.start={dateTime:r.sISO,timeZone:tz};body.end={dateTime:r.eISO,timeZone:tz}}
+    if(g.length)body.attendees=g.map(email=>({email}));
+    if(a.meet)body.conferenceData={createRequest:{requestId:'sb'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),conferenceSolutionKey:{type:'hangoutsMeet'}}};
+    await gapi(acc,`calendars/${enc(cid)}/events?conferenceDataVersion=1&sendUpdates=${g.length?'all':'none'}`,{method:'POST',body});cal.loadedKey=''}};
+function vcPrompt(text){const cals=writableCals();
+  return `You turn Umair's spoken voice notes into items in his "Second Brain" app. He is a technical SEO specialist in Pakistan (time zone Asia/Karachi) who works for several companies. He speaks English, Roman Urdu or a mix, and speech recognition wrote his words down, so expect misheard words and fix them from context (match company and client names to the names in his data).
+His data as JSON:
+${brainContext()}
+Personal reminder lists: ${PT_LISTS.map(l=>l[0]+' ('+l[1]+')').join(', ')}.
+Google Calendars he can add events to: ${cals.length?JSON.stringify(cals.map(c=>({key:c.key,name:c.name,account:c.email,primary:c.prim||undefined}))):'none (Google Calendar is not connected)'}.
+
+What he said:
+"""${String(text).slice(0,8000)}"""
+
+Work out every separate thing he wants and propose one action for each:
+- add_reminder: anything he wants to be reminded about or must not forget on a day or at a time: bills, calls, errands, family, health, and work things too when he says "remind me". These are the only items that send him a notification, so whenever he says "remind me" (or "yaad dilana"), use this. Times are his local time. "in 2 days" = today + 2, "parson" = day after tomorrow, "kal" = tomorrow unless he clearly means yesterday. "morning" 09:00, "afternoon" 15:00, "evening" 18:00, "night" 21:00. A day without a time: leave time out. Pick the list that fits; "earlyDays" only if he asks to be reminded days before.
+- add_task: a work to-do for one of his companies or clients, with no reminder time. Set companyId (and projectId when he names or clearly means a client) from the data. Verb-first title. "due" only if he gives a day.
+- add_event: a meeting, call or appointment at a set time that belongs in his Google Calendar. Length: what he says, otherwise 30 minutes for calls and meetings and 60 for appointments. If he gives the time in another time zone ("3pm EST", "10am Manila time"), keep that time and set timeZone to its IANA name; otherwise leave timeZone out. "meet": true only for an online call or meeting with other people. "guests" only as email addresses he spelled out. Use the primary calendar unless he names another. If Google Calendar is not connected, use add_reminder instead, titled "Meeting: …", at the meeting time.
+- add_note: an idea, a piece of information or something to keep that isn't a to-do.
+- log_food: food or drink he says he ate or drank (one item per food, numbers for the whole portion).
+Rules: short, clear English titles that start with a capital letter; keep names as he said them. Never invent dates, times, people or details he didn't say. One action per thing, never the same thing twice. If nothing he said is actionable, return no actions and say so.
+Reply with ONLY a JSON object: {"reply":"one short sentence: what you understood, or the one thing that's unclear","actions":[...]}
+Allowed actions:
+{"type":"add_reminder","title":"...","date":"YYYY-MM-DD"?,"time":"HH:MM"?,"repeat":"d1|wd|w1|w2|m1|m3|y1"?,"list":"${PT_LISTS.map(l=>l[0]).join('|')}"?,"earlyDays":number?,"notes":"..."?}
+{"type":"add_task","title":"...","companyId":"...","projectId":"..."?,"due":"YYYY-MM-DD"?,"priority":"high|med|low"?,"estHours":number?,"notes":"..."?}
+{"type":"add_event","title":"...","date":"YYYY-MM-DD","start":"HH:MM"?,"end":"HH:MM"?,"durationMin":number?,"allDay":true?,"timeZone":"IANA name"?,"meet":true?,"guests":["email"]?,"location":"..."?,"description":"..."?,"calendar":"key"?}
+{"type":"add_note","title":"...","body":"...","companyId":"..."?,"projectId":"..."?,"ntype":"Note|Idea|Reference"?}
+{"type":"log_food","date":"YYYY-MM-DD","meal":"breakfast|lunch|snacks|dinner","items":[{"name":"...","portion":"...","kcal":0,"protein":0,"carbs":0,"fat":0,"fiber":0,"sugar":0,"sodium":0}]}`}
+// words Whisper should expect, so names and Roman Urdu come out right
+const vcHint=()=>['Voice note in English and Roman Urdu, written in Latin letters only. Remind me to pay the electricity bill on Friday at 6 pm. Kal subah 10 baje client ke saath meeting hai. Add a task for the SEO audit.',
+  'Names: '+[...companies(),...projects().filter(p=>p.status!=='done')].map(x=>x.title).filter(Boolean).join(', ')].join(' ').slice(0,700);
+
+async function vcStart(){
+  if(vc.st==='rec'||vc.st==='start')return;
+  if(!aiReady()&&sampleFn!==undefined){toast('Add your Claude API key in Settings first');openSettings();return}
+  vcCancel();Object.assign(vc,{text:'',reply:'',acts:[],sel:{},done:{},err:'',peak:0});
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder||!CAL_WORKER){vc.st='type';vc.err='Voice recording doesn’t work in this browser. Type what you want instead, or use Chrome or the desktop app.';vcOpen();return}
+  vc.st='start';vcOpen();
+  let s;try{s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
+  catch(e){if(vc.st!=='start')return;vc.st='type';vc.err=e&&(e.name==='NotAllowedError'||e.name==='SecurityError')?'Microphone access is blocked. Allow it in the site settings (the icon left of the address bar), or type instead.':'Couldn’t start the microphone. Check it’s plugged in, or type instead.';vcPaint();return}
+  if(vc.st!=='start'){s.getTracks().forEach(t=>t.stop());return}// cancelled while asking for the mic
+  const mime=['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus','audio/mp4'].find(t=>MediaRecorder.isTypeSupported(t))||'';
+  let mr;try{mr=new MediaRecorder(s,mime?{mimeType:mime,audioBitsPerSecond:32000}:{})}catch(e){s.getTracks().forEach(t=>t.stop());vc.st='type';vc.err='Couldn’t record here. Type instead.';vcPaint();return}
+  const parts=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
+  mr.onstop=()=>{s.getTracks().forEach(t=>t.stop());vcMeterOff();if(vc.st==='stopping'&&vc.mr===mr)vcTranscribe(new Blob(parts,{type:mr.mimeType||mime||'audio/webm'}))};
+  try{const ctx=new (window.AudioContext||window.webkitAudioContext)();ctx.resume?.();const an=ctx.createAnalyser();an.fftSize=512;ctx.createMediaStreamSource(s).connect(an);vc.ctx=ctx;vc.an=an}catch(e){vc.ctx=null;vc.an=null;vc.peak=1}
+  Object.assign(vc,{mr,stream:s,t0:Date.now(),st:'rec'});mr.start(1000);
+  vc.tick=setInterval(()=>{const el=$('#vc-time');if(el)el.textContent=recClock(Date.now()-vc.t0)+' / '+recClock(VC_MAX*1000);if(Date.now()-vc.t0>=VC_MAX*1000)vcStop()},250);
+  vcMeter();vcPaint();
+}
+function vcMeter(){const an=vc.an;if(!an)return;const buf=new Uint8Array(an.fftSize);
+  const step=()=>{if(vc.st!=='rec'||vc.an!==an)return;an.getByteTimeDomainData(buf);let p=0;for(let i=0;i<buf.length;i+=4){const v=Math.abs(buf[i]-128)/128;if(v>p)p=v}
+    if(p>vc.peak)vc.peak=p;const o=$('#vc-orb');if(o)o.style.setProperty('--lv',Math.min(1,p*3).toFixed(2));vc.raf=requestAnimationFrame(step)};step()}
+function vcMeterOff(){cancelAnimationFrame(vc.raf);vc.raf=0;try{vc.ctx?.close()}catch(e){}vc.ctx=null;vc.an=null}
+function vcStop(){if(vc.st!=='rec')return;vc.st='stopping';clearInterval(vc.tick);try{vc.mr.stop()}catch(e){}vcPaint()}
+function vcCancel(){vc.st='';clearInterval(vc.tick);if(vc.ctl){try{vc.ctl.abort()}catch(e){}vc.ctl=null}
+  if(vc.mr&&vc.mr.state==='recording'){try{vc.mr.stop()}catch(e){}}vc.mr=null;vc.stream?.getTracks().forEach(t=>t.stop());vc.stream=null;vcMeterOff();vcFab()}
+function vcClose(){vcCancel();if($('#vc'))closeModal()}
+function vcOnModalClose(){if(vc.st||vc.busy)vcCancel()}// Esc or a click outside: stop recording and drop the result
+async function vcTranscribe(blob){
+  if(vc.peak<0.02||blob.size<1500){vc.st='type';vc.err='I didn’t hear anything. Check your mic and try again, or type it.';vcPaint();return}
+  vc.st='hear';vcPaint();
+  try{const r=await fetch(CAL_WORKER+'/transcribe?prompt='+encodeURIComponent(vcHint()),{method:'POST',headers:{'content-type':blob.type||'audio/webm'},body:blob});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw {message:r.status===429?'The speech service is busy for a moment. Try again in a minute, or type it.':j.error==='server_not_configured'?'Speech-to-text isn’t set up on the sign-in helper yet (GROQ_API_KEY). Type it for now.':'Couldn’t turn the recording into text ('+(j.error_description||j.error||r.status)+'). Try again, or type it.'};
+    if(vc.st!=='hear')return;
+    const text=devaToRoman(String(j.text||'').trim());
+    if(!text||HALLU.test(text)){vc.st='type';vc.err='I couldn’t make out any words. Try again, or type it.';vcPaint();return}
+    vc.text=text;vcAnalyse()}
+  catch(e){if(vc.st!=='hear')return;vc.st='type';vc.err=(e&&e.message&&!/fetch|network/i.test(e.message))?e.message:'Couldn’t reach the speech service. Check your internet, or type it.';vcPaint()}}
+async function vcAnalyse(){const ta=$('#vc-text');if(ta)vc.text=ta.value;const text=String(vc.text||'').trim();if(!text){toast('Say or type something first');return}
+  if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings();return}
+  if(vc.ctl){try{vc.ctl.abort()}catch(e){}}const ctl=new AbortController();Object.assign(vc,{st:'think',err:'',reply:'',acts:[],sel:{},done:{},ctl});vcPaint();
+  try{const res=await aiJson(vcPrompt(text),{cache:false,signal:ctl.signal,maxTokens:6000});if(vc.ctl!==ctl)return;
+    const noCal=!writableCals().length;
+    vc.acts=(Array.isArray(res?.actions)?res.actions:[]).map(a=>a&&a.type==='add_event'&&noCal?vcEvToRem(a):a)
+      .filter(a=>a&&VC_TYPES.includes(a.type)&&validAction(a)).slice(0,20);
+    vc.reply=typeof res?.reply==='string'?res.reply.slice(0,600):'';vc.st='review'}
+  catch(e){if(vc.ctl!==ctl||(e&&e.code==='cancelled'))return;vc.st='review';vc.err=errCopy(e)}
+  vc.ctl=null;vcPaint();setTimeout(()=>$('[data-vc="add"]')?.focus(),30)}
+// no Google Calendar connected: a meeting becomes a reminder at the same moment in his own time
+function vcEvToRem(a){const r={type:'add_reminder',title:'Meeting: '+String(a.title||'').trim(),date:validDate(a.date),notes:String(a.description||'')};
+  if(!a.allDay&&r.date&&validTime(a.start)){const mine=toW(fromW(vcRange(a).st,vcTz(a)));r.date=wISO(mine);r.time=wHM(mine)}return r}
+async function vcApply(){if(vc.busy)return;const pick=vc.acts.map((a,i)=>i).filter(i=>vc.sel[i]!==false&&!vc.done[i]);if(!pick.length){toast('Nothing ticked');return}
+  vc.busy=true;vc.err='';vcPaint();const n={};const fails=[];
+  for(const i of pick){const a=vc.acts[i];try{await ACT[a.type].run(a);vc.done[i]=true;n[a.type]=(n[a.type]||0)+1}catch(e){fails.push((a.type==='add_event'?calErrMsg(e):(e&&e.message)||'it didn’t save'))}}
+  vc.busy=false;if(n.add_reminder)ntSoon();render();
+  const L={add_reminder:['reminder','reminders'],add_task:['task','tasks'],add_event:['calendar event','calendar events'],add_note:['note','notes'],log_food:['meal','meals']};
+  const said=Object.keys(n).map(k=>n[k]+' '+L[k][n[k]>1?1:0]).join(', ');
+  if(!fails.length){vcClose();toast('Added '+said);return}
+  vc.err=(said?'Added '+said+'. ':'')+'Couldn’t add '+fails.length+': '+fails[0];vcPaint()}
+
+function vcOpen(){const m=$('#modal');if(!$('#vc')){m.innerHTML='<div class="pal vc" id="vc" role="dialog" aria-label="Speak to add"></div>';m.classList.remove('closing');m.classList.add('open');if(PHONE())m.classList.add('sheet')}vcPaint()}
+function vcFab(){const b=$('#vfab');if(!b)return;const on=vc.st==='rec'||vc.st==='start';b.classList.toggle('on',on);b.setAttribute('aria-label',on?'Stop and add what you said':'Speak to add a reminder, task or meeting');b.title=on?'Stop and add what you said':'Speak: add a reminder, task or meeting'}
+function vcPaint(){vcFab();const el=$('#vc');if(!el)return;const S=vc.st;
+  const head=t=>`<div class="vc-h">${ICO('mic')}<b>${t}</b><button class="cl-ib" data-vc="cancel" aria-label="Close">${ICO('x')}</button></div>`;
+  const busy=t=>`<div class="vc-busy"><span class="tp-spin"></span><span>${t}</span></div>`;
+  const err=vc.err?`<div class="callout"><span class="ci">${ICO('alert')}</span><span>${esc(vc.err)}</span></div>`:'';
+  if(S==='start'||S==='rec'){el.innerHTML=`${head(S==='rec'?'Listening…':'Starting the microphone…')}
+    <div class="vc-orb" id="vc-orb">${ICO('mic')}</div><div class="vc-time" id="vc-time">${S==='rec'?recClock(Date.now()-vc.t0)+' / '+recClock(VC_MAX*1000):'&nbsp;'}</div>
+    <div class="vc-ex">Say it the way you’d tell an assistant, as many things as you like:<br>“Remind me in two days at 11 to call the bank.”<br>“Meeting with the client Friday 3 pm EST, with a Meet link.”<br>“Add a task for Lavish Cars to fix the sitemap, due Monday.”</div>
+    <div class="vc-foot"><button class="btn ghost" data-vc="cancel">Cancel</button><span class="sp"></span><button class="btn primary" data-vc="stop" ${S==='rec'?'':'disabled'}>${ICO('check-circle')}Done</button></div>
+    <div class="vc-key">Enter or Space to finish · Esc to cancel</div>`;return}
+  if(S==='stopping'||S==='hear'){el.innerHTML=`${head('Got it')}${busy('Writing down what you said…')}`;return}
+  if(S==='think'){el.innerHTML=`${head('Working it out')}<div class="vc-said">${esc(vc.text)}</div>${busy('Finding reminders, tasks and meetings…')}`;return}
+  const left=vc.acts.filter((a,i)=>vc.sel[i]!==false&&!vc.done[i]).length;
+  const remOff=vc.acts.some((a,i)=>a.type==='add_reminder'&&validTime(a.time)&&!vc.done[i])&&!ntOnHere()?`<p class="hint" style="margin:0">${ICO('bell')} To get the reminder pop-up, turn on <a class="lnk" href="#notifications" data-vc="cancel">Notifications</a> on this ${NT_DEV}.</p>`:'';
+  const acts=vc.acts.length?`<div class="ai-acts">${vc.acts.map((a,i)=>`<label class="act ${vc.done[i]?'applied':''}">${vc.done[i]?ICO('check-circle'):`<input type="checkbox" data-vcsel="${i}" ${vc.sel[i]!==false?'checked':''}>`}<span class="ad">${ACT[a.type].d(a)}</span></label>`).join('')}</div>`:'';
+  el.innerHTML=`${head(S==='review'?(vc.acts.length?'Here’s what I’ll add':'Nothing to add'):'Type it instead')}
+    ${err}
+    <div class="vc-lbl">${S==='review'?'What I heard (fix it and tap Read again if needed)':'What do you want to add?'}</div>
+    <textarea id="vc-text" aria-label="What you said" placeholder="e.g. Remind me on Friday at 6 pm to pay the electricity bill">${esc(vc.text)}</textarea>
+    ${S==='review'&&vc.reply?`<div class="vc-reply">${esc(vc.reply)}</div>`:''}
+    ${S==='review'?acts:''}${S==='review'?remOff:''}
+    <div class="vc-foot"><button class="btn ghost" data-vc="again">${ICO('mic')}Speak again</button><button class="btn ghost" data-vc="read">${ICO('repeat')}${S==='review'?'Read again':'Work it out'}</button><span class="sp"></span>
+      ${S==='review'&&vc.acts.length?`<button class="btn primary" data-vc="add" ${left&&!vc.busy?'':'disabled'}>${vc.busy?'<span class="tp-spin"></span>Adding…':ICO('check-circle')+'Add '+(left>1?left+' items':left?'it':'')}</button>`:''}</div>`;
+  if(S==='type')setTimeout(()=>{const t=$('#vc-text');if(t&&document.activeElement!==t)t.focus()},30)}
+document.body.insertAdjacentHTML('beforeend',`<button type="button" class="vfab" id="vfab">${ICO('mic')}</button>`);vcFab();
+$('#vfab').addEventListener('click',()=>{if(vc.st==='rec')vcStop();else if(vc.st==='start')vcClose();else vcStart()});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-vc]');if(!a)return;const k=a.dataset.vc;if(a.tagName!=='A')e.preventDefault();
+  if(k==='stop')vcStop();else if(k==='cancel')vcClose();else if(k==='again')vcStart();else if(k==='read')vcAnalyse();else if(k==='add')vcApply()});
+document.addEventListener('change',e=>{const c=e.target.closest('[data-vcsel]');if(!c)return;vc.sel[+c.dataset.vcsel]=c.checked;vcPaint()});
+document.addEventListener('input',e=>{if(e.target.id==='vc-text')vc.text=e.target.value});
+document.addEventListener('keydown',e=>{if(!$('#vc')||e.isComposing)return;
+  if(vc.st==='rec'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();vcStop();return}
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&e.target.id==='vc-text'){e.preventDefault();vcAnalyse();return}
+  if(e.key==='Enter'&&vc.st==='review'&&e.target.id!=='vc-text'&&e.target.tagName!=='BUTTON'){e.preventDefault();vcApply()}});
 /* ===== Phone: "More" is a page (grouped rows), so the back gesture and the tab bar behave like an app ===== */
 V.more=()=>{const r=state.route;const t=today();
   const ct={inbox:live('inbox').length,personal:live('todo').filter(x=>x.status!=='done'&&x.due&&x.due<=t).length,tasks:openTasks().filter(x=>x.due&&x.due<t).length};
@@ -6686,6 +6868,7 @@ function render(){if(typeof rec!=='undefined')recReport();
   {const ek=state.ready?state.route:'';if(ek&&ek!==lastEnter){lastEnter=ek;$('#view').firstElementChild?.classList.add('enter');requestAnimationFrame(moStagger);if(ek==='home')requestAnimationFrame(moCount)}}
   restoreFocus(keep);requestAnimationFrame(moAfter);if(document.querySelector('.cv-prev'))requestAnimationFrame(cvFit);
   $('#fab').style.display=state.route==='claude'||state.route==='calendar'||state.route.startsWith('nb-')||state.cp?.open?'none':'';
+  {const vb=$('#vfab');if(vb){vb.hidden=state.route==='claude'||state.route.startsWith('nb-')||!!state.cp?.open;vb.classList.toggle('solo',state.route==='calendar')}}
   updateCrumb();
 }
 function route(){let h=(location.hash||'').slice(1);if(h==='journal'||h==='areas')h=h==='journal'?'myday':'companies';const prev=state.route;state.route=h&&(V[h]||h.startsWith('item-')||h.startsWith('nb-'))?h:'home';if(state.route==='myday'&&prev!=='myday')state.jdate=today();if((state.route==='habits'||state.route==='gym')&&prev!=='habits'&&prev!=='gym')state.hdate=today();if(state.drawer){state.drawer=null;$('#drawer').classList.remove('open');$('#scrim').classList.remove('open')}$('#sidebar').classList.remove('open');render();if(prev!==state.route)$('#main').scrollTop=0}
