@@ -29,6 +29,9 @@
   .menu.open{display:flex}
   .menu button{border:0;background:#3e3e42;color:#eee;font:inherit;font-size:13px;padding:7px 12px;border-radius:6px;cursor:pointer}
   .menu button:hover{background:#4b4b50}
+  .join.rec{background:#c8372d}.join.rec:hover{background:#d9443a}
+  .join .dot{width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+  .ghost{height:36px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:#c9c9cc;font:inherit;font-size:14px;cursor:pointer}.ghost:hover{background:#3e3e42;color:#fff}
   .menu .h{font-size:12.5px;color:#9a9a9e;padding:0 6px 0 0}
 </style></head>
 <body><div id="stack"></div>
@@ -82,8 +85,22 @@
     stack.append(ban); sendSize();
     if (c.sound !== false) chime();
   }
+  // "Record this meeting?": a call app started using the mic (or he joined a meeting). Record starts the notetaker.
+  function addRecord(c) {
+    const ban = el('div', 'ban'); ban.dataset.id = c.id;
+    const x = el('button', 'x', '×'); x.title = 'Dismiss'; x.onclick = ev => { ev.stopPropagation(); remove(ban, 'close'); };
+    const meta = el('div', 'meta'); meta.append(el('div', 'title', c.title || 'Record this meeting?'), el('div', 'line', c.body || ''));
+    const acts = el('div', 'acts');
+    const r = el('button', 'join rec'); r.append(el('span', 'dot'), 'Record'); r.title = 'Start the notetaker (your PC’s sound and your mic)'; r.onclick = ev => { ev.stopPropagation(); remove(ban, 'record'); };
+    const n = el('button', 'ghost', 'Not now'); n.onclick = ev => { ev.stopPropagation(); remove(ban, 'close'); };
+    acts.append(r, n); ban.append(x, meta, acts);
+    stack.append(ban); sendSize();
+    if (c.sound !== false) chime();
+  }
+  sbCards.onRemove && sbCards.onRemove(id => { const b = [...stack.children].find(e => e.dataset.id === id); if (!b || b.classList.contains('out')) return; clearInterval(b._t); b.classList.add('out'); setTimeout(() => { b.remove(); sendSize(); }, 160); });
   function add(c) {
     while (stack.children.length >= MAX) stack.firstElementChild.remove();
+    if (c.kind === 'record') return addRecord(c);
     if (c.kind !== 'meeting') return addPlain(c);
     const ban = el('div', 'ban'); ban.dataset.id = c.id;
     const x = el('button', 'x', '×'); x.title = 'Dismiss'; x.onclick = ev => { ev.stopPropagation(); remove(ban, 'close'); };
