@@ -6711,14 +6711,17 @@ async function vcStart(){
   vcCancel();Object.assign(vc,{text:'',reply:'',acts:[],sel:{},done:{},err:'',peak:0});
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder||!CAL_WORKER){vc.st='type';vc.err='Voice recording doesn’t work in this browser. Type what you want instead, or use Chrome or the desktop app.';vcOpen();return}
   vc.st='start';vcOpen();
+  let ctx=null;try{ctx=new (window.AudioContext||window.webkitAudioContext)();ctx.resume?.().catch(()=>{})}catch(e){ctx=null}
+  const ctxOff=()=>{try{ctx?.close()}catch(e){}};
   let s;try{s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
-  catch(e){if(vc.st!=='start')return;vc.st='type';vc.err=e&&(e.name==='NotAllowedError'||e.name==='SecurityError')?'Microphone access is blocked. Allow it in the site settings (the icon left of the address bar), or type instead.':'Couldn’t start the microphone. Check it’s plugged in, or type instead.';vcPaint();return}
-  if(vc.st!=='start'){s.getTracks().forEach(t=>t.stop());return}// cancelled while asking for the mic
+  catch(e){ctxOff();if(vc.st!=='start')return;vc.st='type';vc.err=e&&(e.name==='NotAllowedError'||e.name==='SecurityError')?'Microphone access is blocked. Allow it in the site settings (the icon left of the address bar), or type instead.':'Couldn’t start the microphone. Check it’s plugged in, or type instead.';vcPaint();return}
+  if(vc.st!=='start'){ctxOff();s.getTracks().forEach(t=>t.stop());return}// cancelled while asking for the mic
   const mime=['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus','audio/mp4'].find(t=>MediaRecorder.isTypeSupported(t))||'';
-  let mr;try{mr=new MediaRecorder(s,mime?{mimeType:mime,audioBitsPerSecond:32000}:{})}catch(e){s.getTracks().forEach(t=>t.stop());vc.st='type';vc.err='Couldn’t record here. Type instead.';vcPaint();return}
+  let mr;try{mr=new MediaRecorder(s,mime?{mimeType:mime,audioBitsPerSecond:32000}:{})}catch(e){ctxOff();s.getTracks().forEach(t=>t.stop());vc.st='type';vc.err='Couldn’t record here. Type instead.';vcPaint();return}
   const parts=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
   mr.onstop=()=>{s.getTracks().forEach(t=>t.stop());vcMeterOff();if(vc.st==='stopping'&&vc.mr===mr)vcTranscribe(new Blob(parts,{type:mr.mimeType||mime||'audio/webm'}))};
-  try{const ctx=new (window.AudioContext||window.webkitAudioContext)();ctx.resume?.();const an=ctx.createAnalyser();an.fftSize=512;ctx.createMediaStreamSource(s).connect(an);vc.ctx=ctx;vc.an=an}catch(e){vc.ctx=null;vc.an=null;vc.peak=1}
+  try{if(!ctx)throw 0;if(ctx.state!=='running')await ctx.resume().catch(()=>{});const an=ctx.createAnalyser();an.fftSize=512;ctx.createMediaStreamSource(s).connect(an);vc.ctx=ctx;vc.an=an}catch(e){ctxOff();vc.ctx=null;vc.an=null}
+  vc.meterOk=false;
   Object.assign(vc,{mr,stream:s,t0:Date.now(),st:'rec'});mr.start(1000);
   vc.tick=setInterval(()=>{const el=$('#vc-time');if(el)el.textContent=recClock(Date.now()-vc.t0)+' / '+recClock(VC_MAX*1000);if(Date.now()-vc.t0>=VC_MAX*1000)vcStop()},250);
   vcMeter();vcPaint();
@@ -6727,13 +6730,13 @@ function vcMeter(){const an=vc.an;if(!an)return;const buf=new Uint8Array(an.fftS
   const step=()=>{if(vc.st!=='rec'||vc.an!==an)return;an.getByteTimeDomainData(buf);let p=0;for(let i=0;i<buf.length;i+=4){const v=Math.abs(buf[i]-128)/128;if(v>p)p=v}
     if(p>vc.peak)vc.peak=p;const o=$('#vc-orb');if(o)o.style.setProperty('--lv',Math.min(1,p*3).toFixed(2));vc.raf=requestAnimationFrame(step)};step()}
 function vcMeterOff(){cancelAnimationFrame(vc.raf);vc.raf=0;try{vc.ctx?.close()}catch(e){}vc.ctx=null;vc.an=null}
-function vcStop(){if(vc.st!=='rec')return;vc.st='stopping';clearInterval(vc.tick);try{vc.mr.stop()}catch(e){}vcPaint()}
+function vcStop(){if(vc.st!=='rec')return;vc.meterOk=vc.ctx?.state==='running';vc.st='stopping';clearInterval(vc.tick);try{vc.mr.stop()}catch(e){}vcPaint()}
 function vcCancel(){vc.st='';clearInterval(vc.tick);if(vc.ctl){try{vc.ctl.abort()}catch(e){}vc.ctl=null}
   if(vc.mr&&vc.mr.state==='recording'){try{vc.mr.stop()}catch(e){}}vc.mr=null;vc.stream?.getTracks().forEach(t=>t.stop());vc.stream=null;vcMeterOff();vcFab()}
 function vcClose(){vcCancel();if($('#vc'))closeModal()}
 function vcOnModalClose(){if(vc.st||vc.busy)vcCancel()}// Esc or a click outside: stop recording and drop the result
 async function vcTranscribe(blob){
-  if(vc.peak<0.02||blob.size<1500){vc.st='type';vc.err='I didn’t hear anything. Check your mic and try again, or type it.';vcPaint();return}
+  if(blob.size<1500||(vc.meterOk&&vc.peak<0.01)){vc.st='type';vc.err='I didn’t hear anything. Check your mic and try again, or type it.';vcPaint();return}
   vc.st='hear';vcPaint();
   try{const r=await fetch(CAL_WORKER+'/transcribe?prompt='+encodeURIComponent(vcHint()),{method:'POST',headers:{'content-type':blob.type||'audio/webm'},body:blob});
     const j=await r.json().catch(()=>({}));
