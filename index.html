@@ -2471,8 +2471,8 @@ const RCOLORS={Doc:'green',Sheet:'blue',Report:'purple',Audit:'red',Tool:'orange
 const CCOL={blue:'#2f80ed',purple:'#8e5cc8',red:'#d44c47',orange:'#e07b2a',green:'#2e9d5b',teal:'#1f9e9e',pink:'#d1569b',yellow:'#c9971c',gray:'#8a8984'};
 const KLABEL={task:'Task',project:'Project',area:'Company',resource:'Resource',note:'Note',inbox:'Inbox',habit:'Habit'};
 const KICON={task:'<svg class=i aria-hidden=true><use href=#i-check-square></use></svg>',project:'<svg class=i aria-hidden=true><use href=#i-globe></use></svg>',area:'<svg class=i aria-hidden=true><use href=#i-building></use></svg>',resource:'<svg class=i aria-hidden=true><use href=#i-library></use></svg>',note:'<svg class=i aria-hidden=true><use href=#i-note></use></svg>',inbox:'<svg class=i aria-hidden=true><use href=#i-inbox></use></svg>',habit:'<svg class=i aria-hidden=true><use href=#i-check-circle></use></svg>'};
-const NAV=[['home','<svg class=i aria-hidden=true><use href=#i-home></use></svg>','Home'],['myday','<svg class=i aria-hidden=true><use href=#i-sun></use></svg>','My Day'],['calendar','<svg class=i aria-hidden=true><use href=#i-calendar></use></svg>','Calendar'],['inbox','<svg class=i aria-hidden=true><use href=#i-inbox></use></svg>','Inbox'],['tasks','<svg class=i aria-hidden=true><use href=#i-check-square></use></svg>','Tasks'],['projects','<svg class=i aria-hidden=true><use href=#i-globe></use></svg>','Projects'],['companies','<svg class=i aria-hidden=true><use href=#i-building></use></svg>','Companies'],['notes','<svg class=i aria-hidden=true><use href=#i-note></use></svg>','Notes'],['resources','<svg class=i aria-hidden=true><use href=#i-library></use></svg>','Resources'],['notetaker','<svg class=i aria-hidden=true><use href=#i-mic></use></svg>','Notetaker'],['jobs','<svg class=i aria-hidden=true><use href=#i-briefcase></use></svg>','Jobs'],['interview','<svg class=i aria-hidden=true><use href=#i-chat></use></svg>','Interview prep'],['claude','<svg class=i aria-hidden=true><use href=#i-sparkle></use></svg>','My Claude'],['notebooks','<svg class=i aria-hidden=true><use href=#i-book-open></use></svg>','Notebooks'],['personal','<svg class=i aria-hidden=true><use href=#i-list></use></svg>','Personal'],['habits','<svg class=i aria-hidden=true><use href=#i-leaf></use></svg>','Habits'],['gym','<svg class=i aria-hidden=true><use href=#i-dumbbell></use></svg>','Gym'],['food','<svg class=i aria-hidden=true><use href=#i-utensils></use></svg>','Food'],['archive','<svg class=i aria-hidden=true><use href=#i-archive></use></svg>','Archive']];
-const NAV_GROUPS=[['today','Today',['home','myday','calendar','inbox','tasks']],['work','Work',['projects','companies','notes','resources','notetaker','jobs','interview']],['claude','Claude',['claude','notebooks']],['life','Life',['personal','habits','gym','food']]];
+const NAV=[['home','<svg class=i aria-hidden=true><use href=#i-home></use></svg>','Home'],['myday','<svg class=i aria-hidden=true><use href=#i-sun></use></svg>','My Day'],['calendar','<svg class=i aria-hidden=true><use href=#i-calendar></use></svg>','Calendar'],['inbox','<svg class=i aria-hidden=true><use href=#i-inbox></use></svg>','Inbox'],['tasks','<svg class=i aria-hidden=true><use href=#i-check-square></use></svg>','Tasks'],['projects','<svg class=i aria-hidden=true><use href=#i-globe></use></svg>','Projects'],['companies','<svg class=i aria-hidden=true><use href=#i-building></use></svg>','Companies'],['notes','<svg class=i aria-hidden=true><use href=#i-note></use></svg>','Notes'],['resources','<svg class=i aria-hidden=true><use href=#i-library></use></svg>','Resources'],['notetaker','<svg class=i aria-hidden=true><use href=#i-mic></use></svg>','Notetaker'],['jobs','<svg class=i aria-hidden=true><use href=#i-briefcase></use></svg>','Jobs'],['interview','<svg class=i aria-hidden=true><use href=#i-chat></use></svg>','Interview prep'],['claude','<svg class=i aria-hidden=true><use href=#i-sparkle></use></svg>','My Claude'],['notebooks','<svg class=i aria-hidden=true><use href=#i-book-open></use></svg>','Notebooks'],['habits','<svg class=i aria-hidden=true><use href=#i-leaf></use></svg>','Habits'],['gym','<svg class=i aria-hidden=true><use href=#i-dumbbell></use></svg>','Gym'],['food','<svg class=i aria-hidden=true><use href=#i-utensils></use></svg>','Food'],['archive','<svg class=i aria-hidden=true><use href=#i-archive></use></svg>','Archive']];
+const NAV_GROUPS=[['today','Today',['home','myday','calendar','inbox','tasks']],['work','Work',['projects','companies','notes','resources','notetaker','jobs','interview']],['claude','Claude',['claude','notebooks']],['life','Life',['habits','gym','food']]];
 
 /* ---------- state ---------- */
 const state={items:new Map(),ready:false,route:'home',taskTab:'today',coFilter:'all',noteFilter:'All',resFilter:'All',jdate:null,drawer:null,palSel:0,delArm:null};
@@ -3071,7 +3071,7 @@ V.tasks=()=>{
     body=capLine+(od.length?`<div class="group-h" style="color:var(--red)">Overdue · ${od.length}<button class="mini" data-action="odtoday" title="Set every overdue task's due date to today">Move all to today</button></div>${od.map(x=>taskRow(x)).join('')}`:'')
       +cos.map(lane).join('')
       +(noco.length||state.coFilter==='all'?`<div class="lane"><div class="lane-h">${coDot('')}No company<span class="ln">${noco.length}</span></div>${noco.map(x=>taskRow(x)).join('')}${addTaskRow('today','','','Add a task due today…')}</div>`:'')
-      +(pdue&&state.coFilter==='all'?`<a class="lane lane-link" href="#personal"><div class="lane-h">${ICO('list')}Personal<span class="ln">${pdue}</span><span class="ls">due today · open Personal →</span></div></a>`:'')
+      +(pdue&&state.coFilter==='all'?`<a class="lane lane-link" href="#calendar"><div class="lane-h">${ICO('bell')}Reminders<span class="ln">${pdue}</span><span class="ls">due today · open Calendar →</span></div></a>`:'')
       +(dn.length?`<details class="donetoday"><summary>Done today · ${dn.length}</summary><div class="list">${dn.map(x=>taskRow(x)).join('')}</div></details>`:'');}
   else if(tab==='upcoming'){const up=open.filter(x=>x.due&&x.due>t).sort(sortTasks);const g={};up.forEach(x=>(g[x.due]=g[x.due]||[]).push(x));
     body=Object.keys(g).sort().map(d=>`<div class="group-h">${esc(fmtDate(d))} <span style="font-weight:400;color:var(--faint)">${esc(longDate(d).split(',')[0])}</span></div>${g[d].map(x=>taskRow(x)).join('')}`).join('')||esBox('Nothing scheduled ahead','Tasks with a due date after today show up here. Type a date in any add box, like “fri” or “20 dec”.');}
@@ -5153,7 +5153,7 @@ function ntUpcoming(hours=24){
     if(R.checks.on&&R.checks.days.includes(dow))R.checks.list.forEach(c=>{const t=hm(c.at);if(t===null)return;
       out.push({at:fromW(wd+t*6e4),kind:'briefcase',title:`${c.type==='out'?'Check out':'Check in'} · ${c.name}`,body:`${CK_APPS[c.app]}${c.msg?' · “'+c.msg+'”':''}`,join:c.url,copy:c.msg,chat:true,sticky:true})})}
   if(R.meet.on)ntCachedMeetings().forEach(m=>{if(R.meet.lead)out.push({at:m.at-R.meet.lead*6e4,kind:'video',title:m.title,body:`Starts in ${R.meet.lead} min`,join:m.url,mid:m.id,start:m.at,end:m.end,color:m.c||'',emails:m.att||[],phase:'lead'});if(R.meet.start)out.push({at:m.at,kind:'video',title:'Starting now: '+m.title,body:'Meeting starts',join:m.url,mid:m.id,start:m.at,end:m.end,color:m.c||'',phase:'start'})});
-  ptReminders(Math.ceil(hours/24)+1).forEach(x=>out.push({at:x.at,kind:'list',title:x.title,body:'Personal · '+x.body,sticky:true}));
+  ptReminders(Math.ceil(hours/24)+1).forEach(x=>out.push({at:x.at,kind:'list',title:x.title,body:'Reminder · '+x.body,sticky:true}));
   return out.filter(x=>x.at>now&&x.at<end).sort((a,b)=>a.at-b.at)}
 const ntClock=at=>{const w=toW(at);const t=Math.round((w-wDay(w))/6e4);return (wDay(w)===wDay(toW(Date.now()))?'':'Tomorrow ')+fmtClock(t)};
 const ntSw=(on,k,label)=>`<button type="button" class="nt-switch ${on?'on':''}" role="switch" aria-checked="${on}" aria-label="${esc(label)}" data-nt="tog" data-k="${k}"><i></i></button>`;
@@ -5249,7 +5249,7 @@ function deskTick(){
   const now=Date.now();let shown=[];try{shown=JSON.parse(ntLs(NT_SHOWN)||'[]')}catch(e){}
   for(const [k,x] of ntQ){if(x.at>now||now-x.at>5*6e4||shown.includes(k))continue;shown.push(k);
     if(x.kind==='video'&&x.mid&&DESK.meeting){if(x.phase==='start'&&nset().meet.lead)continue;DESK.meeting({id:x.mid,title:x.title.replace(/^Starting now: /,''),start:x.start,end:x.end,join:joinHref(x.join||'',''),color:x.color||'',emails:x.emails||[]});continue}
-    DESK.notify({title:x.title,body:x.body,kind:x.kind||'',at:x.at,url:{mosque:'habits',briefcase:'myday',video:'calendar',list:'personal'}[x.kind]||'home',join:x.chat?(x.join||''):joinHref(x.join||'',''),copy:x.chat&&x.join?x.copy||'':'',chat:!!x.chat,sticky:x.sticky!==undefined?x.sticky:x.kind!=='briefcase'})}
+    DESK.notify({title:x.title,body:x.body,kind:x.kind||'',at:x.at,url:{mosque:'habits',briefcase:'myday',video:'calendar',list:'calendar'}[x.kind]||'home',join:x.chat?(x.join||''):joinHref(x.join||'',''),copy:x.chat&&x.join?x.copy||'':'',chat:!!x.chat,sticky:x.sticky!==undefined?x.sticky:x.kind!=='briefcase'})}
   if(DESK.agenda){const end=now+12*3600e3;DESK.agenda(ntCachedMeetings().filter(m=>(m.end||m.at+3600e3)>now&&m.at<end).slice(0,30).map(m=>({id:m.id,title:m.title,start:m.at,end:m.end||0,join:joinHref(m.url||'','')})))}
   const keep=[...ntQ].filter(([k,x])=>x.at>now);ntQ.clear();keep.forEach(([k,x])=>ntQ.set(k,x));
   ntUpcoming(2).forEach(x=>ntQ.set(x.at+'|'+x.title,x));
@@ -6018,7 +6018,7 @@ function newPanel(){const d=cal.draft;const w=writableCals();const sel=w.find(c=
   </div></div></div>
   <div class="cp-sec"><div class="cp-r">${ICO('list')}<select id="dr-list" class="cp-in" data-dr="list" aria-label="List">${PT_LISTS.map(l=>`<option value="${l[0]}" ${d.list===l[0]?'selected':''}>${l[1]}</option>`).join('')}</select></div>
     <div class="cp-r">${ICO('note')}<textarea id="dr-desc" class="cp-in" data-dr="desc" rows="2" placeholder="Notes" aria-label="Notes">${esc(d.desc)}</textarea></div>
-    <p class="hint" style="margin:0">Saved in Personal, shown here on the calendar, and pushed to this ${NT_DEV} and your phone.</p></div>
+    <p class="hint" style="margin:0">Shown here on the calendar and pushed to this ${NT_DEV} and your phone.</p></div>
   <div class="cp-foot"><button class="btn primary" data-cal="save">Save reminder</button><button class="btn ghost" data-cal="close">Cancel</button></div></div>`;
   return `<div class="cp-h"><span>New event</span><button class="cl-ib" data-cal="close" aria-label="Close">${ICO('x')}</button></div><div class="cp-b">${kindSw}
   <input id="dr-title" class="cp-in cp-tin" data-dr="title" placeholder="Event title" value="${esc(d.title)}" aria-label="Event title">
@@ -6579,7 +6579,7 @@ function ptOpen(id){const it=get(id);if(!it)return;state.pt.del=null;const m=$('
   const reps=Object.entries(PT_REP).concat(it.rep&&!PT_REP[it.rep]?[[it.rep,ptRepLabel(it.rep)]]:[]);
   m.innerHTML=`<div class="pal pt-ed" role="dialog" aria-label="Edit to-do">
    <input class="pt-e-title" data-pte="title" data-id="${esc(id)}" value="${esc(it.title||'')}" placeholder="What to do" aria-label="To-do">
-   <div class="pt-chips">${[['today','Today'],['tomorrow','Tomorrow'],['weekend','Weekend'],['nextweek','Next week'],['someday','Someday'],['none','No day']].map(([k,l])=>`<button class="fchip ${ptDateIs(it,k)?'on':''}" data-pt="mv" data-id="${esc(id)}" data-to="${k}" data-stay="1">${l}</button>`).join('')}</div>
+   <div class="pt-chips">${[['today','Today'],['tomorrow','Tomorrow'],['weekend','Weekend'],['nextweek','Next week']].map(([k,l])=>`<button class="fchip ${ptDateIs(it,k)?'on':''}" data-pt="mv" data-id="${esc(id)}" data-to="${k}" data-stay="1">${l}</button>`).join('')}</div>
    <div class="pt-chips">${[['09:00','Morning 9'],['15:00','Afternoon 3'],['19:00','Evening 7'],['22:00','Night 10'],['','No time']].map(([k,l])=>`<button class="fchip ${(it.at||'')===k?'on':''}" data-pt="at" data-id="${esc(id)}" data-k="${k}">${l}</button>`).join('')}</div>
    <div class="pt-e-grid">
     <label>List<select data-pte="list" data-id="${esc(id)}">${PT_LISTS.map(l=>`<option value="${l[0]}" ${it.list===l[0]?'selected':''}>${l[1]}</option>`).join('')}</select></label>
@@ -6591,7 +6591,7 @@ function ptOpen(id){const it=get(id);if(!it)return;state.pt.del=null;const m=$('
    </div>
    ${it.doneN?`<div class="hint" style="margin:-4px 0 10px">Done ${it.doneN} time${it.doneN===1?'':'s'}${it.lastDone?' · last '+esc(fmtDate(iso(new Date(it.lastDone)))):''}</div>`:''}
    <textarea class="pt-e-notes" data-pte="notes" data-id="${esc(id)}" rows="3" placeholder="Notes">${esc(it.notes||'')}</textarea>
-   <div class="crow"><button class="btn danger" data-pt="del" data-id="${esc(id)}">${ICO('trash')}Delete</button><button class="btn primary" data-pt="close" style="margin-left:auto">Done</button></div></div>`;
+   <div class="crow"><button class="btn danger" data-pt="del" data-id="${esc(id)}">${ICO('trash')}Delete</button><button class="btn" data-pt="done" data-id="${esc(id)}" style="margin-left:auto">${ICO('check-circle')}${it.status==='done'?'Mark not done':'Mark done'}</button><button class="btn primary" data-pt="close">Close</button></div></div>`;
   m.classList.add('open')}
 document.addEventListener('input',e=>{const el=e.target;
   if(el.id==='pt-q'){ptPreview();return}
@@ -6619,7 +6619,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-pt]');if(!
   else if(k==='odtoday'){const t=today();const l=ptLive().filter(x=>x.status!=='done'&&x.due&&x.due<t);l.forEach(x=>{x.due=t;touch(x,false)});ntSoon();render();toast(l.length+' moved to today')}
   else if(k==='mv'&&it){e.stopPropagation();ptMove(it,a.dataset.to);if(a.dataset.stay)ptOpen(it.id);else toast({today:'Moved to today',tomorrow:'Moved to tomorrow',weekend:'Moved to the weekend',nextweek:'Moved to next week',someday:'Parked in Someday',none:'Day removed'}[a.dataset.to]||'Moved');render()}
   else if(k==='at'&&it){e.stopPropagation();it.at=a.dataset.k||'';if(it.at&&!it.due){it.due=it.at>ptNowHM()?today():addDays(today(),1);it.someday=false}touch(it,false);ntSoon();ptOpen(it.id);render()}
-  else if(k==='done'&&it){e.stopPropagation();ptDone(it);render()}
+  else if(k==='done'&&it){e.stopPropagation();ptDone(it);if(a.closest('.pt-ed'))closeModal();render()}
   else if(k==='edit'&&it)ptOpen(it.id);
   else if(k==='close'){closeModal();render()}
   else if(k==='del'&&it){if(state.pt.del!==it.id){state.pt.del=it.id;a.innerHTML=ICO('trash')+'Tap again to delete';return}
@@ -6659,9 +6659,9 @@ const vcCal=a=>{const w=writableCals();return w.find(c=>c.key===a.calendar)||w.f
 function vcRange(a){const s=validTime(a.start)||'09:00';const st=Date.parse(a.date+'T'+s+':00Z');const e=validTime(a.end);let en=e?Date.parse(a.date+'T'+e+':00Z'):0;
   if(en&&en<=st)en+=DAY;if(!en)en=st+Math.max(5,Math.min(720,+a.durationMin||30))*6e4;const x=new Date(en).toISOString();return {s,e:x.slice(11,16),sISO:a.date+'T'+s+':00',eISO:x.slice(0,19),st}}
 ACT.add_reminder={ok:a=>String(a.title||'').trim()&&(!a.date||validDate(a.date)),
-  d:a=>{const at=validTime(a.time);const due=validDate(a.date)||(at?vcAutoDue(at):'');const l=ptList(vcList(a.list));const rep=a.repeat&&PT_REP[a.repeat]?a.repeat:'';
+  d:a=>{const at=validTime(a.time);const due=validDate(a.date)||(at?vcAutoDue(at):today());const l=ptList(vcList(a.list));const rep=a.repeat&&PT_REP[a.repeat]?a.repeat:'';
     return `${ICO('bell')} Reminder <b>${esc(String(a.title).trim())}</b> ${due?vchip(at?'bell':'calendar',ptWhen({due,at},true),at?'blue':'plain'):''}${rep?vchip('repeat',ptRepLabel(rep)):''}${+a.earlyDays>0?vchip('','also '+Math.round(+a.earlyDays)+'d before'):''}${vchip('',l[1],l[3])}`},
-  run:a=>{const list=vcList(a.list);const at=validTime(a.time);const rep=a.repeat&&PT_REP[a.repeat]?a.repeat:'';let due=validDate(a.date)||(at?vcAutoDue(at):'');if(rep&&!due)due=today();
+  run:a=>{const list=vcList(a.list);const at=validTime(a.time);const rep=a.repeat&&PT_REP[a.repeat]?a.repeat:'';let due=validDate(a.date)||(at?vcAutoDue(at):today());
     create({kind:'todo',title:String(a.title).trim().slice(0,300),list,due,at,rep,repFrom:rep&&['home','errands','health','shopping'].includes(list)?'done':'',
       early:+a.earlyDays>0?Math.min(30,Math.round(+a.earlyDays)):(list==='bills'&&at?1:0),someday:false,dom:/^[my]/.test(rep)&&due?+due.slice(8,10):0,status:'todo',notes:String(a.notes||'').slice(0,5000)})}};
 ACT.add_event={ok:a=>String(a.title||'').trim()&&validDate(a.date)&&(a.allDay||validTime(a.start))&&!!vcCal(a),
@@ -6688,7 +6688,7 @@ What he said:
 """${String(text).slice(0,8000)}"""
 
 Work out every separate thing he wants and propose one action for each:
-- add_reminder: anything he wants to be reminded about or must not forget on a day or at a time: bills, calls, errands, family, health, and work things too when he says "remind me". These are the only items that send him a notification, so whenever he says "remind me" (or "yaad dilana"), use this. Times are his local time. "in 2 days" = today + 2, "parson" = day after tomorrow, "kal" = tomorrow unless he clearly means yesterday. "morning" 09:00, "afternoon" 15:00, "evening" 18:00, "night" 21:00. A day without a time: leave time out. Pick the list that fits; "earlyDays" only if he asks to be reminded days before.
+- add_reminder: anything he wants to be reminded about or must not forget on a day or at a time: bills, calls, errands, family, health, and work things too when he says "remind me". These are the only items that send him a notification, so whenever he says "remind me" (or "yaad dilana"), use this. Times are his local time. "in 2 days" = today + 2, "parson" = day after tomorrow, "kal" = tomorrow unless he clearly means yesterday. "morning" 09:00, "afternoon" 15:00, "evening" 18:00, "night" 21:00. A day without a time: leave time out. No day at all: leave date out (it goes on today). Pick the list that fits; "earlyDays" only if he asks to be reminded days before.
 - add_task: a work to-do for one of his companies or clients, with no reminder time. Set companyId (and projectId when he names or clearly means a client) from the data. Verb-first title. "due" only if he gives a day.
 - add_event: a meeting, call or appointment at a set time that belongs in his Google Calendar. Length: what he says, otherwise 30 minutes for calls and meetings and 60 for appointments. If he gives the time in another time zone ("3pm EST", "10am Manila time"), keep that time and set timeZone to its IANA name; otherwise leave timeZone out. "meet": true only for an online call or meeting with other people. "guests" only as email addresses he spelled out. Use the primary calendar unless he names another. If Google Calendar is not connected, use add_reminder instead, titled "Meeting: …", at the meeting time.
 - add_note: an idea, a piece of information or something to keep that isn't a to-do.
@@ -6804,7 +6804,7 @@ document.addEventListener('keydown',e=>{if(!$('#vc')||e.isComposing)return;
 V.more=()=>{const r=state.route;const t=today();
   const ct={inbox:live('inbox').length,personal:live('todo').filter(x=>x.status!=='done'&&x.due&&x.due<=t).length,tasks:openTasks().filter(x=>x.due&&x.due<t).length};
   const G=[['Work',[['inbox','blue'],['projects','blue'],['companies','blue'],['notes','gray'],['resources','gray'],['notetaker','purple'],['jobs','orange'],['interview','orange'],['archive','gray']]],
-    ['Claude',[['claude','purple'],['notebooks','purple']]],['Life',[['personal','green'],['habits','green'],['gym','green'],['food','green']]]];
+    ['Claude',[['claude','purple'],['notebooks','purple']]],['Life',[['habits','green'],['gym','green'],['food','green']]]];
   const it=(k,c)=>{const n=NAV.find(x=>x[0]===k);if(!n)return '';return `<a class="mo-it ${r===k?'on':''}" href="#${k}"><span class="mo-ic ${c}">${n[1]}</span><span class="mo-lbl">${esc(n[2])}</span>${ct[k]?`<span class="mo-ct">${ct[k]}</span>`:''}<span class="mo-chev">${ICO('chev-right')}</span></a>`};
   const cos=companies();
   return `<div class="page mo"><button class="mo-search" data-action="search">${ICO('search')} Search everything</button>
@@ -6827,7 +6827,7 @@ function homePhone(o){const t=o.t;const pt=live('todo').filter(x=>x.status!=='do
   <h2>${ICO('sun')} Today’s tasks <span class="count">${open.length}</span><a class="h-act lnk" href="#myday">All →</a></h2>
   <div class="list">${open.slice(0,5).map(x=>taskRow(x,{myday:1})).join('')||'<div class="empty">Nothing planned yet. Tap My Day to plan the day.</div>'}</div>
   ${homeHabitsCard()}
-  <h2>${ICO('list')} Personal <span class="count">${pt.length}</span><a class="h-act lnk" href="#personal">All →</a></h2>
+  <h2>${ICO('bell')} Reminders <span class="count">${pt.length}</span><a class="h-act lnk" href="#calendar">Calendar →</a></h2>
   <div class="list">${pt.map(it=>{const late=it.due<t;return `<div class="row pt-row" data-pt="edit" data-id="${esc(it.id)}"><button class="check" data-pt="done" data-id="${esc(it.id)}" aria-label="Mark done">✓</button><span class="t">${esc(it.title||'Untitled')}</span><span class="meta">${it.at||late?`<span class="chip ${late?'red':'plain'}">${late?fmtDate(it.due):fmtClock(ptMin(it.at))}</span>`:''}</span></div>`}).join('')||'<div class="empty">Nothing personal due today.</div>'}</div>
   </div>`}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-mdtab]');if(!a)return;state.mdTab=a.dataset.mdtab;render()});
@@ -6855,7 +6855,8 @@ function prayFromNote(){if(!prayQ||!state.ready)return;const [k,v,d]=prayQ.split
   try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
   const P=PRAYERS.find(x=>x[0]===k);if(!P||!['masjid','home'].includes(v)||!/^\d{4}-\d{2}-\d{2}$/.test(d||''))return;
   const h=hEntry(d);h.prayers={...h.prayers,[k]:v};touch(h,false);toast(`${P[1]} marked: ${v==='masjid'?'Masjid':'Home'}`)}
-function render(){if(typeof rec!=='undefined')recReport();
+function ptNoDay(){if(!state.ready)return;const t=today();let n=0;live('todo').forEach(it=>{if(it.status!=='done'&&!it.due){it.due=t;it.someday=false;touch(it,false);n++}});if(n)ntSoon()}
+function render(){if(typeof rec!=='undefined')recReport();ptNoDay();
   if(prayQ&&state.ready){prayFromNote()}
   const keep=captureFocus();
   renderSidebar();
@@ -6871,7 +6872,7 @@ function render(){if(typeof rec!=='undefined')recReport();
   {const vb=$('#vfab');if(vb){vb.hidden=state.route==='claude'||state.route.startsWith('nb-')||!!state.cp?.open;vb.classList.toggle('solo',state.route==='calendar')}}
   updateCrumb();
 }
-function route(){let h=(location.hash||'').slice(1);if(h==='journal'||h==='areas')h=h==='journal'?'myday':'companies';const prev=state.route;state.route=h&&(V[h]||h.startsWith('item-')||h.startsWith('nb-'))?h:'home';if(state.route==='myday'&&prev!=='myday')state.jdate=today();if((state.route==='habits'||state.route==='gym')&&prev!=='habits'&&prev!=='gym')state.hdate=today();if(state.drawer){state.drawer=null;$('#drawer').classList.remove('open');$('#scrim').classList.remove('open')}$('#sidebar').classList.remove('open');render();if(prev!==state.route)$('#main').scrollTop=0}
+function route(){let h=(location.hash||'').slice(1);if(h==='journal'||h==='areas')h=h==='journal'?'myday':'companies';if(h==='personal')h='calendar';const prev=state.route;state.route=h&&(V[h]||h.startsWith('item-')||h.startsWith('nb-'))?h:'home';if(state.route==='myday'&&prev!=='myday')state.jdate=today();if((state.route==='habits'||state.route==='gym')&&prev!=='habits'&&prev!=='gym')state.hdate=today();if(state.drawer){state.drawer=null;$('#drawer').classList.remove('open');$('#scrim').classList.remove('open')}$('#sidebar').classList.remove('open');render();if(prev!==state.route)$('#main').scrollTop=0}
 /* ---------- Motion (Animate UI style) ---------- */
 const MO_RM=matchMedia('(prefers-reduced-motion: reduce)');
 const moLast=new Map();let moPop=null;
