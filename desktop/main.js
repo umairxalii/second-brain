@@ -454,7 +454,10 @@ app.whenReady().then(() => {
   // Microphone, notifications and clipboard for the app; nothing for other sites.
   const OK = new Set(['media', 'notifications', 'clipboard-read', 'clipboard-sanitized-write', 'display-capture', 'fullscreen']);
   ses.setPermissionRequestHandler((wc, perm, cb, d) => cb(OK.has(perm) && isApp(d.requestingUrl || wc.getURL())));
-  ses.setPermissionCheckHandler((wc, perm, origin) => OK.has(perm) && origin === APP_ORIGIN);
+  // Electron passes the origin with a trailing slash ("https://x.io/"), so compare it as a URL.
+  // Without this the page can't list the PC's microphones (it only ever sees the default one).
+  const sameOrigin = o => { try { return new URL(o).origin === APP_ORIGIN; } catch (e) { return false; } };
+  ses.setPermissionCheckHandler((wc, perm, origin) => OK.has(perm) && sameOrigin(origin));
   // The notetaker asks to "share the screen": answer it straight away with the PC's sound (no picker).
   ses.setDisplayMediaRequestHandler((req, cb) => {
     if (!isApp(req.frame ? req.frame.url : '')) { cb({}); return; }
