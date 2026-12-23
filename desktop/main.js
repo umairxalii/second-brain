@@ -140,8 +140,8 @@ function createTray() {
   const menu = () => Menu.buildFromTemplate([
     ...(() => { const nx = nextMeeting(); if (!nx) return [{ label: 'No meetings in the next 12 hours', enabled: false }, { type: 'separator' }];
       const now = Date.now(); const items = agenda.filter(x => (x.end || x.start + 3600e3) > now && x.start - now < 12 * 3600e3).sort((a, b) => a.start - b.start).slice(0, 6);
-      return [{ label: (nx.join ? 'Join: ' : 'Next: ') + nx.title.slice(0, 40) + ' · ' + fmtIn(nx), click: () => { if (nx.join) { joined.set(nx.id, Date.now()); openOutside(nx.join); } else goto('calendar'); } },
-        ...items.slice(nx.join ? 0 : 1).filter(x => x !== nx || !nx.join).map(x => ({ label: fmtAt(x.start) + '  ' + x.title.slice(0, 40) + (x.join ? '  ·  Join' : ''), click: () => { if (x.join) { joined.set(x.id, Date.now()); openOutside(x.join); } else goto('calendar'); } })),
+      return [{ label: (nx.join ? 'Join: ' : 'Next: ') + nx.title.slice(0, 40) + ' · ' + fmtIn(nx), click: () => { if (nx.join) { joined.set(nx.id, Date.now()); openOutside(nx.join); joinedMeeting(); } else goto('calendar'); } },
+        ...items.slice(nx.join ? 0 : 1).filter(x => x !== nx || !nx.join).map(x => ({ label: fmtAt(x.start) + '  ' + x.title.slice(0, 40) + (x.join ? '  ·  Join' : ''), click: () => { if (x.join) { joined.set(x.id, Date.now()); openOutside(x.join); joinedMeeting(); } else goto('calendar'); } })),
         { label: 'Join next meeting', accelerator: JOIN_SHORTCUT, click: joinNext }, { type: 'separator' }]; })(),
     { label: 'Open Second Brain', accelerator: SHORTCUT, click: showWin },
     { label: 'Quick capture', click: () => goto('capture') },
@@ -156,6 +156,7 @@ function createTray() {
       { label: 'Second monitor', type: 'radio', checked: bannerScreen() === 'secondary', click: () => setBannerScreen('secondary') },
       { label: 'Main monitor', type: 'radio', checked: bannerScreen() === 'primary', click: () => setBannerScreen('primary') },
       { label: 'Monitor the mouse is on', type: 'radio', checked: bannerScreen() === 'mouse', click: () => setBannerScreen('mouse') }] },
+    { label: 'Ask to record when a call starts', type: 'checkbox', checked: askRecord(), click: i => { saveSettings({ askRecord: i.checked }); if (!i.checked) dropRecCard(); } },
     { label: 'Start with Windows', type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin,
       click: i => app.setLoginItemSettings({ openAtLogin: i.checked, args: ['--hidden'] }) },
     { label: 'Reload', click: loadFresh },
@@ -250,7 +251,7 @@ function placeCards(h) {
 ipcMain.on('sbn:size', (e, h) => {
   if (!nwin || nwin.isDestroyed() || e.sender !== nwin.webContents) return;
   h = Math.round(+h || 0);
-  if (h <= 0) { nwin.hide(); cards.clear(); return; }
+  if (h <= 0) { nwin.hide(); cards.clear(); recCard = ''; return; }
   placeCards(h); if (!nwin.isVisible()) nwin.showInactive();
 });
 ipcMain.on('sbn:act', (e, o) => {
@@ -263,6 +264,9 @@ ipcMain.on('sbn:act', (e, o) => {
   else if (SNOOZE_MS[o.act]) { setTimeout(() => { try { if (!c.mid || !joined.has(c.mid)) addCard({ ...c, id: 'c' + (++cardSeq), snoozed: true, sticky: true }); } catch (e) {} }, SNOOZE_MS[o.act] * snoozeScale); }
   else if (o.act === 'mute') { if (c.kind) muted[c.kind] = endOfToday(); }
   else if (o.act === 'update') { installUpdate(); }
+  else if (o.act === 'record') { if (recCard === c.id) recCard = ''; notetakerCmd('start'); }
+  if (c.id === recCard) recCard = ''; // dismissed / not now
+  if (o.act === 'join') joinedMeeting();
 });
 // Upcoming-meeting pop-up (the page sends it at the lead time it was set to; 1 to 10 minutes before)
 ipcMain.on('sb:meeting', (e, o) => {
@@ -287,7 +291,7 @@ const JOIN_SHORTCUT = 'CommandOrControl+Shift+J';
 function joinNext() {
   const now = Date.now(); const m = agenda.filter(x => x.join && (x.end || x.start + 3600e3) > now && x.start - now < 10 * 60e3).sort((a, b) => a.start - b.start)[0];
   if (!m) { infoCard('No meeting to join right now', nextMeeting() ? 'Next: ' + nextMeeting().title + ' ' + fmtIn(nextMeeting()) : 'Nothing coming up in the next 12 hours.'); return; }
-  joined.set(m.id, now); openOutside(m.join);
+  joined.set(m.id, now); openOutside(m.join); joinedMeeting();
 }
 // Plain Windows notification (used for everything that is not an upcoming meeting)
 function nativeToast(c) {
@@ -425,6 +429,73 @@ function notetakerCmd(cmd) {
   // Chrome hands out the PC's sound only after a user gesture; an empty script run "as a user" counts as one.
   win.webContents.executeJavaScript('0', true).catch(() => {}).finally(() => { if (win && !win.isDestroyed()) win.webContents.send('sb:notetaker', { cmd, id }); });
 }
+// "Record this meeting?" pop-up (like Wispr Flow / Granola): when a call app starts using the mic, or he joins a
+// meeting from a banner / the tray / Ctrl+Shift+J, a banner offers to start the notetaker with one click.
+// How a call is spotted: Windows keeps, per app, when it last started and stopped using the microphone
+// (HKCU\...\CapabilityAccessManager\ConsentStore\microphone, the same data behind the taskbar mic icon).
+// A NEW session (start time changed, stop = 0) from a call app = a call has started. Stale "in use" entries left
+// behind by crashed apps never change, so they never trigger. Games, Wispr Flow, NVIDIA Broadcast etc. are ignored.
+const { execFile } = require('child_process');
+const MIC_KEY = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\microphone';
+const CALL_APPS = [ // [test on the registry key name, name to show]
+  [/#zoom\.exe$/i, 'Zoom'], [/#(ms-teams|teams)\.exe$/i, 'Teams'], [/^MSTeams_/i, 'Teams'], [/MicrosoftTeams/i, 'Teams'],
+  [/#slack\.exe$/i, 'Slack'], [/^com\.tinyspeck\.slackdesktop_/i, 'Slack'], [/#(webex|CiscoCollabHost|atmgr)\.exe$/i, 'Webex'],
+  [/#skype\.exe$/i, 'Skype'], [/#cliq\.exe$/i, 'Cliq'], [/WhatsAppDesktop/i, 'WhatsApp'],
+  [/#chrome\.exe$/i, 'Chrome'], [/#msedge\.exe$/i, 'Edge'], [/#(firefox|brave|opera|arc|vivaldi)\.exe$/i, 'your browser'],
+];
+const callApp = key => { const n = key.split('\\').pop(); for (const [re, name] of CALL_APPS) if (re.test(n)) return name; return ''; };
+const askRecord = () => readSettings().askRecord !== false; // on unless turned off in the tray menu
+const recording = () => /^(starting|recording|finishing):/.test(lastState);
+const ftMs = h => { try { const v = BigInt(h); return v ? Number(v / 10000n) - 11644473600000 : 0; } catch (e) { return 0; } }; // Windows FILETIME → ms
+let micSeen = null; // registry key -> start time of the session last seen
+const micLive = new Map(); // call app's key -> {start, polls}: in use right now
+const askedFor = new Map(); // app name -> when the pop-up was last shown for it (no repeat within 15 minutes)
+let recCard = '', recCardApp = '';
+function parseMic(out) {
+    const m = new Map(); let k = '';
+    for (const line of String(out).split(/\r?\n/)) {
+      if (/^HKEY_/.test(line)) { k = line.trim(); continue; }
+      const v = /^\s+LastUsedTime(Start|Stop)\s+REG_QWORD\s+(0x[0-9a-f]+)/i.exec(line); if (!v || !k) continue;
+      const o = m.get(k) || { start: 0, stop: 0 }; o[v[1].toLowerCase()] = ftMs(v[2]); m.set(k, o);
+    }
+  return m;
+}
+function readMic() {
+  if (process.env.SB_TEST_MICFILE) { try { return Promise.resolve(parseMic(fs.readFileSync(process.env.SB_TEST_MICFILE, 'utf8'))); } catch (e) { return Promise.resolve(null); } } // test runs only
+  return new Promise(res => execFile('reg', ['query', MIC_KEY, '/s'], { windowsHide: true, maxBuffer: 8 << 20, timeout: 8000 }, (err, out) => res(err || !out ? null : parseMic(out))));
+}
+// The meeting on now (or starting in the next 10 minutes) from the calendar, for the banner's title
+const meetingNow = () => { const now = Date.now(); return agenda.filter(x => x.start - now < 10 * 60e3 && (x.end || x.start + 3600e3) > now).sort((a, b) => Math.abs(a.start - now) - Math.abs(b.start - now))[0] || null; };
+function offerRecord(appName) {
+  if (!askRecord() || recording() || recCard || !pageReady) return;
+  const last = askedFor.get(appName) || 0; if (Date.now() - last < 15 * 60e3) return;
+  askedFor.set(appName, Date.now());
+  const m = meetingNow();
+  const c = { id: 'c' + (++cardSeq), kind: 'record', title: m ? m.title.slice(0, 140) : 'Record this meeting?', body: (appName ? appName + ' is using your mic' : 'You joined a meeting') + (m ? ' · Record it?' : ''),
+    at: Date.now(), url: 'notetaker', sticky: true, sound: true };
+  recCard = c.id; recCardApp = appName;
+  try { addCard(c); } catch (e) { cards.delete(c.id); recCard = ''; }
+  if (process.env.SB_TEST_LOG) console.log('RECORD-ASK ' + c.title + ' | ' + c.body); // test runs only
+}
+function dropRecCard() { if (!recCard) return; const id = recCard; recCard = ''; cards.delete(id); try { if (nwin && !nwin.isDestroyed() && nReady) nwin.webContents.send('sbn:remove', id); } catch (e) {} }
+async function pollMic() {
+  const m = await readMic(); if (!m) return;
+  const first = !micSeen; if (first) micSeen = new Map();
+  const now = Date.now();
+  for (const [k, o] of m) {
+    const name = callApp(k); const was = micSeen.get(k); micSeen.set(k, o.start);
+    if (!name) continue;
+    const inUse = o.stop === 0 && o.start > 0 && now - o.start < 12 * 3600e3;
+    if (!inUse) { if (micLive.delete(k) && recCard && recCardApp === name && ![...micLive.keys()].some(x => callApp(x) === name)) dropRecCard(); continue; } // call over: take the question away
+    const fresh = first ? now - o.start < 10 * 60e3 : was !== o.start; // app started: only calls that began in the last 10 minutes
+    const live = micLive.get(k);
+    if (!live) { if (fresh) micLive.set(k, { start: o.start, polls: 1 }); continue; }
+    if (live.start !== o.start) { live.start = o.start; live.polls = 1; continue; }
+    if (++live.polls === 2) offerRecord(name); // still on the mic a few seconds later: a real call, not a quick mic check
+  }
+}
+// Joined from a banner, the tray or Ctrl+Shift+J: ask after 25 seconds unless the mic check already did (or he's recording)
+function joinedMeeting() { setTimeout(() => offerRecord(''), 25e3 * snoozeScale); }
 let pendingCli = null; // commands given before the page was up
 function runCli(c, cold) {
   if (!c || (!c.notetaker && !c.goto)) return;
@@ -471,5 +542,6 @@ app.whenReady().then(() => {
   try { if (!globalShortcut.register(SHORTCUT, toggleWin)) console.warn('Second Brain: the shortcut ' + SHORTCUT + ' is taken by another program.'); } catch (e) {}
   try { if (!globalShortcut.register(JOIN_SHORTCUT, joinNext)) console.warn('Second Brain: the shortcut ' + JOIN_SHORTCUT + ' is taken by another program.'); } catch (e) {}
   setupUpdates();
+  if (process.platform === 'win32') { setTimeout(pollMic, 5000); setInterval(pollMic, 3000 * (process.env.SB_TEST_FAST ? 0.5 : 1)); } // spot calls starting (see offerRecord)
   if (process.env.SB_TEST_GOTO) setTimeout(() => goto(process.env.SB_TEST_GOTO), 4000); // test runs only
 });
