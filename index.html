@@ -2403,6 +2403,7 @@ a.lnk,.jb-link{color:var(--accent)}
 .vc-time{text-align:center;font-variant-numeric:tabular-nums;color:var(--muted);font-size:var(--fs-md)}
 .vc-lv{height:6px;border-radius:var(--r-pill);background:var(--hover);overflow:hidden;width:min(260px,80%);margin:-4px auto 0}.vc-lv i{display:block;height:100%;width:0;background:var(--green);border-radius:inherit;transition:width .08s linear}
 .vc-mic{display:flex;align-items:center;justify-content:center;gap:6px;font-size:var(--fs-sm);color:var(--muted);text-align:center}.vc-mic .i{width:14px;height:14px;flex:none}
+.vc-mic select{max-width:min(320px,70vw);border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card);color:var(--text);padding:6px 8px;font:inherit;font-size:var(--fs-sm)}
 .vc-ex{color:var(--muted);font-size:var(--fs-sm);line-height:1.55;text-align:center}
 .vc-busy{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:var(--fs-md)}
 .vc-said{background:var(--hover);border-radius:var(--r-sm);padding:10px 12px;font-size:var(--fs-md);line-height:1.5;white-space:pre-wrap}
@@ -6618,23 +6619,37 @@ Allowed actions:
 const vcHint=()=>['Voice note in English and Roman Urdu, written in Latin letters only. Remind me to pay the electricity bill on Friday at 6 pm. Kal subah 10 baje client ke saath meeting hai. Add a task for the SEO audit.',
   'Names: '+[...companies(),...projects().filter(p=>p.status!=='done')].map(x=>x.title).filter(Boolean).join(', ')].join(' ').slice(0,700);
 
+// Which microphone to use: picked on the voice screen, remembered on this device (empty = Windows' default)
+const VC_MICK='second-brain-voice-mic';
+const vcMicId=()=>lsGet(VC_MICK)||'';
+const vcMicName=l=>String(l||'').replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)\s*$/i,'').replace(/^(Default|Communications) - /,'');
+async function vcMics(){try{const l=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'&&d.deviceId&&d.deviceId!=='communications');
+  vc.mics=l.map(d=>({id:d.deviceId==='default'?'':d.deviceId,name:d.deviceId==='default'?'Windows default ('+(vcMicName(d.label)||'system mic')+')':vcMicName(d.label)||'Microphone'}));
+  if(!vc.mics.some(m=>m.id===''))vc.mics.unshift({id:'',name:'Default microphone'})}catch(e){vc.mics=[]}}
+function vcMicPick(){const L=vc.mics||[];if(L.length<2)return '';const cur=vc.micId??vcMicId();
+  return `<label class="vc-mic">${ICO('mic')}<span>Mic</span><select id="vc-micsel" aria-label="Microphone">${L.map(m=>`<option value="${esc(m.id)}" ${m.id===cur?'selected':''}>${esc(m.name)}</option>`).join('')}</select></label>`}
 async function vcStart(){
   if(vc.st==='rec'||vc.st==='start')return;
   if(!aiReady()&&sampleFn!==undefined){toast('Add your Claude API key in Settings first');openSettings();return}
   vcCancel();Object.assign(vc,{text:'',reply:'',acts:[],sel:{},done:{},err:'',peak:0});
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder||!CAL_WORKER){vc.st='type';vc.err='Voice recording doesn’t work in this browser. Type what you want instead, or use Chrome or the desktop app.';vcOpen();return}
   vc.st='start';vcOpen();
+  // the sound meter: started on the tap; never waited on, since without a tap (Stream Deck) the browser may keep it off
   let ctx=null;try{ctx=new (window.AudioContext||window.webkitAudioContext)();ctx.resume?.().catch(()=>{})}catch(e){ctx=null}
   const ctxOff=()=>{try{ctx?.close()}catch(e){}};
-  let s;try{s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
+  const want=vcMicId();const ac={echoCancellation:true,noiseSuppression:true,autoGainControl:true};
+  let s;try{try{s=await navigator.mediaDevices.getUserMedia({audio:want?{...ac,deviceId:{exact:want}}:ac})}
+    catch(e){if(!want||!/Overconstrained|NotFound|NotReadable/.test(e&&e.name||''))throw e;lsSet(VC_MICK,'');toast('That mic isn’t available, so the default one is used');s=await navigator.mediaDevices.getUserMedia({audio:ac})}}
   catch(e){ctxOff();if(vc.st!=='start')return;vc.st='type';vc.err=e&&(e.name==='NotAllowedError'||e.name==='SecurityError')?'Microphone access is blocked. Allow it in the site settings (the icon left of the address bar), or type instead.':'Couldn’t start the microphone. Check it’s plugged in, or type instead.';vcPaint();return}
   if(vc.st!=='start'){ctxOff();s.getTracks().forEach(t=>t.stop());return}// cancelled while asking for the mic
   const mime=['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus','audio/mp4'].find(t=>MediaRecorder.isTypeSupported(t))||'';
   let mr;try{mr=new MediaRecorder(s,mime?{mimeType:mime,audioBitsPerSecond:32000}:{})}catch(e){ctxOff();s.getTracks().forEach(t=>t.stop());vc.st='type';vc.err='Couldn’t record here. Type instead.';vcPaint();return}
   const parts=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
   mr.onstop=()=>{s.getTracks().forEach(t=>t.stop());vcMeterOff();if(vc.st==='stopping'&&vc.mr===mr)vcTranscribe(new Blob(parts,{type:mr.mimeType||mime||'audio/webm'}))};
-  try{if(!ctx)throw 0;if(ctx.state!=='running')await ctx.resume().catch(()=>{});const an=ctx.createAnalyser();an.fftSize=512;ctx.createMediaStreamSource(s).connect(an);vc.ctx=ctx;vc.an=an}catch(e){ctxOff();vc.ctx=null;vc.an=null}
+  try{if(!ctx)throw 0;if(ctx.state!=='running')await Promise.race([ctx.resume().catch(()=>{}),new Promise(r=>setTimeout(r,400))]);const an=ctx.createAnalyser();an.fftSize=512;ctx.createMediaStreamSource(s).connect(an);vc.ctx=ctx;vc.an=an}catch(e){ctxOff();vc.ctx=null;vc.an=null}
   vc.meterOk=false;
+  await vcMics();if(vc.st!=='start'){ctxOff();s.getTracks().forEach(t=>t.stop());return}
+  {const used=s.getAudioTracks()[0]?.getSettings?.().deviceId||'';vc.micId=want&&used===want?want:(vc.mics.some(m=>m.id===used)?used:'')}
   Object.assign(vc,{mr,stream:s,t0:Date.now(),st:'rec',mic:(s.getAudioTracks()[0]?.label||'').replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)\s*$/i,'')});mr.start(1000);
   vc.tick=setInterval(()=>{const el=$('#vc-time');if(el)el.textContent=recClock(Date.now()-vc.t0)+' / '+recClock(VC_MAX*1000);if(Date.now()-vc.t0>=VC_MAX*1000)vcStop()},250);
   vcMeter();vcPaint();
@@ -6656,7 +6671,7 @@ async function vcTranscribe(blob){
     if(!r.ok)throw {message:r.status===429?'The speech service is busy for a moment. Try again in a minute, or type it.':j.error==='server_not_configured'?'Speech-to-text isn’t set up on the sign-in helper yet (GROQ_API_KEY). Type it for now.':'Couldn’t turn the recording into text ('+(j.error_description||j.error||r.status)+'). Try again, or type it.'};
     if(vc.st!=='hear')return;
     const text=devaToRoman(String(j.text||'').trim());
-    if(!text||HALLU.test(text)){vc.st='type';vc.err='I couldn’t make out any words'+(vc.mic?' from your mic “'+vc.mic+'”':'')+'. If that isn’t the mic you talk into, pick the right one as the default input in Windows (Settings → System → Sound → Input), then try again. Or type it.';vcPaint();return}
+    if(!text||HALLU.test(text)){vc.st='type';vc.err='I couldn’t make out any words'+(vc.mic?' from your mic “'+vc.mic+'”':'')+'. If that isn’t the mic you talk into, pick the right one below and tap Speak again. Or type it.';vcPaint();return}
     vc.text=text;vcAnalyse()}
   catch(e){if(vc.st!=='hear')return;vc.st='type';vc.err=(e&&e.message&&!/fetch|network/i.test(e.message))?e.message:'Couldn’t reach the speech service. Check your internet, or type it.';vcPaint()}}
 async function vcAnalyse(){const ta=$('#vc-text');if(ta)vc.text=ta.value;const text=String(vc.text||'').trim();if(!text){toast('Say or type something first');return}
@@ -6681,7 +6696,7 @@ async function vcApply(){if(vc.busy)return;const pick=vc.acts.map((a,i)=>i).filt
   if(!fails.length){vcClose();toast('Added '+said);return}
   vc.err=(said?'Added '+said+'. ':'')+'Couldn’t add '+fails.length+': '+fails[0];vcPaint()}
 
-function vcOpen(){const m=$('#modal');if(!$('#vc')){m.innerHTML='<div class="pal vc" id="vc" role="dialog" aria-label="Speak to add"></div>';m.classList.remove('closing');m.classList.add('open');if(PHONE())m.classList.add('sheet')}vcPaint()}
+function vcOpen(){const m=$('#modal');if(!$('#vc')||m.classList.contains('closing')){m.innerHTML='<div class="pal vc" id="vc" role="dialog" aria-label="Speak to add"></div>';m.classList.remove('closing');m.classList.add('open');if(PHONE())m.classList.add('sheet')}vcPaint()}
 function vcFab(){const b=$('#vfab');if(!b)return;const on=vc.st==='rec'||vc.st==='start';b.classList.toggle('on',on);b.setAttribute('aria-label',on?'Stop and add what you said':'Speak to add a reminder, task or meeting');b.title=on?'Stop and add what you said':'Speak: add a reminder, task or meeting'}
 function vcPaint(){vcFab();const el=$('#vc');if(!el)return;const S=vc.st;
   const head=t=>`<div class="vc-h">${ICO('mic')}<b>${t}</b><button class="cl-ib" data-vc="cancel" aria-label="Close">${ICO('x')}</button></div>`;
@@ -6689,7 +6704,7 @@ function vcPaint(){vcFab();const el=$('#vc');if(!el)return;const S=vc.st;
   const err=vc.err?`<div class="callout"><span class="ci">${ICO('alert')}</span><span>${esc(vc.err)}</span></div>`:'';
   if(S==='start'||S==='rec'){el.innerHTML=`${head(S==='rec'?'Listening…':'Starting the microphone…')}
     <div class="vc-orb" id="vc-orb">${ICO('mic')}</div><div class="vc-time" id="vc-time">${S==='rec'?recClock(Date.now()-vc.t0)+' / '+recClock(VC_MAX*1000):'&nbsp;'}</div>
-    ${S==='rec'?`<div class="vc-lv" aria-hidden="true"><i id="vc-lvl"></i></div><div class="vc-mic">${ICO('mic')}${vc.mic?'Listening on '+esc(vc.mic):'Listening on your default mic'} · the bar should move when you talk</div>`:''}
+    ${S==='rec'?`<div class="vc-lv" aria-hidden="true"><i id="vc-lvl"></i></div>${vcMicPick()||`<div class="vc-mic">${ICO('mic')}${vc.mic?'Listening on '+esc(vc.mic):'Listening on your default mic'}</div>`}<div class="vc-key" style="margin-top:-8px">The green bar should move when you talk. If it doesn’t, pick another mic.</div>`:''}
     <div class="vc-ex">Say it the way you’d tell an assistant, as many things as you like:<br>“Remind me in two days at 11 to call the bank.”<br>“Meeting with the client Friday 3 pm EST, with a Meet link.”<br>“Add a task for Lavish Cars to fix the sitemap, due Monday.”</div>
     <div class="vc-foot"><button class="btn ghost" data-vc="cancel">Cancel</button><span class="sp"></span><button class="btn primary" data-vc="stop" ${S==='rec'?'':'disabled'}>${ICO('check-circle')}Done</button></div>
     <div class="vc-key">Enter or Space to finish · Esc to cancel</div>`;return}
@@ -6700,6 +6715,7 @@ function vcPaint(){vcFab();const el=$('#vc');if(!el)return;const S=vc.st;
   const acts=vc.acts.length?`<div class="ai-acts">${vc.acts.map((a,i)=>`<label class="act ${vc.done[i]?'applied':''}">${vc.done[i]?ICO('check-circle'):`<input type="checkbox" data-vcsel="${i}" ${vc.sel[i]!==false?'checked':''}>`}<span class="ad">${ACT[a.type].d(a)}</span></label>`).join('')}</div>`:'';
   el.innerHTML=`${head(S==='review'?(vc.acts.length?'Here’s what I’ll add':'Nothing to add'):'Type it instead')}
     ${err}
+    ${S==='type'?vcMicPick():''}
     <div class="vc-lbl">${S==='review'?'What I heard (fix it and tap Read again if needed)':'What do you want to add?'}</div>
     <textarea id="vc-text" aria-label="What you said" placeholder="e.g. Remind me on Friday at 6 pm to pay the electricity bill">${esc(vc.text)}</textarea>
     ${S==='review'&&vc.reply?`<div class="vc-reply">${esc(vc.reply)}</div>`:''}
@@ -6711,10 +6727,11 @@ document.body.insertAdjacentHTML('beforeend',`<button type="button" class="vfab"
 $('#vfab').addEventListener('click',()=>{if(vc.st==='rec')vcStop();else if(vc.st==='start')vcClose();else vcStart()});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-vc]');if(!a)return;const k=a.dataset.vc;if(a.tagName!=='A')e.preventDefault();
   if(k==='stop')vcStop();else if(k==='cancel')vcClose();else if(k==='again')vcStart();else if(k==='read')vcAnalyse();else if(k==='add')vcApply()});
+document.addEventListener('change',e=>{if(e.target.id==='vc-micsel'){lsSet(VC_MICK,e.target.value);vc.micId=e.target.value;if(vc.st==='rec'||vc.st==='start'){vcCancel();vcStart()}else toast('Mic saved. Tap Speak again');return}});
 document.addEventListener('change',e=>{const c=e.target.closest('[data-vcsel]');if(!c)return;vc.sel[+c.dataset.vcsel]=c.checked;vcPaint()});
 document.addEventListener('input',e=>{if(e.target.id==='vc-text')vc.text=e.target.value});
 document.addEventListener('keydown',e=>{if(!$('#vc')||e.isComposing)return;
-  if(vc.st==='rec'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();vcStop();return}
+  if(vc.st==='rec'&&(e.key==='Enter'||e.key===' ')&&e.target.tagName!=='SELECT'){e.preventDefault();vcStop();return}
   if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&e.target.id==='vc-text'){e.preventDefault();vcAnalyse();return}
   if(e.key==='Enter'&&vc.st==='review'&&e.target.id!=='vc-text'&&e.target.tagName!=='BUTTON'){e.preventDefault();vcApply()}});
 /* ===== Phone: "More" is a page (grouped rows), so the back gesture and the tab bar behave like an app ===== */
