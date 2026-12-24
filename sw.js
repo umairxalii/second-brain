@@ -36,13 +36,16 @@ self.addEventListener('push', e => e.waitUntil((async () => {
     items = (await r.json()).items || [];
   } catch (err) { /* offline: fall through to the generic reminder */ }
   const shown = await pushGet('shown', []);
-  const fresh = items.filter(x => !shown.includes(x.id));
+  // a quiz or assignment ticked Done on an earlier notification: stay quiet until the app is next open and tells the helper
+  const ticked = (await pushGet('tdone', [])).map(s => String(s).split('|')[0]);
+  const isStudy = x => /^st-/.test(x.tid || '');
+  const fresh = items.filter(x => !shown.includes(x.id) && !(isStudy(x) && ticked.includes(x.tid)));
   if (!items.length) return self.registration.showNotification('Second Brain', { body: 'You have a reminder. Tap to open the app.', icon: look('').icon, badge: BADGE, tag: 'sb-generic' });
   for (const x of fresh) {
     await self.registration.showNotification(x.title, {
       body: x.body, icon: look(x.kind).icon, badge: BADGE, vibrate: look(x.kind).vibrate, tag: x.id, renotify: true,
       requireInteraction: !!x.sticky, timestamp: x.at || Date.now(),
-      data: { url: x.url || './#home', join: x.join || '', kind: x.kind || '', prayer: x.prayer || '', date: x.date || '', tid: x.tid || '' },
+      data: { url: isStudy(x) ? './#study' : x.url || './#home', join: x.join || '', kind: x.kind || '', prayer: x.prayer || '', date: x.date || '', tid: x.tid || '' },
       actions: x.kind === 'todo' && x.tid ? [{ action: 'tdone', title: 'Done' }, { action: 'snooze', title: 'Snooze 1 hr' }]
         : x.kind === 'namaz' && x.prayer ? [{ action: 'masjid', title: 'Masjid' }, { action: 'home', title: 'Home' }]
         : x.kind === 'check' && x.join ? [{ action: 'join', title: 'Open chat' }, { action: 'open', title: 'Open app' }]
