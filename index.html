@@ -2160,7 +2160,20 @@ a.lnk,.jb-link{color:var(--accent)}
   .fab{border-radius:var(--r-pill)!important}
 }
 /* ===== Phone app feel: grouped cards, bigger controls, large titles, More page, Home tiles, My Day tabs ===== */
-.md-segs{display:none}
+.md-segs{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin:0 0 18px;max-width:560px}
+.md-segs button{flex:1;min-height:34px;border:0;background:none;border-radius:9px;font:inherit;font-size:var(--fs-sm);font-weight:600;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.md-segs button.on{background:var(--accent);color:var(--on-accent)}
+.md-segs button.on .count{color:inherit;opacity:.8}
+.md-sec{display:none}.md-sec.on{display:block}
+.md-grid{display:block}
+/* My Day: hours per company as one slim strip, not a section */
+.md-hours{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.md-hc{position:relative;display:inline-flex;align-items:center;gap:7px;padding:7px 11px 9px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);text-decoration:none;color:var(--text);font-size:var(--fs-sm);overflow:hidden}
+.md-hc b{font-weight:600;font-variant-numeric:tabular-nums}.md-hc em{font-style:normal;color:var(--muted);font-weight:400}
+.md-hc i{position:absolute;left:0;bottom:0;height:3px;border-radius:0 2px 2px 0}
+.md-tot{color:var(--muted);font-size:var(--fs-sm);margin-left:auto}
+/* Home: weekly review folded until the end of the week */
+.wkrev{margin-top:4px}.wk-sum{list-style:none;cursor:pointer}.wk-sum::-webkit-details-marker{display:none}.wk-sum h2{margin-bottom:8px}
 @media (max-width:760px){
   body{font-size:15px}
   #topbar{min-height:60px}
@@ -2906,7 +2919,7 @@ V.home=()=>{
   const open=openTasks();const overdue=open.filter(x=>x.due&&x.due<t);
   const md=myDayTasks(t);const mdOpen=md.filter(x=>x.status!=='done');
   const j=jGet(t);const st=dayStats(j);const hrs=jHours(j);
-  const wk=isoWeek();const rv=get('review-'+wk)||{checks:{}};const items=reviewItems();const rDone=items.filter(([k])=>rv.checks?.[k]).length;
+  const wk=isoWeek();const rv=get('review-'+wk)||{checks:{}};const items=reviewItems();const rDone=items.filter(([k])=>rv.checks?.[k]).length;const wd=new Date().getDay();const rOpen=wd===5||wd===6||wd===0||(rDone>0&&rDone<items.length); // the review list only unfolds at the end of the week, or while it is half done
   const blocks=(j?.blocks||[]).slice().sort((a,b)=>(toMin(a.start)??0)-(toMin(b.start)??0));const nowM=new Date().getHours()*60+new Date().getMinutes();
   const cur=blocks.find(b=>toMin(b.start)<=nowM&&toMin(b.end)>nowM);const next=blocks.find(b=>toMin(b.start)>nowM);
   const pinned=live('note').filter(n=>n.pinned).sort(byTitle);
@@ -2917,19 +2930,16 @@ V.home=()=>{
   {const ms=homeMeets();const liveM=ms.find(m=>m.a<=nowM&&m.b>nowM);const nextM=ms.find(m=>m.a>nowM);
    if(liveM)nowBits.push(`In a meeting: <b>${esc(liveM.t)}</b> until ${esc(fmtClock(liveM.b))}.`);else if(nextM)nowBits.push(`Next meeting: <b>${esc(nextM.t)}</b> at ${esc(fmtClock(nextM.a))}.`)}
   if(nextP)nowBits.push(`${esc(nextP.l)} jamaat at <b>${esc(fmtClock(nextP.m))}</b>.`);
-  if(!blocks.length)nowBits.push('No time blocks yet today.');
   if(PHONE())return homePhone({t,greet,nowBits,md,overdue,masjid:PRAYERS.filter(([k])=>hd?.prayers?.[k]==='masjid').length});
   return `<div class="page">
   <section class="hero" aria-label="Today">
    <div class="hero-top"><div><h1>${greet}, Umair</h1><p class="now-line">${esc(longDate(t))}. ${nowBits.join(' ')}</p></div>
     <div style="display:flex;gap:6px"><a class="btn" href="#myday">Open My Day</a>${aiReady()?'<button class="btn primary" data-action="askq" data-q="Plan my day: propose time blocks per company from now on, around my jamaat times, and pick the tasks I should do today."><svg class=i aria-hidden=true><use href=#i-sparkle></use></svg> Plan my day</button>':''}</div></div>
-   ${ribbon(t,blocks,{meets:homeMeets(),list:1})}
-   ${jm.length?'':'<p class="hint" style="margin:6px 0 0">Add your masjid’s jamaat times on the <a class="lnk" href="#habits">Habits</a> page to see them on this timeline.</p>'}
+   ${blocks.length||homeMeets().length||jm.length?ribbon(t,blocks,{meets:homeMeets(),list:1}):''}
    <div class="statline">
     <a href="#myday"><b>${mdOpen.length}</b>left in My Day</a>
     <a class="${overdue.length?'alert':''}" href="#tasks"><b>${overdue.length}</b>overdue</a>
     <a href="#inbox"><b>${live('inbox').length}</b>in inbox</a>
-    <a href="#myday"><b>${fmtH(hrs)} h</b>logged today</a>
     <a href="#habits"><b>${PRAYERS.filter(([k])=>hd?.prayers?.[k]==='masjid').length}/5</b>in masjid</a>
    </div>
   </section>
@@ -2944,26 +2954,26 @@ V.home=()=>{
    </div>
    <div>
     <h2><svg class=i aria-hidden=true><use href=#i-building></use></svg> Companies today</h2>
-    <div>${companies().map(c=>{const s=st[c.id]||{plan:0,log:0};const tgt=+c.dailyHours||0;const o=open.filter(x=>coIdOf(x)===c.id).length;return `<a class="proj-row" href="#item-${esc(c.id)}"><span class="pe">${coDot(c.id)}</span><span class="pn"><b>${esc(c.title||'Untitled')}</b><span class="pct" style="margin:0">${o} open tasks · planned ${fmtH(s.plan)} h · logged ${fmtH(s.log)}${tgt?' / '+fmtH(tgt):''} h</span>${tgt?`<div class="bar"><i style="width:${Math.min(100,Math.round(s.log/tgt*100))}%;background:${coColor(c.id)}"></i></div>`:''}</span></a>`}).join('')}</div>
+    <div>${companies().map(c=>{const s=st[c.id]||{plan:0,log:0};const tgt=+c.dailyHours||0;const o=open.filter(x=>coIdOf(x)===c.id).length;return `<a class="proj-row" href="#item-${esc(c.id)}"><span class="pe">${coDot(c.id)}</span><span class="pn"><b>${esc(c.title||'Untitled')}</b><span class="pct" style="margin:0">${o} open · ${fmtH(s.log)}${tgt?' / '+fmtH(tgt):''} h logged</span>${tgt?`<div class="bar"><i style="width:${Math.min(100,Math.round(s.log/tgt*100))}%;background:${coColor(c.id)}"></i></div>`:''}</span></a>`}).join('')}</div>
     ${homeHabitsCard()}
-    <h2><svg class=i aria-hidden=true><use href=#i-repeat></use></svg> Weekly review <span class="count">${rDone}/${items.length} · ${esc(wk)}</span></h2>
-    <div class="review">${items.map(([k,l,co])=>`<div class="ri ${rv.checks?.[k]?'on':''}" data-action="review" data-k="${esc(k)}"><span class="check ${rv.checks?.[k]?'on':''}">✓</span>${co?coDot(co):''}<span>${esc(l)}</span></div>`).join('')}</div>
+    <details class="wkrev"${rOpen?' open':''}><summary class="wk-sum"><h2><svg class=i aria-hidden=true><use href=#i-repeat></use></svg> Weekly review <span class="count">${rDone}/${items.length}${rOpen?'':' · from Friday'}</span></h2></summary>
+    <div class="review">${items.map(([k,l,co])=>`<div class="ri ${rv.checks?.[k]?'on':''}" data-action="review" data-k="${esc(k)}"><span class="check ${rv.checks?.[k]?'on':''}">✓</span>${co?coDot(co):''}<span>${esc(l)}</span></div>`).join('')}</div></details>
    </div>
   </div></div>`;
 };
 function reviewItems(){return [['inbox','Process the inbox to zero'],...companies().map(c=>['co-'+c.id,`${c.title||'Untitled'}: review projects, set next actions, check hours`,c.id]),['archive','Archive finished projects and stale notes'],['next','Pick the 3 most important outcomes for next week']]}
 function projRow(p){const pr=progress(p.id);return `<a class="proj-row" href="#item-${esc(p.id)}"><span class="pe">${esc(p.emoji||'🌐')}</span><span class="pn"><b>${esc(p.title||'Untitled')}</b><div class="bar"><i style="width:${pr.pct}%;background:${coColor(p.area)}"></i></div></span><span class="chip plain">${pr.done}/${pr.total}</span></a>`}
 const captureBox=id=>`<div class="capture"><span style="color:var(--faint)"><svg class=i aria-hidden=true><use href=#i-inbox></use></svg></span><input id="${id}" data-enter="capture" placeholder="Capture anything — an idea, a task, a link…" autocomplete="off"><button class="btn primary" data-action="capbtn" data-for="${id}">Capture</button></div>
-  <div class="hint">Lands in the Inbox. <code>t:</code> task · <code>n:</code> note · <code>r:</code> resource · <code>p:</code> project · add <code>@company</code> to file it (e.g. <code>t: fix schema @lavish</code>). Tasks also take <code>#project</code>, a date (<code>fri</code>, <code>20 dec</code>), <code>~45m</code> and <code>p1</code>.</div>`;
+  <div class="hint">Lands in the Inbox. Start with <code>t:</code> for a task or <code>n:</code> for a note, add <code>@company</code> to file it, a date like <code>fri</code> to set it due.</div>`;
 
 /* My Day */
 V.myday=()=>{
-  const d=state.jdate||today();const sec=k=>(state.mdTab||'tasks')===k?'on':'';const isToday=d===today();const j=jGet(d)||{log:[],blocks:[]};
+  const d=state.jdate||today();const tab=['tasks','blocks','log','end'].includes(state.mdTab)?state.mdTab:'tasks';const sec=k=>tab===k?'on':'';const isToday=d===today();const j=jGet(d)||{log:[],blocks:[]};
   const st=dayStats(j);const cos=companies();
   const totPlan=Object.values(st).reduce((s,x)=>s+x.plan,0),totLog=jHours(j);
   const tasks=myDayTasks(d);
   const inIds=new Set(tasks.map(x=>x.id));
-  const sugg=openTasks().filter(x=>!inIds.has(x.id)&&(x.priority==='high'||(x.due&&x.due<=addDays(d,3)))).sort(sortTasks).slice(0,8);
+  const sugg=openTasks().filter(x=>!inIds.has(x.id)&&(x.priority==='high'||(x.due&&x.due<=addDays(d,3)))).sort(sortTasks).slice(0,5);
   const blocks=(j.blocks||[]).map((b,i)=>({...b,i})).sort((a,b)=>(toMin(a.start)??9999)-(toMin(b.start)??9999));
   // day bar range
   let lo=9*60,hi=18*60;blocks.forEach(b=>{const a=toMin(b.start),e=toMin(b.end);if(a!==null)lo=Math.min(lo,Math.floor(a/60)*60);if(e!==null)hi=Math.max(hi,Math.ceil(e/60)*60)});
@@ -2971,23 +2981,16 @@ V.myday=()=>{
   const segs=blocks.map(b=>{const a=toMin(b.start),e=toMin(b.end);if(a===null||e===null||e<=a)return'';return `<div class="seg" style="left:${(a-lo)/span*100}%;width:${(e-a)/span*100}%;background:${coColor(b.co)}" title="${esc(b.start)}–${esc(b.end)} ${esc(get(b.co)?.title||'')}: ${esc(b.focus||'')}">${esc(get(b.co)?.title||b.focus||'')}</div>`}).join('');
   const ticks=[];for(let m=lo;m<=hi;m+=60)ticks.push(`<span style="left:${(m-lo)/span*100}%">${esc(fmtClock(m))}</span>`);
   const logCos=[...new Set((j.log||[]).map(rowCo))].filter(Boolean);
-  const past=[...state.items.values()].filter(i=>i.kind==='journal'&&i.date!==d&&((i.log||[]).length||(i.blocks||[]).length||i.wins)).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10);
+  const past=[...state.items.values()].filter(i=>i.kind==='journal'&&i.date!==d&&((i.log||[]).length||(i.blocks||[]).length||i.wins)).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
   const lastBlockEnd=blocks.length?blocks[blocks.length-1].end:'';
   return `<div class="page">
-  <div class="ph"><div class="ph-emoji"><svg class=i aria-hidden=true><use href=#i-sun></use></svg></div><div class="ph-t"><h1>My Day</h1><p class="sub">Plan your hours across companies, pick today’s tasks, log as you go, then shut down.</p></div><div class="ph-acts"><button class="btn" data-action="askq" data-q="Look at my work log and tasks for ${esc(longDate(d))} and draft my shutdown notes: wins, blockers and tomorrow’s first move."><svg class=i aria-hidden=true><use href=#i-sparkle></use></svg> Draft my shutdown</button><button class="btn primary" data-action="askq" data-q="Plan my day for ${esc(longDate(d))}: propose time blocks per company and pick the tasks I should do, based on priorities, due dates and each company’s hours target."><svg class=i aria-hidden=true><use href=#i-sparkle></use></svg> Plan this day with Claude</button></div></div>
+  <div class="ph"><div class="ph-emoji"><svg class=i aria-hidden=true><use href=#i-sun></use></svg></div><div class="ph-t"><h1>My Day</h1><p class="sub">Pick today’s tasks, block your hours, log as you go.</p></div><div class="ph-acts"><button class="btn primary" data-action="askq" data-q="Plan my day for ${esc(longDate(d))}: propose time blocks per company and pick the tasks I should do, based on priorities, due dates and each company’s hours target."><svg class=i aria-hidden=true><use href=#i-sparkle></use></svg> Plan this day with Claude</button></div></div>
   <div class="jnav"><button class="btn" data-action="jday" data-n="-1" aria-label="Previous day">←</button><button class="btn" data-action="jday" data-n="0">Today</button><button class="btn" data-action="jday" data-n="1" aria-label="Next day">→</button>
    <input type="date" class="btn" id="jdate" value="${esc(d)}"><b style="margin-left:6px">${esc(longDate(d))}</b>${isToday?'':chip(d<today()?'Past day':'Planning ahead','yellow')}</div>
 
-  <div class="md-segs">${[['tasks','Tasks'],['hours','Hours'],['blocks','Blocks'],['log','Log'],['end','Wrap-up']].map(([k,l])=>`<button class="${sec(k)}" data-mdtab="${k}">${l}</button>`).join('')}</div>
-  <div class="md-sec ${sec('hours')}">
-  <h2><svg class=i aria-hidden=true><use href=#i-building></use></svg> Hours by company</h2>
-  <div class="costrip">${cos.map(c=>{const s=st[c.id]||{plan:0,log:0};const tgt=+c.dailyHours||0;const ref=tgt||s.plan;return `<div class="cos" style="border-left-color:${coColor(c.id)}"><div class="cn">${esc(c.title||'Untitled')}</div>
-   <div class="nums"><span>Planned <b>${fmtH(s.plan)}</b>h</span><span>Logged <b>${fmtH(s.log)}</b>h</span>${tgt?`<span>Target <b>${fmtH(tgt)}</b>h</span>`:''}</div>
-   <div class="bar"><i style="width:${ref?Math.min(100,Math.round(s.log/ref*100)):0}%;background:${coColor(c.id)}"></i></div></div>`}).join('')}</div>
-  <div class="totals"><span>Total planned <b>${fmtH(totPlan)} h</b></span><span>Total logged <b>${fmtH(totLog)} h</b></span><span class="hint" style="margin:0">Targets are set on each company’s page.</span></div>
-
-  </div>
-  <div class="grid2 md-grid" style="margin-top:6px">
+  ${cos.length?`<div class="md-hours">${cos.map(c=>{const s=st[c.id]||{plan:0,log:0};const tgt=+c.dailyHours||0;const ref=tgt||s.plan;const pct=ref?Math.min(100,Math.round(s.log/ref*100)):0;return `<a class="md-hc" href="#item-${esc(c.id)}" title="${esc(c.title||'')}: ${fmtH(s.log)} h logged${tgt?' of a '+fmtH(tgt)+' h target':s.plan?' of '+fmtH(s.plan)+' h planned':''}">${coDot(c.id)}<span>${esc(c.title||'Untitled')}</span><b>${fmtH(s.log)}${ref?`<em>/${fmtH(ref)}</em>`:''} h</b>${ref?`<i style="width:${pct}%;background:${coColor(c.id)}"></i>`:''}</a>`}).join('')}<span class="md-tot">${fmtH(totLog)} h logged${totPlan?' · '+fmtH(totPlan)+' h planned':''}</span></div>`:''}
+  <div class="md-segs">${[['tasks','Tasks',tasks.filter(x=>x.status!=='done').length],['blocks','Blocks',blocks.length],['log','Log',(j.log||[]).length],['end','Wrap-up',0]].map(([k,l,n])=>`<button class="${sec(k)}" data-mdtab="${k}">${l}${n?` <span class="count">${n}</span>`:''}</button>`).join('')}</div>
+  <div class="md-grid">
    <div class="md-sec ${sec('tasks')}">
     <h2><svg class=i aria-hidden=true><use href=#i-check-circle></use></svg> Today’s tasks <span class="count">${tasks.filter(x=>x.status!=='done').length} open · ${fmtH(tasks.filter(x=>x.status!=='done').reduce((s,x)=>s+(+x.est||0),0))} h est.</span></h2>
     <div class="list">${groupByCo(tasks,x=>taskRow(x,{myday:1}).replace('<span class="meta">',`<span class="acts"><button class="mini" data-action="unmyday" data-id="${esc(x.id)}" title="Remove from My Day">✕</button></span><span class="meta">`))||'<div class="empty">No tasks picked yet. Add from suggestions below or type one.</div>'}
@@ -3019,7 +3022,7 @@ V.myday=()=>{
   <div class="addrow"><span><svg class=i aria-hidden=true><use href=#i-plus></use></svg></span><input id="jadd" data-enter="jlog" placeholder="What did you work on? Press Enter, then set company and hours"><select id="jadd-co" aria-label="Company">${coOpts(currentBlockCo(j,d),'Company…')}</select></div>
   </div>
   <div class="md-sec ${sec('end')}">
-  <h2><svg class=i aria-hidden=true><use href=#i-moon></use></svg> Shutdown</h2>
+  <h2><svg class=i aria-hidden=true><use href=#i-moon></use></svg> Shutdown<button class="btn ghost h-act" data-action="askq" data-q="Look at my work log and tasks for ${esc(longDate(d))} and draft my shutdown notes: wins, blockers and tomorrow’s first move."><svg class=i aria-hidden=true><use href=#i-sparkle></use></svg> Draft with Claude</button></h2>
   <div class="refl">${[['wins','<svg class=i aria-hidden=true><use href=#i-check-circle></use></svg> Wins'],['blockers','<svg class=i aria-hidden=true><use href=#i-ban></use></svg> Blockers / waiting on'],['tomorrow','<svg class=i aria-hidden=true><use href=#i-arrow-right></use></svg> Tomorrow’s first move']].map(([k,l])=>`<div><label for="jr-${k}">${l}</label><textarea id="jr-${k}" data-jtext="${k}">${esc(j[k]||'')}</textarea></div>`).join('')}</div>
   <h2><svg class=i aria-hidden=true><use href=#i-library></use></svg> Recent days</h2>
   <div class="list">${past.map(p=>`<div class="row" data-action="jgo" data-d="${esc(p.date)}"><span><svg class=i aria-hidden=true><use href=#i-notebook></use></svg></span><span class="t">${esc(longDate(p.date))}</span><span class="meta">${Object.entries(dayStats(p)).filter(([,s])=>s.log).map(([c,s])=>`<span class="chip co">${coDot(c)}${fmtH(s.log)} h</span>`).join('')}</span></div>`).join('')||'<div class="empty">Past days will show here.</div>'}</div></div></div>`;
