@@ -1,0 +1,59 @@
+package io.github.umairxalii.secondbrain.app
+
+import android.app.Application
+import android.content.Intent
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import java.io.File
+import kotlinx.coroutines.launch
+
+class App : Application() { override fun onCreate() { super.onCreate(); boot(this) } }
+fun boot(c: android.content.Context) { Net.cache = File(c.filesDir, "saved"); Secrets.init(c); Store.init(c); Sync.init(c); Claude.init(c); Cal.init(c); Recorder.init(c); Update.init(c); Reminders.init(c); Reminders.soon() }
+
+object Nav {
+    val stack = mutableStateListOf("home")
+    val route get() = stack.last()
+    val tabs = listOf("home", "myday", "tasks", "more")
+    fun go(r: String) { if (r in tabs) { stack.clear(); if (r != "home") stack += "home"; stack += r } else if (route != r) stack += r }
+    fun back() { if (stack.size > 1) stack.removeAt(stack.lastIndex) }
+    var capture by mutableStateOf(false); var captureText by mutableStateOf("")
+    val snack = SnackbarHostState()
+    fun say(m: String) { if (m.isNotEmpty()) appScope.launch { snack.currentSnackbarData?.dismiss(); snack.showSnackbar(m, duration = SnackbarDuration.Short) } }
+}
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(b: Bundle?) { super.onCreate(b); enableEdgeToEdge(); if (b == null) handle(intent); setContent { SecondBrain() } }
+    override fun onNewIntent(i: Intent) { super.onNewIntent(i); handle(i) }
+    private fun handle(i: Intent?) { i?.getStringExtra("route")?.let { if (it == "capture") Nav.capture = true else { Nav.capture = false; Nav.go(it) } }; if (i?.action == Intent.ACTION_SEND) { Nav.captureText = listOfNotNull(i.getStringExtra(Intent.EXTRA_SUBJECT), i.getStringExtra(Intent.EXTRA_TEXT)).joinToString(" ").take(2000); Nav.capture = true } }
+    override fun onResume() { super.onResume(); Reminders.soon(); appScope.launch { Sync.run() }; appScope.launch { Cal.load() }; appScope.launch { Update.check() } }
+    override fun onStop() { super.onStop(); appScope.launch { Store.saveNow(); Sync.run() } }
+}
+
+@Composable fun SecondBrain() = AppTheme {
+    BackHandler(Nav.stack.size > 1) { Nav.back() }
+    val holder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+    Scaffold(containerColor = C.bg, snackbarHost = { SnackbarHost(Nav.snack) }, bottomBar = { Tabs() }) { pad ->
+        Box(Modifier.padding(pad).consumeWindowInsets(pad).imePadding().fillMaxSize()) { holder.SaveableStateProvider(Nav.route) { Screen(Nav.route) } } }
+    if (Nav.capture) CaptureSheet()
+}
+@Composable private fun Tabs() = NavigationBar(containerColor = C.card, tonalElevation = 0.dp) {
+    @Composable fun RowScope.tab(r: String, l: String, i: androidx.compose.ui.graphics.vector.ImageVector) = NavigationBarItem(Nav.route == r, { Nav.go(r) }, { Icon(i, null) }, label = { Text(l) }, modifier = Modifier.testTag("tab-$r"), colors = NavigationBarItemDefaults.colors(selectedIconColor = C.accent, selectedTextColor = C.accent, indicatorColor = C.accent.copy(alpha = .14f)))
+    tab("home", "Home", Icons.Outlined.Home); tab("myday", "My Day", Icons.Outlined.WbSunny)
+    NavigationBarItem(false, { Nav.capture = true }, { Icon(Icons.Outlined.AddCircle, null, tint = C.accent, modifier = Modifier.size(32.dp)) }, label = { Text("Capture") }, modifier = Modifier.testTag("capture"))
+    tab("tasks", "Tasks", Icons.Outlined.CheckBox); tab("more", "More", Icons.Outlined.Menu)
+}
+@Composable fun Screen(r: String) = when {
+    r.startsWith("item:") -> ItemScreen(r.drop(5)); r.startsWith("nb:") -> NotebookScreen(r.drop(3)); r.startsWith("chat:") -> ChatScreen(r.drop(5)); r.startsWith("job:") -> JobScreen(r.drop(4)); r.startsWith("quran:") -> QuranScreen(r.drop(6).toIntOrNull() ?: 1)
+    else -> when (r) { "home" -> HomeScreen(); "myday" -> MyDayScreen(); "tasks" -> TasksScreen(); "more" -> MoreScreen(); "calendar" -> CalendarScreen(); "personal" -> PersonalScreen(); "inbox" -> InboxScreen(); "projects" -> ProjectsScreen(); "companies" -> CompaniesScreen(); "notes" -> NotesScreen(); "resources" -> ResourcesScreen(); "archive" -> ArchiveScreen(); "search" -> SearchScreen()
+        "notetaker" -> NotetakerScreen(); "jobs" -> JobsScreen(); "interview" -> InterviewScreen(); "claude" -> ClaudeScreen(); "notebooks" -> NotebooksScreen(); "study" -> StudyScreen(); "habits" -> HabitsScreen(); "gym" -> GymScreen(); "food" -> FoodScreen(); "azkar" -> AzkarScreen(); "reminders" -> RemindersScreen(); "widgets" -> WidgetsScreen(); "settings" -> SettingsScreen(); else -> HomeScreen() } }

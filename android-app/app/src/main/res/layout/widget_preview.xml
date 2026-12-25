@@ -1,0 +1,414 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:clipToOutline="true"
+    android:orientation="vertical"
+    android:padding="14dp">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+        <LinearLayout
+            android:id="@+id/date_box"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="44dp"
+            android:orientation="vertical"
+            android:paddingEnd="8dp">
+            <TextView
+                android:id="@+id/date_wd"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:letterSpacing="0.06"
+                android:text="FRI"
+                android:textColor="@color/accent"
+                android:textSize="12sp" />
+            <TextView
+                android:id="@+id/date_num"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:includeFontPadding="false"
+                android:text="4"
+                android:textColor="@color/text"
+                android:textSize="30sp" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="horizontal">
+        <LinearLayout
+            android:id="@+id/w0"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+            <TextView
+                android:id="@+id/w0_l"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="M"
+                android:textColor="@color/accent"
+                android:textSize="10.5sp" />
+            <TextView
+                android:id="@+id/w0_n"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginTop="1dp"
+                android:background="@drawable/today_circle"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:text="4"
+                android:textColor="#FFFFFF"
+                android:textSize="12.5sp" />
+            <ImageView
+                android:id="@+id/w0_dot"
+                android:layout_width="4dp"
+                android:layout_height="4dp"
+                android:layout_marginTop="2dp"
+                android:src="@drawable/dot"
+                android:visibility="invisible"
+                android:importantForAccessibility="no" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/w1"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+            <TextView
+                android:id="@+id/w1_l"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="T"
+                android:textColor="@color/faint"
+                android:textSize="10.5sp" />
+            <TextView
+                android:id="@+id/w1_n"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginTop="1dp"
+                
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:text="5"
+                android:textColor="@color/text"
+                android:textSize="12.5sp" />
+            <ImageView
+                android:id="@+id/w1_dot"
+                android:layout_width="4dp"
+                android:layout_height="4dp"
+                android:layout_marginTop="2dp"
+                android:src="@drawable/dot"
+                android:visibility="invisible"
+                android:importantForAccessibility="no" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/w2"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+            <TextView
+                android:id="@+id/w2_l"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="W"
+                android:textColor="@color/faint"
+                android:textSize="10.5sp" />
+            <TextView
+                android:id="@+id/w2_n"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginTop="1dp"
+                
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:text="6"
+                android:textColor="@color/text"
+                android:textSize="12.5sp" />
+            <ImageView
+                android:id="@+id/w2_dot"
+                android:layout_width="4dp"
+                android:layout_height="4dp"
+                android:layout_marginTop="2dp"
+                android:src="@drawable/dot"
+                android:visibility="visible"
+                android:importantForAccessibility="no" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/w3"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+            <TextView
+                android:id="@+id/w3_l"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="T"
+                android:textColor="@color/faint"
+                android:textSize="10.5sp" />
+            <TextView
+                android:id="@+id/w3_n"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginTop="1dp"
+                
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:text="7"
+                android:textColor="@color/text"
+                android:textSize="12.5sp" />
+            <ImageView
+                android:id="@+id/w3_dot"
+                android:layout_width="4dp"
+                android:layout_height="4dp"
+                android:layout_marginTop="2dp"
+                android:src="@drawable/dot"
+                android:visibility="visible"
+                android:importantForAccessibility="no" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/w4"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+            <TextView
+                android:id="@+id/w4_l"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="F"
+                android:textColor="@color/faint"
+                android:textSize="10.5sp" />
+            <TextView
+                android:id="@+id/w4_n"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginTop="1dp"
+                
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:text="8"
+                android:textColor="@color/text"
+                android:textSize="12.5sp" />
+            <ImageView
+                android:id="@+id/w4_dot"
+                android:layout_width="4dp"
+                android:layout_height="4dp"
+                android:layout_marginTop="2dp"
+                android:src="@drawable/dot"
+                android:visibility="invisible"
+                android:importantForAccessibility="no" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/w5"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+            <TextView
+                android:id="@+id/w5_l"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="S"
+                android:textColor="@color/faint"
+                android:textSize="10.5sp" />
+            <TextView
+                android:id="@+id/w5_n"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginTop="1dp"
+                
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:text="9"
+                android:textColor="@color/text"
+                android:textSize="12.5sp" />
+            <ImageView
+                android:id="@+id/w5_dot"
+                android:layout_width="4dp"
+                android:layout_height="4dp"
+                android:layout_marginTop="2dp"
+                android:src="@drawable/dot"
+                android:visibility="visible"
+                android:importantForAccessibility="no" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/w6"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+            <TextView
+                android:id="@+id/w6_l"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="S"
+                android:textColor="@color/faint"
+                android:textSize="10.5sp" />
+            <TextView
+                android:id="@+id/w6_n"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginTop="1dp"
+                
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:text="10"
+                android:textColor="@color/text"
+                android:textSize="12.5sp" />
+            <ImageView
+                android:id="@+id/w6_dot"
+                android:layout_width="4dp"
+                android:layout_height="4dp"
+                android:layout_marginTop="2dp"
+                android:src="@drawable/dot"
+                android:visibility="invisible"
+                android:importantForAccessibility="no" />
+        </LinearLayout>
+        </LinearLayout>
+        <ImageView
+            android:id="@+id/refresh"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:layout_marginStart="2dp"
+            android:contentDescription="Refresh"
+            android:padding="7dp"
+            android:src="@drawable/ic_refresh" />
+    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/hero"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/hero_bg"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="10dp">
+        <ImageView
+            android:id="@+id/hero_bar"
+            android:layout_width="4dp"
+            android:layout_height="38dp"
+            android:scaleType="fitXY"
+            android:src="@drawable/bar"
+            android:importantForAccessibility="no" />
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <ImageView
+                    android:id="@+id/hero_live"
+                    android:layout_width="6dp"
+                    android:layout_height="6dp"
+                    android:layout_marginEnd="5dp"
+                    android:src="@drawable/live_dot"
+                    android:visibility="gone"
+                    android:importantForAccessibility="no" />
+                <TextView
+                    android:id="@+id/hero_label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:letterSpacing="0.06"
+                    android:text="UP NEXT"
+                    android:textColor="@color/accent"
+                    android:textSize="11sp" />
+            </LinearLayout>
+            <TextView
+                android:id="@+id/hero_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
+                android:maxLines="1"
+                android:text="Weekly SEO sync"
+                android:textColor="@color/text"
+                android:textSize="15sp" />
+            <TextView
+                android:id="@+id/hero_sub"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="In 12 min · 3:00 PM"
+                android:textColor="@color/sub"
+                android:textSize="12.5sp" />
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:orientation="vertical">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:alpha="0.42"
+            android:gravity="center_vertical"
+            android:minHeight="48dp"
+            android:orientation="horizontal">
+            <TextView android:layout_width="60dp" android:layout_height="wrap_content" android:text="1:15 PM" android:textColor="@color/sub" android:textSize="12sp" />
+            <ImageView android:layout_width="3dp" android:layout_height="30dp" android:scaleType="fitXY" android:src="@drawable/bar" android:tint="@color/namaz" android:importantForAccessibility="no" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:layout_weight="1" android:orientation="vertical">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:fontFamily="sans-serif-medium" android:maxLines="1" android:text="Dhuhr jamaat" android:textColor="@color/text" android:textSize="14sp" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:text="Jamaat" android:textColor="@color/sub" android:textSize="12sp" />
+            </LinearLayout>
+            
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:alpha="1"
+            android:gravity="center_vertical"
+            android:minHeight="48dp"
+            android:orientation="horizontal">
+            <TextView android:layout_width="60dp" android:layout_height="wrap_content" android:text="3:00 PM" android:textColor="@color/sub" android:textSize="12sp" />
+            <ImageView android:layout_width="3dp" android:layout_height="30dp" android:scaleType="fitXY" android:src="@drawable/bar" android:tint="@color/accent" android:importantForAccessibility="no" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:layout_weight="1" android:orientation="vertical">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:fontFamily="sans-serif-medium" android:maxLines="1" android:text="Weekly SEO sync" android:textColor="@color/text" android:textSize="14sp" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:text="Until 3:30 PM · Video call" android:textColor="@color/sub" android:textSize="12sp" />
+            </LinearLayout>
+            <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/ic_video" android:importantForAccessibility="no" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:alpha="1"
+            android:gravity="center_vertical"
+            android:minHeight="48dp"
+            android:orientation="horizontal">
+            <TextView android:layout_width="60dp" android:layout_height="wrap_content" android:text="4:15 PM" android:textColor="@color/sub" android:textSize="12sp" />
+            <ImageView android:layout_width="3dp" android:layout_height="30dp" android:scaleType="fitXY" android:src="@drawable/bar" android:tint="@color/namaz" android:importantForAccessibility="no" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:layout_weight="1" android:orientation="vertical">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:fontFamily="sans-serif-medium" android:maxLines="1" android:text="Asr jamaat" android:textColor="@color/text" android:textSize="14sp" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:text="Jamaat" android:textColor="@color/sub" android:textSize="12sp" />
+            </LinearLayout>
+            
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

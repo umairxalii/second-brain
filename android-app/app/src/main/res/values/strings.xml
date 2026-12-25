@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">Second Brain</string>
+    <string name="widget_name">Today</string>
+    <string name="widget_desc">To-dos you can tick off, today’s meetings and jamaat times, with what’s up next</string>
+    <string name="namaz_name">Namaz times</string>
+    <string name="namaz_desc">Next jamaat with a live countdown, the Hijri date and all five times</string>
+    <string name="meet_name">Meetings</string>
+    <string name="meet_desc">Your Google Calendar meetings for today and tomorrow, with one-tap join</string>
+</resources>

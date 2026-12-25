@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sample wallpaper behind the opacity preview on the set-up screen -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:angle="315" android:startColor="#4F8F97" android:centerColor="#2A5C66" android:endColor="#9FB4C8" />
+    <corners android:radius="16dp" />
+</shape>

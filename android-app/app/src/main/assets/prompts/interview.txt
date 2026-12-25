@@ -1,0 +1,9 @@
+{{CONTEXT}}
+
+Prepare a one-screen interview cheat sheet for this candidate. Write everything in first person, the way he would say it out loud: plain, confident, natural spoken English, short sentences. Use only facts from his profile. No em dashes.
+- "pitch": a 30-second "tell me about yourself" (60 to 80 words), tailored to this job.
+- "questions": the 8 questions this interviewer is most likely to ask for this role, each with a short answer to say (2 to 4 sentences, with a specific number or example from his profile where it fits).
+- "story": his single best case study for this role as 3 to 4 short lines: situation, what he did, result with numbers.
+- "ask": 4 smart questions he can ask them.
+- "watch": up to 3 things to be careful about (e.g. a requirement he doesn't fully meet, and how to answer it honestly).
+Reply with JSON only: {"pitch":"","questions":[{"q":"","a":""}],"story":["",""],"ask":[""],"watch":[""]}
