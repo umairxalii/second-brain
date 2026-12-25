@@ -104,7 +104,7 @@ public class NamazWidget extends AgendaWidget {
         v.setTextViewText(R.id.n_time, hm.format(times.get(nextKey)));
         v.setViewVisibility(R.id.n_count, View.VISIBLE);
         v.setChronometer(R.id.n_count, SystemClock.elapsedRealtime() + (nextAt - now),
-                layout == R.layout.namaz_tile || layout == R.layout.namaz_square ? "in %s" : null, true);
+                layout == R.layout.namaz_square ? "in %s" : null, true);
         v.setChronometerCountDown(R.id.n_count, true);
 
         if (layout == R.layout.namaz_tall) {
