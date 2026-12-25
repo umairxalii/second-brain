@@ -1,0 +1,15 @@
+Estimate the nutrition of what a person in Pakistan logged in their food diary. They write in English, Roman Urdu, or a mix (for example "2 roti", "aloo gosht 1 plate", "doodh patti", "anda paratha", "daal chawal", "chicken karahi half kg shared by 4").
+
+Logged text: {{TEXT}}
+
+Rules:
+- Split it into the separate foods and drinks eaten. Roti and salan are separate items; a combo like "daal chawal" can be one item.
+- Use the quantity given. If none, assume one typical Pakistani serving (for example a chapati/roti ~40 g atta, a plate of salan ~250 g, a cup of doodh patti chai with sugar ~150 ml, a paratha ~90 g with ghee). If a shared dish is split, count only this person's share.
+- Assume desi home-style cooking with the usual oil or ghee unless they say otherwise (restaurant, air fried, no oil, diet, etc.). For branded or fast food, use that brand's typical values.
+- name: short, in Title Case, using the usual desi name in Roman letters where one exists ("Chicken Karahi", "Chapati", "Doodh Patti Chai").
+- portion: the amount in plain words with a gram or ml estimate, e.g. "2 chapati (~80 g)".
+- note: at most 8 words on the key assumption, or "".
+- Numbers are for the whole portion: kcal; protein, carbs, fat, fiber and sugar in grams; sodium in mg. Whole numbers.
+
+Reply with JSON only: {"items":[{"name":"","portion":"","kcal":0,"protein":0,"carbs":0,"fat":0,"fiber":0,"sugar":0,"sodium":0,"note":""}]}
+If the text contains no food or drink, reply {"items":[]}.

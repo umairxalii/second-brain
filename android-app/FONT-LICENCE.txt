@@ -1,0 +1,2 @@
+Amiri Quran font (app/src/main/res/font/amiri_quran.ttf)
+Copyright The Amiri Project Authors, SIL Open Font License 1.1, https://openfontlicense.org
