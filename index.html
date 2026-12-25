@@ -2418,6 +2418,16 @@ a.lnk,.jb-link{color:var(--accent)}
 @keyframes vc-pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--red) 45%,transparent)}50%{box-shadow:0 0 0 10px transparent}}
 @media (max-width:760px){.vfab{width:48px;height:48px;right:19px;bottom:calc(144px + env(safe-area-inset-bottom))}.vfab.solo{bottom:calc(78px + env(safe-area-inset-bottom))}}
 .pal.vc{padding:20px;display:grid;gap:14px;max-height:84vh;overflow-y:auto}
+.vc-reply.big{font-size:17px;line-height:1.55;padding:4px 0}
+/* Dictation: the little "Listening…" bar that appears while you speak into a text box */
+.dct{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:var(--z-toast);display:none;align-items:center;gap:10px;padding:8px 10px 8px 16px;border-radius:999px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);color:var(--text);font-size:14px;max-width:min(94vw,560px);white-space:nowrap}
+.dct.on{display:flex}
+.dct .dot{width:10px;height:10px;border-radius:50%;background:var(--red);animation:micpulse 1.1s ease-in-out infinite;flex:none}
+.dct b{font-weight:600}.dct .t{color:var(--muted);font-variant-numeric:tabular-nums}
+.dct .btn{padding:6px 12px}
+@media (max-width:760px){.dct{left:10px;right:10px;bottom:calc(74px + env(safe-area-inset-bottom));transform:none;max-width:none;gap:6px;padding:8px 8px 8px 14px}.dct>.btn:first-of-type{margin-left:auto}.dct .btn{padding:6px 10px}}
+.dct-cap{margin:0;width:32px;height:32px}
+.dct-cap.on{color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent);animation:micpulse 1.1s ease-in-out infinite}
 .vc-h{display:flex;align-items:center;gap:10px}.vc-h b{font-size:var(--fs-lg);flex:1}
 .vc-orb{width:88px;height:88px;margin:4px auto 0;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff;box-shadow:0 0 0 calc(var(--lv,0) * 28px) color-mix(in srgb,var(--red) 20%,transparent);transition:box-shadow .08s linear}
 .vc-orb .i{width:34px;height:34px}
@@ -2437,7 +2447,7 @@ a.lnk,.jb-link{color:var(--accent)}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></symbol><symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3c0 5 1.5 7.5 7 9-5.5 1.5-7 4-7 9 0-5-1.5-7.5-7-9 5.5-1.5 7-4 7-9z"/></symbol><symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z"/><path d="M2 21c0-3 1.9-5.4 5.1-6C9.5 14.5 12 13 13 12"/></symbol><symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></symbol><symbol id="i-utensils" viewBox="0 0 24 24"><path d="M3 2v7a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2h3zm0 0v7"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol><symbol id="i-kanban" viewBox="0 0 24 24"><path d="M6 5v11M12 5v6M18 5v14"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol><symbol id="i-bell-off" viewBox="0 0 24 24"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/></symbol><symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></symbol><symbol id="i-check-square" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol><symbol id="i-building" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 21v-4h6v4M8.5 7.5h.01M12 7.5h.01M15.5 7.5h.01M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></symbol><symbol id="i-library" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></symbol><symbol id="i-note" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></symbol><symbol id="i-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8M7 21v-7h10v7"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/></symbol><symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/></symbol><symbol id="i-notebook" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 2v20M12 7h4M12 11h4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol><symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol><symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></symbol><symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol><symbol id="i-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4"/><path d="M3.3 19a9 9 0 1 1 17.4 0"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15v2M11 11v6M15 7v10M19 12v5"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 0 0 0 20c1 0 1.6-.8 1.6-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.8-1.7 1.7-1.7H16a6 6 0 0 0 6-6C22 6 17.5 2 12 2z"/></symbol><symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol><symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M6 2h12M6 22h12M7 2v4a5 5 0 0 0 10 0V2M7 22v-4a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 2v20l2-1.5L9 22l2-1.5 2 1.5 2-1.5 2 1.5 2-1.5V2l-2 1.5L15 2l-2 1.5L11 2 9 3.5 7 2z"/><path d="M9 8h6M9 12h6M9 16h4"/></symbol><symbol id="i-shape" viewBox="0 0 24 24"><path d="M12 2.5 21.5 12 12 21.5 2.5 12z"/></symbol><symbol id="i-status" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9h9"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4M4 4h13l-2 4 2 4H4"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r="1"/></symbol><symbol id="i-mosque" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M6 21v-7h12v7"/><path d="M6 14a6 6 0 0 1 12 0"/><path d="M12 8V4.5"/><path d="M10 21v-3a2 2 0 0 1 4 0v3"/></symbol><symbol id="i-book-open" viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.8 7-7 0-3.5-2-6.2-4-8 0 2.5-1.5 4.2-3 4.6C12.4 8.2 11 5 8 2.5 8 6.5 5 9 5 14.5 5 19 8 22 12 22z"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/></symbol><symbol id="i-cap" viewBox="0 0 24 24"><path d="M2 9.5 12 5l10 4.5L12 14z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5M22 9.5V15"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M15 8l2 2"/></symbol><symbol id="i-paperclip" viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol><symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol><symbol id="i-chev-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol><symbol id="i-chev-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol><symbol id="i-panel-left" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol><symbol id="i-video" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4z"/></symbol><symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol><symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></symbol><symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3c0 5 1.5 7.5 7 9-5.5 1.5-7 4-7 9 0-5-1.5-7.5-7-9 5.5-1.5 7-4 7-9z"/></symbol><symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z"/><path d="M2 21c0-3 1.9-5.4 5.1-6C9.5 14.5 12 13 13 12"/></symbol><symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></symbol><symbol id="i-utensils" viewBox="0 0 24 24"><path d="M3 2v7a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2h3zm0 0v7"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol><symbol id="i-kanban" viewBox="0 0 24 24"><path d="M6 5v11M12 5v6M18 5v14"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol><symbol id="i-bell-off" viewBox="0 0 24 24"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/></symbol><symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></symbol><symbol id="i-check-square" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol><symbol id="i-building" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 21v-4h6v4M8.5 7.5h.01M12 7.5h.01M15.5 7.5h.01M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></symbol><symbol id="i-library" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></symbol><symbol id="i-note" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></symbol><symbol id="i-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8M7 21v-7h10v7"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/></symbol><symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/></symbol><symbol id="i-notebook" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 2v20M12 7h4M12 11h4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol><symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol><symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></symbol><symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol><symbol id="i-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4"/><path d="M3.3 19a9 9 0 1 1 17.4 0"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15v2M11 11v6M15 7v10M19 12v5"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 0 0 0 20c1 0 1.6-.8 1.6-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.8-1.7 1.7-1.7H16a6 6 0 0 0 6-6C22 6 17.5 2 12 2z"/></symbol><symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol><symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M6 2h12M6 22h12M7 2v4a5 5 0 0 0 10 0V2M7 22v-4a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 2v20l2-1.5L9 22l2-1.5 2 1.5 2-1.5 2 1.5 2-1.5V2l-2 1.5L15 2l-2 1.5L11 2 9 3.5 7 2z"/><path d="M9 8h6M9 12h6M9 16h4"/></symbol><symbol id="i-shape" viewBox="0 0 24 24"><path d="M12 2.5 21.5 12 12 21.5 2.5 12z"/></symbol><symbol id="i-status" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9h9"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4M4 4h13l-2 4 2 4H4"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r="1"/></symbol><symbol id="i-mosque" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M6 21v-7h12v7"/><path d="M6 14a6 6 0 0 1 12 0"/><path d="M12 8V4.5"/><path d="M10 21v-3a2 2 0 0 1 4 0v3"/></symbol><symbol id="i-book-open" viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.8 7-7 0-3.5-2-6.2-4-8 0 2.5-1.5 4.2-3 4.6C12.4 8.2 11 5 8 2.5 8 6.5 5 9 5 14.5 5 19 8 22 12 22z"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/></symbol><symbol id="i-cap" viewBox="0 0 24 24"><path d="M2 9.5 12 5l10 4.5L12 14z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5M22 9.5V15"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M15 8l2 2"/></symbol><symbol id="i-paperclip" viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol><symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol><symbol id="i-chev-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol><symbol id="i-chev-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol><symbol id="i-panel-left" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol><symbol id="i-video" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4z"/></symbol><symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol><symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"/></symbol><symbol id="i-volume-off" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></symbol></defs></svg>
 <div class="app">
   <nav id="sidebar" aria-label="Workspace"></nav>
   <main id="main">
@@ -2963,7 +2973,7 @@ V.home=()=>{
 };
 function reviewItems(){return [['inbox','Process the inbox to zero'],...companies().map(c=>['co-'+c.id,`${c.title||'Untitled'}: review projects, set next actions, check hours`,c.id]),['archive','Archive finished projects and stale notes'],['next','Pick the 3 most important outcomes for next week']]}
 function projRow(p){const pr=progress(p.id);return `<a class="proj-row" href="#item-${esc(p.id)}"><span class="pe">${esc(p.emoji||'🌐')}</span><span class="pn"><b>${esc(p.title||'Untitled')}</b><div class="bar"><i style="width:${pr.pct}%;background:${coColor(p.area)}"></i></div></span><span class="chip plain">${pr.done}/${pr.total}</span></a>`}
-const captureBox=id=>`<div class="capture"><span style="color:var(--faint)"><svg class=i aria-hidden=true><use href=#i-inbox></use></svg></span><input id="${id}" data-enter="capture" placeholder="Capture anything — an idea, a task, a link…" autocomplete="off"><button class="btn primary" data-action="capbtn" data-for="${id}">Capture</button></div>
+const captureBox=id=>`<div class="capture"><span style="color:var(--faint)"><svg class=i aria-hidden=true><use href=#i-inbox></use></svg></span><input id="${id}" data-enter="capture" placeholder="Capture anything — an idea, a task, a link…" autocomplete="off">${dctBtn('#'+id,'dct-cap')}<button class="btn primary" data-action="capbtn" data-for="${id}">Capture</button></div>
   <div class="hint">Lands in the Inbox. Start with <code>t:</code> for a task or <code>n:</code> for a note, add <code>@company</code> to file it, a date like <code>fri</code> to set it due.</div>`;
 
 /* My Day */
@@ -4867,9 +4877,9 @@ function aiFilesStrip(){const A=state.ai;if(!A.files.length&&!A.reading)return '
 function aiComposer(c,o={}){const A=state.ai;const busy=A.busy&&(!c||A.busyId===c.id);const chips=o.chips||(c&&!c.nb?QUICK.map(([l],i)=>[l,'askquick',i]):[]);
   return `<div class="ai-composer">${chips.length?`<div class="ai-chips">${chips.map(([l,act,i,q])=>`<button class="fchip" data-action="${act}" data-i="${i}" ${q?`data-q="${esc(q)}"`:''}>${act==='askquick'?ICO(QUICK_I[i]):ICO('sparkle')}${esc(l)}</button>`).join('')}</div>`:''}
    ${aiFilesStrip()}
-   <div class="ai-box"><button type="button" class="ai-clip" data-action="aiattach" aria-label="Attach a file" title="Attach a file (PDF, Word, text, image)">${ICO('paperclip')}</button>${SR?`<button type="button" class="ai-clip ai-mic ${A.rec?'on':''}" data-action="aimic" aria-label="${A.rec?'Stop listening':'Speak your message'}" title="${A.rec?'Stop listening':'Speak instead of typing'}">${ICO('mic')}</button>`:''}<input type="file" id="ai-file" multiple hidden accept=".pdf,.docx,.txt,.md,.csv,.tsv,.json,.html,.htm,.xml,.vtt,.srt,.rtf,.log,image/png,image/jpeg,image/gif,image/webp,application/pdf,text/*">
+   <div class="ai-box"><button type="button" class="ai-clip" data-action="aiattach" aria-label="Attach a file" title="Attach a file (PDF, Word, text, image)">${ICO('paperclip')}</button>${dctBtn('#ask-input')}<input type="file" id="ai-file" multiple hidden accept=".pdf,.docx,.txt,.md,.csv,.tsv,.json,.html,.htm,.xml,.vtt,.srt,.rtf,.log,image/png,image/jpeg,image/gif,image/webp,application/pdf,text/*">
     <textarea id="ask-input" rows="1" placeholder="${esc(o.ph||'Message Claude…')}" aria-label="Message Claude">${esc(A.draft)}</textarea>${busy?`<button class="ai-send stop" data-action="askstop" aria-label="Stop">${ICO('x')}</button>`:`<button class="ai-send" data-action="asksend" aria-label="Send">${ICO('arrow-up')}</button>`}</div>
-   <div class="ai-foot"><span>Enter to send · Shift+Enter for a new line · drop or paste files${c&&c.nb?'':' · nothing changes without your OK'}</span><label class="ai-model">${sampleFn?'Your Claude account':`Model <select id="ai-model" aria-label="Model">${opts(MODELS.map(([v,l])=>[v,l.replace(/\s*\(.*\)$/,'').replace(/^Claude /,'')]),getModel())}</select>`}</label></div></div>`}
+   <div class="ai-foot"><span>Enter to send · Shift+Enter for a new line · mic to talk · drop or paste files${c&&c.nb?'':' · nothing changes without your OK'}</span><label class="ai-model">${sampleFn?'Your Claude account':`Model <select id="ai-model" aria-label="Model">${opts(MODELS.map(([v,l])=>[v,l.replace(/\s*\(.*\)$/,'').replace(/^Claude /,'')]),getModel())}</select>`}</label></div></div>`}
 function aiHead(c){const A=state.ai;const title=c?(A.rename?`<input id="ai-rename" class="ai-ren" value="${esc(c.title||'')}" aria-label="Chat title">`:`<h1 class="ai-ct" data-action="airename" title="Click to rename">${esc(c.title||'New chat')}</h1>`):'<h1 class="ai-h0">My Claude</h1>';
   const sub=c?`<p>${(c.turns||[]).length} messages · ${modelName()}</p>`:'<p>Your personal AI. Knows your companies, projects, tasks and today’s plan.</p>';
   return `<header class="ai-head"><button class="btn ghost ai-lb" data-action="ailist" aria-label="Chats">${ICO('menu')}</button><div class="ai-id">${avatar()}<div class="ai-idt">${title}${sub}</div></div>
@@ -5312,8 +5322,8 @@ function renderPanel(){
     ${busyHere?`<div class="ai-msg bot">${avatar('sm')}<div class="ai-body"><div class="ai-dots" aria-label="Claude is thinking"><i></i><i></i><i></i></div></div></div>`:''}
     ${P.err&&P.errKey===c.key?`<div class="callout ai-err"><span class="ci">${ICO('alert')}</span><span>${esc(P.err)}</span></div>`:''}</div>
    <div class="cx-foot">${turns.length&&c.chips.length?`<div class="cx-chips">${c.chips.map((x,i)=>`<button class="fchip" data-cp="chip" data-i="${i}">${esc(x[0])}</button>`).join('')}</div>`:''}
-    <div class="ai-box"><textarea id="cp-input" rows="1" placeholder="${esc(c.ph)}" aria-label="Message Claude">${esc(P.draft)}</textarea>${busyHere?`<button class="ai-send stop" data-cp="stop" aria-label="Stop">${ICO('x')}</button>`:`<button class="ai-send" data-cp="send" aria-label="Send">${ICO('arrow-up')}</button>`}</div>
-    <div class="cx-note">Enter to send · Shift+Enter for a new line · nothing changes until you apply it</div></div>`;
+    <div class="ai-box">${dctBtn('#cp-input')}<textarea id="cp-input" rows="1" placeholder="${esc(c.ph)}" aria-label="Message Claude">${esc(P.draft)}</textarea>${busyHere?`<button class="ai-send stop" data-cp="stop" aria-label="Stop">${ICO('x')}</button>`:`<button class="ai-send" data-cp="send" aria-label="Send">${ICO('arrow-up')}</button>`}</div>
+    <div class="cx-note">Enter to send · Shift+Enter for a new line · tap the mic to talk · nothing changes until you apply it</div></div>`;
   el.classList.add('open');$('#fab').style.display='none';
   const b=$('#cp-body');b.scrollTop=b.scrollHeight;const ta=$('#cp-input');if(ta){ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,200)+'px'}
 }
@@ -6575,8 +6585,24 @@ function ptWidget(){const t=today();return ptLive().filter(it=>it.status!=='done
    and Claude works out what each thing is: a reminder (with a notification), a work task, a Google Calendar
    meeting, a note or food. You see the list, untick anything wrong, and tap Add. */
 const VC_MAX=180;// longest recording, in seconds
-const VC_TYPES=['add_reminder','add_task','add_event','add_note','log_food'];
-const vc={st:'',mr:null,stream:null,ctx:null,an:null,raf:0,peak:0,parts:[],t0:0,tick:null,text:'',reply:'',acts:[],sel:{},done:{},err:'',ctl:null,busy:false};
+const vc={st:'',mr:null,stream:null,ctx:null,an:null,raf:0,peak:0,parts:[],t0:0,tick:null,text:'',reply:'',acts:[],sel:{},done:{},err:'',ctl:null,busy:false,hist:[],spoke:false};
+// pages he can open by voice, and two app commands
+const VC_PAGES=[...new Set([...NAV.map(n=>n[0]),'notifications'])];
+const vcPageName=k=>(NAV.find(n=>n[0]===k)||[])[2]||(k==='notifications'?'Notifications':k);
+ACT.open_page={ok:a=>VC_PAGES.includes(a.page),d:a=>`${ICO('arrow-right')} Open <b>${esc(vcPageName(a.page))}</b>`,run:a=>{location.hash=a.page}};
+ACT.notetaker={ok:a=>a.op==='start'||a.op==='stop',d:a=>`${ICO('mic')} ${a.op==='start'?'Start':'Stop'} the <b>meeting notetaker</b>`,
+  run:async a=>{if(a.op==='start'){if(rec.on||rec.starting)throw {message:'The notetaker is already recording.'};const d=recDraft();if(d&&d.segs?.length)throw {message:'There’s an unfinished recording on the Notetaker page. Turn it into notes or discard it first.'};
+      await recStart(null,DESK?'desk':'meet');if(!rec.on)throw {message:rec.err||'Couldn’t start the notetaker.'}}
+    else{if(!rec.on)throw {message:'The notetaker isn’t recording.'};recStop()}}};
+// read replies aloud (remembered on this device; the speaker button in the voice sheet turns it off)
+const VC_SPK='second-brain-voice-speak';
+const vcSpeakOn=()=>'speechSynthesis' in window&&lsGet(VC_SPK)!=='0';
+function vcSpeakToggle(){lsSet(VC_SPK,vcSpeakOn()?'0':'1');if(!vcSpeakOn())vcSayStop();vcPaint();toast(vcSpeakOn()?'Replies are read aloud':'Replies stay silent')}
+function vcSay(t){if(!vcSpeakOn()||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/[*_`#]/g,'').slice(0,700));u.lang='en-US';u.rate=1.05;speechSynthesis.speak(u)}catch(e){}}
+function vcSayStop(){try{if('speechSynthesis' in window)speechSynthesis.cancel()}catch(e){}}
+// keep the last exchanges so a follow-up ("make that Friday instead") makes sense
+function vcRemember(){if(!vc.text)return;const acts=vc.acts.map((a,i)=>({...a,applied:!!vc.done[i]}));
+  vc.hist=[...(vc.hist||[]),{role:'user',content:String(vc.text).slice(0,4000)},{role:'assistant',content:JSON.stringify({reply:vc.reply||'',actions:acts}).slice(0,6000)}].slice(-8)}
 const vchip=(ic,t,c='plain')=>`<span class="chip ${c}">${ic?ICO(ic):''}${esc(t)}</span>`;
 const vcList=k=>PT_LISTS.some(l=>l[0]===k)?k:'home';
 const vcAutoDue=at=>at>ptNowHM()?today():addDays(today(),1);// a time with no day: today if it's still ahead, else tomorrow
@@ -6592,6 +6618,27 @@ ACT.add_reminder={ok:a=>String(a.title||'').trim()&&(!a.date||validDate(a.date))
   run:a=>{const list=vcList(a.list);const at=validTime(a.time);const rep=a.repeat&&PT_REP[a.repeat]?a.repeat:'';let due=validDate(a.date)||(at?vcAutoDue(at):today());
     create({kind:'todo',title:String(a.title).trim().slice(0,300),list,due,at,rep,repFrom:rep&&['home','errands','health','shopping'].includes(list)?'done':'',
       early:+a.earlyDays>0?Math.min(30,Math.round(+a.earlyDays)):(list==='bills'&&at?1:0),someday:false,dom:/^[my]/.test(rep)&&due?+due.slice(8,10):0,status:'todo',notes:String(a.notes||'').slice(0,5000)})}};
+// change something already on his Personal list: tick it off, move it, rename it or delete it
+ACT.change_reminder={ok:a=>{const it=get(a.id);if(!it||it.kind!=='todo')return false;
+    return a.op==='done'?it.status!=='done':a.op==='delete'||(a.op==='edit'&&!!(validDate(a.date)||validTime(a.time)||a.time===''||String(a.title||'').trim()))},
+  d:a=>{const it=get(a.id);const n=`<b>${esc(it?.title||'Reminder')}</b>`;if(a.op==='done')return `${ICO('check-circle')} Mark ${n} done`;if(a.op==='delete')return `${ICO('trash')} Delete ${n}`;
+    const at=validTime(a.time);return `${ICO('pencil')} ${n}: ${[String(a.title||'').trim()?'rename → '+esc(String(a.title).trim()):'',validDate(a.date)?'move to '+esc(fmtDate(a.date)):'',at?'at '+esc(fmtClock(toMin(at))):a.time===''?'no time':''].filter(Boolean).join(' · ')}`},
+  run:async a=>{const it=get(a.id);if(!it)throw {message:'That reminder is no longer there.'};
+    if(a.op==='done'){if(it.status!=='done')ptDone(it);return}
+    if(a.op==='delete'){await removeItem(it.id);ntSoon();return}
+    const d=validDate(a.date),at=validTime(a.time);if(String(a.title||'').trim())it.title=String(a.title).trim().slice(0,300);
+    if(d){it.due=d;it.someday=false;if(/^[my]/.test(it.rep||''))it.dom=+d.slice(8,10)}
+    if(at){it.at=at;if(!it.due)it.due=vcAutoDue(at);it.someday=false}else if(a.time==='')it.at='';
+    touch(it,false);ntSoon()}};
+// prayers, Quran pages and gym
+const vcPrs=a=>Object.entries(a&&a.prayers&&typeof a.prayers==='object'?a.prayers:{}).filter(([k,v])=>PRAYERS.some(p=>p[0]===k)&&PST.some(x=>x[0]===v));
+const vcPgs=a=>{const n=Math.round(+a.quranPages);return n>0&&n<=QPAGES?n:0};
+ACT.log_habit={ok:a=>!!validDate(a.date)&&a.date<=today()&&!!(vcPrs(a).length||vcPgs(a)||a.gym===true),
+  d:a=>`${ICO('leaf')} ${esc(fmtDate(a.date))}: ${[...vcPrs(a).map(([k,v])=>`<b>${PRAYERS.find(p=>p[0]===k)[1]}</b> ${v}`),vcPgs(a)?`<b>Quran</b> +${vcPgs(a)} page${vcPgs(a)>1?'s':''}`:'',a.gym===true?`<b>Gym</b> ${esc(GYMLABEL[a.gymType]||'done')}`:''].filter(Boolean).join(' · ')}`,
+  run:a=>{const h=hEntry(a.date);vcPrs(a).forEach(([k,v])=>{h.prayers={...h.prayers,[k]:v}});const n=vcPgs(a);
+    if(n)h.quran={...h.quran,pages:String((+h.quran.pages||0)+n)};
+    if(a.gym===true)h.gym={...h.gym,done:true,type:GYMTYPES.includes(a.gymType)?a.gymType:h.gym.type||''};
+    touch(h,false);if(n)advanceQuran(n)}};
 ACT.add_event={ok:a=>String(a.title||'').trim()&&validDate(a.date)&&(a.allDay||validTime(a.start))&&!!vcCal(a),
   d:a=>{const tz=vcTz(a);const c=vcCal(a);const g=vcGuests(a);let when;
     if(a.allDay)when=fmtDate(a.date)+' · all day';
@@ -6605,30 +6652,24 @@ ACT.add_event={ok:a=>String(a.title||'').trim()&&validDate(a.date)&&(a.allDay||v
     if(g.length)body.attendees=g.map(email=>({email}));
     if(a.meet)body.conferenceData={createRequest:{requestId:'sb'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),conferenceSolutionKey:{type:'hangoutsMeet'}}};
     await gapi(acc,`calendars/${enc(cid)}/events?conferenceDataVersion=1&sendUpdates=${g.length?'all':'none'}`,{method:'POST',body});cal.loadedKey=''}};
-function vcPrompt(text){const cals=writableCals();
-  return `You turn Umair's spoken voice notes into items in his "Second Brain" app. He is a technical SEO specialist in Pakistan (time zone Asia/Karachi) who works for several companies. He speaks English, Roman Urdu or a mix, and speech recognition wrote his words down, so expect misheard words and fix them from context (match company and client names to the names in his data).
-His data as JSON:
-${brainContext()}
-Personal reminder lists: ${PT_LISTS.map(l=>l[0]+' ('+l[1]+')').join(', ')}.
-Google Calendars he can add events to: ${cals.length?JSON.stringify(cals.map(c=>({key:c.key,name:c.name,account:c.email,primary:c.prim||undefined}))):'none (Google Calendar is not connected)'}.
-
-What he said:
-"""${String(text).slice(0,8000)}"""
-
-Work out every separate thing he wants and propose one action for each:
-- add_reminder: anything he wants to be reminded about or must not forget on a day or at a time: bills, calls, errands, family, health, and work things too when he says "remind me". These are the only items that send him a notification, so whenever he says "remind me" (or "yaad dilana"), use this. Times are his local time. "in 2 days" = today + 2, "parson" = day after tomorrow, "kal" = tomorrow unless he clearly means yesterday. "morning" 09:00, "afternoon" 15:00, "evening" 18:00, "night" 21:00. A day without a time: leave time out. No day at all: leave date out (it goes on today). Pick the list that fits; "earlyDays" only if he asks to be reminded days before.
-- add_task: a work to-do for one of his companies or clients, with no reminder time. Set companyId (and projectId when he names or clearly means a client) from the data. Verb-first title. "due" only if he gives a day.
-- add_event: a meeting, call or appointment at a set time that belongs in his Google Calendar. Length: what he says, otherwise 30 minutes for calls and meetings and 60 for appointments. If he gives the time in another time zone ("3pm EST", "10am Manila time"), keep that time and set timeZone to its IANA name; otherwise leave timeZone out. "meet": true only for an online call or meeting with other people. "guests" only as email addresses he spelled out. Use the primary calendar unless he names another. If Google Calendar is not connected, use add_reminder instead, titled "Meeting: …", at the meeting time.
-- add_note: an idea, a piece of information or something to keep that isn't a to-do.
-- log_food: food or drink he says he ate or drank (one item per food, numbers for the whole portion).
-Rules: short, clear English titles that start with a capital letter; keep names as he said them. Never invent dates, times, people or details he didn't say. One action per thing, never the same thing twice. If nothing he said is actionable, return no actions and say so.
-Reply with ONLY a JSON object: {"reply":"one short sentence: what you understood, or the one thing that's unclear","actions":[...]}
-Allowed actions:
+function vcRules(){const cals=writableCals();
+  return chatRules(`Page open in the app: ${vcPageName(state.route)}. He is talking to you by voice: speech recognition wrote his words down, so expect misheard words and fix them from context (match company, client and task names to the names in his data). He speaks English, Roman Urdu or a mix. Reply in short, plain English that sounds natural read aloud: one to three sentences, no Markdown, no headings, no lists unless he asks for a list.`)+`
+Extra rules for voice:
+- He can do anything here by voice: add or change tasks, log hours or food, plan time blocks, take notes, set, move or finish reminders, log prayers, Quran and gym, book meetings, open a page, start or stop the meeting notetaker, or just ask a question. Work out every separate thing he wants and propose one action for each. For a plain question or request for advice, just answer; no actions.
+- add_reminder: anything he wants to be reminded about or must not forget on a day or at a time: bills, calls, errands, family, health, and work things too when he says "remind me" (or "yaad dilana"). These are the only items that send him a notification, so use this whenever he says "remind me". Times are his local time. "in 2 days" = today + 2, "parson" = day after tomorrow, "kal" = tomorrow unless he clearly means yesterday. "morning" 09:00, "afternoon" 15:00, "evening" 18:00, "night" 21:00. A day without a time: leave time out. No day at all: leave date out (it goes on today). Pick the list that fits; "earlyDays" only if he asks to be reminded days before. Lists: ${PT_LISTS.map(l=>l[0]+' ('+l[1]+')').join(', ')}.
+- add_event: a meeting, call or appointment at a set time that belongs in his Google Calendar. Length: what he says, otherwise 30 minutes for calls and meetings and 60 for appointments. If he gives the time in another time zone ("3pm EST"), keep that time and set timeZone to its IANA name; otherwise leave timeZone out. "meet": true only for an online call with other people. "guests" only as email addresses he spelled out. Use the primary calendar unless he names another. Calendars: ${cals.length?JSON.stringify(cals.map(c=>({key:c.key,name:c.name,account:c.email,primary:c.prim||undefined}))):'none (Google Calendar is not connected; use add_reminder instead, titled "Meeting: …", at the meeting time)'}.
+- change_reminder: when he says something on his Personal list is done or paid, or wants it moved, renamed, snoozed or deleted. Use only an id from this list; if two could match, ask which one. "time": "" removes the time. His Personal list: ${JSON.stringify(ptLive().filter(x=>x.status!=='done').sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:1).slice(0,80).map(x=>({id:x.id,title:x.title,due:x.due||undefined,time:x.at||undefined,repeats:x.rep||undefined})))}
+- log_habit: when he says he prayed, read Quran or went to the gym. Prayers: masjid (in the masjid or with jamaat), home, qaza (late), missed. If he doesn't say where he prayed, ask instead of guessing. quranPages is how many MORE pages he read, not a total.
+- open_page: when he asks to open, show or go to a page. Pages: ${VC_PAGES.map(k=>k+' = '+vcPageName(k)).join(', ')}.
+- notetaker: "start recording" / "take notes of this meeting" → start; "stop recording" / "stop the notetaker" → stop.
+- Short, clear titles that start with a capital letter; keep names as he said them. Never invent dates, times, people or details he didn't say. One action per thing, never the same thing twice. Actions marked "applied": true in earlier replies are already done; don't propose them again unless he asks for a change.
+More allowed actions:
 {"type":"add_reminder","title":"...","date":"YYYY-MM-DD"?,"time":"HH:MM"?,"repeat":"d1|wd|w1|w2|m1|m3|y1"?,"list":"${PT_LISTS.map(l=>l[0]).join('|')}"?,"earlyDays":number?,"notes":"..."?}
-{"type":"add_task","title":"...","companyId":"...","projectId":"..."?,"due":"YYYY-MM-DD"?,"priority":"high|med|low"?,"estHours":number?,"notes":"..."?}
 {"type":"add_event","title":"...","date":"YYYY-MM-DD","start":"HH:MM"?,"end":"HH:MM"?,"durationMin":number?,"allDay":true?,"timeZone":"IANA name"?,"meet":true?,"guests":["email"]?,"location":"..."?,"description":"..."?,"calendar":"key"?}
-{"type":"add_note","title":"...","body":"...","companyId":"..."?,"projectId":"..."?,"ntype":"Note|Idea|Reference"?}
-{"type":"log_food","date":"YYYY-MM-DD","meal":"breakfast|lunch|snacks|dinner","items":[{"name":"...","portion":"...","kcal":0,"protein":0,"carbs":0,"fat":0,"fiber":0,"sugar":0,"sodium":0}]}`}
+{"type":"change_reminder","id":"...","op":"done|edit|delete","date":"YYYY-MM-DD"?,"time":"HH:MM"?,"title":"..."?}
+{"type":"log_habit","date":"YYYY-MM-DD","prayers":{"fajr|dhuhr|asr|maghrib|isha":"masjid|home|qaza|missed"}?,"quranPages":number?,"gym":true?,"gymType":"${GYMTYPES.join('|')}"?}
+{"type":"open_page","page":"${VC_PAGES.join('|')}"}
+{"type":"notetaker","op":"start|stop"}`}
 // words Whisper should expect, so names and Roman Urdu come out right
 const vcHint=()=>['Voice note in English and Roman Urdu, written in Latin letters only. Remind me to pay the electricity bill on Friday at 6 pm. Kal subah 10 baje client ke saath meeting hai. Add a task for the SEO audit.',
   'Names: '+[...companies(),...projects().filter(p=>p.status!=='done')].map(x=>x.title).filter(Boolean).join(', ')].join(' ').slice(0,700);
@@ -6642,10 +6683,10 @@ async function vcMics(){try{const l=(await navigator.mediaDevices.enumerateDevic
   if(!vc.mics.some(m=>m.id===''))vc.mics.unshift({id:'',name:'Default microphone'})}catch(e){vc.mics=[]}}
 function vcMicPick(){const L=vc.mics||[];if(L.length<2)return '';const cur=vc.micId??vcMicId();
   return `<label class="vc-mic">${ICO('mic')}<span>Mic</span><select id="vc-micsel" aria-label="Microphone">${L.map(m=>`<option value="${esc(m.id)}" ${m.id===cur?'selected':''}>${esc(m.name)}</option>`).join('')}</select></label>`}
-async function vcStart(){
+async function vcStart(o={}){
   if(vc.st==='rec'||vc.st==='start')return;
   if(!aiReady()&&sampleFn!==undefined){toast('Add your Claude API key in Settings first');openSettings();return}
-  vcCancel();Object.assign(vc,{text:'',reply:'',acts:[],sel:{},done:{},err:'',peak:0});
+  vcSayStop();if(dct.st)dctCancel();if(o.follow)vcRemember();else vc.hist=[];vcCancel();Object.assign(vc,{text:'',reply:'',acts:[],sel:{},done:{},err:'',peak:0,spoke:false});
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder||!CAL_WORKER){vc.st='type';vc.err='Voice recording doesn’t work in this browser. Type what you want instead, or use Chrome or the desktop app.';vcOpen();return}
   vc.st='start';vcOpen();
   // the sound meter: started on the tap; never waited on, since without a tap (Stream Deck) the browser may keep it off
@@ -6675,7 +6716,7 @@ function vcMeterOff(){cancelAnimationFrame(vc.raf);vc.raf=0;try{vc.ctx?.close()}
 function vcStop(){if(vc.st!=='rec')return;vc.meterOk=vc.ctx?.state==='running';vc.st='stopping';clearInterval(vc.tick);try{vc.mr.stop()}catch(e){}vcPaint()}
 function vcCancel(){vc.st='';clearInterval(vc.tick);if(vc.ctl){try{vc.ctl.abort()}catch(e){}vc.ctl=null}
   if(vc.mr&&vc.mr.state==='recording'){try{vc.mr.stop()}catch(e){}}vc.mr=null;vc.stream?.getTracks().forEach(t=>t.stop());vc.stream=null;vcMeterOff();vcFab()}
-function vcClose(){vcCancel();if($('#vc'))closeModal()}
+function vcClose(){vcSayStop();vcCancel();if($('#vc'))closeModal()}
 function vcOnModalClose(){if(vc.st||vc.busy)vcCancel()}// Esc or a click outside: stop recording and drop the result
 async function vcTranscribe(blob){
   if(blob.size<1500){vc.st='type';vc.err='The recording came out empty. Talk for a moment before tapping Done, or type it.';vcPaint();return}
@@ -6686,16 +6727,20 @@ async function vcTranscribe(blob){
     if(vc.st!=='hear')return;
     const text=devaToRoman(String(j.text||'').trim());
     if(!text||HALLU.test(text)){vc.st='type';vc.err='I couldn’t make out any words'+(vc.mic?' from your mic “'+vc.mic+'”':'')+'. If that isn’t the mic you talk into, pick the right one below and tap Speak again. Or type it.';vcPaint();return}
-    vc.text=text;vcAnalyse()}
+    vc.text=text;vc.spoke=true;vcAnalyse()}
   catch(e){if(vc.st!=='hear')return;vc.st='type';vc.err=(e&&e.message&&!/fetch|network/i.test(e.message))?e.message:'Couldn’t reach the speech service. Check your internet, or type it.';vcPaint()}}
-async function vcAnalyse(){const ta=$('#vc-text');if(ta)vc.text=ta.value;const text=String(vc.text||'').trim();if(!text){toast('Say or type something first');return}
+async function vcAnalyse(){const ta=$('#vc-text');if(ta){if(ta.value!==vc.text)vc.spoke=false;vc.text=ta.value}const text=String(vc.text||'').trim();if(!text){toast('Say or type something first');return}
   if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings();return}
   if(vc.ctl){try{vc.ctl.abort()}catch(e){}}const ctl=new AbortController();Object.assign(vc,{st:'think',err:'',reply:'',acts:[],sel:{},done:{},ctl});vcPaint();
-  try{const res=await aiJson(vcPrompt(text),{cache:false,signal:ctl.signal,maxTokens:6000});if(vc.ctl!==ctl)return;
+  try{const res=await aiJson([{role:'user',content:vcRules()},...(vc.hist||[]),{role:'user',content:text}],{cache:false,signal:ctl.signal,maxTokens:8000});if(vc.ctl!==ctl)return;
     const noCal=!writableCals().length;
     vc.acts=(Array.isArray(res?.actions)?res.actions:[]).map(a=>a&&a.type==='add_event'&&noCal?vcEvToRem(a):a)
-      .filter(a=>a&&VC_TYPES.includes(a.type)&&validAction(a)).slice(0,20);
-    vc.reply=typeof res?.reply==='string'?res.reply.slice(0,600):'';vc.st='review'}
+      .filter(a=>a&&ACT[a.type]&&validAction(a)).slice(0,20);
+    vc.reply=typeof res?.reply==='string'?res.reply.slice(0,1200):'';vc.st='review';
+    // opening a page is harmless, so it happens straight away
+    vc.acts.forEach((a,i)=>{if(a.type==='open_page'){try{ACT.open_page.run(a);vc.done[i]=true}catch(e){}}});
+    if(vc.acts.length&&vc.acts.every((a,i)=>vc.done[i])){vc.ctl=null;vcClose();toast(vc.reply||'Done');if(vc.spoke)vcSay(vc.reply);return}
+    if(vc.spoke)vcSay(vc.reply)}
   catch(e){if(vc.ctl!==ctl||(e&&e.code==='cancelled'))return;vc.st='review';vc.err=errCopy(e)}
   vc.ctl=null;vcPaint();setTimeout(()=>$('[data-vc="add"]')?.focus(),30)}
 // no Google Calendar connected: a meeting becomes a reminder at the same moment in his own time
@@ -6705,42 +6750,43 @@ async function vcApply(){if(vc.busy)return;const pick=vc.acts.map((a,i)=>i).filt
   vc.busy=true;vc.err='';vcPaint();const n={};const fails=[];
   for(const i of pick){const a=vc.acts[i];try{await ACT[a.type].run(a);vc.done[i]=true;n[a.type]=(n[a.type]||0)+1}catch(e){fails.push((a.type==='add_event'?calErrMsg(e):(e&&e.message)||'it didn’t save'))}}
   vc.busy=false;if(n.add_reminder)ntSoon();render();
-  const L={add_reminder:['reminder','reminders'],add_task:['task','tasks'],add_event:['calendar event','calendar events'],add_note:['note','notes'],log_food:['meal','meals']};
-  const said=Object.keys(n).map(k=>n[k]+' '+L[k][n[k]>1?1:0]).join(', ');
-  if(!fails.length){vcClose();toast('Added '+said);return}
-  vc.err=(said?'Added '+said+'. ':'')+'Couldn’t add '+fails.length+': '+fails[0];vcPaint()}
+  const L={add_reminder:['reminder','reminders'],add_task:['task','tasks'],add_event:['calendar event','calendar events'],add_note:['note','notes'],log_food:['meal','meals'],update_task:['task change','task changes'],add_block:['time block','time blocks'],add_log:['log entry','log entries'],set_shutdown:['shutdown note','shutdown notes'],remember:['memory','memories'],notetaker:['notetaker command','notetaker commands'],change_reminder:['reminder change','reminder changes'],log_habit:['habit entry','habit entries'],open_page:['page','pages']};
+  const said=Object.keys(n).map(k=>n[k]+' '+(L[k]||[k,k])[n[k]>1?1:0]).join(', ');
+  if(!fails.length){vcClose();toast('Done: '+said);if(vc.spoke)vcSay('Done. '+said);return}
+  vc.err=(said?'Done: '+said+'. ':'')+'Couldn’t do '+fails.length+': '+fails[0];vcPaint()}
 
 function vcOpen(){const m=$('#modal');if(!$('#vc')||m.classList.contains('closing')){m.innerHTML='<div class="pal vc" id="vc" role="dialog" aria-label="Speak to add"></div>';m.classList.remove('closing');m.classList.add('open');if(PHONE())m.classList.add('sheet')}vcPaint()}
-function vcFab(){const b=$('#vfab');if(!b)return;const on=vc.st==='rec'||vc.st==='start';b.classList.toggle('on',on);b.setAttribute('aria-label',on?'Stop and add what you said':'Speak to add a reminder, task or meeting');b.title=on?'Stop and add what you said':'Speak: add a reminder, task or meeting'}
+function vcFab(){const b=$('#vfab');if(!b)return;const on=vc.st==='rec'||vc.st==='start';b.classList.toggle('on',on);b.setAttribute('aria-label',on?'Stop and do what you said':'Talk to Claude: add, log, open or ask anything');b.title=on?'Stop and do what you said':'Talk to Claude: add, log, open or ask anything'}
 function vcPaint(){vcFab();const el=$('#vc');if(!el)return;const S=vc.st;
-  const head=t=>`<div class="vc-h">${ICO('mic')}<b>${t}</b><button class="cl-ib" data-vc="cancel" aria-label="Close">${ICO('x')}</button></div>`;
+  const spk='speechSynthesis' in window?`<button class="cl-ib" data-vc="speak" aria-label="${vcSpeakOn()?'Stop reading replies aloud':'Read replies aloud'}" title="${vcSpeakOn()?'Replies are read aloud. Tap for silence.':'Read replies aloud'}">${ICO(vcSpeakOn()?'volume':'volume-off')}</button>`:'';
+  const head=t=>`<div class="vc-h">${ICO('mic')}<b>${t}</b>${spk}<button class="cl-ib" data-vc="cancel" aria-label="Close">${ICO('x')}</button></div>`;
   const busy=t=>`<div class="vc-busy"><span class="tp-spin"></span><span>${t}</span></div>`;
   const err=vc.err?`<div class="callout"><span class="ci">${ICO('alert')}</span><span>${esc(vc.err)}</span></div>`:'';
   if(S==='start'||S==='rec'){el.innerHTML=`${head(S==='rec'?'Listening…':'Starting the microphone…')}
     <div class="vc-orb" id="vc-orb">${ICO('mic')}</div><div class="vc-time" id="vc-time">${S==='rec'?recClock(Date.now()-vc.t0)+' / '+recClock(VC_MAX*1000):'&nbsp;'}</div>
     ${S==='rec'?`<div class="vc-lv" aria-hidden="true"><i id="vc-lvl"></i></div>${vcMicPick()||`<div class="vc-mic">${ICO('mic')}${vc.mic?'Listening on '+esc(vc.mic):'Listening on your default mic'}</div>`}<div class="vc-key" style="margin-top:-8px">The green bar should move when you talk. If it doesn’t, pick another mic.</div>`:''}
-    <div class="vc-ex">Say it the way you’d tell an assistant, as many things as you like:<br>“Remind me in two days at 11 to call the bank.”<br>“Meeting with the client Friday 3 pm EST, with a Meet link.”<br>“Add a task for Lavish Cars to fix the sitemap, due Monday.”</div>
+    <div class="vc-ex">${vc.hist.length?'Carry on from your last request, or say something new.':'Say it the way you’d tell an assistant, as many things as you like:'}<br>“Remind me in two days at 11 to call the bank.”<br>“Log two hours on the sitemap audit, and mark it done.”<br>“The electricity bill is paid, and I prayed Asr in the masjid.”<br>“Open My Day.” · “What’s due this week?”<br>“Meeting with the client Friday 3 pm EST, with a Meet link.”</div>
     <div class="vc-foot"><button class="btn ghost" data-vc="cancel">Cancel</button><span class="sp"></span><button class="btn primary" data-vc="stop" ${S==='rec'?'':'disabled'}>${ICO('check-circle')}Done</button></div>
     <div class="vc-key">Enter or Space to finish · Esc to cancel</div>`;return}
   if(S==='stopping'||S==='hear'){el.innerHTML=`${head('Got it')}${busy('Writing down what you said…')}`;return}
-  if(S==='think'){el.innerHTML=`${head('Working it out')}<div class="vc-said">${esc(vc.text)}</div>${busy('Finding reminders, tasks and meetings…')}`;return}
+  if(S==='think'){el.innerHTML=`${head('Working it out')}<div class="vc-said">${esc(vc.text)}</div>${busy('Working out what to do…')}`;return}
   const left=vc.acts.filter((a,i)=>vc.sel[i]!==false&&!vc.done[i]).length;
   const remOff=vc.acts.some((a,i)=>a.type==='add_reminder'&&validTime(a.time)&&!vc.done[i])&&!ntOnHere()?`<p class="hint" style="margin:0">${ICO('bell')} To get the reminder pop-up, turn on <a class="lnk" href="#notifications" data-vc="cancel">Notifications</a> on this ${NT_DEV}.</p>`:'';
   const acts=vc.acts.length?`<div class="ai-acts">${vc.acts.map((a,i)=>`<label class="act ${vc.done[i]?'applied':''}">${vc.done[i]?ICO('check-circle'):`<input type="checkbox" data-vcsel="${i}" ${vc.sel[i]!==false?'checked':''}>`}<span class="ad">${ACT[a.type].d(a)}</span></label>`).join('')}</div>`:'';
-  el.innerHTML=`${head(S==='review'?(vc.acts.length?'Here’s what I’ll add':'Nothing to add'):'Type it instead')}
+  el.innerHTML=`${head(S==='review'?(vc.acts.length?'Here’s what I’ll do':vc.reply?'Claude':'Nothing to do'):'Type it instead')}
     ${err}
     ${S==='type'?vcMicPick():''}
-    <div class="vc-lbl">${S==='review'?'What I heard (fix it and tap Read again if needed)':'What do you want to add?'}</div>
+    <div class="vc-lbl">${S==='review'?'What I heard (fix it and tap Read again if needed)':'What do you want to do?'}</div>
     <textarea id="vc-text" aria-label="What you said" placeholder="e.g. Remind me on Friday at 6 pm to pay the electricity bill">${esc(vc.text)}</textarea>
-    ${S==='review'&&vc.reply?`<div class="vc-reply">${esc(vc.reply)}</div>`:''}
+    ${S==='review'&&vc.reply?`<div class="vc-reply ${vc.acts.length?'':'big'}">${esc(vc.reply)}</div>`:''}
     ${S==='review'?acts:''}${S==='review'?remOff:''}
-    <div class="vc-foot"><button class="btn ghost" data-vc="again">${ICO('mic')}Speak again</button><button class="btn ghost" data-vc="read">${ICO('repeat')}${S==='review'?'Read again':'Work it out'}</button><span class="sp"></span>
-      ${S==='review'&&vc.acts.length?`<button class="btn primary" data-vc="add" ${left&&!vc.busy?'':'disabled'}>${vc.busy?'<span class="tp-spin"></span>Adding…':ICO('check-circle')+'Add '+(left>1?left+' items':left?'it':'')}</button>`:''}</div>`;
+    <div class="vc-foot">${S==='review'?`<button class="btn ghost" data-vc="more" title="Keep going: answer, correct or add to this">${ICO('mic')}Follow up</button>`:''}<button class="btn ghost" data-vc="again">${ICO('mic')}${S==='review'?'Start over':'Speak'}</button><button class="btn ghost" data-vc="read">${ICO('repeat')}${S==='review'?'Read again':'Work it out'}</button><span class="sp"></span>
+      ${S==='review'&&vc.acts.length?`<button class="btn primary" data-vc="add" ${left&&!vc.busy?'':'disabled'}>${vc.busy?'<span class="tp-spin"></span>Doing it…':ICO('check-circle')+'Do '+(left>1?left+' things':'it')}</button>`:''}</div>`;
   if(S==='type')setTimeout(()=>{const t=$('#vc-text');if(t&&document.activeElement!==t)t.focus()},30)}
 document.body.insertAdjacentHTML('beforeend',`<button type="button" class="vfab" id="vfab">${ICO('mic')}</button>`);vcFab();
 $('#vfab').addEventListener('click',()=>{if(vc.st==='rec')vcStop();else if(vc.st==='start')vcClose();else vcStart()});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-vc]');if(!a)return;const k=a.dataset.vc;if(a.tagName!=='A')e.preventDefault();
-  if(k==='stop')vcStop();else if(k==='cancel')vcClose();else if(k==='again')vcStart();else if(k==='read')vcAnalyse();else if(k==='add')vcApply()});
+  if(k==='stop')vcStop();else if(k==='cancel')vcClose();else if(k==='again')vcStart();else if(k==='more')vcStart({follow:true});else if(k==='speak')vcSpeakToggle();else if(k==='read')vcAnalyse();else if(k==='add')vcApply()});
 document.addEventListener('change',e=>{if(e.target.id==='vc-micsel'){lsSet(VC_MICK,e.target.value);vc.micId=e.target.value;if(vc.st==='rec'||vc.st==='start'){vcCancel();vcStart()}else toast('Mic saved. Tap Speak again');return}});
 document.addEventListener('change',e=>{const c=e.target.closest('[data-vcsel]');if(!c)return;vc.sel[+c.dataset.vcsel]=c.checked;vcPaint()});
 document.addEventListener('input',e=>{if(e.target.id==='vc-text')vc.text=e.target.value});
@@ -6748,6 +6794,74 @@ document.addEventListener('keydown',e=>{if(!$('#vc')||e.isComposing)return;
   if(vc.st==='rec'&&(e.key==='Enter'||e.key===' ')&&e.target.tagName!=='SELECT'){e.preventDefault();vcStop();return}
   if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&e.target.id==='vc-text'){e.preventDefault();vcAnalyse();return}
   if(e.key==='Enter'&&vc.st==='review'&&e.target.id!=='vc-text'&&e.target.tagName!=='BUTTON'){e.preventDefault();vcApply()}});
+/* ===== Dictation: speak into any text box =====
+   The mic beside a text box (Claude's chat, the side panel, the capture box) records you, Whisper writes it down
+   (through the sign-in helper, like the voice button), and the words land in that box. "Send" sends them straight away. */
+const dct={st:'',mr:null,stream:null,t0:0,tick:null,target:'',opts:{},send:false,ctl:null};
+const DCT_MAX=120;// seconds
+const dctOk=()=>!!(CAL_WORKER&&navigator.mediaDevices?.getUserMedia&&window.MediaRecorder);
+const dctBtn=(sel,cls='')=>(dctOk()||(SR&&sel==='#ask-input'))?`<button type="button" class="ai-clip ai-mic ${cls} ${dct.st&&dct.target===sel?'on':''}" data-dct="${esc(sel)}" aria-label="Speak instead of typing" title="${dct.st&&dct.target===sel?'Stop and put the words in the box':'Speak instead of typing'}">${ICO('mic')}</button>`:'';
+// what "Send" does for each box
+function dctSender(sel){
+  if(sel==='#ask-input')return v=>{const t=$('#ask-input');if(t)t.value='';const cv=state.route.startsWith('nb-')?nbConvo(state.route.slice(3)):aiCur();aiSend(v,cv&&cv.nb?{convo:cv,nb:cv.nb}:{})};
+  if(sel==='#cp-input')return v=>cpSend(v);
+  if(sel.startsWith('#cap'))return v=>{capture(v);const i=$(sel);if(i)i.value='';if(sel==='#cap-modal')closeModal()};
+  return null}
+async function dctStart(sel){
+  if(dct.st){if(dct.target===sel)dctStop(false);else dctCancel();return}
+  if(vc.st&&vc.st!=='review'&&vc.st!=='type'){toast('Finish the voice note first');return}
+  vcSayStop();
+  if(!dctOk()){if(SR&&sel==='#ask-input'){aiMic();return}toast('Voice typing doesn’t work in this browser. Use Chrome or the desktop app.');return}
+  Object.assign(dct,{st:'start',target:sel,opts:{send:dctSender(sel)},send:false,t0:0});dctPaint();
+  const want=vcMicId();const ac={echoCancellation:true,noiseSuppression:true,autoGainControl:true};
+  let s;try{try{s=await navigator.mediaDevices.getUserMedia({audio:want?{...ac,deviceId:{exact:want}}:ac})}
+    catch(e){if(!want||!/Overconstrained|NotFound|NotReadable/.test(e&&e.name||''))throw e;s=await navigator.mediaDevices.getUserMedia({audio:ac})}}
+  catch(e){if(dct.st!=='start')return;dct.st='';dctPaint();toast(e&&(e.name==='NotAllowedError'||e.name==='SecurityError')?'Microphone access is blocked. Allow it in the site settings (the icon left of the address bar).':'Couldn’t start the microphone. Check it’s plugged in.');return}
+  if(dct.st!=='start'){s.getTracks().forEach(t=>t.stop());return}
+  const mime=['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus','audio/mp4'].find(t=>MediaRecorder.isTypeSupported(t))||'';
+  let mr;try{mr=new MediaRecorder(s,mime?{mimeType:mime,audioBitsPerSecond:32000}:{})}catch(e){s.getTracks().forEach(t=>t.stop());dct.st='';dctPaint();toast('Couldn’t record here.');return}
+  const parts=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
+  mr.onstop=()=>{s.getTracks().forEach(t=>t.stop());if(dct.mr===mr&&dct.st==='stopping')dctTranscribe(new Blob(parts,{type:mr.mimeType||mime||'audio/webm'}))};
+  Object.assign(dct,{mr,stream:s,t0:Date.now(),st:'rec'});mr.start(1000);
+  dct.tick=setInterval(()=>{const el=$('#dct-time');if(el)el.textContent=recClock(Date.now()-dct.t0);if(Date.now()-dct.t0>=DCT_MAX*1000)dctStop(false)},250);
+  dctPaint()}
+function dctStop(send){if(dct.st==='start'){dctCancel();return}if(dct.st!=='rec')return;dct.send=!!send;dct.st='stopping';clearInterval(dct.tick);try{dct.mr.stop()}catch(e){}dctPaint()}
+function dctCancel(){clearInterval(dct.tick);dct.st='';if(dct.ctl){try{dct.ctl.abort()}catch(e){}dct.ctl=null}
+  if(dct.mr&&dct.mr.state==='recording'){try{dct.mr.stop()}catch(e){}}dct.mr=null;dct.stream?.getTracks().forEach(t=>t.stop());dct.stream=null;dctPaint()}
+async function dctTranscribe(blob){
+  if(blob.size<1500){dct.st='';dctPaint();toast('I didn’t catch anything. Talk for a moment before tapping Done.');return}
+  dct.st='hear';dctPaint();const ctl=new AbortController();dct.ctl=ctl;
+  try{const r=await fetch(CAL_WORKER+'/transcribe?prompt='+encodeURIComponent(vcHint()),{method:'POST',headers:{'content-type':blob.type||'audio/webm'},body:blob,signal:ctl.signal});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw {message:r.status===429?'The speech service is busy for a moment. Try again in a minute.':j.error==='server_not_configured'?'Speech-to-text isn’t set up on the sign-in helper yet (GROQ_API_KEY).':'Couldn’t turn the recording into text ('+(j.error_description||j.error||r.status)+').'};
+    if(dct.ctl!==ctl)return;
+    const text=devaToRoman(String(j.text||'').trim());
+    if(!text||HALLU.test(text)){toast('I couldn’t make out any words. Check the mic (the voice button lets you pick one) and try again.');return}
+    dctInsert(text)}
+  catch(e){if(dct.ctl!==ctl)return;toast((e&&e.message&&!/fetch|network/i.test(e.message))?e.message:'Couldn’t reach the speech service. Check your internet.')}
+  finally{if(dct.ctl===ctl){dct.ctl=null;dct.st='';dctPaint()}}}
+function dctInsert(text){const el=$(dct.target);let v=text;
+  // the box is gone (he moved to another page): keep the words in the capture box
+  if(!el){openCapture();const c=$('#cap-modal');if(c)c.value=text;toast('That box was closed, so your words are here');return}
+  // Claude is still answering, or isn't set up: leave the words in the box instead of losing them
+  const wait=dct.target==='#ask-input'?state.ai.busy||state.ai.reading:dct.target==='#cp-input'?state.cp.busy:false;
+  const send=dct.send&&dct.opts.send&&!wait&&(dct.target.startsWith('#cap')||aiReady());
+  if(dct.send&&wait)toast('Claude is still answering. Your words are in the box.');
+  {const base=el.value.replace(/\s+$/,'');v=(base?base+' ':'')+text;el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));if(!send){el.focus();try{el.setSelectionRange(v.length,v.length)}catch(e){}}}
+  if(send)dct.opts.send(v)}
+function dctPaint(){let el=$('#dct');if(!el){document.body.insertAdjacentHTML('beforeend','<div class="dct" id="dct" role="status" aria-live="polite"></div>');el=$('#dct')}
+  document.querySelectorAll('[data-dct]').forEach(b=>{const on=!!dct.st&&b.dataset.dct===dct.target;b.classList.toggle('on',on);b.title=on?'Stop and put the words in the box':'Speak instead of typing'});
+  const S=dct.st;el.classList.toggle('on',!!S);if(!S){el.innerHTML='';return}
+  if(S==='start'){el.innerHTML=`<span class="tp-spin"></span><span>Starting the microphone…</span><button class="btn ghost" data-dctk="cancel">Cancel</button>`;return}
+  if(S==='rec'){el.innerHTML=`<span class="dot"></span><b>Listening…</b><span class="t" id="dct-time">${recClock(Date.now()-dct.t0)}</span><button class="btn ghost" data-dctk="cancel">Cancel</button><button class="btn ${dct.opts.send?'ghost':'primary'}" data-dctk="done" title="Put the words in the box">Done</button>${dct.opts.send?`<button class="btn primary" data-dctk="send" title="Put the words in and send">${ICO('arrow-up')}Send</button>`:''}`;return}
+  el.innerHTML=`<span class="tp-spin"></span><span>Writing down what you said…</span><button class="btn ghost" data-dctk="cancel">Cancel</button>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dct]');if(b){e.preventDefault();dctStart(b.dataset.dct);return}
+  const k=e.target.closest('[data-dctk]');if(!k)return;e.preventDefault();const op=k.dataset.dctk;if(op==='cancel')dctCancel();else if(op==='done')dctStop(false);else if(op==='send')dctStop(true)});
+// while dictating into a box: Enter finishes (and sends where Enter would send), Esc cancels; typed Enter must not send half a message
+document.addEventListener('keydown',e=>{if(!dct.st||e.isComposing)return;
+  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();dctCancel();return}
+  const inTarget=e.target&&e.target.matches&&e.target.matches(dct.target);
+  if(e.key==='Enter'&&!e.shiftKey&&(inTarget||e.target.closest('[data-dct]')||!e.target.closest('input,textarea,select,button,a'))){e.preventDefault();e.stopImmediatePropagation();if(dct.st==='rec')dctStop(!!dct.opts.send)}},true);
 /* ===== Study: quizzes and assignments =====
    Each one has an opening date and a due date ('study' items). From the day it opens to the day it is due there is one
    reminder a day at the time set on the page (11:30 am to start with), until it is ticked done.
