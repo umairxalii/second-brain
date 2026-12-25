@@ -95,7 +95,7 @@ public class AgendaWidget extends AppWidgetProvider {
         for (int id : ids) {
             Map<SizeF, RemoteViews> sizes = new HashMap<>();
             sizes.put(new SizeF(110f, 110f), build(c, d, R.layout.widget_small));
-            sizes.put(new SizeF(250f, 170f), build(c, d, R.layout.widget_agenda));
+            sizes.put(new SizeF(250f, 210f), build(c, d, R.layout.widget_agenda));
             m.updateAppWidget(id, new RemoteViews(sizes));
         }
         scheduleNext(c, d);
@@ -118,6 +118,8 @@ public class AgendaWidget extends AppWidgetProvider {
         v.setTextViewText(R.id.date_wd, today.getDayOfWeek().getDisplayName(TextStyle.SHORT, Locale.ENGLISH).toUpperCase(Locale.ENGLISH));
         v.setTextViewText(R.id.date_num, String.valueOf(today.getDayOfMonth()));
         v.setOnClickPendingIntent(R.id.date_box, openApp(c, "home", 1));
+
+        if (layout == R.layout.widget_small) { day(v, c, d, today, z, now); return v; }
 
         // Up next: what's on now, else the next thing today or tomorrow
         Agenda.Item cur = null, next = null;
@@ -144,13 +146,61 @@ public class AgendaWidget extends AppWidgetProvider {
             if (h.isMeeting() && !h.url.isEmpty()) { v.setViewVisibility(R.id.hero_join, View.VISIBLE); v.setOnClickPendingIntent(R.id.hero_join, openUrl(c, h.url, 5)); }
         }
 
-        if (layout == R.layout.widget_agenda) {
-            week(v, c, d, today);
-            list(v, c, d.items, d.todos, todayS, now);
-            v.setOnClickPendingIntent(R.id.refresh, refreshIntent(c));
-            v.setOnClickPendingIntent(R.id.add, openApp(c, "capture", 6));
-        }
+        week(v, c, d, today);
+        list(v, c, d.items, d.todos, todayS, now);
+        v.setOnClickPendingIntent(R.id.refresh, refreshIntent(c));
+        v.setOnClickPendingIntent(R.id.add, openApp(c, "capture", 6));
         return v;
+    }
+
+    /** Two-row card: the meetings still to come today. One fills the card; several become a list. Jamaat times are left to the Namaz widget. */
+    private static void day(RemoteViews v, Context c, Agenda.Data d, LocalDate today, ZoneId z, long now) {
+        String todayS = today.toString(), tomorrowS = today.plusDays(1).toString();
+        List<Agenda.Item> left = new java.util.ArrayList<>();
+        Agenda.Item tom = null;
+        for (Agenda.Item it : d.items) {
+            if (!it.isMeeting()) continue;
+            if (it.day.equals(todayS) && it.end > now) left.add(it);
+            if (it.day.equals(tomorrowS) && it.end > now && tom == null) tom = it;
+        }
+        int n = left.size();
+        v.setTextViewText(R.id.day_count, n > 1 ? n + " meetings" : "");
+        v.setViewVisibility(R.id.day_list, n > 1 ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.hero, n > 1 ? View.GONE : View.VISIBLE);
+        v.setOnClickPendingIntent(R.id.hero, openApp(c, "calendar", 3));
+        if (n == 0) {
+            boolean setUp = tom == null && Cal.INSTANCE.getAccounts().isEmpty();
+            hero(v, c, setUp ? "SET UP" : "TODAY", setUp ? "Connect Google Calendar" : "No more meetings",
+                    setUp ? "Tap to see your meetings here" : tom == null ? "Nothing tomorrow either" : "Tomorrow " + time(tom.at, z) + " · " + tom.title, both(c, R.color.accent), false);
+            return;
+        }
+        if (n == 1) {
+            Agenda.Item it = left.get(0);
+            boolean live = it.at <= now;
+            hero(v, c, live ? "NOW" : "UP NEXT", it.title, when(it, z, now), color(c, it), live);
+            if (!it.url.isEmpty()) { v.setViewVisibility(R.id.hero_join, View.VISIBLE); v.setOnClickPendingIntent(R.id.hero_join, openUrl(c, it.url, 5)); }
+            return;
+        }
+        RemoteViews.RemoteCollectionItems.Builder b = new RemoteViews.RemoteCollectionItems.Builder().setHasStableIds(true).setViewTypeCount(1);
+        for (Agenda.Item it : left) {
+            RemoteViews r = new RemoteViews(c.getPackageName(), R.layout.widget_meet_row);
+            int[] ic = color(c, it);
+            r.setColorInt(R.id.row_bar, "setColorFilter", ic[0], ic[1]);
+            r.setTextViewText(R.id.row_title, it.title);
+            r.setTextViewText(R.id.row_sub, when(it, z, now));
+            r.setViewVisibility(R.id.row_join, it.url.isEmpty() ? View.GONE : View.VISIBLE);
+            if (!it.url.isEmpty()) r.setOnClickFillInIntent(R.id.row_join, new Intent().setData(Uri.parse(it.url)));
+            r.setOnClickFillInIntent(R.id.row, new Intent().setData(Uri.parse("sb:calendar")));
+            b.addItem((it.at + it.title).hashCode() & 0x7fffffffL, r);
+        }
+        v.setRemoteAdapter(R.id.day_list, b.build());
+        v.setPendingIntentTemplate(R.id.day_list, PendingIntent.getActivity(c, 20, new Intent(c, OpenActivity.class), PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+    }
+
+    private static String when(Agenda.Item it, ZoneId z, long now) {
+        if (it.at <= now) return "Now · until " + time(it.end, z);
+        String t = time(it.at, z) + " – " + time(it.end, z);
+        return it.at - now < 3600_000L ? relative(it.at - now) + " · " + time(it.at, z) : t;
     }
 
     private static void hero(RemoteViews v, Context c, String label, String title, String sub, int[] color, boolean live) {
@@ -265,9 +315,15 @@ public class AgendaWidget extends AppWidgetProvider {
         return c.createConfigurationContext(f).getColor(res);
     }
 
+    /** Google's darker calendar colours are hard to read on the dark card, so those are lifted towards white. */
+    private static int lighter(int x) {
+        if (Color.luminance(x) > 0.25f) return x;
+        return Color.rgb(Math.round(Color.red(x) * 0.6f + 102), Math.round(Color.green(x) * 0.6f + 102), Math.round(Color.blue(x) * 0.6f + 102));
+    }
+
     static int[] color(Context c, Agenda.Item it) {
         if (!it.isMeeting()) return both(c, R.color.namaz);
-        try { if (it.color.matches("^#[0-9a-fA-F]{6}$")) { int x = Color.parseColor(it.color); return new int[]{x, x}; } } catch (Exception ignored) { }
+        try { if (it.color.matches("^#[0-9a-fA-F]{6}$")) { int x = Color.parseColor(it.color); return new int[]{x, lighter(x)}; } } catch (Exception ignored) { }
         return both(c, R.color.accent);
     }
 

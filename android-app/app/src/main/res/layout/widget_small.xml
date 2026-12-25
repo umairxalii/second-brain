@@ -9,7 +9,7 @@
     android:padding="12dp">
     <LinearLayout
         android:id="@+id/date_box"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="bottom"
         android:orientation="horizontal">
@@ -33,8 +33,29 @@
             android:text="FRI"
             android:textColor="@color/accent"
             android:textSize="12sp" />
+        <TextView
+            android:id="@+id/day_count"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:gravity="end"
+            android:maxLines="1"
+            android:paddingBottom="3dp"
+            android:textColor="@color/sub"
+            android:textSize="12sp" />
     </LinearLayout>
-    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <ListView
+            android:id="@+id/day_list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginTop="6dp"
+            android:divider="@null"
+            android:dividerHeight="0dp"
+            android:scrollbars="none"
+            android:visibility="gone" />
+    </FrameLayout>
     <LinearLayout
         android:id="@+id/hero"
         android:layout_width="match_parent"

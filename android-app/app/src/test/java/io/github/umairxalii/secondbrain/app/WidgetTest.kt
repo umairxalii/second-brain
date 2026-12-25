@@ -22,4 +22,14 @@ class WidgetTest { @Before fun b() { reset() }
     /** Colours for both themes are sent up front, so switching the phone to dark can't leave pale text on a white card. */
     @Test fun followsTheTheme() { val a = AgendaWidget.both(ctx, R.color.w_bg); assertEquals(0xFFFFFFFF.toInt(), a[0]); assertEquals(0xFF1C1C1E.toInt(), a[1]) }
     @Test fun openingARowClosesCaptureButKeepsTheDraft() { seed(); val a = Robolectric.buildActivity(MainActivity::class.java, Intent().putExtra("route", "capture")).create(); assertTrue(Nav.capture); Nav.captureText = "half an idea"; a.newIntent(Intent().putExtra("route", "item:k1")); assertFalse(Nav.capture); assertEquals("item:k1", Nav.route); assertEquals("half an idea", Nav.captureText); Nav.captureText = "" }
+    /** The two-row card: today's remaining meetings only, never a jamaat. */
+    @Test fun dayCardShowsTheDaysMeetings() { Clock.fixed = null; val noon = java.time.LocalDate.now().atTime(12, 0).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli(); val now = System.currentTimeMillis()
+        fun card(vararg e: Pair<String, Pair<Long, Long>>): View { Secrets["calev"] = ja(e.map { (n, t) -> jo("key" to n, "id" to n, "title" to n, "start" to t.first, "end" to t.second, "ad" to false, "color" to "#0b8043", "meet" to "https://meet.google.com/x", "me" to "", "busy" to true) }).toString(); Cal.init(ctx)
+            val m = AgendaWidget::class.java.getDeclaredMethod("build", android.content.Context::class.java, Agenda.Data::class.java, Int::class.javaPrimitiveType).apply { isAccessible = true }; return (m.invoke(null, ctx, Widgets.load(), R.layout.widget_small) as android.widget.RemoteViews).apply(ctx, android.widget.FrameLayout(ctx)) }
+        fun View.t(id: Int) = findViewById<TextView>(id).text.toString()
+        fun View.shown(id: Int) = findViewById<View>(id).visibility == View.VISIBLE
+        val end = noon + 12 * 3600000L - 1000; Assume.assumeTrue(end - now > 60000); seed(); Secrets["cal"] = ja(listOf(jo("email" to "work@example.com"))).toString()
+        val none = card("Old" to (now - 7200000L to now - 3600000L)); assertEquals("No more meetings", none.t(R.id.hero_title)); assertFalse(none.shown(R.id.day_list)); assertFalse(none.t(R.id.hero_sub).contains("jamaat"))
+        val one = card("Client call" to (now - 1000 to end)); assertEquals("Client call", one.t(R.id.hero_title)); assertEquals("NOW", one.t(R.id.hero_label)); assertTrue(one.shown(R.id.hero_join))
+        val two = card("A" to (now - 1000 to end), "B" to (now + 30000 to end)); assertTrue(two.shown(R.id.day_list)); assertFalse(two.shown(R.id.hero)); assertEquals("2 meetings", two.t(R.id.day_count)) }
 }
