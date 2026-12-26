@@ -2785,6 +2785,46 @@ a.lnk,.jb-link{color:var(--accent)}
   .dr-acc>summary{padding:13px 14px}
   .dr-acc-b{padding:12px 14px 14px}
 }
+
+/* ===== Extended Personal Claude: Web, Knowledge, MCP & Sources ===== */
+.ai-bar{position:relative;display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.ai-tog{display:inline-flex;align-items:center;gap:5px;min-height:29px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);font:inherit;font-size:12.5px;font-weight:500;cursor:pointer;transition:background-color .15s,color .15s,border-color .15s}
+.ai-tog:hover{color:var(--ink);border-color:var(--line-2)}
+.ai-tog.on{background:var(--sel);border-color:transparent;color:var(--accent);font-weight:600}
+.ai-tog .i{width:13px;height:13px;flex:none}
+.ai-tog .ct{font-size:11px;padding:0 5px;border-radius:999px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);font-weight:600}
+.ai-pop{position:absolute;left:0;bottom:calc(100% + 8px);z-index:25;width:min(340px,calc(100vw - 32px));background:var(--elevated);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:12px;display:flex;flex-direction:column;gap:8px}
+.ai-pop-h{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--ink)}
+.ai-pop-h button{margin-left:auto}
+.ai-pop-list{display:flex;flex-direction:column;gap:4px;max-height:220px;overflow-y:auto}
+.ai-pop-it{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:10px;cursor:pointer;font-size:13px;color:var(--text);transition:background-color .12s}
+.ai-pop-it:hover{background:var(--hover)}
+.ai-pop-it input{width:auto;margin:0;accent-color:var(--accent)}
+.ai-pop-it span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ai-pop-it small{color:var(--faint);font-size:11.5px;flex:none}
+.ai-status{display:inline-flex;align-items:center;gap:8px;padding:6px 11px;margin-bottom:8px;border-radius:999px;background:var(--secondary);color:var(--muted);font-size:12.5px;font-weight:500}
+.ai-srcs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:8px;border-top:1px solid color-mix(in srgb,var(--line) 75%,transparent)}
+.ai-src{display:inline-flex;align-items:center;gap:5px;max-width:240px;padding:4px 9px;border-radius:999px;background:var(--secondary);color:var(--muted);text-decoration:none;font-size:12px;transition:background-color .14s,color .14s}
+.ai-src:hover{background:var(--sel);color:var(--accent)}
+.ai-src .i{width:12px;height:12px;flex:none}
+.ai-src span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ai-used{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ai-used .chip{padding:3px 9px;border-radius:999px;background:var(--secondary);border:1px solid var(--line);font-size:12px;color:var(--muted)}
+.ai-instr{width:100%;min-height:76px;resize:vertical;border:1px solid var(--input);background:var(--field);border-radius:var(--r);padding:9px 11px;font:inherit;font-size:13.5px;line-height:1.5;color:var(--text);outline:none;margin:6px 0 8px}
+.ai-instr:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--sel)}
+.mcp-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--secondary);margin-bottom:6px;font-size:13px}
+.mcp-row input[type=checkbox]{width:auto;margin:0;accent-color:var(--accent);flex:none}
+.mcp-row .mcp-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.mcp-row .mcp-info b{font-weight:600;color:var(--ink)}
+.mcp-row .mcp-info small{color:var(--muted);font-family:var(--mono);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mcp-add{display:grid;grid-template-columns:160px minmax(0,1fr);gap:8px;margin-top:8px}
+.mcp-add input.btn{border-radius:var(--r);min-height:36px;padding:7px 11px;font-size:13.5px;border:1px solid var(--input);background:var(--field);width:100%}
+.mcp-add input.btn:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--sel)}
+.mcp-add .mcp-tok{grid-column:1/-1}
+@media (max-width:760px){
+  .mcp-add{grid-template-columns:1fr}
+  .ai-tog{min-height:32px;font-size:12.5px}
+}
 </style>
 </head>
 <body>
@@ -5068,8 +5108,11 @@ function cmem(){let x=get('cmem');if(!x){x={id:'cmem',kind:'cmemory',list:[],cre
 function memAdd(text,scope,src){text=String(text||'').replace(/\s+/g,' ').trim().slice(0,300);if(text.length<3)return false;const M=cmem();
   if(M.list.some(m=>m.text.toLowerCase()===text.toLowerCase()))return false;
   M.list=[...M.list,{id:uid(),text,scope:MEM_SC[scope]?scope:'all',src:src||'',at:Date.now()}].slice(-80);touch(M,false);return true}
-function memBlock(){const L=(get('cmem')?.list)||[];if(!L.length)return '';
-  return `THINGS UMAIR HAS ASKED YOU TO REMEMBER (follow these wherever they apply; the label in brackets says where):\n${L.map(m=>`- [${MEM_SC[m.scope]||'Everywhere'}] ${m.text}`).join('\n')}\n\n`}
+function memBlock(){const M=get('cmem');const instr=String(M?.instr||'').trim();const L=(M?.list)||[];
+  let out='';
+  if(instr)out+=`UMAIR'S CUSTOM INSTRUCTIONS (follow these in every reply):\n${instr}\n\n`;
+  if(L.length)out+=`THINGS UMAIR HAS ASKED YOU TO REMEMBER (follow these wherever they apply; the label in brackets says where):\n${L.map(m=>`- [${MEM_SC[m.scope]||'Everywhere'}] ${m.text}`).join('\n')}\n\n`;
+  return out}
 function withMem(input){const mb=memBlock();if(!mb)return input;
   if(typeof input==='string')return mb+input;
   if(Array.isArray(input)){const i=input.findIndex(t=>t&&t.role==='user');if(i<0)return input;const c=input.slice();c[i]={...c[i],content:mb+c[i].content};return c}
@@ -5090,12 +5133,26 @@ const validCo=id=>get(id)?.kind==='area'?id:'';
 const validProj=id=>get(id)?.kind==='project'?id:'';
 const num=v=>{const n=parseFloat(v);return isFinite(n)&&n>0?String(Math.round(n*100)/100):''};
 function errCopy(e){const c=e&&e.code;return c==='no_key'?'Add your Claude API key in Settings first.':c==='bad_key'?'Your API key was rejected — check it in Settings.':c==='no_credit'?'Your API account has no credit — add some in the Claude Console (Billing).':c==='overloaded'?'Claude is busy right now — try again in a minute.':c==='network'?'Couldn’t reach Claude — check your internet connection.':c==='api_error'?'Claude API error: '+(e.message||'unknown'):c==='not_granted'?'Claude wasn’t allowed for this app. Allow it when asked to use this feature.':c==='rate_limited'?(e.reason==='usage_limit'?'You’ve reached your Claude usage limit — try again later.':'Too many requests right now — wait a moment and try again.'):c==='session_expired'?'Your Claude session expired — sign in again.':c==='prompt_too_large'?'That’s too much text at once — try a shorter transcript or fewer details.':c==='refused'?'Claude declined that request — try rephrasing it.':c==='sampling_disabled'?'Claude isn’t available for this account.':'Something went wrong reaching Claude — try again.'}
-function brainContext(){
+/* Keyword scorer so My Claude automatically pulls the most relevant Notes, Meetings & Resources for the question. */
+function brainRelevant(list,query,limit,excerptFn){
+  const toks=[...new Set(String(query||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').split(' ').filter(w=>w.length>2))];
+  const scored=list.map(it=>{const hay=(String(it.title||'')+' '+String(it.body||'')+' '+String(it.tags||'')+' '+String(it.url||'')).toLowerCase();
+    let s=it.pinned?2:0;toks.forEach(w=>{if((it.title||'').toLowerCase().includes(w))s+=4;else if(hay.includes(w))s+=1});return [s,it]});
+  return scored.sort((a,b)=>b[0]-a[0]||(b[1].updated||0)-(a[1].updated||0)).slice(0,limit).map(([s,it])=>excerptFn(it,s>0))}
+function brainContext(query=''){
   const t=today();const n=new Date();const j=jGet(t)||{};
+  const allNotes=live('note').sort((a,b)=>(b.updated||0)-(a.updated||0));
+  const notes=brainRelevant(allNotes,query,14,(x,hit)=>({id:x.id,title:x.title,type:x.ntype||'Note',companyId:coIdOf(x)||undefined,projectId:x.project||undefined,pinned:x.pinned||undefined,
+    excerpt:hit||x.pinned?(x.mt&&x.mt.summary?('Summary:\n'+x.mt.summary+(x.mt.decisions?.length?'\nDecisions: '+x.mt.decisions.join('; '):'')):String(x.body||'').slice(0,1800)):String(x.body||'').slice(0,220)||undefined}));
+  const resources=brainRelevant(live('resource'),query,20,(x,hit)=>({title:x.title,type:x.rtype||'Link',url:x.url||undefined,tags:x.tags||undefined,companyId:coIdOf(x)||undefined,projectId:x.project||undefined,notes:hit&&x.body?String(x.body).slice(0,500):undefined}));
+  const notebooks=(typeof nbList==='function'?nbList():[]).slice(0,15).map(nb=>({id:nb.id,title:nb.title,desc:nb.desc||undefined,sources:(nb.sources||[]).map(s=>s.name).slice(0,10)}));
   return JSON.stringify({today:t,weekday:DOW[n.getDay()],timeNow:pad(n.getHours())+':'+pad(n.getMinutes()),
-    companies:companies().map(c=>({id:c.id,name:c.title,dailyHoursTarget:+c.dailyHours||undefined,role:c.role||undefined})),
-    projects:projects().filter(p=>p.status!=='done').map(p=>({id:p.id,name:p.title,companyId:p.area||undefined,status:p.status,site:p.site||undefined,goal:p.goal||undefined})),
+    companies:companies().map(c=>({id:c.id,name:c.title,dailyHoursTarget:+c.dailyHours||undefined,role:c.role||undefined,about:c.body?String(c.body).slice(0,400):undefined})),
+    projects:projects().filter(p=>p.status!=='done').map(p=>({id:p.id,name:p.title,companyId:p.area||undefined,status:p.status,site:p.site||undefined,goal:p.goal||undefined,brief:p.body?String(p.body).slice(0,500):undefined})),
     openTasks:openTasks().sort(sortTasks).slice(0,150).map(x=>({id:x.id,title:x.title,companyId:coIdOf(x)||undefined,projectId:x.project||undefined,due:x.due||undefined,priority:x.priority||undefined,estHours:x.est?+x.est:undefined,status:x.status,myDay:x.myDay||undefined,lastUpdate:tuLast(x)})),
+    notes:notes.length?notes:undefined,
+    resources:resources.length?resources:undefined,
+    notebooks:notebooks.length?notebooks:undefined,
     todayPlan:{blocks:(j.blocks||[]).map(b=>({start:b.start,end:b.end,companyId:b.co,focus:b.focus})),log:(j.log||[]).map(r=>({what:r.what,companyId:rowCo(r),hours:+r.hours||0})),wins:j.wins||undefined,blockers:j.blockers||undefined,tomorrow:j.tomorrow||undefined},
     inbox:live('inbox').slice(0,40).map(i=>i.title),
     habitsToday:(()=>{const h=hGet(t);return {prayers:h?.prayers||{},quranPages:+h?.quran?.pages||0,gym:gymDone(h)}})(),
@@ -5118,20 +5175,30 @@ const ACTION_SPEC=`Allowed actions (use only ids that appear in the data):
 {"type":"set_shutdown","date":"YYYY-MM-DD","wins":"..."?,"blockers":"..."?,"tomorrow":"..."?}
 {"type":"remember","text":"...","scope":"all|jobs|interview"?} (only when he asks you to remember something, or states a lasting preference with words like always / never / from now on / don't ever; text is one short instruction or fact, e.g. "Keep job emails under 150 words" or "Lavish Cars standup is at 11:30 AM")
 {"type":"log_food","date":"YYYY-MM-DD","meal":"breakfast|lunch|snacks|dinner","items":[{"name":"...","portion":"...","kcal":0,"protein":0,"carbs":0,"fat":0,"fiber":0,"sugar":0,"sodium":0,"note":"..."}]} (only for food or drink he says he ate or drank; one item per food; numbers are for the whole portion: kcal, grams, sodium in mg)`;
-function chatRules(where,o={}){return `You are Claude, Umair's personal AI assistant, built into his "Second Brain" app. He is a technical SEO specialist who works for several companies; each company has projects (websites/engagements), tasks, a daily plan of time blocks, and a work log of hours. He also tracks his prayers, Quran reading, habits and gym here.
-Help him with anything he asks: planning his day and week, his tasks and clients, SEO questions, writing emails, reports and messages, and thinking problems through.
-Here is his current data as JSON:
-${brainContext()}
+function toolGuidance(o={}){
+  const bits=[];
+  if(o.web)bits.push('- Live Web Search & Web Fetch are ENABLED: use web_search for current information, news, docs, pricing, SEO updates, or anything beyond your training data, and use web_fetch to read specific URLs or live client pages he shares.');
+  if(o.mcpCount)bits.push(`- ${o.mcpCount} external MCP connector${o.mcpCount>1?'s are':' is'} ENABLED: call their tools whenever he asks about external accounts, docs, repos, or services they cover.`);
+  return bits.length?'\nTools available right now:\n'+bits.join('\n')+'\n':'';
+}
+function generalRules(o={}){const t=today();const n=new Date();
+  return `${memBlock()}You are Claude, Umair's full personal AI assistant. Today is ${DOW[n.getDay()]} ${t} (${pad(n.getHours())}:${pad(n.getMinutes())} PKT).
+Answer any question freely — technical SEO, coding, writing, research, strategy, brainstorming, learning, or everyday life — just like claude.ai. You are NOT restricted to his Second Brain workspace.
+${toolGuidance(o)}Write in clean Markdown: short paragraphs, "- " bullets or "1. " steps, **bold** for key words, tables when comparing things, and fenced code blocks for code. Be sharp, concise and practical.`}
+function chatRules(where,o={}){return `${memBlock()}You are Claude, Umair's full personal AI assistant, integrated with his "Second Brain" app. He is a technical SEO specialist who works for several companies; each company has projects (websites/engagements), tasks, notes, resources, notebooks, a daily plan, and habits.
+Answer ANY question freely — general knowledge, coding, live web research, SEO strategy, writing, emails, brainstorming, or his Second Brain data. You are NOT limited to his app data.
+${toolGuidance(o)}Here is his Second Brain snapshot as JSON (including companies, project briefs, open tasks, relevant notes & meetings, resources, notebooks, today's plan, inbox and habits):
+${brainContext(o.query||'')}
 ${where?`
 Where he is right now:
 ${where}
 `:''}
 How to answer:
-${o.md?`- Talk like a sharp, friendly colleague who knows his work. Be concise and practical. Write in Markdown: short paragraphs, "- " bullets or "1. " steps, **bold** for the key words, headings only when a reply is long, a table when comparing things, and a fenced code block for code or anything he will paste somewhere. Refer to tasks, projects and companies by name, never by id.`:`- Talk like a sharp, friendly colleague who knows his work. Be concise and practical. Use short paragraphs, "- " bullets or "1. " steps, and **bold** for the key words. No headings or tables. Refer to tasks, projects and companies by name, never by id.`}
-- When he asks you to plan, schedule, add, change, complete or log something, propose it as actions. He reviews every action before it is applied, so propose freely but only what he asked for. For a day plan: time blocks that respect each company's daily hours target where set, never overlap his jamaat times (keep about 25 minutes free around each, more for Jumu'ah on Friday), start from the current time if planning today, and mark chosen tasks with update_task myDay.
-- For questions, advice or writing (SEO, emails, ideas), just answer well; no actions needed.
+${o.md?`- Talk like a sharp, friendly colleague who knows his work. Be concise and practical. Write in Markdown: short paragraphs, "- " bullets or "1. " steps, **bold** for the key words, headings only when a reply is long, a table when comparing things, and a fenced code block for code or anything he will paste somewhere. Refer to tasks, projects, notes and companies by name, never by id.`:`- Talk like a sharp, friendly colleague who knows his work. Be concise and practical. Use short paragraphs, "- " bullets or "1. " steps, and **bold** for the key words. No headings or tables. Refer to tasks, projects, notes and companies by name, never by id.`}
+- When he asks you to plan, schedule, add, change, complete or log something in Second Brain, propose it as actions. He reviews every action before it is applied, so propose freely but only what he asked for. For a day plan: time blocks that respect each company's daily hours target where set, never overlap his jamaat times (keep about 25 minutes free around each, more for Jumu'ah on Friday), start from the current time if planning today, and mark chosen tasks with update_task myDay.
+- For general questions, research, coding, advice or writing, just answer thoroughly using your knowledge and enabled tools — no actions needed.
 - When he asks you to remember something, or states a lasting preference ("always", "never", "from now on"), propose a remember action with a short, clear memory. Don't propose memories otherwise.
-- Never invent facts about his clients, deadlines or meetings. If something is missing, say so or ask one question.
+- Never invent private facts about his clients, deadlines or meetings that aren't in his data or tool results. If something private is missing, say so or ask one question.
 ${TASK_STYLE_RULES}
 ${o.md?`Write your reply as Markdown text. If (and only if) you propose actions, add them after the reply as one fenced block:
 \`\`\`actions
@@ -5167,25 +5234,70 @@ function actRowHTML(a,i,o){const done=o.done;const on=o.on;const isTask=a.type==
   const openBtn=done&&o.itemId&&get(o.itemId)?`<button type="button" class="mini act-open" data-open="${esc(o.itemId)}">Open</button>`:done?chip('Applied','green'):'';
   const tag=isTask&&!done?'div':'label';
   return `<${tag} class="act ${done?'applied':''}">${done?ICO('check-circle'):`<input type="checkbox" ${o.chkAttr} ${on?'checked':''}>`}<span class="ad">${body}</span>${openBtn}</${tag}>`}
-/* ---------- My Claude: conversations, streamed replies, Markdown, attachments ---------- */
-state.ai={cur:null,busy:false,busyId:'',ctl:null,err:'',draft:'',files:[],reading:false,stream:'',list:false,sel:{},del:null,rename:false};
+/* ---------- My Claude: conversations, streamed replies, Markdown, attachments, Web/MCP/Knowledge ---------- */
+state.ai={cur:null,busy:false,busyId:'',ctl:null,err:'',draft:'',files:[],reading:false,stream:'',status:'',list:false,sel:{},del:null,rename:false,nbs:[],kbPop:false};
 const API_URL='https://api.anthropic.com/v1/messages';
-const apiHead=key=>({'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'});
+const AI_WEB_K='second-brain-ai-web',AI_BRAIN_K='second-brain-ai-brain',AI_MCP_K='second-brain-ai-mcp',AI_MCPS_K='second-brain-mcp-servers';
+const aiLsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const aiLsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const aiWebOn=()=>aiLsGet(AI_WEB_K)!=='0';
+const aiBrainOn=c=>c&&typeof c.brain==='boolean'?c.brain:aiLsGet(AI_BRAIN_K)!=='0';
+const aiMcpOn=()=>aiLsGet(AI_MCP_K)!=='0';
+const mcpCleanName=s=>String(s||'').toLowerCase().replace(/[^a-z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40)||'mcp';
+function mcpList(){try{const j=JSON.parse(aiLsGet(AI_MCPS_K)||'[]');return Array.isArray(j)?j.filter(x=>x&&x.url):[]}catch(e){return []}}
+function mcpSave(list){aiLsSet(AI_MCPS_K,JSON.stringify(list))}
+function mcpEnabled(){const seen=new Set();return mcpList().filter(s=>s.on!==false&&/^https:\/\//i.test(String(s.url||'').trim())).map((s,i)=>{let n=mcpCleanName(s.name||'server');if(seen.has(n))n=n.slice(0,36)+'-'+(i+1);seen.add(n);return {id:s.id,label:s.name||n,name:n,url:String(s.url).trim(),token:String(s.token||'').trim()}})}
+function aiBuildTools({web=false,mcp=false}={}){
+  const tools=[],mcpServers=[],betas=[];
+  if(web){tools.push({type:'web_search_20250305',name:'web_search',max_uses:5},{type:'web_fetch_20250910',name:'web_fetch',max_uses:5});betas.push('web-fetch-2025-09-10')}
+  if(mcp){const ms=mcpEnabled();if(ms.length){betas.push('mcp-client-2025-11-20');ms.forEach(s=>{const srv={type:'url',url:s.url,name:s.name};if(s.token)srv.authorization_token=s.token;mcpServers.push(srv);tools.push({type:'mcp_toolset',mcp_server_name:s.name})})}}
+  return {tools,mcpServers,betas}}
+const apiHead=(key,betas)=>{const h={'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'};if(betas&&betas.length)h['anthropic-beta']=betas.join(',');return h};
 function apiErr(status,data){const m=data?.error?.message||'';return {code:status===401||status===403?'bad_key':status===429?'rate_limited':status===529||status>=500?'overloaded':status===400&&/credit/i.test(m)?'no_credit':status===413||/too (long|large)|exceeds?/i.test(m)?'prompt_too_large':'api_error',message:m}}
-/* Streamed reply: the text arrives word by word (onText gets the whole text so far). */
-async function apiStream({system,messages,signal,maxTokens=8000,model,onText}){
+function aiSrcHost(u){try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return String(u||'').slice(0,40)}}
+/* Streamed reply: supports live web search, web fetch, remote MCP tools, status updates & source citations. */
+async function apiStream({system,messages,signal,maxTokens=8000,model,tools,mcpServers,betas,onText,onStatus}){
   const key=getKey();if(!key)throw {code:'no_key'};
-  let r;try{r=await fetch(API_URL,{method:'POST',signal,headers:apiHead(key),body:JSON.stringify({model:model||getModel(),max_tokens:maxTokens,stream:true,system,messages})})}
-  catch(e){if(e&&e.name==='AbortError')throw {code:'cancelled'};throw {code:'network'}}
-  if(!r.ok){let data=null;try{data=await r.json()}catch(e){}throw apiErr(r.status,data)}
+  const post=async (tl,ms,bt)=>{
+    const body={model:model||getModel(),max_tokens:maxTokens,stream:true,system,messages};
+    if(tl&&tl.length)body.tools=tl;
+    if(ms&&ms.length)body.mcp_servers=ms;
+    try{return await fetch(API_URL,{method:'POST',signal,headers:apiHead(key,bt),body:JSON.stringify(body)})}
+    catch(e){if(e&&e.name==='AbortError')throw {code:'cancelled'};throw {code:'network'}}
+  };
+  let r=await post(tools,mcpServers,betas);
+  if(!r.ok){
+    let data=null;try{data=await r.json()}catch(e){}
+    const msg=data?.error?.message||'';
+    if(r.status===400&&tools&&tools.some(t=>t.name==='web_fetch')&&/web_fetch|web-fetch/i.test(msg)){
+      const tl2=tools.filter(t=>t.name!=='web_fetch');
+      const bt2=(betas||[]).filter(b=>b!=='web-fetch-2025-09-10');
+      r=await post(tl2,mcpServers,bt2);
+      if(!r.ok){let d2=null;try{d2=await r.json()}catch(e){}throw apiErr(r.status,d2)}
+    }else throw apiErr(r.status,data);
+  }
   const rd=r.body.getReader();const dec=new TextDecoder();let buf='',text='',stop='';
+  const sources=[],srcSeen=new Set(),toolsUsed=[],toolSeen=new Set();
+  const addSrc=(url,title)=>{if(!url||!/^https?:\/\//i.test(url)||srcSeen.has(url)||sources.length>=12)return;srcSeen.add(url);sources.push({url,title:String(title||'').trim().slice(0,120)||aiSrcHost(url)})};
+  const addTool=lbl=>{if(lbl&&!toolSeen.has(lbl)){toolSeen.add(lbl);toolsUsed.push(lbl)}};
   try{while(true){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
     while((i=buf.indexOf('\n\n'))>=0){const chunk=buf.slice(0,i);buf=buf.slice(i+2);const dl=chunk.split('\n').find(l=>l.startsWith('data:'));if(!dl)continue;let ev;try{ev=JSON.parse(dl.slice(5))}catch(e){continue}
-      if(ev.type==='content_block_delta'&&ev.delta&&ev.delta.type==='text_delta'){text+=ev.delta.text;if(onText)onText(text)}
-      else if(ev.type==='message_delta'&&ev.delta&&ev.delta.stop_reason)stop=ev.delta.stop_reason;
+      if(ev.type==='content_block_start'&&ev.content_block){const b=ev.content_block;
+        if(b.type==='server_tool_use'){
+          if(b.name==='web_search'){addTool('Web search');if(onStatus)onStatus('Searching the web…')}
+          else if(b.name==='web_fetch'){addTool('Web reader');if(onStatus)onStatus('Reading web page…')}
+          else{addTool(b.name||'Tool');if(onStatus)onStatus('Running '+(b.name||'tool')+'…')}
+        }else if(b.type==='mcp_tool_use'){const lbl=(b.server_name?b.server_name+': ':'')+(b.name||'tool');addTool(lbl);if(onStatus)onStatus('Using '+lbl+'…')}
+        else if(b.type==='web_search_tool_result'&&Array.isArray(b.content)){b.content.forEach(x=>{if(x&&x.type==='web_search_result'&&x.url)addSrc(x.url,x.title)});if(onStatus)onStatus('Reading search results…')}
+        else if(b.type==='web_fetch_tool_result'){const u=b.content?.url;if(u)addSrc(u,b.content?.content?.title||u);if(onStatus)onStatus('Reading web page…')}
+        else if(b.type==='text'){if(onStatus)onStatus('')}
+      }else if(ev.type==='content_block_delta'&&ev.delta){
+        if(ev.delta.type==='text_delta'){if(onStatus)onStatus('');text+=ev.delta.text;if(onText)onText(text)}
+        else if(ev.delta.type==='citations_delta'&&ev.delta.citation?.url)addSrc(ev.delta.citation.url,ev.delta.citation.title);
+      }else if(ev.type==='message_delta'&&ev.delta&&ev.delta.stop_reason)stop=ev.delta.stop_reason;
       else if(ev.type==='error')throw {code:'api_error',message:(ev.error&&ev.error.message)||''}}}}
   catch(e){if(e&&e.name==='AbortError')throw {code:'cancelled'};throw e}
-  return {text,stop}}
+  return {text,stop,sources,toolsUsed}}
 
 /* Markdown → HTML (everything is escaped first; only http links are allowed). */
 function mdFull(src){
@@ -5253,9 +5365,27 @@ const aiTitle=t=>{const l=String(t||'').split(/\r?\n/).map(x=>x.replace(/[*_`#>]
 function aiMigrate(){const cd=get('chat');if(!cd||cd.migrated||!(cd.turns||[]).length)return;const first=cd.turns.find(t=>t.role==='user');
   const c=create({kind:'convo',title:aiTitle(first?.content||'Chat'),turns:cd.turns,created:cd.created||Date.now()});cd.migrated=true;cd.turns=[];touch(cd,false);if(!state.ai.cur)state.ai.cur=c.id}
 function aiCur(){const c=state.ai.cur?get(state.ai.cur):null;return c&&c.kind==='convo'&&!c.archived?c:null}
+const aiNbIds=c=>((c?c.nbs:state.ai.nbs)||[]).filter(id=>!!nbGet(id));
+async function aiNbPre(ids){
+  const nbs=(ids||[]).map(nbGet).filter(Boolean);if(!nbs.length)return [];
+  const blocks=[],names=[];let budget=NB_MAX;
+  for(const n of nbs){
+    for(const s of (n.sources||[])){
+      const sz=s.kind==='text'?s.size:s.size*1.4;if(sz>budget)continue;budget-=sz;
+      const b=await attBlock(s);if(b.type==='document')b.title=String(n.title+' — '+s.name).slice(0,200);
+      blocks.push(b);names.push(n.title+' / '+s.name);
+    }
+    (n.notes||[]).slice(0,6).forEach(nt=>{
+      const txt=String(nt.text||'').slice(0,12000);if(!txt||txt.length>budget)return;budget-=txt.length;
+      blocks.push({type:'document',source:{type:'text',media_type:'text/plain',data:txt},title:String(n.title+' — Note: '+(nt.title||'Note')).slice(0,200)});
+      names.push(n.title+' / '+(nt.title||'Note'));
+    });
+  }
+  if(!blocks.length)return [];
+  return [{role:'user',content:[...blocks,{type:'text',text:`Attached Knowledge from Umair's Notebooks (${nbs.map(n=>n.title).join(', ')}): ${names.join('; ')}. Keep these sources in mind and cite them by name when relevant.`,cache_control:{type:'ephemeral'}}]},{role:'assistant',content:'Got it — I have read the attached notebook sources and will reference them whenever helpful.'}]}
 function aiGo(){if(state.route!=='claude')location.hash='claude';else render();aiScroll()}
-function aiOpen(id){const A=state.ai;A.cur=id;A.err='';A.list=false;A.del=null;A.rename=false;aiGo()}
-function aiNew(){const A=state.ai;A.cur=null;A.err='';A.files=[];A.draft='';A.list=false;A.del=null;A.rename=false;aiGo();setTimeout(()=>$('#ask-input')?.focus(),50)}
+function aiOpen(id){const A=state.ai;A.cur=id;A.err='';A.list=false;A.del=null;A.rename=false;A.kbPop=false;aiGo()}
+function aiNew(){const A=state.ai;A.cur=null;A.err='';A.files=[];A.draft='';A.list=false;A.del=null;A.rename=false;A.kbPop=false;aiGo();setTimeout(()=>$('#ask-input')?.focus(),50)}
 function aiDelete(id){const c=get(id);if(!c)return;removeItem(id);if(state.ai.cur===id)state.ai.cur=null;state.ai.del=null;render();toast('Chat deleted')}
 function aiScroll(){setTimeout(()=>{const m=$('#main');const th=$('#ai-thread');if(th&&m)m.scrollTop=m.scrollHeight},20)}
 function splitActions(t){const m=/```actions\s*([\s\S]*?)```\s*$/.exec(t||'');if(!m)return {text:String(t||'').trim(),actions:[]};let acts=[];
@@ -5275,19 +5405,31 @@ async function aiMessages(c){const turns=(c.turns||[]).slice(-16);let budget=20e
 async function aiSend(text,opt={}){
   const A=state.ai;text=String(text||'').trim();const files=A.files;if((!text&&!files.length)||A.busy||A.reading)return;
   if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings();return}
-  let c=opt.convo||(opt.nb?null:aiCur());if(!c)c=create({kind:'convo',title:aiTitle(text||(files[0]&&files[0].name)),turns:[],nb:opt.nb||''});
+  let c=opt.convo||(opt.nb?null:aiCur());
+  if(!c)c=create({kind:'convo',title:aiTitle(text||(files[0]&&files[0].name)),turns:[],nb:opt.nb||'',brain:opt.nb?undefined:aiBrainOn(null),nbs:opt.nb?undefined:[...aiNbIds(null)]});
   if(!c.nb)A.cur=c.id;
   c.turns=[...(c.turns||[]),{role:'user',content:text.slice(0,30000),att:files.length?files.map(f=>({...f})):undefined,at:Date.now()}];
   if(A.rec){try{A.rec.abort()}catch(e){}A.rec=null}
-  A.files=[];A.draft='';A.err='';A.stream='';A.busy=true;A.busyId=c.id;const ctl=new AbortController();A.ctl=ctl;touch(c,false);
+  A.files=[];A.draft='';A.err='';A.stream='';A.status='';A.kbPop=false;A.busy=true;A.busyId=c.id;const ctl=new AbortController();A.ctl=ctl;touch(c,false);
   if(c.nb){render();aiScroll()}else aiGo();
   let add=null;
-  try{const msgs=await aiMessages(c);const sys=c.nb?await nbSystem(c):{system:chatRules('',{md:true})};
-    let last=0;const res=await apiStream({system:sys.system,messages:[...(sys.pre||[]),...msgs],signal:ctl.signal,maxTokens:16000,onText:t=>{A.stream=t;const now=Date.now();if(now-last>90){last=now;aiPaintStream()}}});
+  try{
+    const web=aiWebOn(),mcpCount=aiMcpOn()?mcpEnabled().length:0;
+    const {tools,mcpServers,betas}=aiBuildTools({web,mcp:mcpCount>0});
+    const msgs=await aiMessages(c);
+    let sys;
+    if(c.nb)sys=await nbSystem(c,{web,mcpCount});
+    else if(aiBrainOn(c))sys={system:chatRules('',{md:true,query:text,web,mcpCount}),pre:await aiNbPre(aiNbIds(c))};
+    else sys={system:generalRules({md:true,web,mcpCount}),pre:await aiNbPre(aiNbIds(c))};
+    let last=0;
+    const res=await apiStream({system:sys.system,messages:[...(sys.pre||[]),...msgs],signal:ctl.signal,maxTokens:16000,tools,mcpServers,betas,
+      onText:t=>{A.stream=t;const now=Date.now();if(now-last>90){last=now;aiPaintStream()}},
+      onStatus:s=>{if(A.status!==s){A.status=s;aiPaintStream()}}});
     const {text:reply,actions}=splitActions(res.text);
-    add={role:'assistant',content:reply||(actions.length?'Here’s what I propose:':'(no reply)'),actions,applied:[],at:Date.now(),model:getModel()};
+    add={role:'assistant',content:reply||(actions.length?'Here’s what I propose:':'(no reply)'),actions,applied:[],at:Date.now(),model:getModel(),
+      sources:res.sources&&res.sources.length?res.sources:undefined,toolsUsed:res.toolsUsed&&res.toolsUsed.length?res.toolsUsed:undefined};
   }catch(e){if(e&&e.code==='cancelled'){const t=streamShown(A.stream).trim();if(t)add={role:'assistant',content:t+'\n\n*(stopped)*',actions:[],applied:[],at:Date.now()}}else A.err=errCopy(e)}
-  A.busy=false;A.ctl=null;A.stream='';A.busyId='';
+  A.busy=false;A.ctl=null;A.stream='';A.status='';A.busyId='';
   if(add){const c2=get(c.id)||c;c2.turns=[...(c2.turns||[]),add].slice(-80);if(c2.nb)nbAfterReply(c2);touch(c2,false);if(!c2.nb)aiAutoTitle(c2)}
   render();aiScroll();if(!PHONE())setTimeout(()=>$('#ask-input')?.focus(),30)}
 /* After the first reply, a small model names the chat (like claude.ai does). A title you typed yourself is never replaced. */
@@ -5308,7 +5450,8 @@ function aiMic(){const A=state.ai;if(!SR)return;if(A.rec){try{A.rec.stop()}catch
   r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')toast('Microphone access was blocked. Allow it in the browser’s site settings.');else if(e.error!=='aborted'&&e.error!=='no-speech')toast('Voice input stopped ('+e.error+')')};
   r.onend=()=>{if(A.rec===r)A.rec=null;paint('');document.querySelectorAll('.ai-mic').forEach(b=>{b.classList.remove('on');b.setAttribute('title','Speak instead of typing')});$('#ask-input')?.focus()};
   try{r.start();A.rec=r;document.querySelectorAll('.ai-mic').forEach(b=>{b.classList.add('on');b.setAttribute('title','Stop listening')})}catch(e){A.rec=null;toast('Voice input isn’t available here')}}
-function aiPaintStream(){const el=$('#ai-stream');if(!el)return;const t=streamShown(state.ai.stream);el.innerHTML=t?mdFull(t):'<div class="ai-dots" aria-label="Claude is thinking"><i></i><i></i><i></i></div>';aiScroll()}
+function aiPaintStream(){const el=$('#ai-stream');if(!el)return;const t=streamShown(state.ai.stream);const st=state.ai.status?`<div class="ai-status"><span class="tp-spin"></span><span>${esc(state.ai.status)}</span></div>`:'';
+  el.innerHTML=st+(t?mdFull(t):st?'':'<div class="ai-dots" aria-label="Claude is thinking"><i></i><i></i><i></i></div>');aiScroll()}
 function aiPaintComposer(){const el=$('#ai-files');if(el)el.outerHTML=aiFilesStrip();else render()}
 function aiRetry(c){if(!c||state.ai.busy)return;const t=c.turns||[];if(t.length&&t[t.length-1].role==='assistant')t.pop();if(!t.length||t[t.length-1].role!=='user'){render();return}
   const u=t.pop();c.turns=t;touch(c,false);state.ai.files=(u.att||[]).map(a=>({...a}));aiSend(u.content,{convo:c,nb:c.nb||''})}
@@ -5354,31 +5497,70 @@ function aiActsBox(c,m,mi){const acts=m.actions||[];if(!acts.length)return '';co
   const btnLabel=selIdx.length?(selIdx.every(i=>acts[i]?.type==='add_task')?`Add ${selIdx.length} task${selIdx.length>1?'s':''}`:`Apply ${selIdx.length} change${selIdx.length>1?'s':''}`):'Select to apply';
   return `<div class="ai-acts"><div class="ai-acts-h">${ICO('sparkle')}${headLabel} <span class="count">${acts.length}</span>${pendIdx.length>1?`<span class="ai-sel"><button type="button" data-actselall="ai:${esc(c.id)}:${mi}:1">All</button><button type="button" data-actselall="ai:${esc(c.id)}:${mi}:0">None</button></span>`:''}</div>${acts.map((a,i)=>actRowHTML(a,i,{done:applied.has(i),on:state.ai.sel[c.id+':'+mi+'-'+i]!==false,chkAttr:`data-actsel="${esc(c.id)}:${mi}-${i}"`,edKey:`ai:${c.id}:${mi}:${i}`,itemId:ids[i]})).join('')}
     ${pendIdx.length?`<div class="ai-acts-f"><button class="btn primary" data-action="actapply" data-m="${mi}" ${selIdx.length?'':'disabled'}>${ICO('check-circle')}${btnLabel}</button><span class="hint">Click any title to edit before adding.</span></div>`:''}</div>`}
+function aiSourcesHTML(m){
+  const srcs=Array.isArray(m.sources)?m.sources.filter(s=>s&&/^https?:\/\//i.test(s.url)):[];
+  const used=Array.isArray(m.toolsUsed)?m.toolsUsed.filter(Boolean):[];
+  const extra=srcs.length?used.filter(u=>u!=='Web search'&&u!=='Web reader'):used;
+  let out='';
+  if(extra.length)out+=`<div class="ai-used">${extra.map(u=>chip(u,'plain')).join('')}</div>`;
+  if(srcs.length)out+=`<div class="ai-srcs">${srcs.map(s=>`<a class="ai-src" href="${esc(s.url)}" target="_blank" rel="noopener" title="${esc(s.title||s.url)}">${ICO('globe')}<span>${esc(s.title||aiSrcHost(s.url))}</span>${ICO('external')}</a>`).join('')}</div>`;
+  return out}
 function aiThread(c){const A=state.ai;const turns=c.turns||[];const busy=A.busy&&A.busyId===c.id;const lastBot=turns.map((m,i)=>m.role==='assistant'?i:-1).filter(i=>i>=0).pop();
   const msgs=turns.map((m,mi)=>{if(m.role==='user')return `<div class="ai-msg me"><div class="ai-bubble">${m.att&&m.att.length?`<div class="ai-atts">${m.att.map(a=>`<span class="ai-att">${attIcon(a.kind)}<span>${esc(a.name)}</span><small>${a.kind==='text'?fmtChars(a.size):fmtSize(a.size)}</small></span>`).join('')}</div>`:''}${esc(m.content)}</div></div>`;
-    return `<div class="ai-msg bot">${avatar('sm')}<div class="ai-body"><div class="ai-text">${mdFull(m.content)}</div>${aiActsBox(c,m,mi)}<div class="ai-meta"><button class="mini" data-action="askcopy" data-m="${mi}">Copy</button>${m.note&&get(m.note)&&!get(m.note).archived?`<a class="mini" style="text-decoration:none" href="#item-${m.note}">${ICO('check-circle')}Saved · Open note</a>`:`<button class="mini" data-action="aisave" data-m="${mi}">${ICO('note')}${c.nb?'Save to notebook':'Save as note'}</button>`}${mi===lastBot&&!busy?`<button class="mini" data-action="airetry">${ICO('repeat')}Retry</button>`:''}</div></div></div>`}).join('');
-  return `<div class="ai-thread" id="ai-thread">${msgs}${busy?`<div class="ai-msg bot">${avatar('sm')}<div class="ai-body"><div class="ai-text" id="ai-stream">${A.stream?mdFull(streamShown(A.stream)):'<div class="ai-dots" aria-label="Claude is thinking"><i></i><i></i><i></i></div>'}</div></div></div>`:''}${A.err?`<div class="callout ai-err"><span class="ci">${ICO('alert')}</span><span>${esc(A.err)}</span></div>`:''}</div>`}
+    return `<div class="ai-msg bot">${avatar('sm')}<div class="ai-body"><div class="ai-text">${mdFull(m.content)}</div>${aiSourcesHTML(m)}${aiActsBox(c,m,mi)}<div class="ai-meta"><button class="mini" data-action="askcopy" data-m="${mi}">Copy</button>${m.note&&get(m.note)&&!get(m.note).archived?`<a class="mini" style="text-decoration:none" href="#item-${m.note}">${ICO('check-circle')}Saved · Open note</a>`:`<button class="mini" data-action="aisave" data-m="${mi}">${ICO('note')}${c.nb?'Save to notebook':'Save as note'}</button>`}${mi===lastBot&&!busy?`<button class="mini" data-action="airetry">${ICO('repeat')}Retry</button>`:''}</div></div></div>`}).join('');
+  const st=A.status?`<div class="ai-status"><span class="tp-spin"></span><span>${esc(A.status)}</span></div>`:'';
+  return `<div class="ai-thread" id="ai-thread">${msgs}${busy?`<div class="ai-msg bot">${avatar('sm')}<div class="ai-body"><div class="ai-text" id="ai-stream">${st}${A.stream?mdFull(streamShown(A.stream)):st?'':'<div class="ai-dots" aria-label="Claude is thinking"><i></i><i></i><i></i></div>'}</div></div></div>`:''}${A.err?`<div class="callout ai-err"><span class="ci">${ICO('alert')}</span><span>${esc(A.err)}</span></div>`:''}</div>`}
 function aiFilesStrip(){const A=state.ai;if(!A.files.length&&!A.reading)return '<div id="ai-files" hidden></div>';
   return `<div id="ai-files" class="ai-pend">${A.files.map((f,i)=>`<span class="ai-att">${attIcon(f.kind)}<span>${esc(f.name)}</span><button type="button" class="ai-attx" data-action="aiunfile" data-i="${i}" aria-label="Remove ${esc(f.name)}">${ICO('x')}</button></span>`).join('')}${A.reading?'<span class="ai-att"><span class="tp-spin"></span><span>Reading…</span></span>':''}</div>`}
-function aiComposer(c,o={}){const A=state.ai;const busy=A.busy&&(!c||A.busyId===c.id);const chips=o.chips||(c&&!c.nb?QUICK.map(([l],i)=>[l,'askquick',i]):[]);
+function aiCapBar(c){const A=state.ai;const isNb=!!(c&&c.nb);
+  const web=aiWebOn(),brain=!isNb&&aiBrainOn(c),selNbs=isNb?[]:aiNbIds(c);
+  const allMcps=mcpList(),onMcps=aiMcpOn()?mcpEnabled():[];
+  const nbs=isNb?[]:nbList();
+  const pop=!isNb&&A.kbPop?`<div class="ai-pop" data-stop="1"><div class="ai-pop-h">${ICO('book-open')}<span>Attach Notebooks</span><button type="button" class="btn ghost" style="min-height:26px;padding:0 8px;font-size:12px" data-aitog="kbclose">Done</button></div>
+    ${nbs.length?`<div class="ai-pop-list">${nbs.map(n=>`<label class="ai-pop-it"><input type="checkbox" data-aitog="kbnb" data-id="${esc(n.id)}" ${selNbs.includes(n.id)?'checked':''}><span>${esc(n.title||'Untitled notebook')}</span><small>${(n.sources||[]).length} src</small></label>`).join('')}</div>`:`<p class="hint" style="margin:2px 0;font-size:12.5px">No notebooks yet. Create a Notebook to upload docs, PDFs, or brand guides as reusable knowledge.</p>`}
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:4px;border-top:1px solid var(--line)"><a class="lnk" href="#notebooks" style="font-size:12.5px">Manage notebooks →</a><button type="button" class="lnk" style="background:none;border:0;padding:0;font-size:12.5px;cursor:pointer" data-aitog="instrsettings">Custom instructions</button></div></div>`:'';
+  return `<div class="ai-bar">
+    <button type="button" class="ai-tog ${web?'on':''}" data-aitog="web" aria-pressed="${web}" title="Live web search and URL reading">${ICO('globe')}<span>Web</span></button>
+    ${isNb?'':`<button type="button" class="ai-tog ${brain?'on':''}" data-aitog="brain" aria-pressed="${brain}" title="Include your Second Brain (tasks, projects, notes, resources). Turn off for a clean general Claude chat.">${ICO('bulb')}<span>My Brain</span></button>`}
+    ${isNb?'':`<button type="button" class="ai-tog ${selNbs.length?'on':''}" data-aitog="kbpop" aria-expanded="${A.kbPop}" title="Attach Notebooks as reusable knowledge">${ICO('book-open')}<span>Knowledge</span>${selNbs.length?`<span class="ct">${selNbs.length}</span>`:''}</button>`}
+    ${allMcps.length?`<button type="button" class="ai-tog ${onMcps.length?'on':''}" data-aitog="mcp" aria-pressed="${!!onMcps.length}" title="Use connected external MCP servers (${onMcps.length} active)">${ICO('link')}<span>MCP</span>${onMcps.length?`<span class="ct">${onMcps.length}</span>`:''}</button>`:`<button type="button" class="ai-tog" data-aitog="mcpsettings" title="Connect external MCP servers (GitHub, Drive, Zapier, Notion…)">${ICO('link')}<span>MCP +</span></button>`}
+    ${pop}</div>`}
+function aiComposer(c,o={}){const A=state.ai;const busy=A.busy&&(!c||A.busyId===c.id);const brain=!c||c.nb||aiBrainOn(c);
+  const chips=o.chips||(c&&!c.nb&&brain?QUICK.map(([l],i)=>[l,'askquick',i]):[]);
   return `<div class="ai-composer">${chips.length?`<div class="ai-chips">${chips.map(([l,act,i,q])=>`<button class="fchip" data-action="${act}" data-i="${i}" ${q?`data-q="${esc(q)}"`:''}>${act==='askquick'?ICO(QUICK_I[i]):ICO('sparkle')}${esc(l)}</button>`).join('')}</div>`:''}
-   ${aiFilesStrip()}
+   ${aiCapBar(c)}${aiFilesStrip()}
    <div class="ai-box"><button type="button" class="ai-clip" data-action="aiattach" aria-label="Attach a file" title="Attach a file (PDF, Word, text, image)">${ICO('paperclip')}</button>${dctBtn('#ask-input')}<input type="file" id="ai-file" multiple hidden accept=".pdf,.docx,.txt,.md,.csv,.tsv,.json,.html,.htm,.xml,.vtt,.srt,.rtf,.log,image/png,image/jpeg,image/gif,image/webp,application/pdf,text/*">
-    <textarea id="ask-input" rows="1" placeholder="${esc(o.ph||'Message Claude…')}" aria-label="Message Claude">${esc(A.draft)}</textarea>${busy?`<button class="ai-send stop" data-action="askstop" aria-label="Stop">${ICO('x')}</button>`:`<button class="ai-send" data-action="asksend" aria-label="Send">${ICO('arrow-up')}</button>`}</div>
-   <div class="ai-foot"><span>Enter to send · Shift+Enter for a new line · mic to talk · drop or paste files${c&&c.nb?'':' · nothing changes without your OK'}</span><label class="ai-model">${sampleFn?'Your Claude account':`Model <select id="ai-model" aria-label="Model">${opts(MODELS.map(([v,l])=>[v,l.replace(/\s*\(.*\)$/,'').replace(/^Claude /,'')]),getModel())}</select>`}</label></div></div>`}
+    <textarea id="ask-input" rows="1" placeholder="${esc(o.ph||(brain?'Message Claude…':'Ask Claude anything (web search, code, writing)…'))}" aria-label="Message Claude">${esc(A.draft)}</textarea>${busy?`<button class="ai-send stop" data-action="askstop" aria-label="Stop">${ICO('x')}</button>`:`<button class="ai-send" data-action="asksend" aria-label="Send">${ICO('arrow-up')}</button>`}</div>
+   <div class="ai-foot"><span>Enter to send · Shift+Enter for a new line · drop or paste files${c&&c.nb?'':brain?' · nothing changes without your OK':' · general mode'}</span><label class="ai-model">${sampleFn?'Your Claude account':`Model <select id="ai-model" aria-label="Model">${opts(MODELS.map(([v,l])=>[v,l.replace(/\s*\(.*\)$/,'').replace(/^Claude /,'')]),getModel())}</select>`}</label></div></div>`}
 function aiHead(c){const A=state.ai;const title=c?(A.rename?`<input id="ai-rename" class="ai-ren" value="${esc(c.title||'')}" aria-label="Chat title">`:`<h1 class="ai-ct" data-action="airename" title="Click to rename">${esc(c.title||'New chat')}</h1>`):'<h1 class="ai-h0">My Claude</h1>';
-  const sub=c?`<p>${(c.turns||[]).length} messages · ${modelName()}</p>`:'<p>Your personal AI. Knows your companies, projects, tasks and today’s plan.</p>';
+  const nbc=c?aiNbIds(c).length:0;
+  const sub=c?`<p>${(c.turns||[]).length} messages · ${modelName()}${aiBrainOn(c)?'':' · General mode'}${nbc?' · '+nbc+' notebook'+(nbc>1?'s':''):''}</p>`:'<p>Your personal AI with live web search, your full Second Brain, Notebooks &amp; MCP tools.</p>';
   return `<header class="ai-head"><button class="btn ghost ai-lb" data-action="ailist" aria-label="Chats">${ICO('menu')}</button><div class="ai-id">${avatar()}<div class="ai-idt">${title}${sub}</div></div>
     <div class="ai-tools">${c?`<button class="btn ghost ${A.del===c.id?'danger':''}" data-action="aidel" data-id="${esc(c.id)}">${ICO('trash')}${A.del===c.id?'Sure? Delete':''}</button>`:''}<button class="btn" data-action="asknew">${ICO('plus')}New chat</button></div></header>`}
 V.claude=()=>{aiMigrate();const A=state.ai;const c=aiCur();const unavailable=!aiReady()&&sampleFn!==undefined;
   if(unavailable)return `<div class="page narrow ai">${aiHead(null)}${setupView()}</div>`;
   return `<div class="page ai aiw ${A.list?'list-open':''}">${aiSideList()}<section class="ai-main">${aiHead(c)}${c?aiThread(c):emptyView()}${aiComposer(c)}</section></div>`};
 /* clicks, typing, files */
-document.addEventListener('click',e=>{const a=e.target.closest('[data-copycode]');if(!a)return;const code=a.closest('.md-code')?.querySelector('code')?.textContent||'';navigator.clipboard?.writeText(code).then(()=>{a.textContent='Copied';setTimeout(()=>{a.textContent='Copy'},1200)},()=>toast('Couldn’t copy'))});
-document.addEventListener('change',e=>{if(e.target.id==='ai-file'){aiAddFiles(e.target.files);e.target.value=''}if(e.target.id==='ai-model'){try{localStorage.setItem(AM,e.target.value)}catch(x){}}});
+document.addEventListener('click',e=>{
+  const tg=e.target.closest('[data-aitog]');
+  if(tg&&tg.tagName!=='INPUT'){
+    const k=tg.dataset.aitog;const c=aiCur();
+    if(k==='web'){aiLsSet(AI_WEB_K,aiWebOn()?'0':'1');render();return}
+    if(k==='brain'){const next=!aiBrainOn(c);aiLsSet(AI_BRAIN_K,next?'1':'0');if(c&&!c.nb){c.brain=next;touch(c,false)}render();return}
+    if(k==='mcp'){aiLsSet(AI_MCP_K,aiMcpOn()?'0':'1');render();return}
+    if(k==='kbpop'){state.ai.kbPop=!state.ai.kbPop;render();return}
+    if(k==='kbclose'){state.ai.kbPop=false;render();return}
+    if(k==='mcpsettings'){state.ai.kbPop=false;openBackup();setTimeout(()=>$('#mcp-sec')?.scrollIntoView({behavior:'smooth',block:'center'}),60);return}
+    if(k==='instrsettings'){state.ai.kbPop=false;openBackup();setTimeout(()=>$('#instr-sec')?.scrollIntoView({behavior:'smooth',block:'center'}),60);return}
+  }
+  if(state.ai.kbPop&&!e.target.closest('.ai-pop')&&!e.target.closest('[data-aitog="kbpop"]')){state.ai.kbPop=false;render()}
+  const a=e.target.closest('[data-copycode]');if(!a)return;const code=a.closest('.md-code')?.querySelector('code')?.textContent||'';navigator.clipboard?.writeText(code).then(()=>{a.textContent='Copied';setTimeout(()=>{a.textContent='Copy'},1200)},()=>toast('Couldn’t copy'))});
+document.addEventListener('change',e=>{const el=e.target;
+  if(el.dataset?.aitog==='kbnb'){const id=el.dataset.id;const c=aiCur();const cur=new Set(aiNbIds(c));el.checked?cur.add(id):cur.delete(id);const arr=[...cur];if(c&&!c.nb){c.nbs=arr;touch(c,false)}else state.ai.nbs=arr;render();return}
+  if(el.id==='ai-file'){aiAddFiles(el.files);el.value=''}if(el.id==='ai-model'){try{localStorage.setItem(AM,el.value)}catch(x){}}});
 document.addEventListener('paste',e=>{if(e.target.id!=='ask-input')return;const fs=[...(e.clipboardData?.files||[])];if(fs.length){e.preventDefault();aiAddFiles(fs)}});
 ['dragover','dragleave','drop'].forEach(ev=>document.addEventListener(ev,e=>{const z=e.target.closest?.('.ai-main,.nb-chat');if(!z||!e.dataTransfer?.types?.includes('Files'))return;e.preventDefault();z.classList.toggle('over',ev==='dragover');if(ev==='drop')aiAddFiles(e.dataTransfer.files)}));
-document.addEventListener('keydown',e=>{if(e.target.id==='ai-rename'){if(e.key==='Enter'){e.preventDefault();const c=aiCur();if(c){const v=e.target.value.trim().slice(0,120);if(v&&v!==c.title){c.title=v;c.titled='me'}touch(c,false)}state.ai.rename=false;render()}else if(e.key==='Escape'){state.ai.rename=false;render()}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&state.ai.kbPop){state.ai.kbPop=false;render()}if(e.target.id==='ai-rename'){if(e.key==='Enter'){e.preventDefault();const c=aiCur();if(c){const v=e.target.value.trim().slice(0,120);if(v&&v!==c.title){c.title=v;c.titled='me'}touch(c,false)}state.ai.rename=false;render()}else if(e.key==='Escape'){state.ai.rename=false;render()}}});
 document.addEventListener('focusout',e=>{if(e.target.id==='ai-rename'&&state.ai.rename){const c=aiCur();if(c){const v=e.target.value.trim().slice(0,120);if(v&&v!==c.title){c.title=v;c.titled='me'}touch(c,false)}state.ai.rename=false;setTimeout(render,0)}});
 /* ---------- Notebooks: a topic's sources in one place, a chat grounded in them, and notes (NotebookLM style) ---------- */
 state.nb={tab:'chat',paste:false,url:false,del:null,rename:false,busy:{},sdel:null,open:{}};
@@ -5389,17 +5571,17 @@ function nbNew(){const n=create({kind:'notebook',title:'Untitled notebook',desc:
 function nbConvo(id){const n=nbGet(id);if(!n)return null;let c=n.convo?get(n.convo):null;
   if(!c||c.kind!=='convo'){c=create({kind:'convo',title:n.title||'Notebook',turns:[],nb:n.id});n.convo=c.id;touch(n,false)}return c}
 const NB_MAX=25e6;
-async function nbSystem(c){const n=nbGet(c.nb);const srcs=n?(n.sources||[]):[];const blocks=[];let budget=NB_MAX,left=[];
+async function nbSystem(c,o={}){const n=nbGet(c.nb);const srcs=n?(n.sources||[]):[];const blocks=[];let budget=NB_MAX,left=[];
   for(const s of srcs){const sz=s.kind==='text'?s.size:s.size*1.4;if(sz>budget){left.push(s.name);continue}budget-=sz;const b=await attBlock(s);if(b.type==='document')b.title=String(s.name).slice(0,200);blocks.push(b)}
   const names=srcs.map(s=>'- '+s.name+(s.guide?': '+s.guide.split('\n')[0].slice(0,160):'')).join('\n');
   const system=`You are the research assistant for Umair's notebook "${n?n.title:'Notebook'}"${n&&n.desc?` (${n.desc})`:''}. Umair is a technical SEO specialist; talk to him as a sharp colleague.
-The notebook's sources are attached in the first message. Sources in this notebook:
+${memBlock()}${toolGuidance(o)}The notebook's sources are attached in the first message. Sources in this notebook:
 ${names||'(none yet)'}
 ${left.length?`Not attached (too large for one request): ${left.join(', ')}.`:''}
 How to answer:
 - Ground every answer in the sources. Quote or paraphrase closely and name the source in brackets, like [${srcs[0]?srcs[0].name:'source name'}], after the point it supports.
-- When the sources don't cover something, say so plainly first; then, if useful, answer from general knowledge and label that part "From general knowledge".
-- Never invent facts, numbers or quotes that aren't in the sources.
+- When the sources don't cover something, say so plainly first; then, if useful, answer from general knowledge or live web search (when enabled) and label that part clearly.
+- Never invent facts, numbers or quotes that aren't in the sources or tool results.
 - Write in Markdown: short paragraphs, "- " bullets or "1. " steps, headings for long replies, a table when comparing things, and fenced code blocks for code.
 - For "summarise", "study guide", "FAQ", "briefing" or "key facts" requests, cover every source, grouped by theme, with the source named for each part.`;
   const pre=blocks.length?[{role:'user',content:[...blocks,{type:'text',text:'These are the sources in my notebook. Keep them in mind for everything that follows.',cache_control:{type:'ephemeral'}}]},{role:'assistant',content:'Understood. I have read the sources and will ground my answers in them.'}]:[];
@@ -5826,7 +6008,7 @@ async function cpSend(text){
   const c=cpCtx();const k=c.key;let d=cpDoc(k);d.turns=[...(d.turns||[]),{role:'user',content:text.slice(0,20000),at:Date.now()}];touch(d,false);
   const ctl=new AbortController();Object.assign(P,{busy:true,busyKey:k,ctl,err:'',errKey:'',draft:''});renderPanel();
   const hist=d.turns.slice(-16).map(x=>({role:x.role,content:String(x.content||'').trim()||'(empty)'}));let add=null;
-  try{const res=await aiJson([{role:'user',content:chatRules(c.rules)},...hist],{cache:false,signal:ctl.signal,maxTokens:16000});
+  try{const res=await aiJson([{role:'user',content:chatRules(c.rules,{query:text})},...hist],{cache:false,signal:ctl.signal,maxTokens:16000});
     const reply=typeof res?.reply==='string'?res.reply:typeof res==='string'?res:'';
     const actions=Array.isArray(res?.actions)?res.actions.filter(validAction).slice(0,40):[];
     add={role:'assistant',content:reply||(actions.length?'Here’s what I propose:':'(no reply)'),actions,applied:[],at:Date.now()};
@@ -5926,13 +6108,13 @@ function setupView(){
 }
 function emptyView(){
   const h=new Date().getHours();const greet=h<5?'Working late':h<12?'Good morning':h<17?'Good afternoon':'Good evening';
-  const nc=companies().length,np=projects().filter(p=>p.status!=='done').length,nt=openTasks().length;
+  const nc=companies().length,np=projects().filter(p=>p.status!=='done').length,nt=openTasks().length,nn=live('note').length,nr=live('resource').length,nb=nbList().length,mc=mcpEnabled().length;
   const cards=QUICK.map(([l,,d],i)=>`<button class="ai-card" data-action="askquick" data-i="${i}"><span class="ai-ci">${ICO(QUICK_I[i])}</span><b>${esc(l)}</b><span>${esc(d)}</span></button>`).join('')
     +`<a class="ai-card" href="#notetaker" style="text-decoration:none;color:inherit"><span class="ai-ci">${ICO('mic')}</span><b>Meeting notetaker</b><span>Record a Meet or Zoom call and get notes and action points.</span></a>`;
-  return `<section class="ai-empty"><h2 class="ai-greet">${greet}, Umair.</h2><p class="ai-lead">What can I take off your plate? Pick a shortcut or type anything below.</p>
+  return `<section class="ai-empty"><h2 class="ai-greet">${greet}, Umair.</h2><p class="ai-lead">Ask anything — live web research, coding, writing, or your Second Brain. Toggle Web, My Brain, Knowledge or MCP below.</p>
    <div class="ai-cards">${cards}</div>
-   <div class="ai-how"><div><span class="n">1</span><p><b>Ask in plain words</b><span>Plans, tasks, SEO questions, emails.</span></p></div><div><span class="n">2</span><p><b>Claude suggests changes</b><span>New tasks, time blocks or log entries.</span></p></div><div><span class="n">3</span><p><b>You approve</b><span>Nothing changes until you tick it and apply.</span></p></div></div>
-   <p class="ai-sees">${ICO('globe')}Claude can see ${nc} compan${nc===1?'y':'ies'}, ${np} active project${np===1?'':'s'}, ${nt} open task${nt===1?'':'s'}, today’s plan, your inbox, habits and jamaat times.</p></section>`;
+   <div class="ai-how"><div><span class="n">1</span><p><b>Ask anything</b><span>Live web search, URL reading, SEO, code or your work.</span></p></div><div><span class="n">2</span><p><b>Attach knowledge</b><span>Pull in Notebooks, files or external MCP servers.</span></p></div><div><span class="n">3</span><p><b>You approve</b><span>Workspace changes only apply after you tick and confirm.</span></p></div></div>
+   <p class="ai-sees">${ICO('globe')}Connected to live Web search${mc?`, ${mc} external MCP server${mc===1?'':'s'}`:''}, ${nc} compan${nc===1?'y':'ies'}, ${np} project${np===1?'':'s'}, ${nt} task${nt===1?'':'s'}, ${nn} note${nn===1?'':'s'}, ${nr} resource${nr===1?'':'s'}${nb?` &amp; ${nb} notebook${nb===1?'':'s'}`:''}.</p></section>`;
 }
 function meetingView(){
   const m=state.mt;
@@ -6148,13 +6330,21 @@ function openBackup(){const m=$('#modal');const n=[...state.items.values()].filt
   const aiSec=STANDALONE||!sampleFn?`<b><svg class=i aria-hidden=true><use href=#i-sparkle></use></svg> Claude API key</b><p class="hint" style="font-size:13px">Lets “My Claude” work from this PC no matter which Claude account you’re signed into. Get a key at console.anthropic.com → API Keys. Billed per use on that Console account, separately from Claude subscriptions. The key is stored only in this browser on this PC, never in your data file or backups${syOn()&&syKeyOn()?', and copied to your other devices (encrypted) by Sync':''}.</p>
    <div class="crow"><input id="api-key" type="password" class="btn" style="flex:1;min-width:220px;text-align:left" placeholder="${key?'•••• saved (paste to replace)':'sk-ant-…'}" autocomplete="off"><select id="api-model" class="btn">${opts(MODELS,getModel())}</select></div>
    <div class="crow"><button class="btn primary" data-action="keysave">Save key</button>${key?'<button class="btn" data-action="keytest">Test</button><button class="btn danger" data-action="keydel">Remove key</button>':''}<span id="key-status" class="hint" style="margin:0"></span></div><hr class="sep">`:'';
-  const ML=cmem().list;
+  const M0=cmem(),ML=M0.list;
+  const instrSec=`<div id="instr-sec"><b><svg class=i aria-hidden=true><use href=#i-pencil></use></svg> Custom instructions</b><p class="hint" style="font-size:13px">Persistent instructions sent to Claude in every chat (your role, preferred tone, SEO style, formatting rules, or background context). Synced with your Second Brain data.</p>
+   <textarea id="ai-instr" class="ai-instr" placeholder="e.g. I’m a technical SEO specialist managing multiple client retainers. Give direct, actionable answers with concrete examples and minimal fluff.">${esc(M0.instr||'')}</textarea>
+   <div class="crow"><button class="btn" data-mem="saveinstr">Save instructions</button><span id="instr-status" class="hint" style="margin:0"></span></div></div><hr class="sep">`;
+  const mcps=mcpList();
+  const mcpSec=`<div id="mcp-sec"><b><svg class=i aria-hidden=true><use href=#i-link></use></svg> External MCP connectors <span class="count">${mcps.length}</span></b><p class="hint" style="font-size:13px">Connect any remote HTTPS MCP server (Zapier MCP, GitHub MCP, Notion, Google Drive, Slack, or your own server) so My Claude can read and act on external tools live via Anthropic’s MCP connector. Tokens stay only in this browser — never exported in backups.</p>
+   ${mcps.length?mcps.map(s=>`<div class="mcp-row"><input type="checkbox" data-mcp="tog" data-id="${esc(s.id)}" ${s.on!==false?'checked':''} aria-label="Enable ${esc(s.name)}"><div class="mcp-info"><b>${esc(s.name||'MCP server')}</b><small>${esc(s.url)}${s.token?' · token saved':''}</small></div><button type="button" class="cl-ib sm" data-mcp="del" data-id="${esc(s.id)}" aria-label="Remove" title="Remove">${ICO('trash')}</button></div>`).join(''):'<p class="hint" style="margin:4px 0 6px">No external MCP servers connected yet.</p>'}
+   <div class="mcp-add"><input id="mcp-name" class="btn" style="text-align:left;cursor:text" placeholder="Name (e.g. zapier)" aria-label="MCP server name"><input id="mcp-url" class="btn" style="text-align:left;cursor:text" placeholder="https://mcp.example.com/sse" aria-label="MCP server URL"><input id="mcp-tok" type="password" class="btn mcp-tok" style="text-align:left;cursor:text" placeholder="Optional Bearer / OAuth token (leave empty if none)" autocomplete="off" aria-label="Optional auth token"></div>
+   <div class="crow" style="margin-top:8px"><button type="button" class="btn" data-mcp="add">${ICO('plus')}Add MCP server</button></div></div><hr class="sep">`;
   const memSec=`<b><svg class=i aria-hidden=true><use href=#i-bulb></use></svg> Claude memory <span class="count">${ML.length}</span></b><p class="hint" style="font-size:13px">Lasting facts and preferences. Every Claude feature in the app reads this list: chats, side panel, Jobs, Interview, Food. Add your own here, or say “remember…” or “from now on…” in any Claude chat and approve it.</p>
    <div class="mem-list">${ML.map(m=>`<div class="mem-it"><input class="mem-in" data-mem="edit" data-id="${esc(m.id)}" value="${esc(m.text)}" aria-label="Memory"><select class="btn mem-sc" data-mem="scope" data-id="${esc(m.id)}" aria-label="Where it applies">${Object.entries(MEM_SC).map(([k,l])=>`<option value="${k}"${m.scope===k?' selected':''}>${l}</option>`).join('')}</select><button class="cl-ib sm" data-mem="del" data-id="${esc(m.id)}" aria-label="Forget this" title="Forget">${ICO('x')}</button></div>`).join('')||'<p class="hint" style="margin:4px 0">Nothing yet.</p>'}</div>
    <div class="crow"><input id="mem-new" class="btn" style="flex:1;min-width:220px;text-align:left;cursor:text" placeholder="e.g. Keep job emails under 150 words"><select id="mem-new-sc" class="btn">${Object.entries(MEM_SC).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select><button class="btn" data-mem="add">${ICO('plus')}Add</button></div><hr class="sep">`;
   const instSec=installEvt?`<b><svg class=i aria-hidden=true><use href=#i-download></use></svg> Install as an app</b><p class="hint" style="font-size:13px">Gives Second Brain its own window and taskbar icon. It updates automatically when the GitHub version changes.</p><div class="crow"><button class="btn primary" data-action="install">Install Second Brain</button></div><hr class="sep">`:'';
   const appSec=`<b><svg class=i aria-hidden=true><use href=#i-palette></use></svg> Appearance</b><p class="hint" style="font-size:13px">Follow your device setting, or lock Second Brain to Light or Dark mode.</p><div style="max-width:280px;margin:8px 0 4px">${themeSwitch()}</div><hr class="sep">`;
-  m.innerHTML=`<div class="pal" style="padding:20px;max-height:84vh;overflow-y:auto"><h2 style="margin-top:0"><svg class=i aria-hidden=true><use href=#i-settings></use></svg> Settings &amp; data</h2>${appSec}${instSec}${dataSec}${aiSec}${memSec}
+  m.innerHTML=`<div class="pal" style="padding:20px;max-height:84vh;overflow-y:auto"><h2 style="margin-top:0"><svg class=i aria-hidden=true><use href=#i-settings></use></svg> Settings &amp; data</h2>${appSec}${instSec}${dataSec}${aiSec}${instrSec}${mcpSec}${memSec}
   <b>⇅ Backup &amp; restore</b><p class="hint" style="font-size:13px">A one-off copy of everything (${n} items). Use Restore to bring data in from another copy of this app.</p>
   <div class="crow"><button class="btn" data-action="bkdl"><svg class=i aria-hidden=true><use href=#i-download></use></svg> Download backup</button></div>
   <label class="drop" style="padding:12px;margin-top:10px"><input type="file" id="bk-file" accept=".json,application/json" hidden>${restorePending?`<svg class=i aria-hidden=true><use href=#i-file></use></svg> ${restorePending.items.length} items ready from ${esc(restorePending.name)}`:'Restore: choose a backup or data file'}</label>
@@ -6164,11 +6354,22 @@ function openBackup(){const m=$('#modal');const n=[...state.items.values()].filt
   <div style="text-align:right;margin-top:14px"><button class="btn" data-action="close">Close</button></div></div>`;m.classList.add('open');syQr()}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-mem]');if(!a||a.tagName==='INPUT'||a.tagName==='SELECT')return;const k=a.dataset.mem;const M=cmem();
   if(k==='add'){const t=$('#mem-new');if(memAdd(t?.value,$('#mem-new-sc')?.value,'settings')){openBackup();toast('Claude will remember that');setTimeout(()=>$('#mem-new')?.focus(),0)}else t?.focus()}
-  else if(k==='del'){M.list=M.list.filter(m=>m.id!==a.dataset.id);touch(M,false);openBackup();toast('Forgotten')}});
-document.addEventListener('change',e=>{const t=e.target;if(!t.dataset?.mem)return;const M=cmem();const m=M.list.find(x=>x.id===t.dataset.id);if(!m)return;
+  else if(k==='del'){M.list=M.list.filter(m=>m.id!==a.dataset.id);touch(M,false);openBackup();toast('Forgotten')}
+  else if(k==='saveinstr'){const v=String($('#ai-instr')?.value||'').trim().slice(0,4000);M.instr=v;touch(M,false);const st=$('#instr-status');if(st)st.textContent='Saved';toast('Custom instructions saved')}});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='ai-instr'){const M=cmem();M.instr=String(t.value||'').trim().slice(0,4000);touch(M,false);const st=$('#instr-status');if(st)st.textContent='Saved';return}
+  if(t.dataset?.mcp==='tog'){const list=mcpList().map(s=>s.id===t.dataset.id?{...s,on:t.checked}:s);mcpSave(list);render();return}
+  if(!t.dataset?.mem)return;const M=cmem();const m=M.list.find(x=>x.id===t.dataset.id);if(!m)return;
   if(t.dataset.mem==='edit'){const v=t.value.replace(/\s+/g,' ').trim().slice(0,300);if(!v){M.list=M.list.filter(x=>x.id!==m.id);touch(M,false);openBackup();return}m.text=v}
   else if(t.dataset.mem==='scope')m.scope=MEM_SC[t.value]?t.value:'all';touch(M,false)});
-document.addEventListener('keydown',e=>{if(e.target.id==='mem-new'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();$('[data-mem="add"]')?.click()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mcp]');if(!b||b.tagName==='INPUT')return;const k=b.dataset.mcp;
+  if(k==='add'){const name=String($('#mcp-name')?.value||'').trim().slice(0,60);let url=String($('#mcp-url')?.value||'').trim();const token=String($('#mcp-tok')?.value||'').trim().slice(0,2000);
+    if(!url){toast('Enter an MCP server URL (https://…)');$('#mcp-url')?.focus();return}
+    if(!/^https:\/\//i.test(url)){toast('MCP server URL must start with https://');$('#mcp-url')?.focus();return}
+    const list=mcpList();list.push({id:uid(),name:name||aiSrcHost(url),url,token,on:true});mcpSave(list);aiLsSet(AI_MCP_K,'1');openBackup();render();toast('MCP server added');setTimeout(()=>$('#mcp-sec')?.scrollIntoView({behavior:'instant',block:'center'}),20)}
+  else if(k==='del'){mcpSave(mcpList().filter(s=>s.id!==b.dataset.id));openBackup();render();toast('MCP server removed');setTimeout(()=>$('#mcp-sec')?.scrollIntoView({behavior:'instant',block:'center'}),20)}});
+document.addEventListener('keydown',e=>{if(e.target.id==='mem-new'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();$('[data-mem="add"]')?.click()}
+  if((e.target.id==='mcp-url'||e.target.id==='mcp-tok')&&e.key==='Enter'&&!e.isComposing){e.preventDefault();$('[data-mcp="add"]')?.click()}});
 /* A gentle nudge on Home when the last backup is over a month old (or there has never been one). */
 const BK_LAST='second-brain-last-backup',BK_SNOOZE='second-brain-backup-snooze',BK_FIRST='second-brain-first-run';
 function bkStamp(){try{localStorage.setItem(BK_LAST,String(Date.now()))}catch(e){}if(state.route==='home')render()}
