@@ -1586,20 +1586,20 @@ svg.i.ia:has(use[href="#i-users"]){animation:ia-hop .5s var(--out);transform-ori
 .cv-prev .cvdoc{position:absolute;left:0;top:0;transform-origin:0 0}
 .cvdoc{--s:1;width:7.4in;min-height:10.1in;padding:.45in .55in;box-sizing:content-box;background:#fff;color:#222;font-family:Arial,'Liberation Sans',Helvetica,sans-serif;font-size:calc(10.5pt * var(--s));line-height:1.27;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .cvdoc a{color:#1f4e79;text-decoration:none}
-.cv-name{text-align:center;font-size:2.55em;font-weight:700;color:#1f4e79;line-height:1.1;text-transform:uppercase;letter-spacing:.01em}
-.cv-head{text-align:center;color:#555;font-size:1.1em;margin-top:2px}
-.cv-contact{text-align:center;color:#555;margin-top:2px}
-.cv-contact i{font-style:normal;color:#888;margin:0 .55em}
-.cv-h{color:#1f4e79;font-weight:700;font-size:1.2em;text-transform:uppercase;border-bottom:1.5px solid #1f4e79;padding-bottom:2px;margin:.85em 0 .45em}
-.cv-sum{margin:0}
-.cv-job{display:flex;justify-content:space-between;align-items:baseline;gap:1em;margin:.55em 0 .1em .15em}
-.cv-job b{color:#111}.cv-sep{color:#888;margin:0 .35em}.cv-co{color:#1f4e79}
-.cv-when{font-style:italic;color:#666;font-size:.9em;white-space:nowrap}
+.cvdoc .cv-name{text-align:center;font-size:2.55em;font-weight:700;color:#1f4e79;line-height:1.1;text-transform:uppercase;letter-spacing:.01em}
+.cvdoc .cv-head{text-align:center;color:#555;font-size:1.1em;margin-top:2px}
+.cvdoc .cv-contact{text-align:center;color:#555;margin-top:2px}
+.cvdoc .cv-contact i{font-style:normal;color:#888;margin:0 .55em}
+.cvdoc .cv-h{color:#1f4e79;font-weight:700;font-size:1.2em;text-transform:uppercase;border-bottom:1.5px solid #1f4e79;padding-bottom:2px;margin:.85em 0 .45em}
+.cvdoc .cv-sum{margin:0}
+.cvdoc .cv-job{display:flex;justify-content:space-between;align-items:baseline;gap:1em;margin:.55em 0 .1em .15em}
+.cvdoc .cv-job b{color:#111}.cvdoc .cv-sep{color:#888;margin:0 .35em}.cvdoc .cv-co{color:#1f4e79}
+.cvdoc .cv-when{font-style:italic;color:#666;font-size:.9em;white-space:nowrap}
 .cvdoc ul{margin:0;padding:0 0 0 1.2em;list-style:'\25B8'}
 .cvdoc li{margin:.06em 0;padding-left:.45em}
 .cvdoc li::marker{color:#1f4e79;font-size:.8em}
-.cv-two{display:grid;grid-template-columns:1fr 1fr;column-gap:1.6em}
-.cv-edu b{display:block;color:#111}.cv-edu span{color:#666}.cv-edu div+div{margin-top:.3em}
+.cvdoc .cv-two{display:grid;grid-template-columns:1fr 1fr;column-gap:1.6em}
+.cvdoc .cv-edu b{display:block;color:#111}.cvdoc .cv-edu span{color:#666}.cvdoc .cv-edu div+div{margin-top:.3em}
 #cv-print{display:none}
 @page cv{size:letter;margin:.45in .55in}
 @media print{
@@ -2825,6 +2825,94 @@ a.lnk,.jb-link{color:var(--accent)}
   .mcp-add{grid-template-columns:1fr}
   .ai-tog{min-height:32px;font-size:12.5px}
 }
+
+/* ===== Calm Typing Focus (no harsh blue rings/lines in typing bars) ===== */
+input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,[contenteditable]{caret-color:var(--ink)}
+input:not([type=checkbox]):not([type=radio]):not([type=range]):focus,
+input:not([type=checkbox]):not([type=radio]):not([type=range]):focus-visible,
+textarea:focus,textarea:focus-visible,[contenteditable]:focus,[contenteditable]:focus-visible{
+  outline:none;box-shadow:none;
+}
+.cp-in:focus,.numin:focus,.mt-text:focus,.refl textarea:focus,.composer textarea:focus,
+.tu-text:focus,.tu-text:focus-visible,.tp-text:focus,.tp-text:focus-visible,
+.body-area.dsc:focus,.ai-instr:focus,.mcp-add input.btn:focus,
+.cn-ed:focus,.act-ed:focus,.mem-in:focus,.mem-in:focus-visible,
+.jb-post-in:focus,.jb-post-in:focus-visible,.jb-qs:focus,.jb-qs:focus-visible,
+.jb-body:focus,.jb-body:focus-visible,.jb-ptext:focus,.jb-ptext:focus-visible,
+.jb-in:focus,.jb-in:focus-visible,.iv-in:focus,.iv-in:focus-visible,
+.iv-notes:focus,.iv-notes:focus-visible,.fd-comp input:focus{
+  border-color:var(--line-2);box-shadow:none;outline:none;
+}
+.capture:focus-within,.ai-box:focus-within,.cv-q:focus-within{
+  border-color:var(--line-2);box-shadow:var(--card-shadow);
+}
+.cv-q:focus-within{box-shadow:none}
+.cv-q .cp-in,.cv-q .cp-in:hover,.cv-q .cp-in:focus,.cv-q .cp-in:focus-visible,
+.ai-box textarea,.ai-box textarea:focus,.ai-box textarea:focus-visible,
+.capture input,.capture input:focus,.capture input:focus-visible,
+.pal-top input,.pal-top input:focus,.pal-top input:focus-visible,
+.addrow input,.addrow input:focus,.addrow input:focus-visible,
+.title-in:focus,.title-in:focus-visible,
+.body-area:not(.dsc):focus,.body-area:not(.dsc):focus-visible,
+.ck-f input:focus,.ck-f input:focus-visible{
+  border-color:transparent!important;background:transparent!important;box-shadow:none!important;outline:none!important;
+}
+
+/* ===== Refined Calendar Time Converter ===== */
+.cp-h .cv-hacts{display:flex;align-items:center;gap:6px;margin-left:auto}
+.cv-q{display:flex;align-items:center;gap:8px;min-height:38px;border:1px solid var(--input);border-radius:11px;padding:0 8px 0 12px;margin-top:8px;background:var(--field);transition:border-color .15s}
+.cv-q .i{width:15px;height:15px;color:var(--faint);flex:none}
+.cv-q .cp-in{flex:1;min-width:0;border:0;background:transparent;padding:7px 2px;font-size:13.5px;color:var(--text)}
+.cv-q .cv-qx{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:0;background:var(--secondary);color:var(--muted);cursor:pointer;flex:none}
+.cv-q .cv-qx:hover{color:var(--ink);background:var(--hover)}
+.cv-q .cv-qx .i{width:12px;height:12px;color:inherit}
+.cv-sugg{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;margin-top:6px;overflow:hidden;background:var(--elevated);box-shadow:var(--shadow-sm)}
+.cv-sugg button{width:100%;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;padding:8px 11px;text-align:left;border:0;background:transparent;color:var(--text);cursor:pointer}
+.cv-sugg button:hover{background:var(--hover)}
+.cv-sugg .cv-sg-l{display:flex;flex-direction:column;min-width:0}
+.cv-sugg .cv-sg-l b{font-size:13.5px;font-weight:600;color:var(--ink)}
+.cv-sugg .cv-sg-l span{font-size:11.5px;color:var(--muted)}
+.cv-sugg .cv-sg-t{font-size:12.5px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cv-ctl{display:flex;align-items:center;gap:6px;margin-top:10px}
+.cv-ctl input[type=date]{flex:1;min-width:0;min-height:34px;padding:0 10px;border-radius:10px;font-size:13px;border:1px solid var(--input);background:var(--field);color:var(--text)}
+.cv-ctl .btn{min-height:34px;padding:0 10px;border-radius:10px;font-size:12.5px}
+.cv-ctl .cv-step{padding:0 8px;min-width:36px;font-variant-numeric:tabular-nums}
+.cv-ctl .btn.on{background:color-mix(in srgb,var(--green) 14%,transparent);border-color:color-mix(in srgb,var(--green) 35%,transparent);color:var(--green)}
+.cv-msg{font-size:12.5px;margin:8px 2px 0;padding:7px 10px;border-radius:9px;background:var(--secondary);color:var(--ink)}
+.cv-best{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:var(--secondary);border:1px solid var(--line);font-size:12.5px}
+.cv-best.ok{background:color-mix(in srgb,var(--green) 11%,transparent);border-color:color-mix(in srgb,var(--green) 24%,transparent)}
+.cv-best-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cv-best b{font-size:13px;font-weight:600;color:var(--ink)}
+.cv-best.ok b{color:var(--green)}
+.cv-best span{color:var(--muted);font-size:12px;line-height:1.35}
+.cv-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.cv-row{padding:11px 12px 9px;border-radius:14px;background:var(--secondary);border:1px solid transparent;transition:border-color .15s,background-color .15s}
+.cv-row.base{background:color-mix(in srgb,var(--secondary) 75%,var(--card));border-color:var(--line)}
+.cv-row:hover{border-color:var(--line)}
+.cv-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.cv-name{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left}
+.cv-nh{display:flex;align-items:center;gap:6px;min-width:0}
+.cv-dot{width:7px;height:7px;border-radius:50%;flex:none;background:var(--faint)}
+.cv-dot.work{background:var(--green)}
+.cv-dot.edge{background:var(--amber,#f59e0b)}
+.cv-dot.night{background:color-mix(in srgb,var(--muted) 45%,transparent)}
+.cv-name b{font-size:14.5px;font-weight:600;color:var(--ink);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv-name .cv-sub{font-size:11.5px;color:var(--muted);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv-iacts{display:inline-flex;align-items:center;gap:2px;flex:none;margin-left:2px}
+.cv-ib{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;border:0;background:transparent;color:var(--faint);cursor:pointer;transition:background-color .12s,color .12s}
+.cv-ib:hover{background:var(--hover);color:var(--ink)}
+.cv-ib.on{color:var(--accent);background:var(--sel)}
+.cv-ib .i{width:12px;height:12px}
+.cv-time{display:flex;flex-direction:column;align-items:flex-end;gap:1px;flex:none}
+.cv-time b{font-size:20px;font-weight:650;letter-spacing:-.02em;color:var(--ink);line-height:1.15;font-variant-numeric:tabular-nums}
+.cv-time .cv-dt{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted)}
+.cv-daytag{font-size:10.5px;font-weight:600;padding:1px 5px;border-radius:999px;background:var(--sel);color:var(--accent)}
+.cv-sl{width:100%;margin:9px 0 0;-webkit-appearance:none;appearance:none;height:6px;border-radius:999px;background:linear-gradient(90deg,var(--cv-night) 0%,var(--cv-night) 25%,var(--cv-dusk) 32%,var(--cv-day) 37.5%,var(--cv-day) 75%,var(--cv-dusk) 82%,var(--cv-night) 89%,var(--cv-night) 100%);outline:none;cursor:pointer}
+.cv-sl::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;border:1px solid rgba(0,0,0,.22);box-shadow:0 1px 4px rgba(0,0,0,.38);transition:transform .12s}
+.cv-sl::-webkit-slider-thumb:hover{transform:scale(1.1)}
+.cv-sl::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:1px solid rgba(0,0,0,.22);box-shadow:0 1px 4px rgba(0,0,0,.38)}
+.cv-ticks{display:flex;justify-content:space-between;margin-top:3px;font-size:10px;color:var(--faint);font-variant-numeric:tabular-nums;user-select:none}
+.cv-foot-hint{margin:10px 2px 0;font-size:12px;color:var(--muted);line-height:1.4}
 </style>
 </head>
 <body>
@@ -6674,28 +6762,53 @@ function convApply(q){
     convAdd(tz);const ref=cal.convRef??Date.now();const day=wDay(toW(ref,tz));cal.convRef=fromW(day+h*36e5+mi*6e4,tz);cal.convQ='';cal.convMsg=`${m[1]}${m[2]?':'+m[2]:''}${m[3]?' '+m[3].toUpperCase():''} in ${tzCity(tz)} = ${wT(toW(cal.convRef))} in Pakistan`;return}
   const tz=tzSearch(q)[0];if(tz){convAdd(tz);cal.convQ='';cal.convMsg=''}else cal.convMsg='No match. Try a city (“Manila”), a country (“UK”) or a code (“PST”).';
 }
-function convBest(ref){const zs=[TZ,...calZones().map(z=>z.tz)];const day=wDay(toW(ref));let best=null,cur=null;
+const CV_ABBR_MAP={'Asia/Karachi':'PKT','Asia/Manila':'PHT','Asia/Kolkata':'IST','Asia/Dubai':'GST','Asia/Riyadh':'AST','Asia/Singapore':'SGT','Asia/Tokyo':'JST','Asia/Seoul':'KST','Asia/Shanghai':'CST','Asia/Hong_Kong':'HKT','Asia/Jakarta':'WIB','Asia/Bangkok':'ICT','Asia/Dhaka':'BST','Asia/Kuala_Lumpur':'MYT','Europe/Istanbul':'TRT'};
+const convZoneAbbr=(tz,ref,off)=>{const ab=tzAbbr(tz,ref);if(ab&&!/^GMT[+-]/.test(ab))return ab;return CV_ABBR_MAP[tz]||offTxt(off)};
+const convSlot=h=>h>=9&&h<18?'work':(h>=7&&h<9)||(h>=18&&h<21)?'edge':'night';
+const convDayTag=(w,bw)=>{const d=Math.round((wDay(w)-wDay(bw))/DAY);return d>0?`+${d}d`:d<0?`${d}d`:''};
+function convBestInfo(ref){const zs=[TZ,...calZones().map(z=>z.tz)];const day=wDay(toW(ref));
+  if(zs.length<2)return {ok:false,jump:null,title:'Add a place to find overlap',sub:'Compare working hours across time zones.'};
+  let best=null,cur=null;
   for(let i=0;i<=96;i++){const inst=fromW(day+i*9e5);const ok=i<96&&zs.every(tz=>{const h=(toW(inst,tz)-wDay(toW(inst,tz)))/36e5;return h>=9&&h<18});
     if(ok){if(!cur)cur={a:i,b:i+1};else cur.b=i+1}else if(cur){if(!best||cur.b-cur.a>best.b-best.a)best=cur;cur=null}}
-  if(zs.length<2)return'Add a place to see the best meeting time.';
-  return best?`<b>Best time: ${esc(wT(day+best.a*9e5))} – ${esc(wT(day+best.b*9e5))}</b><span>Pakistan time · inside 9–6 working hours for all ${zs.length} places</span>`:'<b>No shared working hours</b><span>There’s no 9–6 overlap for all places on this day.</span>';}
-function convRows(ref){const base=tzOff(TZ,ref);
-  return [{tz:TZ,label:'Pakistan',base:true},...calZones()].map(z=>{const w=toW(ref,z.tz);const off=tzOff(z.tz,ref);const diff=(off-base)/60;const mins=Math.round((w-wDay(w))/6e4);
-    const rel=z.base?'You':diff===0?'Same time':(Math.abs(diff)+'h '+(diff>0?'ahead':'behind'));
-    return `<div class="cv-row" data-cvrow="${esc(z.tz)}"><div class="cv-top"><div class="cv-name"><b>${esc(z.label)}</b><span>${esc(tzAbbr(z.tz,ref))} · ${esc(offTxt(off))} · ${esc(rel)}</span></div><div class="cv-time"><b data-cvt>${esc(wT(w))}</b><span data-cvd>${esc(fW(w,{weekday:'short',month:'short',day:'numeric'}))}</span></div></div>
+  if(best)return {ok:true,jump:fromW(day+best.a*9e5),title:`Best overlap: ${wT(day+best.a*9e5)} – ${wT(day+best.b*9e5)}`,sub:`Pakistan time · 9–6 working hours for all ${zs.length} places`};
+  let bestI=0,bestPen=1e9;
+  for(let i=0;i<24;i++){const inst=fromW(day+i*36e5);let pen=0;
+    zs.forEach(tz=>{const h=(toW(inst,tz)-wDay(toW(inst,tz)))/36e5;pen+=h>=9&&h<18?0:(h>=8&&h<9)||(h>=18&&h<20)?1:(h>=7&&h<8)||(h>=20&&h<22)?3:12});
+    if(pen<bestPen){bestPen=pen;bestI=i}}
+  return {ok:false,jump:fromW(day+bestI*36e5),title:`No 9–6 overlap · closest: ${wT(day+bestI*36e5)}`,sub:'Pakistan time · fewest off-hours across all places'}}
+function convBest(ref){const b=convBestInfo(ref);
+  return `<div class="cv-best-t"><b>${esc(b.title)}</b><span>${esc(b.sub)}</span></div>${b.jump!=null?`<button class="mini" data-cal="cvjump" data-t="${b.jump}">Jump</button>`:''}`}
+function convCopyText(ref){const bw=toW(ref,TZ);const dayStr=fW(bw,{weekday:'short',month:'short',day:'numeric'});
+  const parts=[{tz:TZ,label:'Pakistan'},...calZones()].map(z=>{const w=toW(ref,z.tz);const off=tzOff(z.tz,ref);const tag=convDayTag(w,bw);return `${z.label} ${wT(w)} (${convZoneAbbr(z.tz,ref,off)}${tag?', '+tag:''})`});
+  return `${dayStr} · ${parts.join(' · ')}`}
+function convRows(ref){const base=tzOff(TZ,ref);const bw=toW(ref,TZ);
+  return [{tz:TZ,label:'Pakistan',base:true},...calZones()].map((z,idx)=>{const w=toW(ref,z.tz);const off=tzOff(z.tz,ref);const diff=(off-base)/60;const mins=Math.round((w-wDay(w))/6e4);const hr=mins/60;const slot=convSlot(hr);const tag=convDayTag(w,bw);
+    const rel=z.base?'You':diff===0?'Same time':((Number.isInteger(diff)?Math.abs(diff):Math.abs(diff).toFixed(1))+'h '+(diff>0?'ahead':'behind'));
+    const ab=convZoneAbbr(z.tz,ref,off);const sub=z.base?`${ab} · ${offTxt(off)} · You`:`${ab} · ${rel}`;
+    const pinAct=z.base?'':`<span class="cv-iacts"><button type="button" class="cv-ib ${z.pin?'on':''}" data-cal="cvpin" data-tz="${esc(z.tz)}" title="${z.pin?'Pinned in calendar (click to hide)':'Show as time column in calendar'}" aria-label="${z.pin?'Hide from calendar':'Show in calendar'}">${ICO('pin')}</button><button type="button" class="cv-ib" data-cal="cvdel" data-tz="${esc(z.tz)}" title="Remove ${esc(z.label)}" aria-label="Remove ${esc(z.label)}">${ICO('x')}</button></span>`;
+    return `<div class="cv-row ${z.base?'base':''}" data-cvrow="${esc(z.tz)}"><div class="cv-top"><div class="cv-name"><div class="cv-nh"><i class="cv-dot ${slot}" data-cvdot title="${slot==='work'?'Working hours (9–6)':slot==='edge'?'Early / evening':'Night'}"></i><b>${esc(z.label)}</b>${pinAct}</div><span class="cv-sub">${esc(sub)}</span></div><div class="cv-time"><b data-cvt>${esc(wT(w))}</b><span class="cv-dt"><span data-cvd>${esc(fW(w,{weekday:'short',month:'short',day:'numeric'}))}</span><span class="cv-daytag" data-cvtag${tag?'':' hidden'}>${esc(tag)}</span></span></div></div>
       <input type="range" class="cv-sl" min="0" max="1425" step="15" value="${mins-mins%15}" data-cvz="${esc(z.tz)}" aria-label="Time in ${esc(z.label)}">
-      ${z.base?'':`<div class="cv-acts"><button class="mini ${z.pin?'on':''}" data-cal="cvpin" data-tz="${esc(z.tz)}">${ICO('pin')}${z.pin?'Shown in calendar':'Show in calendar'}</button><button class="mini" data-cal="cvdel" data-tz="${esc(z.tz)}" aria-label="Remove ${esc(z.label)}">${ICO('x')}</button></div>`}</div>`}).join('');}
-function convPaint(ref){document.querySelectorAll('[data-cvrow]').forEach(row=>{const tz=row.dataset.cvrow;const w=toW(ref,tz);const t=row.querySelector('[data-cvt]'),d=row.querySelector('[data-cvd]'),sl=row.querySelector('.cv-sl');if(t)t.textContent=wT(w);if(d)d.textContent=fW(w,{weekday:'short',month:'short',day:'numeric'});const mins=Math.round((w-wDay(w))/6e4);if(sl&&sl!==document.activeElement)sl.value=mins-mins%15});const b=document.querySelector('[data-cvbest]');if(b)b.innerHTML=convBest(ref)}
-function convPanel(){const ref=cal.convRef??Date.now();const q=cal.convQ.trim();const isTime=/^\s*\d/.test(q);const sugg=q&&!isTime?tzSearch(q):[];
-  return `<div class="cp-h"><span>Time converter</span><button class="cl-ib" data-cal="close" aria-label="Close">${ICO('x')}</button></div><div class="cp-b">
-    <div class="cv-q">${ICO('search')}<input id="cv-q" data-cvq class="cp-in" placeholder="City, time zone, or 3pm EST" value="${esc(cal.convQ)}" autocomplete="off" aria-label="Search a place or convert a time"></div>
-    ${sugg.length?`<div class="cv-sugg">${sugg.map(tz=>`<button data-cal="cvadd" data-tz="${esc(tz)}"><b>${esc(tzCity(tz))}</b><span>${esc(tz)} · ${esc(offTxt(tzOff(tz,ref)))}</span></button>`).join('')}</div>`:''}
-    ${isTime&&q?`<p class="hint" style="margin:6px 2px 0">Press Enter to convert “${esc(q)}”.</p>`:''}
-    <div class="cv-ctl"><input type="date" id="cv-date" data-cvdate class="btn" value="${wISO(toW(ref))}" aria-label="Date"><button class="btn ${cal.convRef==null?'on':''}" data-cal="cvnow"><i class="cv-live ${cal.convRef==null?'on':''}"></i>Now</button></div>
+      ${idx===0?'<div class="cv-ticks" aria-hidden="true"><span>12a</span><span>6a</span><span>12p</span><span>6p</span><span>12a</span></div>':''}</div>`}).join('');}
+function convPaint(ref){const bw=toW(ref,TZ);
+  document.querySelectorAll('[data-cvrow]').forEach(row=>{const tz=row.dataset.cvrow;const w=toW(ref,tz);const t=row.querySelector('[data-cvt]'),d=row.querySelector('[data-cvd]'),tg=row.querySelector('[data-cvtag]'),dt=row.querySelector('[data-cvdot]'),sl=row.querySelector('.cv-sl');
+    if(t)t.textContent=wT(w);if(d)d.textContent=fW(w,{weekday:'short',month:'short',day:'numeric'});
+    const tag=convDayTag(w,bw);if(tg){tg.textContent=tag;tg.hidden=!tag}
+    const mins=Math.round((w-wDay(w))/6e4);if(dt)dt.className='cv-dot '+convSlot(mins/60);
+    if(sl&&sl!==document.activeElement)sl.value=mins-mins%15});
+  const b=document.querySelector('[data-cvbest]');if(b){const info=convBestInfo(ref);b.className='cv-best'+(info.ok?' ok':'');b.innerHTML=convBest(ref)}}
+function convSuggHTML(ref){const q=cal.convQ.trim();const isTime=/^\s*\d/.test(q);const sugg=q&&!isTime?tzSearch(q):[];
+  return `${sugg.length?`<div class="cv-sugg">${sugg.map(tz=>`<button data-cal="cvadd" data-tz="${esc(tz)}"><span class="cv-sg-l"><b>${esc(tzCity(tz))}</b><span>${esc(tz.replace(/_/g,' '))} · ${esc(offTxt(tzOff(tz,ref)))}</span></span><span class="cv-sg-t">${esc(wT(toW(ref,tz)))}</span></button>`).join('')}</div>`:''}
+  ${isTime&&q?`<p class="hint" style="margin:6px 2px 0">Press Enter to convert “${esc(q)}”.</p>`:''}`}
+function convPanel(){const ref=cal.convRef??Date.now();const best=convBestInfo(ref);
+  return `<div class="cp-h"><span>Time converter</span><span class="cv-hacts"><button class="mini" data-cal="cvcopy" title="Copy all times">${ICO('clipboard')}Copy</button><button class="cl-ib" data-cal="close" aria-label="Close">${ICO('x')}</button></span></div><div class="cp-b">
+    <div class="cv-q">${ICO('search')}<input id="cv-q" data-cvq class="cp-in" placeholder="City, time zone, or 3pm EST" value="${esc(cal.convQ)}" autocomplete="off" aria-label="Search a place or convert a time">${cal.convQ?`<button type="button" class="cv-qx" data-cal="cvclear" aria-label="Clear">${ICO('x')}</button>`:''}</div>
+    <div id="cv-sugg-wrap">${convSuggHTML(ref)}</div>
+    <div class="cv-ctl"><input type="date" id="cv-date" data-cvdate value="${wISO(toW(ref))}" aria-label="Date"><button class="btn cv-step" data-cal="cvstep" data-d="-60" title="Back 1 hour">−1h</button><button class="btn cv-step" data-cal="cvstep" data-d="60" title="Forward 1 hour">+1h</button><button class="btn ${cal.convRef==null?'on':''}" data-cal="cvnow"><i class="cv-live ${cal.convRef==null?'on':''}"></i>Now</button></div>
     ${cal.convMsg?`<p class="cv-msg">${esc(cal.convMsg)}</p>`:''}
-    <div class="cv-best" data-cvbest>${convBest(ref)}</div>
+    <div class="cv-best ${best.ok?'ok':''}" data-cvbest>${convBest(ref)}</div>
     <div class="cv-list">${convRows(ref)}</div>
-    <p class="hint">Drag any slider and every place follows. “Show in calendar” adds that place as a time column beside Pakistan time.</p></div>`;}
+    <p class="cv-foot-hint">Drag any slider or tap −1h / +1h. Pin a place (${ICO('pin')}) to show its time column beside Pakistan time.</p></div>`;}
 /* panels */
 const RS={accepted:'Yes',declined:'No',tentative:'Maybe',needsAction:'Awaiting'};
 const linkify=s=>s.replace(/(https:\/\/[^\s<]+)/g,'<a class="lnk" href="$1" target="_blank" rel="noopener">$1</a>');
@@ -6874,13 +6987,17 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-cal]');if(
   else if(k==='primary'){const st=calStore();st.primary=a.dataset.k;calSave(st);toast('Primary calendar set: new events go here');render()}
   else if(k==='conv'){cal.panel=cal.panel==='conv'?'':'conv';cal.selK='';render();if(cal.panel==='conv')setTimeout(()=>document.getElementById('cv-q')?.focus(),40)}
   else if(k==='cvnow'){cal.convRef=null;cal.convMsg='';render()}
+  else if(k==='cvstep'){const ref=cal.convRef??Date.now();cal.convRef=ref+(+a.dataset.d)*6e4;cal.convMsg='';render()}
+  else if(k==='cvjump'){const t=+a.dataset.t;if(t){cal.convRef=t;cal.convMsg='';render()}}
+  else if(k==='cvcopy'){const txt=convCopyText(cal.convRef??Date.now());navigator.clipboard?.writeText(txt).then(()=>toast('Copied times'),()=>toast('Couldn’t copy'))}
+  else if(k==='cvclear'){cal.convQ='';cal.convMsg='';render();setTimeout(()=>$('#cv-q')?.focus(),20)}
   else if(k==='cvadd'){convAdd(a.dataset.tz);cal.convQ='';cal.convMsg='';render()}
   else if(k==='cvdel'){saveZones(calZones().filter(z=>z.tz!==a.dataset.tz));render()}
   else if(k==='cvpin'){const z=calZones();const x=z.find(q=>q.tz===a.dataset.tz);if(x){x.pin=!x.pin;saveZones(z);toast(x.pin?x.label+' shown in calendar':x.label+' hidden from calendar')}render()}
 });
 document.addEventListener('keydown',e=>{
   if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('[role=button][data-cal]')){e.preventDefault();e.target.click();return}
-  if(e.target.id==='cv-q'&&e.key==='Enter'){e.preventDefault();const q=e.target.value.trim();if(q){convApply(q);render()}return}
+  if(e.target.id==='cv-q'&&e.key==='Enter'){e.preventDefault();const q=e.target.value.trim();if(q){convApply(q);e.target.value=cal.convQ;render()}return}
   if(state.route!=='calendar'||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
   if(e.key==='Escape'){if(cal.panel){cal.panel='';cal.selK='';cal.draft=null;cal.confirmDel=false;render()}return}
   if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||e.target.isContentEditable||$('#modal')?.classList.contains('open')||state.drawer)return;
@@ -6891,7 +7008,7 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('input',e=>{const el=e.target;
   if(el.dataset.dr!==undefined&&cal.draft){cal.draft[el.dataset.dr]=el.type==='checkbox'?el.checked:el.value;if(el.dataset.dr==='guests'){const b=$('[data-cal="save"]');if(b&&!cal.saving)b.textContent=/@/.test(el.value)?'Save & send invites':'Save event'}return}
-  if(el.dataset.cvq!==undefined){cal.convQ=el.value;cal.convMsg='';render();return}
+  if(el.dataset.cvq!==undefined){cal.convQ=el.value;cal.convMsg='';const sw=$('#cv-sugg-wrap');if(sw){sw.innerHTML=convSuggHTML(cal.convRef??Date.now());const qbox=el.closest('.cv-q');let xb=qbox?.querySelector('.cv-qx');if(cal.convQ&&!xb&&qbox)qbox.insertAdjacentHTML('beforeend',`<button type="button" class="cv-qx" data-cal="cvclear" aria-label="Clear">${ICO('x')}</button>`);else if(!cal.convQ&&xb)xb.remove()}else render();return}
   if(el.dataset.cvz){const tz=el.dataset.cvz;const ref=cal.convRef??Date.now();const w=toW(ref,tz);cal.convRef=fromW(wDay(w)+(+el.value)*6e4,tz);convPaint(cal.convRef);const nb=$('[data-cal="cvnow"]');if(nb)nb.classList.remove('on');$('.cv-live')?.classList.remove('on')}
 });
 document.addEventListener('change',e=>{const el=e.target;
