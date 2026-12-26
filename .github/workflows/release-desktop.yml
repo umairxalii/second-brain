@@ -39,9 +39,9 @@ jobs:
       - name: Build and publish Windows installer
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx electron-builder --win nsis --publish always -c.publish.releaseType=release "-c.releaseInfo.releaseName=Second Brain ${{ steps.ver.outputs.version }}"
+        run: npx electron-builder --win nsis --publish always
 
-      - name: Ensure release is published as Latest
+      - name: Set release title and mark Latest
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: pwsh

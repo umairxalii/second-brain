@@ -46,7 +46,8 @@
     "publish": {
       "provider": "github",
       "owner": "umairxalii",
-      "repo": "second-brain"
+      "repo": "second-brain",
+      "releaseType": "release"
     }
   }
 }
