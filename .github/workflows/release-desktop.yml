@@ -38,6 +38,15 @@ jobs:
           npm ci
           npx install-electron
 
+      - name: Ensure release tag exists
+        shell: pwsh
+        run: |
+          $tag = "v${{ steps.ver.outputs.version }}"
+          if (-not (git ls-remote --tags origin "refs/tags/$tag")) {
+            git tag $tag
+            git push origin $tag
+          }
+
       - name: Build and publish Windows installer
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
