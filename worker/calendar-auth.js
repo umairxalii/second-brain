@@ -585,23 +585,24 @@ const MCP_TOOLS = [
   {
     name: 'add_tasks',
     title: 'Add tasks to Second Brain',
-    description: 'Adds one or more tasks to the user\'s personal Second Brain app, filed under the client this connector belongs to. ' +
-      'Use it for action items the user asks you to capture (from emails, Slack, meetings, tickets, documents). This connector can only add: it cannot read, change or delete anything, ' +
-      'so it cannot check for duplicates. Write each title as a short, clear action. Put context, links and who asked in notes.',
+    description: 'Adds concise action items to the user\'s Second Brain review queue for the client this connector belongs to. ' +
+      'Use it for real actions the user needs to take (from emails, Slack, meetings, tickets, docs). ' +
+      'Keep tasks simple: short verb-first titles (4-8 words, plain text), merge small sub-steps into one deliverable, skip FYI updates or already-done items, and keep notes to 1-2 brief lines. ' +
+      'Add-only: it cannot read, edit or delete existing items.',
     inputSchema: {
       type: 'object',
       properties: {
         tasks: {
-          type: 'array', minItems: 1, maxItems: 50,
+          type: 'array', minItems: 1, maxItems: 30,
           items: {
             type: 'object',
             properties: {
-              title: { type: 'string', maxLength: 300, description: 'The task as a short action, e.g. "Fix canonical tags on /blog pages".' },
-              notes: { type: 'string', maxLength: 4000, description: 'Context: what, why, links, who asked.' },
-              due: { type: 'string', description: 'Due date as YYYY-MM-DD, only if one is known.' },
-              priority: { type: 'string', enum: ['high', 'medium', 'low'] },
-              project: { type: 'string', description: 'Project or website name, if known. The app matches it to the user\'s projects for this client.' },
-              source: { type: 'string', maxLength: 300, description: 'Where it came from, e.g. "Slack #seo, 12 Dec" or a URL.' },
+              title: { type: 'string', maxLength: 160, description: 'Short, plain verb-first action (4-8 words), e.g. "Fix canonical tags on /blog". No markdown or long clauses.' },
+              notes: { type: 'string', maxLength: 1500, description: 'Optional 1-2 short lines of key context, URL or who asked. Omit if the title says it all.' },
+              due: { type: 'string', description: 'Due date as YYYY-MM-DD, only if explicitly known.' },
+              priority: { type: 'string', enum: ['high', 'medium', 'low'], description: 'Only set if clearly urgent or low priority.' },
+              project: { type: 'string', description: 'Project or website name, if known. Matched automatically.' },
+              source: { type: 'string', maxLength: 160, description: 'Short origin label, e.g. "Slack #seo" or "Weekly call".' },
             },
             required: ['title'],
           },
@@ -618,11 +619,11 @@ const MCP_TOOLS = [
     inputSchema: {
       type: 'object',
       properties: {
-        title: { type: 'string', maxLength: 300 },
-        body: { type: 'string', maxLength: 60000, description: 'The note itself, in Markdown.' },
+        title: { type: 'string', maxLength: 200 },
+        body: { type: 'string', maxLength: 60000, description: 'The note itself, in clean Markdown.' },
         type: { type: 'string', enum: NOTE_TYPES },
         project: { type: 'string', description: 'Project or website name, if known.' },
-        source: { type: 'string', maxLength: 300, description: 'Where it came from, e.g. a meeting name or URL.' },
+        source: { type: 'string', maxLength: 160, description: 'Where it came from, e.g. a meeting name or URL.' },
       },
       required: ['title'],
     },
@@ -651,7 +652,7 @@ async function mcp(request, env) {
       protocolVersion: MCP_VERSIONS.includes(p.protocolVersion) ? p.protocolVersion : MCP_VERSIONS[1],
       capabilities: { tools: { listChanged: false } },
       serverInfo: { name: 'second-brain', title: 'Second Brain', version: String(VERSION) },
-      instructions: 'Sends tasks and notes into the user\'s personal Second Brain app, filed under the client this connector belongs to. Add-only: it cannot read anything back. When the user asks you to capture action items, gather them from their sources first, then call add_tasks once with all of them.',
+      instructions: 'Sends concise tasks and notes into the user\'s Second Brain app for the client this connector belongs to. Add-only: it cannot read anything back. Keep tasks simple: short 4-8 word verb-first titles, merge tiny sub-steps into one clear deliverable, skip FYIs, and keep notes brief (1-2 lines). Gather action items first, then call add_tasks once.',
     });
     if (m.method === 'ping') return ok({});
     if (m.method === 'tools/list') return ok({ tools: MCP_TOOLS });
@@ -670,19 +671,34 @@ async function mcp(request, env) {
 async function mcpCall(env, secret, link, name, a) {
   const fail = text => ({ content: [{ type: 'text', text }], isError: true });
   const str = (v, n) => typeof v === 'string' ? v.trim().slice(0, n) : '';
+  const cleanTitle = v => str(v, 300)
+    .replace(/^[\s\-*•]+(?:\[[ xX]\]\s*)?/, '')
+    .replace(/^\d+[.)]\s+/, '')
+    .replace(/^(?:task|todo|action(?: item)?)\s*:\s*/i, '')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/\s+/g, ' ').trim().slice(0, 160);
   const day = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.trim()) ? v.trim() : '';
   let items;
   if (name === 'add_tasks') {
     const list = Array.isArray(a.tasks) ? a.tasks : [];
     if (!list.length) return fail('Give at least one task in "tasks".');
-    if (list.length > 50) return fail('At most 50 tasks per call. Split them into several calls.');
-    items = list.map(t => ({ k: 'task', title: str(t && t.title, 300), notes: str(t && t.notes, 4000), due: day(t && t.due),
-      priority: ['high', 'medium', 'low'].includes(t && t.priority) ? t.priority : '', project: str(t && t.project, 200), source: str(t && t.source, 300) }));
-    if (items.some(t => !t.title)) return fail('Every task needs a title.');
+    if (list.length > 30) return fail('At most 30 tasks per call. Combine small sub-steps into fewer, clearer tasks.');
+    const seen = new Set();
+    items = [];
+    for (const t of list) {
+      const title = cleanTitle(t && t.title);
+      if (!title) return fail('Every task needs a title.');
+      const key = title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+      if (key && seen.has(key)) continue;
+      if (key) seen.add(key);
+      items.push({ k: 'task', title, notes: str(t && t.notes, 1500), due: day(t && t.due),
+        priority: ['high', 'medium', 'low'].includes(t && t.priority) ? t.priority : '', project: str(t && t.project, 200), source: str(t && t.source, 160) });
+    }
+    if (!items.length) return fail('Every task needs a title.');
   } else if (name === 'add_note') {
-    const title = str(a.title, 300);
+    const title = cleanTitle(a.title);
     if (!title) return fail('The note needs a title.');
-    items = [{ k: 'note', title, body: str(a.body, 60000), type: NOTE_TYPES.includes(a.type) ? a.type : 'Note', project: str(a.project, 200), source: str(a.source, 300) }];
+    items = [{ k: 'note', title, body: str(a.body, 60000), type: NOTE_TYPES.includes(a.type) ? a.type : 'Note', project: str(a.project, 200), source: str(a.source, 160) }];
   } else return fail('Unknown tool: ' + name);
   const waiting = await env.SYNC.prepare('SELECT COUNT(*) AS n FROM mcp_inbox WHERE link = ?1').bind(link).first();
   if ((waiting && waiting.n || 0) + items.length > 500) return fail('The Second Brain inbox for this client is full. Ask the user to open the Second Brain app so it can collect what is waiting, then try again.');
@@ -697,7 +713,7 @@ async function mcpCall(env, secret, link, name, a) {
   }
   await env.SYNC.batch(stmts);
   const what = name === 'add_note' ? 'the note "' + items[0].title + '"' : items.length === 1 ? 'the task "' + items[0].title + '"' : items.length + ' tasks';
-  return { content: [{ type: 'text', text: 'Sent ' + what + ' to Second Brain. ' + (items.length === 1 ? 'It appears' : 'They appear') + ' in the app, under this client, the next time the app syncs.' }] };
+  return { content: [{ type: 'text', text: 'Sent ' + what + ' to Second Brain. ' + (name === 'add_note' ? 'It appears in Notes' : (items.length === 1 ? 'It appears' : 'They appear') + ' in Inbox → From Claude to review') + ' the next time the app syncs.' }] };
 }
 // The inbox key comes from the private link itself, which only the app and the Claude account using it know.
 async function mcpKey(secret) {
