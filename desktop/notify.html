@@ -1,124 +1,453 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><title>Upcoming meeting</title>
+<html><head><meta charset="utf-8"><title>Second Brain reminder</title>
 <style>
-  html,body{margin:0;background:transparent;overflow:hidden;font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;user-select:none}
-  #stack{display:flex;flex-direction:column;gap:10px;padding:12px 8px 14px 14px}
-  .ban{position:relative;display:flex;align-items:center;gap:10px;background:#2b2b2d;color:#fff;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.06);padding:13px 13px 13px 18px;animation:in .2s cubic-bezier(.2,.8,.2,1);cursor:default;min-height:64px;border-radius:12px}
-  .ban.out{animation:out .16s ease-in forwards}
-  @keyframes in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
-  @keyframes out{to{opacity:0;transform:translateX(20px)}}
-  .x{position:absolute;left:-8px;top:-8px;width:22px;height:22px;border-radius:50%;border:0;background:#4a4a4d;color:#d6d6d8;font-size:12px;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.4)}
-  .x:hover{background:#5a5a5e;color:#fff}
+  :root{
+    --glass:linear-gradient(155deg,rgba(255,255,255,.97) 0%,rgba(246,247,251,.95) 100%);
+    --dock:rgba(17,17,19,.042);--dock-b:rgba(0,0,0,.065);
+    --pill:rgba(255,255,255,.88);--pill-h:#ffffff;--pill-b:rgba(0,0,0,.1);
+    --ink:#111113;--text:#1d1d1f;--muted:#636368;--faint:#86868b;
+    --line:rgba(0,0,0,.08);--hover:rgba(0,0,0,.055);
+    --accent:#0071e3;--accent-g:rgba(0,113,227,.18);
+    --green:#1e8e3e;--green-g:rgba(30,142,62,.16);--green-t:#157030;
+    --amber:#d97706;--amber-g:rgba(217,119,6,.16);--amber-t:#a15600;
+    --red:#e11d48;--red-g:rgba(225,29,72,.16);--red-t:#be123c;
+    --purple:#7c3aed;--purple-g:rgba(124,58,237,.15);--purple-t:#6d28d9;
+    --rim:0 18px 46px rgba(0,0,0,.16),0 3px 10px rgba(0,0,0,.07),0 0 0 1px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.95);
+    --ring-bg:rgba(0,0,0,.08);
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --glass:linear-gradient(155deg,rgba(28,28,33,.95) 0%,rgba(17,17,21,.97) 100%);
+      --dock:rgba(255,255,255,.045);--dock-b:rgba(255,255,255,.075);
+      --pill:rgba(255,255,255,.075);--pill-h:rgba(255,255,255,.13);--pill-b:rgba(255,255,255,.12);
+      --ink:#ffffff;--text:#f2f2f7;--muted:#a1a1aa;--faint:#71717a;
+      --line:rgba(255,255,255,.09);--hover:rgba(255,255,255,.08);
+      --accent:#0a84ff;--accent-g:rgba(10,132,255,.24);
+      --green:#30d158;--green-g:rgba(48,209,88,.2);--green-t:#4ade80;
+      --amber:#ff9f0a;--amber-g:rgba(255,159,10,.22);--amber-t:#fbbf24;
+      --red:#ff3b5c;--red-g:rgba(255,59,92,.24);--red-t:#ff6b81;
+      --purple:#bf5af2;--purple-g:rgba(191,90,242,.22);--purple-t:#d8b4fe;
+      --rim:0 22px 54px rgba(0,0,0,.62),0 4px 14px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.13),inset 0 1px 0 rgba(255,255,255,.12);
+      --ring-bg:rgba(255,255,255,.1);
+    }
+  }
+  :root[data-theme="dark"]{
+    --glass:linear-gradient(155deg,rgba(28,28,33,.95) 0%,rgba(17,17,21,.97) 100%);
+    --dock:rgba(255,255,255,.045);--dock-b:rgba(255,255,255,.075);
+    --pill:rgba(255,255,255,.075);--pill-h:rgba(255,255,255,.13);--pill-b:rgba(255,255,255,.12);
+    --ink:#ffffff;--text:#f2f2f7;--muted:#a1a1aa;--faint:#71717a;
+    --line:rgba(255,255,255,.09);--hover:rgba(255,255,255,.08);
+    --accent:#0a84ff;--accent-g:rgba(10,132,255,.24);
+    --green:#30d158;--green-g:rgba(48,209,88,.2);--green-t:#4ade80;
+    --amber:#ff9f0a;--amber-g:rgba(255,159,10,.22);--amber-t:#fbbf24;
+    --red:#ff3b5c;--red-g:rgba(255,59,92,.24);--red-t:#ff6b81;
+    --purple:#bf5af2;--purple-g:rgba(191,90,242,.22);--purple-t:#d8b4fe;
+    --rim:0 22px 54px rgba(0,0,0,.62),0 4px 14px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.13),inset 0 1px 0 rgba(255,255,255,.12);
+    --ring-bg:rgba(255,255,255,.1);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:transparent;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter","Segoe UI Variable Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased;user-select:none}
+  #stack{display:flex;flex-direction:column;gap:12px;padding:10px 10px 18px}
+
+  /* Liquid Glass Floating Capsule Card */
+  .ban{
+    position:relative;display:flex;flex-direction:column;gap:10px;
+    background:var(--glass);color:var(--text);
+    border-radius:24px;box-shadow:var(--rim);
+    padding:13px 14px 12px;overflow:hidden;cursor:default;
+    animation:springIn .34s cubic-bezier(.18,.95,.28,1.04);
+  }
+  /* Subtle ambient category aura behind the orb (top-left) */
+  .ban::before{
+    content:"";position:absolute;left:-24px;top:-28px;width:150px;height:120px;pointer-events:none;
+    background:radial-gradient(circle,var(--aura,var(--accent-g)) 0%,transparent 72%);
+    opacity:.9;
+  }
+  .ban.out{animation:springOut .18s cubic-bezier(.4,0,1,1) forwards}
+  @keyframes springIn{
+    0%{opacity:0;transform:translateY(-10px) scale(.94)}
+    100%{opacity:1;transform:none}
+  }
+  @keyframes springOut{to{opacity:0;transform:translateX(20px) scale(.95)}}
+
+  /* Top row */
+  .top{position:relative;display:flex;align-items:center;gap:12px}
+  .orb{
+    position:relative;width:44px;height:44px;border-radius:50%;flex:none;
+    display:grid;place-items:center;
+    background:var(--orb-bg,var(--accent-g));color:var(--orb-fg,var(--accent));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.22);
+  }
+  .orb svg.ico{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.95;stroke-linecap:round;stroke-linejoin:round;position:relative;z-index:1}
+  /* Live SVG countdown ring around Meeting orb */
+  .orb svg.ring{position:absolute;inset:-2px;width:48px;height:48px;transform:rotate(-90deg);pointer-events:none}
+  .orb svg.ring circle{fill:none;stroke-width:2.5;stroke-linecap:round}
+  .orb svg.ring .bg{stroke:var(--ring-bg)}
+  .orb svg.ring .fg{stroke:var(--orb-fg,var(--accent));transition:stroke-dashoffset .8s linear}
+
+  /* Live 4-bar audio equalizer inside Auto-Record orb */
+  .eq{display:flex;align-items:center;gap:2.5px;height:18px;position:relative;z-index:1}
+  .eq i{display:block;width:3px;border-radius:99px;background:currentColor;animation:eq 1.05s ease-in-out infinite}
+  .eq i:nth-child(1){height:7px;animation-delay:0s}
+  .eq i:nth-child(2){height:16px;animation-delay:.18s}
+  .eq i:nth-child(3){height:11px;animation-delay:.36s}
+  .eq i:nth-child(4){height:14px;animation-delay:.12s}
+  @keyframes eq{0%,100%{transform:scaleY(.42)}50%{transform:scaleY(1)}}
+
   .meta{flex:1;min-width:0}
-  .title{font-size:16px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .line{font-size:13.5px;color:#a3a3a7;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .line .in{color:#f0a63a;font-weight:600}.line .in.now{color:#ff6b57}
-  .acts{display:flex;align-items:center;gap:6px;flex:none}
-  .join{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 13px;border:0;border-radius:8px;background:#3e3e42;color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
-  .join:hover{background:#4b4b50}
-  .join .pv{width:19px;height:19px;border-radius:5px;display:grid;place-items:center;font-size:10px;font-weight:700}
-  .pv.meet{background:#1a73e8}.pv.zoom{background:#2d8cff}.pv.teams{background:#5059c9}.pv.other{background:#6b6b70}
-  .pv.mosque{background:#2e9e6b}.pv.briefcase{background:#c98a1b}.pv.list{background:#7c5cbf}.pv.bell{background:#6b6b70}.pv.update{background:#2383e2}
-  .join.plain{background:#3e3e42}.ban.info{background:#303033}
-  .pv svg{width:13px;height:13px;fill:#fff}
-  .ic{width:34px;height:34px;border:0;border-radius:6px;background:transparent;color:#a3a3a7;display:grid;place-items:center;cursor:pointer}
-  .ic:hover{background:#3e3e42;color:#fff}
-  .ic svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-  .ban{flex-wrap:wrap}
-  .menu{flex-basis:100%;display:none;flex-wrap:wrap;align-items:center;gap:4px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08)}
-  .menu.open{display:flex}
-  .menu button{border:0;background:#3e3e42;color:#eee;font:inherit;font-size:13px;padding:7px 12px;border-radius:6px;cursor:pointer}
-  .menu button:hover{background:#4b4b50}
-  .join.rec{background:#c8372d}.join.rec:hover{background:#d9443a}
-  .join .dot{width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
-  .ghost{height:36px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:#c9c9cc;font:inherit;font-size:14px;cursor:pointer}.ghost:hover{background:#3e3e42;color:#fff}
-  .menu .h{font-size:12.5px;color:#9a9a9e;padding:0 6px 0 0}
+  .krow{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--muted);line-height:1.2}
+  .live-chip{
+    display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;
+    font-size:11px;font-weight:650;font-variant-numeric:tabular-nums;
+    background:var(--amber-g);color:var(--amber-t);
+  }
+  .live-chip.now{background:var(--red-g);color:var(--red-t)}
+  .live-chip.now::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;animation:blink 1.2s infinite}
+  .live-chip.blue{background:var(--accent-g);color:var(--accent)}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+  .title{font-size:15px;font-weight:650;color:var(--ink);line-height:1.25;letter-spacing:-.018em;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sub{font-size:12.5px;color:var(--muted);line-height:1.35;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+
+  .x{
+    align-self:flex-start;width:26px;height:26px;border-radius:50%;border:0;
+    background:transparent;color:var(--faint);font-size:16px;line-height:1;
+    display:grid;place-items:center;cursor:pointer;flex:none;margin:-2px -3px 0 0;
+    transition:background-color .14s,color .14s,transform .12s;
+  }
+  .x:hover{background:var(--hover);color:var(--ink);transform:scale(1.06)}
+
+  /* Floating recessed glass Action Dock */
+  .dock{
+    position:relative;display:flex;align-items:center;gap:6px;
+    padding:5px;border-radius:16px;
+    background:var(--dock);border:1px solid var(--dock-b);
+  }
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    height:32px;padding:0 13px;border-radius:12px;
+    border:1px solid var(--pill-b);background:var(--pill);color:var(--ink);
+    font:inherit;font-size:12.5px;font-weight:550;cursor:pointer;white-space:nowrap;
+    transition:background-color .14s,transform .1s,box-shadow .14s,filter .14s;
+  }
+  .btn:hover{background:var(--pill-h)}
+  .btn:active{transform:scale(.965)}
+  .btn.prim{
+    background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 92%,#fff) 0%,var(--accent) 100%);
+    border-color:transparent;color:#fff;font-weight:600;
+    box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 36%,transparent),inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  .btn.prim:hover{filter:brightness(1.07)}
+  .btn.rec{
+    background:linear-gradient(180deg,color-mix(in srgb,var(--red) 90%,#fff) 0%,var(--red) 100%);
+    border-color:transparent;color:#fff;font-weight:600;
+    box-shadow:0 4px 14px color-mix(in srgb,var(--red) 38%,transparent),inset 0 1px 0 rgba(255,255,255,.24);
+  }
+  .btn.rec:hover{filter:brightness(1.07)}
+  .btn.soft-rec{background:var(--red-g);border-color:transparent;color:var(--red-t);font-weight:600;padding:0 11px}
+  .btn.soft-rec:hover{filter:brightness(1.08)}
+  .btn.ok{background:var(--green-g);border-color:transparent;color:var(--green-t);font-weight:600}
+  .btn.ok:hover{filter:brightness(1.08)}
+  .btn.ghost{background:transparent;border-color:transparent;color:var(--muted);padding:0 10px}
+  .btn.ghost:hover{background:var(--hover);color:var(--ink)}
+  .btn svg{width:13.5px;height:13.5px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .rdot{width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 0 2.5px rgba(255,255,255,.32);animation:rpulse 1.4s infinite}
+  @keyframes rpulse{0%,100%{box-shadow:0 0 0 2px rgba(255,255,255,.3)}50%{box-shadow:0 0 0 5px rgba(255,255,255,.5)}}
+
+  /* Segmented pair (e.g. Masjid | Home) */
+  .seg{display:inline-flex;align-items:center;gap:4px}
+  .seg .btn{min-width:74px}
+
+  .ic{
+    width:32px;height:32px;border-radius:11px;border:1px solid transparent;
+    background:transparent;color:var(--muted);display:grid;place-items:center;
+    cursor:pointer;flex:none;transition:background-color .14s,color .14s;
+  }
+  .ic:hover{background:var(--hover);color:var(--ink)}
+  .ic.open{background:var(--accent-g);color:var(--accent)}
+  .ic svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .sp{flex:1}
+
+  /* Dynamic-Island expanding Snooze Drawer */
+  .menu{
+    display:none;flex-wrap:wrap;align-items:center;gap:5px;
+    padding:4px 2px 1px;
+  }
+  .menu.open{display:flex;animation:drop .18s cubic-bezier(.2,.9,.3,1)}
+  @keyframes drop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  .menu .h{font-size:11.5px;font-weight:600;color:var(--faint);padding:0 4px}
+  .menu button{
+    height:27px;padding:0 11px;border-radius:999px;
+    border:1px solid var(--pill-b);background:var(--pill);color:var(--text);
+    font:inherit;font-size:11.5px;font-weight:550;cursor:pointer;
+    transition:background-color .12s,border-color .12s,color .12s,transform .1s;
+  }
+  .menu button:hover{background:var(--accent-g);border-color:transparent;color:var(--accent)}
+  .menu button:active{transform:scale(.96)}
+
+  /* Auto-dismiss progress line for info cards */
+  .prog{position:absolute;left:18px;right:18px;bottom:0;height:2px;border-radius:2px;background:var(--accent-g);overflow:hidden}
+  .prog i{display:block;height:100%;background:var(--accent);width:100%;transform-origin:left;animation:shrink 12s linear forwards}
+  @keyframes shrink{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 </style></head>
 <body><div id="stack"></div>
 <script>
 (() => {
   const stack = document.getElementById('stack');
   const MAX = 3;
-  const PROV = u => { try { const h = new URL(u).hostname; if (/meet\.google\.com/.test(h)) return ['Meet', 'meet']; if (/zoom\.us/.test(h) || /^zoommtg:/.test(u)) return ['Zoom', 'zoom']; if (/teams\.microsoft|teams\.live/.test(h) || /^msteams:/.test(u)) return ['Teams', 'teams']; if (/webex/.test(h)) return ['Webex', 'other']; } catch (e) {} return u ? ['meeting', 'other'] : ['', '']; };
+  const applyTheme = t => {
+    if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+    else document.documentElement.removeAttribute('data-theme');
+  };
+  sbCards.onTheme && sbCards.onTheme(applyTheme);
+
+  const PROV = u => { try { const h = new URL(u).hostname; if (/meet\.google\.com/.test(h)) return 'Meet'; if (/zoom\.us/.test(h) || /^zoommtg:/.test(u)) return 'Zoom'; if (/teams\.microsoft|teams\.live/.test(h) || /^msteams:/.test(u)) return 'Teams'; if (/webex/.test(h)) return 'Webex'; } catch (e) {} return u ? 'meeting' : ''; };
   const clock = at => { const d = new Date(at); let h = d.getHours(); const m = d.getMinutes(); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return h + (m ? ':' + (m < 10 ? '0' : '') + m : '') + ' ' + ap; };
-  // "8 – 9:30 AM" (one AM/PM when both sides share it, like Cron)
   const span = (s, e) => { if (!e || e <= s) return clock(s); const a = clock(s), b = clock(e); const ap = a.slice(-3); return (b.endsWith(ap) ? a.slice(0, -3) : a) + ' – ' + b; };
   const sendSize = () => sbCards.size(stack.children.length ? stack.scrollHeight : 0);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
   let audio = null;
-  function chime() { try { audio = audio || new AudioContext(); const t = audio.currentTime; const o = audio.createOscillator(), g = audio.createGain(); o.type = 'sine'; o.frequency.value = 830; o.connect(g); g.connect(audio.destination); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.09, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45); o.start(t); o.stop(t + 0.5); } catch (e) {} }
+  function chime() {
+    try {
+      audio = audio || new AudioContext();
+      const t = audio.currentTime;
+      [[1046.5, 0, 0.055, 0.24], [1318.5, 0.09, 0.05, 0.34]].forEach(([freq, off, vol, dur]) => {
+        const o = audio.createOscillator(), g = audio.createGain();
+        o.type = 'sine'; o.frequency.value = freq;
+        o.connect(g); g.connect(audio.destination);
+        g.gain.setValueAtTime(0.0001, t + off);
+        g.gain.exponentialRampToValueAtTime(vol, t + off + 0.018);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + off + dur);
+        o.start(t + off); o.stop(t + off + dur + 0.03);
+      });
+    } catch (e) {}
+  }
+
   function remove(ban, act) {
     if (!ban || ban.classList.contains('out')) return;
     clearInterval(ban._t); sbCards.act(ban.dataset.id, act || 'close');
-    ban.classList.add('out'); setTimeout(() => { ban.remove(); sendSize(); }, 160);
+    ban.classList.add('out'); setTimeout(() => { ban.remove(); sendSize(); }, 185);
   }
-  // in 5m → in <1m → now → 3m ago (ticks every second)
-  const countText = c => { const d = c.start - Date.now(); if (d > 60e3) return ['in ' + Math.round(d / 60e3) + 'm', '']; if (d > 0) return ['in <1m', '']; if (d > -60e3) return ['now', 'now']; return [Math.round(-d / 60e3) + 'm ago', 'now']; };
-  const ICONS = {
-    mosque: '<svg viewBox="0 0 24 24"><path d="M4 21V12l8-6 8 6v9M9 21v-5a3 3 0 016 0v5M2 21h20"/></svg>',
-    briefcase: '<svg viewBox="0 0 24 24"><path d="M3 8h18v12H3zM8 8V5h8v3M3 13h18"/></svg>',
-    list: '<svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
-    bell: '<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/></svg>',
-    update: '<svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg>',
+  const countText = c => {
+    const d = c.start - Date.now();
+    if (d > 60e3) return ['in ' + Math.ceil(d / 60e3) + 'm', ''];
+    if (d > 0) return [String(Math.max(1, Math.ceil(d / 1000))) + 's', ''];
+    if (d > -60e3) return ['Live now', 'now'];
+    return [Math.round(-d / 60e3) + 'm ago', 'now'];
   };
-  const mark = kind => { const pv = el('span', 'pv ' + (ICONS[kind] ? kind : 'bell')); pv.innerHTML = (ICONS[kind] || ICONS.bell).replace('<svg', '<svg style="fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"'); return pv; };
-  // Namaz, check-ins, personal to-dos, tests and update notices: the same banner, with one action and a snooze menu
+
+  const ICONS = {
+    meeting: '<svg class="ico" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4z"/></svg>',
+    mosque: '<svg class="ico" viewBox="0 0 24 24"><path d="M3 21h18M6 21v-7h12v7M6 14a6 6 0 0 1 12 0M12 8V4.5M10 21v-3a2 2 0 0 1 4 0v3"/></svg>',
+    briefcase: '<svg class="ico" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>',
+    list: '<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/></svg>',
+    bell: '<svg class="ico" viewBox="0 0 24 24"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/></svg>',
+    update: '<svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg>',
+    snooze: '<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 3h6"/></svg>',
+    mail: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
+    video: '<svg viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4z"/></svg>',
+    mic: '<svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/></svg>',
+    check: '<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
+  };
+
+  const STYLES = {
+    meeting: ['var(--accent-g)', 'var(--accent)', 'Meeting'],
+    record: ['var(--red-g)', 'var(--red-t)', 'Call detected'],
+    mosque: ['var(--green-g)', 'var(--green-t)', 'Namaz'],
+    briefcase: ['var(--amber-g)', 'var(--amber-t)', 'Check-in'],
+    list: ['var(--purple-g)', 'var(--purple-t)', 'Reminder'],
+    update: ['var(--accent-g)', 'var(--accent)', 'Update ready'],
+    bell: ['var(--accent-g)', 'var(--accent)', 'Second Brain'],
+  };
+
+  function makeShell(c, key, customColor) {
+    const [glow, fg, label] = STYLES[key] || STYLES.bell;
+    const ban = el('div', 'ban'); ban.dataset.id = c.id;
+    ban.style.setProperty('--aura', glow);
+    ban.style.setProperty('--orb-bg', glow);
+    ban.style.setProperty('--orb-fg', customColor || fg);
+
+    const top = el('div', 'top');
+    const orb = el('div', 'orb');
+    if (key === 'record') {
+      orb.innerHTML = '<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
+    } else {
+      orb.innerHTML = ICONS[key] || ICONS.bell;
+    }
+
+    const meta = el('div', 'meta');
+    const krow = el('div', 'krow');
+    krow.append(el('span', '', label));
+    meta.append(krow, el('div', 'title', c.title || 'Second Brain'));
+
+    const x = el('button', 'x', '×'); x.title = 'Dismiss';
+    x.onclick = ev => { ev.stopPropagation(); remove(ban, 'close'); };
+
+    top.append(orb, meta, x);
+    ban.append(top);
+    return { ban, orb, meta, krow };
+  }
+
+  function addSnooze(ban, dock, opts) {
+    const s = el('button', 'ic'); s.title = 'Snooze'; s.innerHTML = ICONS.snooze;
+    const menu = el('div', 'menu'); menu.append(el('span', 'h', 'Snooze'));
+    opts.forEach(([l, a]) => {
+      const b = el('button', '', l);
+      b.onclick = ev => { ev.stopPropagation(); remove(ban, a); };
+      menu.append(b);
+    });
+    s.onclick = ev => {
+      ev.stopPropagation();
+      const open = menu.classList.toggle('open');
+      s.classList.toggle('open', open);
+      sendSize();
+    };
+    dock.append(s);
+    ban.append(menu);
+    return { menu, btn: s };
+  }
+
   function addPlain(c) {
-    const ban = el('div', 'ban' + (c.kind === 'info' ? ' info' : '')); ban.dataset.id = c.id;
-    const x = el('button', 'x', '×'); x.title = 'Dismiss'; x.onclick = ev => { ev.stopPropagation(); remove(ban, 'close'); };
-    const meta = el('div', 'meta'); meta.append(el('div', 'title', c.title || 'Second Brain'));
-    const line = el('div', 'line'); if (c.snoozed) { const inn = el('span', 'in', 'snoozed'); line.append(inn, ' · '); } line.append(c.body || clock(c.at || Date.now())); meta.append(line);
-    const acts = el('div', 'acts');
-    const primary = (label, act, kind) => { const j = el('button', 'join' + (kind ? '' : ' plain')); if (kind) j.append(mark(kind)); j.append(label); j.onclick = ev => { ev.stopPropagation(); remove(ban, act); }; return j; };
-    if (c.update) acts.append(primary('Restart now', 'update', 'update'));
-    else if (c.chat && c.join) acts.append(primary('Open chat', 'join', 'briefcase'));
-    else if (c.kind !== 'info') acts.append(primary('Open', 'open', c.kind === 'mosque' ? 'mosque' : c.kind === 'list' ? 'list' : 'bell'));
-    if (c.kind !== 'info' && !c.update) {
-      const s = el('button', 'ic'); s.title = 'Snooze'; s.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 3h6"/></svg>';
-      const menu = el('div', 'menu'); menu.append(el('span', 'h', 'Remind me again:'));
-      const opts = [['in 5 min', 'snooze5'], ['in 10 min', 'snooze10'], ['in 1 hour', 'snooze60']]; if (c.kind === 'briefcase') opts.push(['Not again today', 'mute']);
-      opts.forEach(([l, a]) => { const b = el('button', '', l); b.onclick = ev => { ev.stopPropagation(); remove(ban, a); }; menu.append(b); });
-      s.onclick = ev => { ev.stopPropagation(); menu.classList.toggle('open'); sendSize(); }; acts.append(s); ban.append(x, meta, acts, menu);
-      ban.onclick = () => { if (menu.classList.contains('open')) { menu.classList.remove('open'); return; } remove(ban, c.chat && c.join ? 'join' : 'open'); };
-    } else { ban.append(x, meta, acts); ban.onclick = () => remove(ban, c.update ? 'update' : 'open'); }
-    if (c.kind === 'info' && !c.update) setTimeout(() => remove(ban, 'close'), 15000);
+    const key = c.update ? 'update' : (STYLES[c.kind] ? c.kind : 'bell');
+    const { ban, meta, krow } = makeShell(c, key);
+    if (c.snoozed) krow.append(el('span', 'live-chip blue', 'Snoozed'));
+    meta.append(el('div', 'sub', c.body || clock(c.at || Date.now())));
+
+    const dock = el('div', 'dock');
+    const mkBtn = (label, cls, act, title, svg) => {
+      const b = el('button', 'btn' + (cls ? ' ' + cls : ''));
+      if (svg) b.innerHTML = svg;
+      b.append(label);
+      if (title) b.title = title;
+      b.onclick = ev => { ev.stopPropagation(); remove(ban, act); };
+      return b;
+    };
+
+    let snz = null;
+    if (c.update) {
+      dock.append(mkBtn('Restart & update', 'prim', 'update'));
+      ban.append(dock);
+    } else if (c.kind === 'mosque' && c.prayer) {
+      const seg = el('div', 'seg');
+      seg.append(mkBtn('Masjid', 'ok', 'masjid', 'Mark prayed in Masjid', ICONS.check), mkBtn('Home', '', 'home', 'Mark prayed at Home'));
+      dock.append(seg, el('span', 'sp'));
+      ban.append(dock);
+      snz = addSnooze(ban, dock, [['5 min', 'snooze5'], ['10 min', 'snooze10'], ['15 min', 'snooze15'], ['Open Habits', 'open']]);
+    } else if (c.kind === 'list' && c.tid) {
+      dock.append(mkBtn('Mark done', 'ok', 'tdone', 'Mark reminder done', ICONS.check), mkBtn('Open', '', 'open'), el('span', 'sp'));
+      ban.append(dock);
+      snz = addSnooze(ban, dock, [['5 min', 'snooze5'], ['15 min', 'snooze15'], ['1 hour', 'snooze60']]);
+    } else if (c.chat && c.join) {
+      dock.append(mkBtn(c.copy ? 'Open chat · Copy' : 'Open chat', 'prim', 'join', c.copy ? 'Opens chat & copies your message' : 'Open chat'), el('span', 'sp'));
+      ban.append(dock);
+      snz = addSnooze(ban, dock, [['5 min', 'snooze5'], ['10 min', 'snooze10'], ['1 hour', 'snooze60'], ['Not today', 'mute']]);
+    } else if (c.kind !== 'info') {
+      dock.append(mkBtn('Open', 'prim', 'open'), el('span', 'sp'));
+      ban.append(dock);
+      snz = addSnooze(ban, dock, [['5 min', 'snooze5'], ['15 min', 'snooze15'], ['1 hour', 'snooze60']]);
+    } else {
+      const pr = el('div', 'prog'); pr.append(el('i')); ban.append(pr);
+    }
+
+    ban.onclick = () => {
+      if (snz && snz.menu.classList.contains('open')) { snz.menu.classList.remove('open'); snz.btn.classList.remove('open'); sendSize(); return; }
+      remove(ban, c.update ? 'update' : c.chat && c.join ? 'join' : 'open');
+    };
+    if (c.kind === 'info' && !c.update) setTimeout(() => remove(ban, 'close'), 12000);
     stack.append(ban); sendSize();
     if (c.sound !== false) chime();
   }
-  // "Record this meeting?": a call app started using the mic (or he joined a meeting). Record starts the notetaker.
+
   function addRecord(c) {
-    const ban = el('div', 'ban'); ban.dataset.id = c.id;
-    const x = el('button', 'x', '×'); x.title = 'Dismiss'; x.onclick = ev => { ev.stopPropagation(); remove(ban, 'close'); };
-    const meta = el('div', 'meta'); meta.append(el('div', 'title', c.title || 'Record this meeting?'), el('div', 'line', c.body || ''));
-    const acts = el('div', 'acts');
-    const r = el('button', 'join rec'); r.append(el('span', 'dot'), 'Record'); r.title = 'Start the notetaker (your PC’s sound and your mic)'; r.onclick = ev => { ev.stopPropagation(); remove(ban, 'record'); };
-    const n = el('button', 'ghost', 'Not now'); n.onclick = ev => { ev.stopPropagation(); remove(ban, 'close'); };
-    acts.append(r, n); ban.append(x, meta, acts);
+    const { ban, meta, krow } = makeShell(c, 'record');
+    krow.append(el('span', 'live-chip now', 'Live'));
+    meta.append(el('div', 'sub', c.body || 'Start recording this meeting?'));
+    const dock = el('div', 'dock');
+    const r = el('button', 'btn rec'); r.append(el('span', 'rdot'), 'Record call');
+    r.title = 'Record your PC sound and microphone into Meeting Notetaker';
+    r.onclick = ev => { ev.stopPropagation(); remove(ban, 'record'); };
+    const n = el('button', 'btn', 'Later'); n.onclick = ev => { ev.stopPropagation(); remove(ban, 'close'); };
+    const m = el('button', 'btn ghost', '1h off'); m.title = 'Don’t ask to record for 1 hour';
+    m.onclick = ev => { ev.stopPropagation(); remove(ban, 'muteRec1h'); };
+    dock.append(r, n, el('span', 'sp'), m);
+    ban.append(dock);
     stack.append(ban); sendSize();
     if (c.sound !== false) chime();
   }
-  sbCards.onRemove && sbCards.onRemove(id => { const b = [...stack.children].find(e => e.dataset.id === id); if (!b || b.classList.contains('out')) return; clearInterval(b._t); b.classList.add('out'); setTimeout(() => { b.remove(); sendSize(); }, 160); });
-  function add(c) {
-    while (stack.children.length >= MAX) stack.firstElementChild.remove();
-    if (c.kind === 'record') return addRecord(c);
-    if (c.kind !== 'meeting') return addPlain(c);
-    const ban = el('div', 'ban'); ban.dataset.id = c.id;
-    const x = el('button', 'x', '×'); x.title = 'Dismiss'; x.onclick = ev => { ev.stopPropagation(); remove(ban, 'close'); };
-    const meta = el('div', 'meta'); meta.append(el('div', 'title', c.title || 'Meeting'));
-    const line = el('div', 'line'); const inn = el('span', 'in'); line.append(inn, ' · ' + span(c.start, c.end)); if (c.loc) line.append(' · ' + c.loc); meta.append(line);
-    const tick = () => { const [t, cls] = countText(c); inn.textContent = t; inn.className = 'in ' + cls; }; tick(); ban._t = setInterval(tick, 1000);
-    const acts = el('div', 'acts');
-    const [pname, pcls] = PROV(c.join);
-    if (c.join) { const j = el('button', 'join'); const pv = el('span', 'pv ' + pcls); pv.innerHTML = '<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h9a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7zm14 3.5l4-2.5v8l-4-2.5v-3z"/></svg>'; j.append(pv, 'Join ' + pname); j.title = c.join; j.onclick = ev => { ev.stopPropagation(); remove(ban, 'join'); }; acts.append(j); }
-    if (c.emails && c.emails.length) { const m = el('button', 'ic'); m.title = 'Email participants (running late?)'; m.innerHTML = '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>'; m.onclick = ev => { ev.stopPropagation(); remove(ban, 'email'); }; acts.append(m); }
-    const s = el('button', 'ic'); s.title = 'Snooze'; s.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 3h6"/></svg>';
-    const menu = el('div', 'menu'); menu.append(el('span', 'h', 'Remind me again:'));
-    [['in 1 min', 'snooze1'], ['in 5 min', 'snooze5'], ['at start', 'snoozestart'], ['Open event', 'open']].forEach(([l, a]) => { const b = el('button', '', l); b.onclick = ev => { ev.stopPropagation(); remove(ban, a); }; menu.append(b); });
-    s.onclick = ev => { ev.stopPropagation(); menu.classList.toggle('open'); sendSize(); }; acts.append(s);
-    ban.append(x, meta, acts, menu);
-    ban.onclick = () => { if (menu.classList.contains('open')) { menu.classList.remove('open'); return; } remove(ban, 'open'); };
+
+  function addMeeting(c) {
+    const { ban, orb, meta, krow } = makeShell(c, 'meeting', c.color || '');
+    const R = 21, C = 2 * Math.PI * R;
+    const ring = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    ring.setAttribute('class', 'ring'); ring.setAttribute('viewBox', '0 0 48 48');
+    ring.innerHTML = `<circle class="bg" cx="24" cy="24" r="${R}"/><circle class="fg" cx="24" cy="24" r="${R}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="0"/>`;
+    orb.append(ring);
+    const fg = ring.querySelector('.fg');
+    const leadSpan = Math.max(60e3, c.start - Date.now());
+
+    const pill = el('span', 'live-chip');
+    krow.append(pill);
+    meta.append(el('div', 'sub', span(c.start, c.end) + (c.loc ? ' · ' + c.loc : '')));
+
+    const tick = () => {
+      const [t, cls] = countText(c);
+      pill.textContent = t;
+      pill.className = 'live-chip' + (cls ? ' ' + cls : '');
+      const rem = Math.max(0, c.start - Date.now());
+      const frac = Math.min(1, rem / leadSpan);
+      fg.setAttribute('stroke-dashoffset', (C * (1 - frac)).toFixed(1));
+    };
+    tick(); ban._t = setInterval(tick, 1000);
+
+    const dock = el('div', 'dock');
+    const pname = PROV(c.join);
+    if (c.join) {
+      const j = el('button', 'btn prim');
+      j.innerHTML = ICONS.video;
+      j.append('Join ' + pname);
+      j.title = c.join;
+      j.onclick = ev => { ev.stopPropagation(); remove(ban, 'join'); };
+      dock.append(j);
+
+      const jr = el('button', 'btn soft-rec');
+      jr.innerHTML = ICONS.mic;
+      jr.append('Join + Rec');
+      jr.title = 'Join meeting and start Notetaker recording';
+      jr.onclick = ev => { ev.stopPropagation(); remove(ban, 'joinrecord'); };
+      dock.append(jr);
+    }
+    dock.append(el('span', 'sp'));
+    if (c.emails && c.emails.length) {
+      const m = el('button', 'ic'); m.title = 'Email participants (running late)';
+      m.innerHTML = ICONS.mail;
+      m.onclick = ev => { ev.stopPropagation(); remove(ban, 'email'); };
+      dock.append(m);
+    }
+    ban.append(dock);
+    const snz = addSnooze(ban, dock, [['1 min', 'snooze1'], ['5 min', 'snooze5'], ['At start', 'snoozestart'], ['Open event', 'open']]);
+    ban.onclick = () => {
+      if (snz.menu.classList.contains('open')) { snz.menu.classList.remove('open'); snz.btn.classList.remove('open'); sendSize(); return; }
+      remove(ban, 'open');
+    };
     stack.append(ban); sendSize();
     if (c.sound !== false) chime();
+  }
+
+  sbCards.onRemove && sbCards.onRemove(id => {
+    const b = [...stack.children].find(e => e.dataset.id === id);
+    if (!b || b.classList.contains('out')) return;
+    clearInterval(b._t); b.classList.add('out'); setTimeout(() => { b.remove(); sendSize(); }, 185);
+  });
+
+  function add(c) {
+    while (stack.children.length >= MAX) {
+      const old = stack.firstElementChild;
+      if (old) { clearInterval(old._t); sbCards.act(old.dataset.id, 'close'); old.remove(); }
+    }
+    if (c.kind === 'record') return addRecord(c);
+    if (c.kind === 'meeting') return addMeeting(c);
+    return addPlain(c);
   }
   sbCards.onAdd(add);
   new ResizeObserver(sendSize).observe(stack);

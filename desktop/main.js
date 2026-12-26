@@ -38,7 +38,8 @@ const startHidden = process.argv.includes('--hidden') || (!!cli.notetaker && !cl
 const isApp = url => { try { const u = new URL(url); return u.origin === APP_ORIGIN && u.pathname.startsWith(APP_PATH); } catch (e) { return false; } };
 const isGoogleSignIn = url => { try { const u = new URL(url); return u.protocol === 'https:' && (u.hostname === 'accounts.google.com' || u.hostname.endsWith('.google.com')); } catch (e) { return false; } };
 // Links opened outside the app: web pages, email, and the Zoom / Teams apps (zoommtg: opens Zoom directly)
-const openOutside = url => { try { const u = new URL(url); if (['https:', 'http:', 'mailto:', 'zoommtg:', 'msteams:'].includes(u.protocol)) shell.openExternal(u.href); } catch (e) {} };
+const isMeetUrl = url => /^(?:zoommtg|msteams):\/\//i.test(url) || /^https:\/\/(?:[\w-]+\.)?(?:meet\.google\.com\/|zoom\.us\/(?:j|my|w|s)\/|teams\.microsoft\.com\/l\/meetup-join\/|teams\.live\.com\/meet\/|webex\.com\/meet\/)/i.test(url);
+const openOutside = (url, fromJoin) => { try { const u = new URL(url); if (['https:', 'http:', 'mailto:', 'zoommtg:', 'msteams:'].includes(u.protocol)) { shell.openExternal(u.href); if (!fromJoin && isMeetUrl(u.href)) joinedMeeting(); } } catch (e) {} };
 
 function showWin() { if (!win) return; if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
 // Ctrl+Shift+Space anywhere in Windows: bring the window up, or tuck it away again if it is already in front.
@@ -69,7 +70,9 @@ setInterval(() => {
 // One slim bar instead of two: Windows' own title strip is hidden and its minimise / maximise / close buttons
 // float over the right end of the page's top bar, coloured to match the page (light or dark).
 const TITLE_H = 40;
-const barColors = () => nativeTheme.shouldUseDarkColors ? { color: '#000000', symbolColor: '#e5e5e7', height: TITLE_H } : { color: '#f5f5f7', symbolColor: '#1d1d1f', height: TITLE_H };
+let appTheme = 'auto';
+const isDarkNow = () => appTheme === 'dark' || (appTheme !== 'light' && nativeTheme.shouldUseDarkColors);
+const barColors = () => isDarkNow() ? { color: '#000000', symbolColor: '#e5e5e7', height: TITLE_H } : { color: '#f5f5f7', symbolColor: '#1d1d1f', height: TITLE_H };
 nativeTheme.on('updated', () => { try { if (win) win.setTitleBarOverlay(barColors()); } catch (e) {} });
 
 // The window remembers its size and place (also on a second monitor). A saved place is only used while it still
@@ -140,8 +143,8 @@ function createTray() {
   const menu = () => Menu.buildFromTemplate([
     ...(() => { const nx = nextMeeting(); if (!nx) return [{ label: 'No meetings in the next 12 hours', enabled: false }, { type: 'separator' }];
       const now = Date.now(); const items = agenda.filter(x => (x.end || x.start + 3600e3) > now && x.start - now < 12 * 3600e3).sort((a, b) => a.start - b.start).slice(0, 6);
-      return [{ label: (nx.join ? 'Join: ' : 'Next: ') + nx.title.slice(0, 40) + ' · ' + fmtIn(nx), click: () => { if (nx.join) { joined.set(nx.id, Date.now()); openOutside(nx.join); joinedMeeting(); } else goto('calendar'); } },
-        ...items.slice(nx.join ? 0 : 1).filter(x => x !== nx || !nx.join).map(x => ({ label: fmtAt(x.start) + '  ' + x.title.slice(0, 40) + (x.join ? '  ·  Join' : ''), click: () => { if (x.join) { joined.set(x.id, Date.now()); openOutside(x.join); joinedMeeting(); } else goto('calendar'); } })),
+      return [{ label: (nx.join ? 'Join: ' : 'Next: ') + nx.title.slice(0, 40) + ' · ' + fmtIn(nx), click: () => { if (nx.join) { joined.set(nx.id, Date.now()); openOutside(nx.join, true); joinedMeeting(); } else goto('calendar'); } },
+        ...items.slice(nx.join ? 0 : 1).filter(x => x !== nx || !nx.join).map(x => ({ label: fmtAt(x.start) + '  ' + x.title.slice(0, 40) + (x.join ? '  ·  Join' : ''), click: () => { if (x.join) { joined.set(x.id, Date.now()); openOutside(x.join, true); joinedMeeting(); } else goto('calendar'); } })),
         { label: 'Join next meeting', accelerator: JOIN_SHORTCUT, click: joinNext }, { type: 'separator' }]; })(),
     { label: 'Open Second Brain', accelerator: SHORTCUT, click: showWin },
     { label: 'Quick capture', click: () => goto('capture') },
@@ -201,11 +204,11 @@ const fromApp = e => isApp(e.senderFrame ? e.senderFrame.url : '');
 //    apps and through Do Not Disturb, and is skipped if the meeting was already joined.
 //  - everything else (namaz, check-ins, personal to-dos, updates) uses the same banner with one action and a snooze menu.
 //  - the tray shows the next meeting with a countdown and an agenda with Join; Ctrl+Shift+J joins the next meeting.
-const CARD_W = 480;
+const CARD_W = 460;
 let nwin = null, nReady = false; const nQueue = [], cards = new Map(), muted = {};
-const SNOOZE_MS = { snooze1: 60e3, snooze5: 5 * 60e3, snooze10: 10 * 60e3, snooze60: 60 * 60e3 };
+const SNOOZE_MS = { snooze1: 60e3, snooze5: 5 * 60e3, snooze10: 10 * 60e3, snooze15: 15 * 60e3, snooze60: 60 * 60e3 };
 const joined = new Map(); // meeting id -> time it was joined (no pop-up again for that meeting)
-const shownMeet = new Map(); // meeting id -> start time it was shown for
+const shownMeet = new Map(); // meeting id + phase -> start time it was shown for
 let agenda = []; // next meetings from the page: {id,title,start,end,join}
 const snoozeScale = process.env.SB_TEST_FAST ? 1 / 200 : 1; // test runs only: 10 minutes become 3 seconds
 const endOfToday = () => { const d = new Date(); d.setHours(23, 59, 59, 999); return d.getTime(); };
@@ -221,13 +224,19 @@ function cardWindow() {
   nwin.removeMenu();
   nwin.setAlwaysOnTop(true, 'screen-saver');
   nwin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
-  nwin.webContents.on('did-finish-load', () => { nReady = true; nQueue.splice(0).forEach(c => nwin.webContents.send('sbn:add', c)); });
+  nwin.webContents.on('did-finish-load', () => { nReady = true; nwin.webContents.send('sbn:theme', appTheme); nQueue.splice(0).forEach(c => nwin.webContents.send('sbn:add', c)); });
   nwin.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   nwin.webContents.on('will-navigate', e => e.preventDefault());
   nwin.on('closed', () => { nwin = null; nReady = false; });
   nwin.loadFile(path.join(__dirname, 'notify.html'));
   return nwin;
 }
+ipcMain.on('sb:theme', (e, t) => {
+  if (!fromApp(e)) return;
+  appTheme = t === 'light' || t === 'dark' ? t : 'auto';
+  try { if (win && !win.isDestroyed()) win.setTitleBarOverlay(barColors()); } catch (err) {}
+  try { if (nwin && !nwin.isDestroyed() && nReady) nwin.webContents.send('sbn:theme', appTheme); } catch (err) {}
+});
 // Banners go on the monitor the mouse is on (the one being looked at), not wherever the app window happens to sit
 // Where banners sit: bottom right (like Windows notifications) by default, or top right (like Notion Calendar) from the tray menu
 const bannerPos = () => (readSettings().bannerPos === 'top' ? 'top' : 'bottom');
@@ -258,28 +267,40 @@ ipcMain.on('sbn:act', (e, o) => {
   if (!nwin || nwin.isDestroyed() || e.sender !== nwin.webContents || !o || typeof o !== 'object') return;
   const c = cards.get(String(o.id || '')); if (!c) return; cards.delete(c.id);
   if (o.act === 'open') { showWin(); if (c.url && win && !win.isDestroyed()) win.webContents.send('sb:goto', c.url); }
-  else if (o.act === 'join') { if (c.mid) joined.set(c.mid, Date.now()); if (c.copy) clipboard.writeText(c.copy); if (c.join) openOutside(c.join); }
-  else if (o.act === 'email') { if (c.emails && c.emails.length) openOutside('mailto:' + c.emails.join(',') + '?subject=' + encodeURIComponent('Running a few minutes late: ' + c.title)); }
+  else if (o.act === 'join') { if (c.mid) joined.set(c.mid, Date.now()); if (c.copy) clipboard.writeText(c.copy); if (c.join) openOutside(c.join, true); }
+  else if (o.act === 'joinrecord') { if (c.mid) joined.set(c.mid, Date.now()); if (c.join) openOutside(c.join, true); notetakerCmd('start'); }
+  else if (o.act === 'email') { if (c.emails && c.emails.length) openOutside('mailto:' + c.emails.join(',') + '?subject=' + encodeURIComponent('Running a few minutes late: ' + c.title), true); }
   else if (o.act === 'snoozestart') { const ms = Math.max(1000, (c.start || 0) - Date.now()); setTimeout(() => { try { if (!joined.has(c.mid)) addCard({ ...c, id: 'c' + (++cardSeq), snoozed: true }); } catch (e) {} }, Math.min(ms, 6 * 3600e3) * snoozeScale); }
   else if (SNOOZE_MS[o.act]) { setTimeout(() => { try { if (!c.mid || !joined.has(c.mid)) addCard({ ...c, id: 'c' + (++cardSeq), snoozed: true, sticky: true }); } catch (e) {} }, SNOOZE_MS[o.act] * snoozeScale); }
   else if (o.act === 'mute') { if (c.kind) muted[c.kind] = endOfToday(); }
+  else if (o.act === 'muteRec1h') { recMuteUntil = Date.now() + 60 * 60e3; }
+  else if (o.act === 'masjid' || o.act === 'home') { if (c.prayer && win && !win.isDestroyed()) win.webContents.send('sb:action', { type: 'pray', prayer: c.prayer, where: o.act, date: c.date || '' }); }
+  else if (o.act === 'tdone') { if (c.tid && win && !win.isDestroyed()) win.webContents.send('sb:action', { type: 'tdone', tid: c.tid, date: c.date || '' }); }
   else if (o.act === 'update') { installUpdate(); }
   else if (o.act === 'record') { if (recCard === c.id) recCard = ''; notetakerCmd('start'); }
-  if (c.id === recCard) recCard = ''; // dismissed / not now
-  if (o.act === 'join') joinedMeeting();
+  if (c.id === recCard) recCard = ''; // dismissed / not now / evicted
+  if (o.act === 'join' && !c.chat) joinedMeeting();
 });
-// Upcoming-meeting pop-up (the page sends it at the lead time it was set to; 1 to 10 minutes before)
+// Upcoming-meeting pop-up (the page sends it at the lead time it was set to; 1 to 10 minutes before, and optionally at start)
 ipcMain.on('sb:meeting', (e, o) => {
   if (!fromApp(e) || !o || typeof o !== 'object') return;
   const mid = String(o.id || '').slice(0, 120); const start = +o.start || 0; if (!mid || !start) return;
+  const phase = o.phase === 'start' ? 'start' : 'lead';
   const join = typeof o.join === 'string' && /^(https|zoommtg|msteams):\/\//.test(o.join) ? o.join : '';
   if (joined.has(mid)) return; // already joined this one
-  if (shownMeet.get(mid) === start) return; // already on screen (or dismissed) for this start time
-  shownMeet.set(mid, start); if (shownMeet.size > 200) shownMeet.delete(shownMeet.keys().next().value);
+  const sk = mid + '|' + phase;
+  if (shownMeet.get(sk) === start) return; // already shown for this phase & start time
+  // if the lead card is still visible on screen, don't duplicate it at start
+  if (phase === 'start' && [...cards.values()].some(x => x.mid === mid)) return;
+  shownMeet.set(sk, start); if (shownMeet.size > 200) shownMeet.delete(shownMeet.keys().next().value);
   const c = { id: 'c' + (++cardSeq), mid, kind: 'meeting', title: String(o.title || 'Meeting').slice(0, 140), start, end: +o.end || 0, join, loc: String(o.loc || '').slice(0, 120),
     color: /^#[0-9a-fA-F]{6}$/.test(String(o.color || '')) ? String(o.color) : '', url: 'calendar', sound: o.sound !== false, sticky: true,
     emails: (Array.isArray(o.emails) ? o.emails : []).map(x => String(x || '').trim()).filter(x => /^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/.test(x)).slice(0, 20) };
   try { addCard(c); } catch (err) { cards.delete(c.id); nativeToast({ title: c.title, body: 'Starts at ' + new Date(start).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }), url: 'calendar', join }); }
+});
+ipcMain.on('sb:preview-record', e => {
+  if (!fromApp(e)) return;
+  offerRecord('Preview', true);
 });
 // Agenda for the tray: next meetings with their links (the page refreshes it every few seconds)
 ipcMain.on('sb:agenda', (e, list) => { if (!fromApp(e) || !Array.isArray(list)) return; agenda = list.filter(x => x && x.start && x.title).slice(0, 30); refreshTray(); });
@@ -291,13 +312,13 @@ const JOIN_SHORTCUT = 'CommandOrControl+Shift+J';
 function joinNext() {
   const now = Date.now(); const m = agenda.filter(x => x.join && (x.end || x.start + 3600e3) > now && x.start - now < 10 * 60e3).sort((a, b) => a.start - b.start)[0];
   if (!m) { infoCard('No meeting to join right now', nextMeeting() ? 'Next: ' + nextMeeting().title + ' ' + fmtIn(nextMeeting()) : 'Nothing coming up in the next 12 hours.'); return; }
-  joined.set(m.id, now); openOutside(m.join); joinedMeeting();
+  joined.set(m.id, now); openOutside(m.join, true); joinedMeeting();
 }
 // Plain Windows notification (used for everything that is not an upcoming meeting)
 function nativeToast(c) {
   try {
     const n = new Notification({ title: c.title, body: c.body || '', icon: ICON, silent: c.sound === false, timeoutType: c.sticky ? 'never' : 'default' });
-    n.on('click', () => { if (c.chat && c.join) { if (c.copy) clipboard.writeText(c.copy); openOutside(c.join); return; } if (c.update) { installUpdate(); return; } showWin(); if (c.url && win && !win.isDestroyed()) win.webContents.send('sb:goto', c.url); });
+    n.on('click', () => { if (c.chat && c.join) { if (c.copy) clipboard.writeText(c.copy); openOutside(c.join, true); return; } if (c.update) { installUpdate(); return; } showWin(); if (c.url && win && !win.isDestroyed()) win.webContents.send('sb:goto', c.url); });
     n.show();
     if (process.env.SB_TEST_LOG) console.log('TOAST ' + c.title + ' | ' + (c.body || '')); // test runs only
   } catch (e) {}
@@ -311,6 +332,9 @@ ipcMain.on('sb:notify', (e, o) => {
     url: /^#?[\w-]{1,40}$/.test(String(o.url || '')) ? String(o.url).replace(/^#/, '') : 'home',
     join: typeof o.join === 'string' && /^(https|zoommtg|msteams):\/\//.test(o.join) ? o.join : '',
     copy: typeof o.copy === 'string' ? o.copy.slice(0, 1000) : '', chat: !!o.chat, sticky: !!o.sticky, sound: o.sound !== false,
+    prayer: /^[a-z]{3,10}$/.test(String(o.prayer || '')) ? String(o.prayer) : '',
+    date: /^\d{4}-\d{2}-\d{2}$/.test(String(o.date || '')) ? String(o.date) : '',
+    tid: /^[\w-]{1,80}$/.test(String(o.tid || '')) ? String(o.tid) : '',
   };
   if (c.kind && muted[c.kind] > Date.now() && c.kind !== 'test') return;
   try { addCard({ ...c, sticky: true }); } catch (err) { cards.delete(c.id); nativeToast(c); }
@@ -429,53 +453,78 @@ function notetakerCmd(cmd) {
   // Chrome hands out the PC's sound only after a user gesture; an empty script run "as a user" counts as one.
   win.webContents.executeJavaScript('0', true).catch(() => {}).finally(() => { if (win && !win.isDestroyed()) win.webContents.send('sb:notetaker', { cmd, id }); });
 }
-// "Record this meeting?" pop-up (like Wispr Flow / Granola): when a call app starts using the mic, or he joins a
-// meeting from a banner / the tray / Ctrl+Shift+J, a banner offers to start the notetaker with one click.
-// How a call is spotted: Windows keeps, per app, when it last started and stopped using the microphone
-// (HKCU\...\CapabilityAccessManager\ConsentStore\microphone, the same data behind the taskbar mic icon).
-// A NEW session (start time changed, stop = 0) from a call app = a call has started. Stale "in use" entries left
-// behind by crashed apps never change, so they never trigger. Games, Wispr Flow, NVIDIA Broadcast etc. are ignored.
+// "Record this meeting?" pop-up (like Wispr Flow / Granola): when a call app starts using the mic OR webcam, or he joins
+// a meeting from a banner / the tray / Calendar / Ctrl+Shift+J, a banner offers to start the notetaker with one click.
+// How a call is spotted: Windows records, per app, when it last started and stopped using the mic and webcam
+// (HKCU\...\CapabilityAccessManager\ConsentStore\microphone & \webcam).
+// Watching both mic and webcam catches calls joined while muted. Using an explicit `offered` flag (instead of a one-shot
+// poll counter) ensures a temporary reload/pageReady pause never permanently skips the prompt for the whole call.
 const { execFile } = require('child_process');
 const MIC_KEY = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\microphone';
+const CAM_KEY = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\webcam';
 const CALL_APPS = [ // [test on the registry key name, name to show]
-  [/#zoom\.exe$/i, 'Zoom'], [/#(ms-teams|teams)\.exe$/i, 'Teams'], [/^MSTeams_/i, 'Teams'], [/MicrosoftTeams/i, 'Teams'],
-  [/#slack\.exe$/i, 'Slack'], [/^com\.tinyspeck\.slackdesktop_/i, 'Slack'], [/#(webex|CiscoCollabHost|atmgr)\.exe$/i, 'Webex'],
-  [/#skype\.exe$/i, 'Skype'], [/#cliq\.exe$/i, 'Cliq'], [/WhatsAppDesktop/i, 'WhatsApp'],
-  [/#chrome\.exe$/i, 'Chrome'], [/#msedge\.exe$/i, 'Edge'], [/#(firefox|brave|opera|arc|vivaldi)\.exe$/i, 'your browser'],
+  [/#(zoom|cpthost)\.exe$/i, 'Zoom'], [/ZoomVideoCommunications|ZoomWorkplace/i, 'Zoom'],
+  [/#(ms-teams|teams)\.exe$/i, 'Teams'], [/^MSTeams_/i, 'Teams'], [/MicrosoftTeams/i, 'Teams'],
+  [/#slack\.exe$/i, 'Slack'], [/^com\.tinyspeck\.slackdesktop_/i, 'Slack'],
+  [/#(webex|CiscoCollabHost|atmgr)\.exe$/i, 'Webex'],
+  [/#skype\.exe$/i, 'Skype'], [/#cliq\.exe$/i, 'Cliq'], [/#discord\.exe$/i, 'Discord'],
+  [/WhatsApp/i, 'WhatsApp'], [/GoogleMeet/i, 'Google Meet'],
+  [/#(chrome|chrome_proxy)\.exe$/i, 'Chrome'], [/#(msedge|msedge_proxy)\.exe$/i, 'Edge'],
+  [/#(firefox|brave|opera|arc|vivaldi|zen|dia|comet)\.exe$/i, 'your browser'],
 ];
 const callApp = key => { const n = key.split('\\').pop(); for (const [re, name] of CALL_APPS) if (re.test(n)) return name; return ''; };
 const askRecord = () => readSettings().askRecord !== false; // on unless turned off in the tray menu
 const recording = () => /^(starting|recording|finishing):/.test(lastState);
 const ftMs = h => { try { const v = BigInt(h); return v ? Number(v / 10000n) - 11644473600000 : 0; } catch (e) { return 0; } }; // Windows FILETIME → ms
-let micSeen = null; // registry key -> start time of the session last seen
-const micLive = new Map(); // call app's key -> {start, polls}: in use right now
-const askedFor = new Map(); // app name -> when the pop-up was last shown for it (no repeat within 15 minutes)
+let micSeen = null; // sensor+registry key -> start time of the session last seen
+const micLive = new Map(); // sensor+registry key -> {start, polls, offered, app, kind}
+const askedFor = new Map(); // app name -> when the pop-up was last shown for it
+let recMuteUntil = 0; // "Don't ask for 1h" mute timestamp
+let lastOfferedMid = ''; // allow prompting immediately when a new calendar meeting starts
 let recCard = '', recCardApp = '';
-function parseMic(out) {
-    const m = new Map(); let k = '';
-    for (const line of String(out).split(/\r?\n/)) {
-      if (/^HKEY_/.test(line)) { k = line.trim(); continue; }
-      const v = /^\s+LastUsedTime(Start|Stop)\s+REG_QWORD\s+(0x[0-9a-f]+)/i.exec(line); if (!v || !k) continue;
-      const o = m.get(k) || { start: 0, stop: 0 }; o[v[1].toLowerCase()] = ftMs(v[2]); m.set(k, o);
-    }
+function parseDeviceReg(out, kind) {
+  const m = new Map(); let k = '';
+  for (const line of String(out).split(/\r?\n/)) {
+    if (/^HKEY_/.test(line)) { k = kind + '|' + line.trim(); continue; }
+    const v = /^\s+LastUsedTime(Start|Stop)\s+REG_QWORD\s+(0x[0-9a-f]+)/i.exec(line); if (!v || !k) continue;
+    const o = m.get(k) || { start: 0, stop: 0, kind }; o[v[1].toLowerCase()] = ftMs(v[2]); m.set(k, o);
+  }
   return m;
 }
-function readMic() {
-  if (process.env.SB_TEST_MICFILE) { try { return Promise.resolve(parseMic(fs.readFileSync(process.env.SB_TEST_MICFILE, 'utf8'))); } catch (e) { return Promise.resolve(null); } } // test runs only
-  return new Promise(res => execFile('reg', ['query', MIC_KEY, '/s'], { windowsHide: true, maxBuffer: 8 << 20, timeout: 8000 }, (err, out) => res(err || !out ? null : parseMic(out))));
+function queryReg(regKey, kind) {
+  return new Promise(res => execFile('reg', ['query', regKey, '/s'], { windowsHide: true, maxBuffer: 8 << 20, timeout: 8000 }, (err, out) => res(err || !out ? new Map() : parseDeviceReg(out, kind))));
+}
+async function readMic() {
+  if (process.env.SB_TEST_MICFILE) { try { return parseDeviceReg(fs.readFileSync(process.env.SB_TEST_MICFILE, 'utf8'), 'mic'); } catch (e) { return null; } } // test runs only
+  const [mic, cam] = await Promise.all([queryReg(MIC_KEY, 'mic'), queryReg(CAM_KEY, 'cam')]);
+  if (!mic.size && !cam.size) return null;
+  const all = new Map(mic); cam.forEach((v, k) => all.set(k, v));
+  return all;
 }
 // The meeting on now (or starting in the next 10 minutes) from the calendar, for the banner's title
 const meetingNow = () => { const now = Date.now(); return agenda.filter(x => x.start - now < 10 * 60e3 && (x.end || x.start + 3600e3) > now).sort((a, b) => Math.abs(a.start - now) - Math.abs(b.start - now))[0] || null; };
-function offerRecord(appName) {
-  if (!askRecord() || recording() || recCard || !pageReady) return;
-  const last = askedFor.get(appName) || 0; if (Date.now() - last < 15 * 60e3) return;
-  askedFor.set(appName, Date.now());
+function offerRecord(appName, force, sensor) {
+  if (recCard && !cards.has(recCard)) recCard = ''; // recover if a card was evicted/closed
+  if (!force) {
+    if (!askRecord() || recording() || recCard || !pageReady) return false;
+    if (Date.now() < recMuteUntil) return false;
+  }
   const m = meetingNow();
-  const c = { id: 'c' + (++cardSeq), kind: 'record', title: m ? m.title.slice(0, 140) : 'Record this meeting?', body: (appName ? appName + ' is using your mic' : 'You joined a meeting') + (m ? ' · Record it?' : ''),
+  const newMeeting = !!(m && m.id && m.id !== lastOfferedMid);
+  const cdKey = appName || 'join';
+  const last = askedFor.get(cdKey) || 0;
+  // 5-min cooldown per app (bypassed if a new calendar meeting started or previewing)
+  if (!force && !newMeeting && Date.now() - last < 5 * 60e3) return false;
+  if (!force) { askedFor.set(cdKey, Date.now()); if (m && m.id) lastOfferedMid = m.id; }
+  const via = sensor === 'cam' ? 'camera' : 'mic';
+  const sub = force ? 'Preview · Chrome is using your mic · Start recording?'
+    : (appName ? `${appName} is using your ${via}` : 'You joined a meeting') + (m ? ' · Start recording?' : '');
+  const c = { id: 'c' + (++cardSeq), kind: 'record', title: m && !force ? m.title.slice(0, 140) : 'Record this meeting?', body: sub,
     at: Date.now(), url: 'notetaker', sticky: true, sound: true };
   recCard = c.id; recCardApp = appName;
-  try { addCard(c); } catch (e) { cards.delete(c.id); recCard = ''; }
+  try { addCard(c); } catch (e) { cards.delete(c.id); recCard = ''; return false; }
   if (process.env.SB_TEST_LOG) console.log('RECORD-ASK ' + c.title + ' | ' + c.body); // test runs only
+  return true;
 }
 function dropRecCard() { if (!recCard) return; const id = recCard; recCard = ''; cards.delete(id); try { if (nwin && !nwin.isDestroyed() && nReady) nwin.webContents.send('sbn:remove', id); } catch (e) {} }
 async function pollMic() {
@@ -483,19 +532,26 @@ async function pollMic() {
   const first = !micSeen; if (first) micSeen = new Map();
   const now = Date.now();
   for (const [k, o] of m) {
-    const name = callApp(k); const was = micSeen.get(k); micSeen.set(k, o.start);
+    const rawKey = k.slice(k.indexOf('|') + 1);
+    const name = callApp(rawKey); const was = micSeen.get(k); micSeen.set(k, o.start);
     if (!name) continue;
     const inUse = o.stop === 0 && o.start > 0 && now - o.start < 12 * 3600e3;
-    if (!inUse) { if (micLive.delete(k) && recCard && recCardApp === name && ![...micLive.keys()].some(x => callApp(x) === name)) dropRecCard(); continue; } // call over: take the question away
-    const fresh = first ? now - o.start < 10 * 60e3 : was !== o.start; // app started: only calls that began in the last 10 minutes
+    if (!inUse) {
+      if (micLive.delete(k) && recCard && recCardApp === name && ![...micLive.values()].some(x => x.app === name)) dropRecCard();
+      continue;
+    }
+    const fresh = first ? now - o.start < 10 * 60e3 : was !== o.start;
     const live = micLive.get(k);
-    if (!live) { if (fresh) micLive.set(k, { start: o.start, polls: 1 }); continue; }
-    if (live.start !== o.start) { live.start = o.start; live.polls = 1; continue; }
-    if (++live.polls === 2) offerRecord(name); // still on the mic a few seconds later: a real call, not a quick mic check
+    if (!live) { if (fresh) micLive.set(k, { start: o.start, polls: 1, offered: false, app: name, kind: o.kind }); continue; }
+    if (live.start !== o.start) { live.start = o.start; live.polls = 1; live.offered = false; continue; }
+    live.polls++;
+    if (live.polls >= 2 && !live.offered) {
+      if (offerRecord(name, false, o.kind)) live.offered = true;
+    }
   }
 }
-// Joined from a banner, the tray or Ctrl+Shift+J: ask after 25 seconds unless the mic check already did (or he's recording)
-function joinedMeeting() { setTimeout(() => offerRecord(''), 25e3 * snoozeScale); }
+// Joined from a banner, the tray, Calendar/Home link or Ctrl+Shift+J: ask after 12 seconds unless mic/cam already did (or he's recording)
+function joinedMeeting() { setTimeout(() => offerRecord('', false, ''), 12e3 * snoozeScale); }
 let pendingCli = null; // commands given before the page was up
 function runCli(c, cold) {
   if (!c || (!c.notetaker && !c.goto)) return;

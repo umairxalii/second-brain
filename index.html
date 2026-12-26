@@ -2956,7 +2956,9 @@ function getTheme(){try{const v=localStorage.getItem(THK);return v==='light'||v=
 function setTheme(v){const t=v==='light'||v==='dark'?v:'auto';try{if(t==='auto')localStorage.removeItem(THK);else localStorage.setItem(THK,t)}catch(e){}
   if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;
   const m=document.querySelector('meta[name="theme-color"]');if(m){const dk=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);m.content=dk?'#000000':'#f5f5f7'}
+  try{window.sbDesktop?.setTheme?.(t)}catch(e){}
   renderSidebar();if($('#modal').classList.contains('open')&&$('#modal .sb-theme'))openSettings();if(state.route==='more')render()}
+try{window.sbDesktop?.setTheme?.(getTheme())}catch(e){}
 function themeSwitch(){const t=getTheme();return `<div class="sb-theme" role="group" aria-label="Appearance">${[['auto','Auto'],['light','Light'],['dark','Dark']].map(([k,l])=>`<button type="button" class="${t===k?'on':''}" data-action="theme" data-k="${k}" aria-pressed="${t===k}">${l}</button>`).join('')}</div>`}
 function applyCollapsed(){document.querySelector('.app').classList.toggle('collapsed',!!sbPrefs.collapsed)}
 function toggleSidebar(){if(matchMedia('(max-width:900px)').matches){$('#sidebar').classList.toggle('open');return}sbPrefs.collapsed=!sbPrefs.collapsed;saveSb();applyCollapsed()}
@@ -5781,6 +5783,13 @@ const DESK=window.sbDesktop&&window.sbDesktop.isDesktop?window.sbDesktop:null;
 (()=>{const w=navigator.windowControlsOverlay;if(!DESK||!w)return;const f=()=>document.body.classList.toggle('wco',!!w.visible);f();w.addEventListener('geometrychange',f)})();
 // A reminder card's "Open" button: go to that page.
 if(DESK&&DESK.onGoto)DESK.onGoto(h=>{h=String(h||'').replace(/^#/,'');if(h==='capture'){openCapture();return}if(h==='voice'){vcStart();return}if(/^[\w-]{1,40}$/.test(h))location.hash=h});
+// 1-click actions from desktop reminder cards (Namaz Masjid/Home, To-do/Study Done)
+if(DESK&&DESK.onAction)DESK.onAction(o=>{if(!o||!state.ready)return;
+  if(o.type==='pray'){const P=PRAYERS.find(x=>x[0]===o.prayer);const d=/^\d{4}-\d{2}-\d{2}$/.test(o.date||'')?o.date:today();
+    if(P&&(o.where==='masjid'||o.where==='home')){const h=hEntry(d);h.prayers={...h.prayers,[P[0]]:o.where};touch(h,false);render();toast(`${P[1]} marked: ${o.where==='masjid'?'Masjid':'Home'}`)}}
+  else if(o.type==='tdone'&&o.tid){const it=get(o.tid);
+    if(it&&it.kind==='todo'&&it.status!=='done'){ptDone(it,/^\d{4}-\d{2}-\d{2}$/.test(o.date||'')?o.date:'');render();toast('Marked done')}
+    else if(it&&it.kind==='study'&&it.status!=='done'){stDone(it);render();toast('Marked done')}}});
 // Command line / Stream Deck ("Second Brain.exe" --notetaker=toggle): start or stop the notetaker without touching the window.
 // Answers with ok, or a reason the app shows as a notification ("open" = the page it switched to).
 if(DESK&&DESK.onNotetaker)DESK.onNotetaker(async cmd=>{
@@ -5824,10 +5833,10 @@ function ntRules(){const S=nset();const j=(get('hset')||{}).jamaat||{};
     checks:{on:!!S.office.on,days:S.office.days||[],list:S.checks.filter(c=>c.on&&/^\d{2}:\d{2}$/.test(c.at||'')).map(c=>({name:String(c.name||'').trim()||'Work',type:c.type==='out'?'out':'in',at:c.at,app:CK_APPS[c.app]?c.app:'other',url:/^https:\/\//.test(c.url||'')?c.url:'',msg:String(c.msg||'')}))},
     meet:{on:!!S.meet.on,lead:+S.meet.lead||0,start:!!S.meet.start}}}
 async function ntMeetings(){
-  const st=calStore();const now=Date.now(),to=now+7*DAY;const out=[];const tmin=enc(new Date(now).toISOString()),tmax=enc(new Date(to).toISOString());
+  const st=calStore();const now=Date.now(),to=now+7*DAY;const out=[];const tmin=enc(new Date(now-3*3600e3).toISOString()),tmax=enc(new Date(to).toISOString());
   await Promise.all(st.accounts.filter(calLive).map(async acc=>{try{await Promise.all((acc.calendars||[]).filter(c=>c.on).map(async c=>{
     const j=await gapi(acc,`calendars/${enc(c.id)}/events?singleEvents=true&orderBy=startTime&maxResults=250&timeMin=${tmin}&timeMax=${tmax}`);
-    (j.items||[]).forEach(e=>{const x=calParse(e,c,acc);if(x&&!x.ad&&x.me!=='declined'&&x.busy&&x.si>now)out.push(x)})}))}catch(e){}}));
+    (j.items||[]).forEach(e=>{const x=calParse(e,c,acc);if(x&&!x.ad&&x.me!=='declined'&&x.busy&&x.ei>now)out.push(x)})}))}catch(e){}}));
   const seen=new Set();const vid=x=>x.meet||((x.loc+' '+x.desc).match(NT_VIDEO)||[''])[0];const list=out.sort((a,b)=>a.si-b.si).filter(x=>!seen.has(x.k)&&seen.add(x.k)).slice(0,300).map(x=>({id:x.k.slice(0,120),at:x.si,end:x.ei,title:x.t,url:vid(x),acc:x.acc,c:/^#[0-9a-fA-F]{6}$/.test(x.c||'')?x.c:'',att:(x.att||[]).filter(a=>a.email&&!a.self&&!a.res).map(a=>a.email).slice(0,20)}));
   ntLs(NT_MEET,JSON.stringify({at:Date.now(),list}));return list}
 function ntAccounts(){const S=nset();if(!S.meet.on)return [];return calStore().accounts.filter(a=>a.rt).map(a=>({email:a.email,rt:a.rt,cals:(a.calendars||[]).filter(c=>c.on).map(c=>c.id)}))}
@@ -5896,17 +5905,17 @@ async function ntTurnOn(){
 async function ntTest(){if(DESK){DESK.notify({title:'Test reminder',body:'Reminders from Second Brain are working.',kind:'test',url:'notifications',sticky:false});toast('Test sent');return}state.nt.busy='test';render();try{await ntSync(false);const r=await ntPost('/push/test',{id:ntId()});setTimeout(ntStatus,6000);toast(r.ok?'Test sent. It should pop up in a few seconds':'The push service refused the test ('+r.status+'). Try turning notifications off and on.')}catch(e){state.nt.err=ntErr(e)}finally{state.nt.busy='';render()}}
 async function ntOff(){if(DESK){ntLs(NT_DESK,null);state.nt.sub=false;ntQ.clear();toast('Notifications are off for this '+NT_DEV+'');render();return}state.nt.busy='off';render();try{const sub=await ntSub(false);if(sub)await sub.unsubscribe();await ntPost('/push/off',{id:ntId()}).catch(()=>{});ntLs(NT_SIG,null);state.nt.sub=false;toast('Notifications are off for this '+NT_DEV+'')}catch(e){state.nt.err=ntErr(e)}finally{state.nt.busy='';render()}}
 // The next reminders, worked out here the same way the reminder service does (Pakistan time).
-function ntUpcoming(hours=24){
+function ntUpcoming(hours=24,lookbackMs=0){
   const R=ntRules();const now=Date.now(),end=now+hours*3600e3;const out=[];const d0=wDay(toW(now));
   const hm=t=>{const m=/^(\d{2}):(\d{2})$/.exec(t||'');return m?(+m[1])*60+(+m[2]):null};
-  for(let i=0;i<2;i++){const wd=d0+i*DAY;const dow=((new Date(wd).getUTCDay()+6)%7)+1;
-    if(R.namaz.on)PRAYERS.forEach(([k,l])=>{const t=hm(R.namaz.times[k]);if(t===null)return;out.push({at:fromW(wd+(t-R.namaz.lead)*6e4),kind:'mosque',title:R.namaz.lead?`${l} jamaat in ${R.namaz.lead} min`:`${l} jamaat now`,body:`Jamaat at ${fmtClock(t)}`})});
+  for(let i=0;i<2;i++){const wd=d0+i*DAY;const dow=((new Date(wd).getUTCDay()+6)%7)+1;const ds=wISO(wd);
+    if(R.namaz.on)PRAYERS.forEach(([k,l])=>{const t=hm(R.namaz.times[k]);if(t===null)return;out.push({at:fromW(wd+(t-R.namaz.lead)*6e4),kind:'mosque',prayer:k,date:ds,title:R.namaz.lead?`${l} jamaat in ${R.namaz.lead} min`:`${l} jamaat now`,body:`Jamaat at ${fmtClock(t)}`})});
     if(R.checks.on&&R.checks.days.includes(dow))R.checks.list.forEach(c=>{const t=hm(c.at);if(t===null)return;
       out.push({at:fromW(wd+t*6e4),kind:'briefcase',title:`${c.type==='out'?'Check out':'Check in'} · ${c.name}`,body:`${CK_APPS[c.app]}${c.msg?' · “'+c.msg+'”':''}`,join:c.url,copy:c.msg,chat:true,sticky:true})})}
-  if(R.meet.on)ntCachedMeetings().forEach(m=>{if(R.meet.lead)out.push({at:m.at-R.meet.lead*6e4,kind:'video',title:m.title,body:`Starts in ${R.meet.lead} min`,join:m.url,mid:m.id,start:m.at,end:m.end,color:m.c||'',emails:m.att||[],phase:'lead'});if(R.meet.start)out.push({at:m.at,kind:'video',title:'Starting now: '+m.title,body:'Meeting starts',join:m.url,mid:m.id,start:m.at,end:m.end,color:m.c||'',phase:'start'})});
-  ptReminders(Math.ceil(hours/24)+1).forEach(x=>out.push({at:x.at,kind:'list',title:x.title,body:'Reminder · '+x.body,sticky:true}));
-  stReminders(Math.ceil(hours/24)+1).forEach(x=>out.push({at:x.at,kind:'list',title:x.title,body:x.body,sticky:true,go:'study'}));
-  return out.filter(x=>x.at>now&&x.at<end).sort((a,b)=>a.at-b.at)}
+  if(R.meet.on)ntCachedMeetings().forEach(m=>{if(R.meet.lead)out.push({at:m.at-R.meet.lead*6e4,kind:'video',title:m.title,body:`Starts in ${R.meet.lead} min`,join:m.url,mid:m.id,start:m.at,end:m.end,color:m.c||'',emails:m.att||[],phase:'lead'});if(R.meet.start)out.push({at:m.at,kind:'video',title:'Starting now: '+m.title,body:'Meeting starts',join:m.url,mid:m.id,start:m.at,end:m.end,color:m.c||'',emails:m.att||[],phase:'start'})});
+  ptReminders(Math.ceil(hours/24)+1).forEach(x=>out.push({at:x.at,kind:'list',tid:x.tid,date:x.date,title:x.title,body:'Reminder · '+x.body,sticky:true}));
+  stReminders(Math.ceil(hours/24)+1).forEach(x=>out.push({at:x.at,kind:'list',tid:x.tid,date:x.date,title:x.title,body:x.body,sticky:true,go:'study'}));
+  return out.filter(x=>x.at>now-lookbackMs&&x.at<end).sort((a,b)=>a.at-b.at)}
 const ntClock=at=>{const w=toW(at);const t=Math.round((w-wDay(w))/6e4);return (wDay(w)===wDay(toW(Date.now()))?'':'Tomorrow ')+fmtClock(t)};
 const ntSw=(on,k,label)=>`<button type="button" class="nt-switch ${on?'on':''}" role="switch" aria-checked="${on}" aria-label="${esc(label)}" data-nt="tog" data-k="${k}"><i></i></button>`;
 V.notifications=()=>{
@@ -5918,7 +5927,7 @@ V.notifications=()=>{
   if(on&&!DESK&&state.nt.accs===undefined){state.nt.accs=null;ntStatus()}
   const bg=(state.nt.accs||[]);const bgOk=bg.filter(a=>a.ok).length;const bgBad=bg.filter(a=>a.err&&a.err!=='pending');
   const meetLine=!accs?'Connect Google Calendar on the <a class="lnk" href="#calendar">Calendar</a> page first.'
-    :DESK?`Like Notion Calendar: a meeting with a link pops up at the top right before it starts, with a live countdown and a Join button, and stays until you act. The tray shows the next meeting; Ctrl+Shift+J joins it from anywhere.`
+    :DESK?`Floating card with a live countdown, Join, and 1-click Join & Record. Stays until you act; Ctrl+Shift+J joins your next meeting from anywhere.`
     :bgOk?`Checked every 10 minutes, even when the app is closed (${bgOk} account${bgOk===1?'':'s'}). Reminders come with a Join button for Meet, Zoom and Teams.`
     :`${meet.length} meeting${meet.length===1?'':'s'} in the next 7 days from Google Calendar, with a Join button.`;
   const meetWarn=bgBad.length?`<span class="nt-warn">${ICO('alert')}<span>${bgBad.map(a=>esc(a.email)).join(', ')} can’t be checked in the background. Reconnect ${bgBad.length>1?'them':'it'} on the <a class="lnk" href="#calendar">Calendar</a> page.</span></span>`:'';
@@ -5931,7 +5940,7 @@ V.notifications=()=>{
   const up=on?ntUpcoming(24).slice(0,8):[];
   return `<div class="page narrow"><div class="ph"><div class="ph-emoji">${ICO('bell')}</div><div class="ph-t"><h1>Notifications</h1><p class="sub">Namaz, check-in and meeting reminders on this ${NT_DEV}, even when the app is closed.</p></div></div>
   <section class="nt-card nt-status ${status.cls}"><span class="nt-st-ic">${ICO(status.ic)}</span><div class="nt-st-t"><b>${status.t}</b><span>${status.d}</span></div>
-   <div class="nt-st-a">${!sup||perm==='denied'?'':on?`<button class="btn" data-nt="test" ${busy?'disabled':''}>${busy==='test'?'Sending…':'Send a test'}</button>${DESK&&DESK.meeting?`<button class="btn" data-nt="preview" title="Shows the meeting pop-up for a pretend meeting that starts in a minute">${ICO('video')} Preview meeting pop-up</button>`:''}<button class="btn ghost" data-nt="off" ${busy?'disabled':''}>Turn off</button>`:`<button class="btn primary" data-nt="on" ${busy?'disabled':''}>${ICO('bell')} ${busy==='on'?'Turning on…':'Turn on notifications'}</button>`}</div></section>
+   <div class="nt-st-a">${!sup||perm==='denied'?'':on?`<button class="btn" data-nt="test" ${busy?'disabled':''}>${busy==='test'?'Sending…':'Send a test'}</button>${DESK&&DESK.meeting?`<button class="btn" data-nt="preview" title="Shows the meeting pop-up for a pretend meeting that starts in a minute">${ICO('video')} Preview meeting</button>`:''}${DESK&&DESK.previewRecord?`<button class="btn" data-nt="previewrec" title="Shows the auto-notetaker ‘Record this meeting?’ pop-up">${ICO('mic')} Preview record</button>`:''}<button class="btn ghost" data-nt="off" ${busy?'disabled':''}>Turn off</button>`:`<button class="btn primary" data-nt="on" ${busy?'disabled':''}>${ICO('bell')} ${busy==='on'?'Turning on…':'Turn on notifications'}</button>`}</div></section>
   ${state.nt.err==='setup'?`<div class="callout" style="margin-bottom:16px"><span class="ci">${ICO('alert')}</span><span><b>The reminder service isn’t set up yet.</b> In Cloudflare, bind a KV namespace named <code>PUSH</code> to the sign-in helper Worker, add a Cron Trigger <code>* * * * *</code>, and deploy the latest Worker code. Then click Turn on again.</span></div>`
     :state.nt.err?`<div class="callout" style="margin-bottom:16px"><span class="ci">${ICO('alert')}</span><span>${esc(state.nt.err)}</span></div>`:''}
   ${ntHealthCard(on)}
@@ -5960,12 +5969,12 @@ V.notifications=()=>{
   ${ntWidgetCard(on)}
   ${on?`<section class="nt-card"><h3>Coming up <span class="hs">next 24 hours</span></h3>${up.length?`<div class="nt-up">${up.map(x=>`<div class="nt-ur"><span class="nt-ut">${esc(ntClock(x.at))}</span><span class="nt-ui">${ICO(x.kind)}</span><span class="nt-ux"><b>${esc(x.title)}</b><span>${esc(x.body)}</span></span>${x.join?`<span class="chip plain">${x.chat?'Open chat':'Join'}</span>`:''}</div>`).join('')}</div>`:'<p class="nt-none">Nothing in the next 24 hours.</p>'}</section>`:''}
 
-  ${DESK?`<section class="nt-card"><h3>How reminders look on this PC</h3>
+  ${DESK?`<section class="nt-card"><h3>How reminders &amp; auto-notetaker work on this PC</h3>
    <ol class="nt-steps">
-    <li><b>Cards at the top right of your screen.</b> Each reminder is a small card with the time and buttons: <i>Open</i> shows the right page in the app, a meeting gets <i>Join</i>, and a check-in gets <i>Open chat</i> (which also copies your message). Nothing opens on its own.</li>
-    <li><b>They get through Do Not Disturb.</b> The cards are the app's own windows, so Windows' Focus Assist doesn't hide them.</li>
+    <li><b>1-click cards on your screen.</b> Meetings get <i>Join</i> and <i>Join &amp; Record</i>; Namaz cards let you log <i>Masjid</i> or <i>Home</i> directly; To-dos have <i>Done</i>; Check-ins open chat with your message copied.</li>
+    <li><b>Auto-notetaker on calls.</b> Whenever a call app (Chrome, Edge, Zoom, Teams, Slack, Discord, Webex, WhatsApp) activates your mic or camera — or you click any meeting link — a <i>Record this meeting?</i> card pops up. Toggle it anytime in the tray menu.</li>
+    <li><b>They get through Do Not Disturb.</b> Cards are the app’s own overlay window, so Windows Focus Assist doesn’t hide them. Choose monitor &amp; corner from the tray icon → <i>Banner position</i>.</li>
     <li><b>Avoid double reminders.</b> If you turned reminders on in Chrome before, open the site in Chrome once more → Notifications → <i>Turn off</i>.</li>
-    <li><b>Check it.</b> Click <i>Send a test</i> above.</li>
    </ol></section></div>`:`
   <section class="nt-card nt-pc-only"><h3>Get them through Do Not Disturb</h3>
    <ol class="nt-steps">
@@ -5976,7 +5985,10 @@ V.notifications=()=>{
    </ol></section></div>`}`;
 };
 document.addEventListener('click',e=>{const a=e.target.closest('[data-nt]');if(!a)return;const k=a.dataset.nt;
-  if(k==='on')ntTurnOn();else if(k==='test')ntTest();else if(k==='preview'){if(DESK&&DESK.meeting){const s=Date.now()+60e3;DESK.meeting({id:'preview-'+Date.now(),title:'Preview · Weekly SEO sync',start:s,end:s+30*60e3,join:'https://meet.google.com/abc-defg-hij',emails:[]});toast('Pop-up sent to the top right of your screen')}}else if(k==='off')ntOff();else if(k==='recheck'){state.nt.health=null;render();ntStatus()}else if(k==='syncnow'){state.nt.busy='sync';render();ntSync(true).finally(()=>{state.nt.busy='';state.nt.health=null;render();ntStatus()})}
+  if(k==='on')ntTurnOn();else if(k==='test')ntTest();
+  else if(k==='preview'){if(DESK&&DESK.meeting){const s=Date.now()+60e3;DESK.meeting({id:'preview-'+Date.now(),title:'Preview · Weekly SEO sync',start:s,end:s+30*60e3,join:'https://meet.google.com/abc-defg-hij',emails:[]});toast('Meeting pop-up sent')}}
+  else if(k==='previewrec'){if(DESK&&DESK.previewRecord){DESK.previewRecord();toast('Record pop-up sent')}}
+  else if(k==='off')ntOff();else if(k==='recheck'){state.nt.health=null;render();ntStatus()}else if(k==='syncnow'){state.nt.busy='sync';render();ntSync(true).finally(()=>{state.nt.busy='';state.nt.health=null;render();ntStatus()})}
   else if(k==='widget')ntWidgetConnect();
   else if(k==='wcopy'){navigator.clipboard.writeText(CAL_WORKER+'#'+ntWidgetCode()).then(()=>{toast('Widget code copied. Paste it in the widget app.');ntSoon()},()=>toast('Couldn’t copy. Try again.'))}
   else if(k==='tog'&&a.dataset.k.startsWith('ck-')){const S=nset();const c=S.checks[+a.dataset.k.slice(3)];if(c){c.on=!c.on;touch(S,false);render();ntSoon()}}
@@ -5992,20 +6004,22 @@ document.addEventListener('change',e=>{const el=e.target;const f=el.dataset?.ntf
   S[g][k]=el.type==='checkbox'?el.checked:el.tagName==='SELECT'?+el.value:el.value;touch(S,false);render();ntSoon()});
 // keep the reminder service up to date while the app is open (meetings refresh every 10 minutes)
 setInterval(()=>ntSync(false),60e3);setTimeout(()=>ntSync(false),5e3);
-/* Desktop app: every 15 s, show any reminder whose time has just come (worked out here with ntUpcoming, same rules as the reminder service) */
+/* Desktop app: every 15 s, refresh agenda & show any reminder whose time has come (including 5-min sleep/wake lookback) */
 const ntQ=new Map();
 function deskTick(){
-  if(!DESK||!state.ready||ntLs(NT_DESK)!=='1')return;
+  if(!DESK||!state.ready)return;
+  const now=Date.now();
   let m=null;try{m=JSON.parse(ntLs(NT_MEET)||'null')}catch(e){}
-  if(nset().meet.on&&(!m||Date.now()-m.at>10*6e4)&&!state.nt.deskBusy){state.nt.deskBusy=true;ntMeetings().catch(()=>{}).finally(()=>{state.nt.deskBusy=false})}
-  const now=Date.now();let shown=[];try{shown=JSON.parse(ntLs(NT_SHOWN)||'[]')}catch(e){}
+  if((nset().meet.on||DESK.agenda)&&(!m||now-m.at>10*6e4)&&!state.nt.deskBusy){state.nt.deskBusy=true;ntMeetings().catch(()=>{}).finally(()=>{state.nt.deskBusy=false})}
+  if(DESK.agenda){const end=now+12*3600e3;DESK.agenda(ntCachedMeetings().filter(x=>(x.end||x.at+3600e3)>now&&x.at<end).slice(0,30).map(x=>({id:x.id,title:x.title,start:x.at,end:x.end||0,join:joinHref(x.url||'','')})))}
+  if(ntLs(NT_DESK)!=='1')return;
+  let shown=[];try{shown=JSON.parse(ntLs(NT_SHOWN)||'[]')}catch(e){}
+  ntQ.clear();
+  ntUpcoming(2,5*6e4).forEach(x=>ntQ.set(x.at+'|'+x.title+(x.phase?'|'+x.phase:''),x));
   for(const [k,x] of ntQ){if(x.at>now||now-x.at>5*6e4||shown.includes(k))continue;shown.push(k);
-    if(x.kind==='video'&&x.mid&&DESK.meeting){if(x.phase==='start'&&nset().meet.lead)continue;DESK.meeting({id:x.mid,title:x.title.replace(/^Starting now: /,''),start:x.start,end:x.end,join:joinHref(x.join||'',''),color:x.color||'',emails:x.emails||[]});continue}
-    DESK.notify({title:x.title,body:x.body,kind:x.kind||'',at:x.at,url:x.go||{mosque:'habits',briefcase:'myday',video:'calendar',list:'calendar'}[x.kind]||'home',join:x.chat?(x.join||''):joinHref(x.join||'',''),copy:x.chat&&x.join?x.copy||'':'',chat:!!x.chat,sticky:x.sticky!==undefined?x.sticky:x.kind!=='briefcase'})}
-  if(DESK.agenda){const end=now+12*3600e3;DESK.agenda(ntCachedMeetings().filter(m=>(m.end||m.at+3600e3)>now&&m.at<end).slice(0,30).map(m=>({id:m.id,title:m.title,start:m.at,end:m.end||0,join:joinHref(m.url||'','')})))}
-  const keep=[...ntQ].filter(([k,x])=>x.at>now);ntQ.clear();keep.forEach(([k,x])=>ntQ.set(k,x));
-  ntUpcoming(2).forEach(x=>ntQ.set(x.at+'|'+x.title,x));
-  ntLs(NT_SHOWN,JSON.stringify(shown.slice(-100)))}
+    if(x.kind==='video'&&x.mid&&DESK.meeting){DESK.meeting({id:x.mid,title:x.title.replace(/^Starting now: /,''),start:x.start,end:x.end,join:joinHref(x.join||'',''),color:x.color||'',emails:x.emails||[],phase:x.phase||'lead'});continue}
+    DESK.notify({title:x.title,body:x.body,kind:x.kind||'',at:x.at,url:x.go||{mosque:'habits',briefcase:'myday',video:'calendar',list:'calendar'}[x.kind]||'home',join:x.chat?(x.join||''):joinHref(x.join||'',''),copy:x.chat&&x.join?x.copy||'':'',chat:!!x.chat,sticky:x.sticky!==undefined?x.sticky:x.kind!=='briefcase',prayer:x.prayer||'',date:x.date||'',tid:x.tid||''})}
+  ntLs(NT_SHOWN,JSON.stringify(shown.slice(-150)))}
 if(DESK)setInterval(deskTick,15e3);
 
 /* ---------- Claude side panel: one conversation per page / client ---------- */
