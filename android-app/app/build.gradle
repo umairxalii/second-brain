@@ -10,15 +10,25 @@ android {
         applicationId 'io.github.umairxalii.secondbrain.app'   // its own app: installs next to the widget app
         minSdk 31
         targetSdk 35
-        versionCode 5
-        versionName '1.4'
+        versionCode 6
+        versionName '1.5'
+    }
+    signingConfigs {
+        ciRelease {
+            if (System.getenv('ANDROID_KEYSTORE_PATH')) {
+                storeFile file(System.getenv('ANDROID_KEYSTORE_PATH'))
+                storePassword System.getenv('ANDROID_KEYSTORE_PASS') ?: 'android'
+                keyAlias System.getenv('ANDROID_KEY_ALIAS') ?: 'androiddebugkey'
+                keyPassword System.getenv('ANDROID_KEY_PASS') ?: 'android'
+            }
+        }
     }
     buildTypes {
         release {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
-            signingConfig signingConfigs.debug   // this PC's own key: later versions must be signed with the same one
+            signingConfig System.getenv('ANDROID_KEYSTORE_PATH') ? signingConfigs.ciRelease : signingConfigs.debug   // this PC's own key: later versions must be signed with the same one
         }
     }
     buildFeatures { compose true }

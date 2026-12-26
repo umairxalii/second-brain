@@ -18,12 +18,32 @@ import androidx.compose.ui.unit.sp
 import org.json.JSONArray
 import org.json.JSONObject
 
+@Composable fun FromClaudeBanner() {
+    Store.rev
+    val q = cnQueue(); if (q.isEmpty()) return
+    CardBox {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(Icons.Outlined.AutoAwesome, null, tint = C.accent)
+            Column(Modifier.weight(1f)) {
+                Bold("${q.size} task${if (q.size == 1) "" else "s"} from Claude")
+                Hint("Waiting in Inbox to review")
+            }
+            Btn("Review") { Nav.go("inbox") }
+            Btn("Add all", primary = true) {
+                val snaps = cnApproveAll()
+                Nav.say("Added ${snaps.size} task${if (snaps.size == 1) "" else "s"} from Claude", "Undo") { snaps.forEach { Store.restore(it) } }
+            }
+        }
+    }
+}
+
 @Composable fun HomeScreen() { Store.rev; val t = today(); val h = nowDT().hour; val md = myDay(t); val open = md.filter { it.s("status") != "done" }; val hd = hGet(t); val c = LocalContext.current
     val now = System.currentTimeMillis(); val next = Cal.meetings().firstOrNull { it.end > now && dayOf(it.start) == t }; val nextP = jamaat().firstOrNull { it.third > nowMin() && hd?.o("prayers")?.s(it.first).isNullOrEmpty() }
     Page(if (h < 5) "Working late" else if (h < 12) "Good morning" else if (h < 17) "Good afternoon" else "Good evening", longDate(t), actions = { IconBtn(Icons.Outlined.Search, "Search") { Nav.go("search") }; IconBtn(Icons.Outlined.AutoAwesome, "Ask Claude", C.accent) { Nav.go("claude") } }) {
         if (Update.found != null) one("update") { UpdateCard() }
         if (!Sync.on) one { CardBox(onClick = { Nav.go("settings") }) { Bold("Connect your Second Brain"); Hint("Add the sync code from your PC to see your tasks, notes and habits here. Tap to set up.") } }
         else if (Sync.error.isNotEmpty()) one { Err(Sync.error) }
+        if (cnQueue().isNotEmpty()) one("cn") { FromClaudeBanner() }
         if (next != null) one { CardBox(onClick = { Nav.go("calendar") }) { Row(verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Hint(if (next.start <= now) "Happening now" else "Next meeting"); Bold(next.title); Hint(fmtClock(hmOf(next.start)) + " – " + fmtClock(hmOf(next.end))) }; if (next.meet.isNotEmpty()) Btn("Join", primary = true) { openUrl(c, next.meet) } } } }
         one { Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { Stat("${openTasks().count { it.s("due").isNotEmpty() && it.s("due") < t }}", "Overdue", Modifier.weight(1f)) { Nav.go("tasks") }; Stat("${live("inbox").size}", "Inbox", Modifier.weight(1f)) { Nav.go("inbox") }; Stat("${PRAYERS.count { hd?.o("prayers")?.s(it.first) == "masjid" }}/5", "In masjid", Modifier.weight(1f)) { Nav.go("habits") } } }
         if (nextP != null) one { CardBox { Row(verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Bold("${nextP.second} jamaat"); Hint("at " + fmtClock(nextP.third)) }; Btn("Masjid") { hEdit(t) { o("prayers").put(nextP.first, "masjid") } }; Spacer(Modifier.width(8.dp)); Btn("Home") { hEdit(t) { o("prayers").put(nextP.first, "home") } } } } }
@@ -43,13 +63,20 @@ import org.json.JSONObject
     g("Life", Triple("habits", "Namaz and habits", Icons.Outlined.Spa), Triple("quran:0", "Quran", Icons.AutoMirrored.Outlined.MenuBook), Triple("azkar", "Azkar", Icons.Outlined.WbTwilight), Triple("gym", "Gym", Icons.Outlined.FitnessCenter), Triple("food", "Food", Icons.Outlined.Restaurant), Triple("study", "Study", Icons.Outlined.School))
     g("App", Triple("reminders", "Reminders", Icons.Outlined.Notifications), Triple("widgets", "Home screen widgets", Icons.Outlined.Widgets), Triple("archive", "Archive", Icons.Outlined.Archive), Triple("settings", "Settings and sync", Icons.Outlined.Settings)) }
 
-@Composable fun CaptureSheet() { val t = Nav.captureText; var k by rememberSaveable { mutableStateOf("") }; fun close() { Nav.capture = false; Nav.captureText = "" }
-    Sheet(::close) { Text("Capture", fontSize = 20.sp, fontWeight = FontWeight.Bold); Input(t, { Nav.captureText = it }, "An idea, a task, a link…", lines = 3)
+@Composable fun CaptureSheet() { val t = Nav.captureText; var k by rememberSaveable { mutableStateOf("") }; fun close() { VoiceClip.cancel(); Nav.capture = false; Nav.captureText = "" }
+    Sheet(::close) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("Capture", Modifier.weight(1f), fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            VoiceMicBtn { spoken -> Nav.captureText = if (Nav.captureText.isBlank()) spoken else "${Nav.captureText} $spoken" }
+        }
+        if (VoiceClip.recording) Hint("Listening… tap stop when done.", color = C.red)
+        else if (VoiceClip.busy) Spin("Transcribing voice…")
+        Input(t, { Nav.captureText = it }, "An idea, a task, a link…", lines = 3)
         Choices(listOf("" to "Inbox", "t" to "Task", "todo" to "Personal", "n" to "Note", "r" to "Link"), k) { k = it }
         if (k == "t" && t.isNotBlank()) { val r = parseTask(t); Wrap { Chip(r.title, C.text); Chip(nameOf(r.area), C.co(r.area)); Chip(nameOf(r.project)); Chip(fmtDate(r.due) + " " + fmtClock(r.at), C.accent); if (r.est.isNotEmpty()) Chip(r.est + " h"); Chip(PRIO[r.priority] ?: "", C.red) } }
         if (k == "todo" && t.isNotBlank()) { val r = ptParse(t); Wrap { Chip(r.title, C.text); Chip(PT_LISTS[r.list.ifEmpty { "home" }]!!); if (r.due.isNotEmpty()) Chip(fmtDate(r.due) + " " + fmtClock(r.at), C.accent); if (r.rep.isNotEmpty()) Chip(repLabel(r.rep)) } }
         Btn("Save", Modifier.fillMaxWidth(), true, t.isNotBlank()) { if (k == "todo") { addTodo(t); Nav.say("Added to Personal") } else Nav.say(capture(if (k.isEmpty()) t else "$k: ${t.trim()}")); close() }
-        Hint("Write it naturally: “Fix hreflang @lavish fri 2pm ~45m p1” or “Pay electricity bill every month 6pm”. For voice, use the microphone on your keyboard.") } }
+        Hint("Write or dictate naturally: “Fix hreflang @lavish fri 2pm ~45m p1” or “Pay electricity bill every month 6pm”.") } }
 
 @Composable fun MyDayScreen() { Store.rev; var d by rememberSaveable { mutableStateOf(today()) }; var tab by rememberSaveable { mutableStateOf("tasks") }; var add by remember { mutableStateOf(false) }
     Page("My Day") { val j = jGet(d); val tasks = myDay(d); one { DayNav(d) { d = it } }; one { Choices(listOf("tasks" to "Tasks", "blocks" to "Plan", "log" to "Hours", "end" to "Shutdown"), tab) { tab = it } }
@@ -64,13 +91,79 @@ import org.json.JSONObject
         val ok = if (plan) b > a else tx.isNotBlank() && (hrs.toDoubleOrNull() ?: 0.0) > 0; Btn("Save", Modifier.fillMaxWidth(), true, ok) { jEdit(d) { if (plan) getJSONArray("blocks").put(jo("start" to a, "end" to b, "co" to co, "focus" to tx)) else getJSONArray("log").put(jo("what" to tx, "co" to co, "proj" to "", "hours" to fmtH(hrs.toDouble()))) }; add = false } } }
 
 @Composable fun TasksScreen() { Store.rev; var co by rememberSaveable { mutableStateOf("all") }; var f by rememberSaveable { mutableStateOf("open") }
-    Page("Tasks", actions = { IconBtn(Icons.Outlined.Search, "Search") { Nav.go("search") } }) { one { AddBox("Add a task… fri 2pm ~45m p1") { addTask(it, if (co == "all") "" else co) } }; one { Choices(listOf("open" to "Open", "today" to "Due", "doing" to "In progress", "done" to "Done"), f) { f = it } }; one { Choices(listOf("all" to "All companies") + companies().map { it.id to it.title }, co) { co = it } }
+    Page("Tasks", actions = { IconBtn(Icons.Outlined.Search, "Search") { Nav.go("search") } }) {
+        if (cnQueue().isNotEmpty()) one("cn") { FromClaudeBanner() }
+        one { AddBox("Add a task… fri 2pm ~45m p1") { addTask(it, if (co == "all") "" else co) } }; one { Choices(listOf("open" to "Open", "today" to "Due", "doing" to "In progress", "done" to "Done"), f) { f = it } }; one { Choices(listOf("all" to "All companies") + companies().map { it.id to it.title }, co) { co = it } }
         val l = live("task").filter { (co == "all" || coOf(it) == co) && when (f) { "done" -> it.s("status") == "done"; "today" -> it.s("status") != "done" && it.s("due").isNotEmpty() && it.s("due") <= today(); "doing" -> it.s("status") == "doing"; else -> it.s("status") != "done" } }
         if (f == "done") rows(l.sortedByDescending { it.l("doneAt") }.take(100), "Nothing done yet.") { TaskLine(it) }
         else if (co != "all") rows(l.sortedWith(taskOrder), "No tasks here.") { TaskLine(it) }
         else if (l.isEmpty()) one { Empty("No tasks here.") } else l.groupBy { coOf(it) }.toList().sortedBy { (k, _) -> companies().indexOfFirst { it.id == k }.let { if (it < 0) 99 else it } }.forEach { (k, x) -> head(nameOf(k).ifEmpty { "No company" }, x.size); rows(x.sortedWith(taskOrder), "") { TaskLine(it) } } } }
 
-@Composable fun InboxScreen() = Page("Inbox", "Turn each item into a task, note, resource or project.") { one { AddBox("Capture anything", "Save") { Nav.say(capture(it)) } }; rows(live("inbox").sortedByDescending { it.l("created") }, "Inbox zero.") { x -> CardBox { Text(x.title, Modifier.fillMaxWidth().clickable { Nav.go("item:" + x.id) }, fontSize = 15.sp); Wrap { listOf("task", "note", "resource", "project").forEach { k -> Btn(KLABEL[k]!!) { convert(x, k); Nav.say("Moved to ${KLABEL[k]}s") } }; IconBtn(Icons.Outlined.Delete, "Delete", C.muted) { Store.remove(x.id); Nav.say("Deleted") } } } } }
+@Composable fun InboxScreen() {
+    Store.rev
+    val q = cnQueue()
+    val regular = live("inbox").filter { !(it.s("src") == "connector" && it.s("cnKind") == "task") }.sortedByDescending { it.l("created") }
+    Page("Inbox", "Turn each item into a task, note, resource or project.") {
+        one { AddBox("Capture anything", "Save") { Nav.say(capture(it)) } }
+        if (q.isNotEmpty()) {
+            one("cn-head") {
+                CardBox {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Outlined.AutoAwesome, null, tint = C.accent)
+                        Bold("From Claude  (${q.size})", Modifier.weight(1f))
+                    }
+                    Wrap {
+                        Btn("Add all (${q.size})", primary = true) {
+                            val snaps = cnApproveAll()
+                            Nav.say("Added ${snaps.size} task${if (snaps.size == 1) "" else "s"} from Claude", "Undo") { snaps.forEach { Store.restore(it) } }
+                        }
+                        Btn("Dismiss all") {
+                            val snaps = cnDismissAll()
+                            Nav.say("Dismissed ${snaps.size} item${if (snaps.size == 1) "" else "s"}", "Undo") { snaps.forEach { Store.restore(it) } }
+                        }
+                    }
+                }
+            }
+            q.forEach { x ->
+                one("cn-${x.id}") {
+                    CardBox {
+                        Saved("cn-t-${x.id}", x.title, "Task title") { v -> Store.edit(x.id) { put("title", v.take(160)) } }
+                        if (x.s("body").isNotEmpty()) Hint(x.s("body"))
+                        val co = coOf(x); val pr = x.s("project"); val due = validDate(x.s("due"))
+                        Wrap {
+                            if (co.isNotEmpty()) Chip(nameOf(co), C.co(co))
+                            if (pr.isNotEmpty()) Chip(nameOf(pr))
+                            if (due.isNotEmpty()) Chip("due ${fmtDate(due)}", C.accent)
+                            PRIO[x.s("priority")]?.let { Chip(it, if (x.s("priority") == "high") C.red else C.muted) }
+                            if (x.s("cnSource").isNotEmpty()) Chip(x.s("cnSource"))
+                            else if (x.s("cnFrom").isNotEmpty()) Chip("From ${x.s("cnFrom")}")
+                        }
+                        Wrap {
+                            Btn("Add", primary = true) {
+                                val snap = cnApprove(x.id)
+                                if (snap != null) Nav.say("Added to Tasks", "Undo") { Store.restore(snap) }
+                            }
+                            Btn("Dismiss") {
+                                val snap = cnDismiss(x.id)
+                                if (snap != null) Nav.say("Dismissed", "Undo") { Store.restore(snap) }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (q.isNotEmpty() && regular.isNotEmpty()) head("Inbox", regular.size)
+        if (q.isEmpty() || regular.isNotEmpty()) rows(regular, "Inbox zero.") { x ->
+            CardBox {
+                Text(x.title, Modifier.fillMaxWidth().clickable { Nav.go("item:" + x.id) }, fontSize = 15.sp)
+                Wrap {
+                    listOf("task", "note", "resource", "project").forEach { k -> Btn(KLABEL[k]!!) { convert(x, k); Nav.say("Moved to ${KLABEL[k]}s") } }
+                    IconBtn(Icons.Outlined.Delete, "Delete", C.muted) { val snap = JSONObject(x.toString()); Store.remove(x.id); Nav.say("Deleted", "Undo") { Store.restore(snap) } }
+                }
+            }
+        }
+    }
+}
 @Composable fun ProjectsScreen() = Page("Projects", actions = { IconBtn(Icons.Outlined.Add, "New project") { Nav.go("item:" + Store.create("kind" to "project", "title" to "", "emoji" to "🌐", "status" to "active", "area" to "").id) } }) { PSTATUS.forEach { (k, l) -> val p = live("project").filter { it.s("status").ifEmpty { "planning" } == k }; if (p.isNotEmpty()) { head(l, p.size); rows(p.sortedBy { it.title.lowercase() }, "") { ProjLine(it) } } }; if (live("project").isEmpty()) one { Empty("No projects yet.") } }
 @Composable fun ProjLine(p: JSONObject) { Store.rev; val (d, n) = progress(p.id); CardBox(onClick = { Nav.go("item:" + p.id) }) { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Text(p.s("emoji").ifEmpty { "🌐" }); Column(Modifier.weight(1f)) { Bold(p.title.ifEmpty { "Untitled" }); Hint(listOf(nameOf(p.s("area")), "$d/$n tasks", p.s("deadline").let { if (it.isEmpty()) "" else "due " + fmtDate(it) }).filter { it.isNotEmpty() }.joinToString(" · ")) } }; if (n > 0) Bar(d / n.toFloat(), C.co(p.s("area"))) } }
 @Composable fun CompaniesScreen() = Page("Companies", actions = { IconBtn(Icons.Outlined.Add, "New company") { val n = companies().size; Nav.go("item:" + Store.create("kind" to "area", "title" to "", "emoji" to "🏢", "color" to listOf("blue", "purple", "green", "orange", "teal", "pink", "red", "yellow")[n % 8], "order" to n).id) } }) { rows(companies(), "No companies yet.") { c -> Line((c.s("emoji") + " " + c.title).trim(), "Projects ${live("project").count { it.s("area") == c.id && it.s("status") != "done" }} · Open tasks ${openTasks().count { coOf(it) == c.id }}", C.co(c.id)) { Nav.go("item:" + c.id) } } }
@@ -101,7 +194,7 @@ import org.json.JSONObject
         if (k == "project" || k == "area") { val ts = openTasks().filter { x -> if (k == "area") coOf(x) == id else x.s("project") == id }.sortedWith(taskOrder); if (k == "area") { val ps = live("project").filter { x -> x.s("area") == id }; head("Projects", ps.size); rows(ps, "No projects yet.") { x -> ProjLine(x) } }
             head("Open tasks", ts.size); one("at") { AddBox("Add a task here") { v -> if (k == "area") addTask(v, id) else addTask(v, it.s("area"), id) } }; rows(ts, "No open tasks.") { x -> TaskLine(x) }
             listOf("note" to "Notes", "resource" to "Resources").forEach { (kk, l) -> val x = live(kk).filter { n -> if (k == "area") coOf(n) == id else n.s("project") == id }.sortedByDescending { n -> n.l("updated") }; if (x.isNotEmpty()) { head(l, x.size); rows(x, "") { n -> Line(n.title, fmtDate(dayOf(n.l("updated")))) { Nav.go("item:" + n.id) } } } } }
-        one("z") { Wrap(Modifier.padding(top = 12.dp)) { Btn(if (it.b("archived")) "Restore" else "Archive") { val a = !it.b("archived"); set("archived", a); if (a) { Nav.back(); Nav.say("Archived") } }; Delete { Nav.back(); Store.remove(id); Nav.say("Deleted") } } } } }
+        one("z") { Wrap(Modifier.padding(top = 12.dp)) { Btn(if (it.b("archived")) "Restore" else "Archive") { val snap = JSONObject(it.toString()); val a = !it.b("archived"); set("archived", a); if (a) { Nav.back(); Nav.say("Archived", "Undo") { Store.restore(snap) } } }; Delete { val snap = JSONObject(it.toString()); Nav.back(); Store.remove(id); Nav.say("Deleted", "Undo") { Store.restore(snap) } } } } } }
 
 // ---------- Personal ----------
 @Composable fun TodoLine(t: JSONObject, edit: () -> Unit = { Nav.go("personal") }) { Store.rev; val done = t.s("status") == "done"; Line(t.title, listOf(PT_LISTS[t.s("list")] ?: "Home", listOf(fmtDate(t.s("due")), fmtClock(t.s("at"))).filter { it.isNotEmpty() }.joinToString(" "), if (t.s("rep").isEmpty()) "" else repLabel(t.s("rep"))).filter { it.isNotEmpty() }.joinToString(" · "), end = { if (!done && t.s("due").isNotEmpty() && t.s("due") < today()) Chip("Late", C.red); Tick(done, if (done) "Mark not done" else "Mark done") { Nav.say(todoDone(t)) } }, f = edit) }

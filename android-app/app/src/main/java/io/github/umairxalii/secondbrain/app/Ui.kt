@@ -45,13 +45,22 @@ import kotlinx.coroutines.delay
 import org.json.JSONObject
 
 /** Colours from the Second Brain design: grey page, white cards, one blue accent; black in dark mode. */
-object C { var dark by mutableStateOf(false)
+object C {
+    private var prefs: android.content.SharedPreferences? = null
+    var mode by mutableStateOf(""); private set // "" = auto, "light", "dark"
+    var dark by mutableStateOf(false)
+    fun init(c: android.content.Context) { prefs = c.applicationContext.getSharedPreferences("ui", android.content.Context.MODE_PRIVATE); mode = prefs?.getString("theme", "") ?: "" }
+    fun saveTheme(m: String) { mode = m; prefs?.edit()?.putString("theme", m)?.apply() }
     val bg get() = if (dark) Color(0xFF000000) else Color(0xFFF5F5F7); val card get() = if (dark) Color(0xFF1C1C1E) else Color.White; val soft get() = if (dark) Color(0xFF2C2C2E) else Color(0xFFF0F0F2)
     val text get() = if (dark) Color(0xFFF5F5F7) else Color(0xFF1D1D1F); val muted get() = if (dark) Color(0xFF9A9AA0) else Color(0xFF6E6E73); val line get() = if (dark) Color(0xFF38383A) else Color(0xFFE3E3E6)
     val accent get() = if (dark) Color(0xFF2E93FF) else Color(0xFF0071E3); val red = Color(0xFFD44C47); val orange = Color(0xFFE07B2A); val green = Color(0xFF2E9D5B); val purple = Color(0xFF8E5CC8)
     fun co(id: String) = when (Store.get(id)?.s("color")) { "blue" -> Color(0xFF2F80ED); "purple" -> purple; "red" -> red; "orange" -> orange; "green" -> green; "teal" -> Color(0xFF1F9E9E); "pink" -> Color(0xFFD1569B); "yellow" -> Color(0xFFC9971C); else -> Color(0xFF8A8984) }
-    fun hex(s: String) = runCatching { Color(android.graphics.Color.parseColor(s)) }.getOrDefault(accent) }
-@Composable fun AppTheme(content: @Composable () -> Unit) { val d = isSystemInDarkTheme(); SideEffect { C.dark = d }; if (C.dark != d) C.dark = d
+    fun hex(s: String) = runCatching { Color(android.graphics.Color.parseColor(s)) }.getOrDefault(accent)
+}
+@Composable fun AppTheme(content: @Composable () -> Unit) {
+    val sysDark = isSystemInDarkTheme()
+    val d = when (C.mode) { "dark" -> true; "light" -> false; else -> sysDark }
+    SideEffect { C.dark = d }; if (C.dark != d) C.dark = d
     val s = (if (d) darkColorScheme() else lightColorScheme()).copy(primary = C.accent, onPrimary = Color.White, background = C.bg, onBackground = C.text, surface = C.card, onSurface = C.text, onSurfaceVariant = C.muted, surfaceContainer = C.card, surfaceContainerHigh = C.card, surfaceContainerLow = C.card, surfaceContainerHighest = C.soft, outline = C.line, outlineVariant = C.line, secondaryContainer = C.accent.copy(alpha = .16f), onSecondaryContainer = C.text)
     MaterialTheme(s) { CompositionLocalProvider(LocalContentColor provides C.text, content = content) } }
 
@@ -83,7 +92,7 @@ fun LazyListScope.rows(l: List<JSONObject>, empty: String, row: @Composable (JSO
 @Composable fun Input(v: String, set: (String) -> Unit, label: String, m: Modifier = Modifier.fillMaxWidth(), lines: Int = 1, number: Boolean = false, secret: Boolean = false, done: (() -> Unit)? = null, focus: (Boolean) -> Unit = {}) = OutlinedTextField(v, set, m.onFocusChanged { focus(it.isFocused) }, label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) }, singleLine = lines == 1, minLines = lines, shape = RoundedCornerShape(12.dp),
     visualTransformation = if (secret) androidx.compose.ui.text.input.PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
     keyboardOptions = KeyboardOptions(capitalization = if (secret) KeyboardCapitalization.None else KeyboardCapitalization.Sentences, autoCorrectEnabled = !secret, keyboardType = if (number) KeyboardType.Decimal else if (secret) KeyboardType.Password else KeyboardType.Text, imeAction = if (done != null) ImeAction.Done else ImeAction.Default), keyboardActions = KeyboardActions(onDone = { done?.invoke() }),
-    colors = OutlinedTextFieldDefaults.colors(focusedContainerColor = C.card, unfocusedContainerColor = C.card, unfocusedBorderColor = C.line))
+    colors = OutlinedTextFieldDefaults.colors(focusedContainerColor = C.card, unfocusedContainerColor = C.card, unfocusedBorderColor = C.line, focusedBorderColor = C.muted))
 /** A field that saves by itself shortly after typing stops, and when you leave it. */
 @Composable fun Saved(id: String, v: String, label: String, m: Modifier = Modifier.fillMaxWidth(), lines: Int = 1, number: Boolean = false, save: (String) -> Unit) { var t by remember(id) { mutableStateOf(v) }; var edited by remember(id) { mutableStateOf(false) }; var foc by remember(id) { mutableStateOf(false) }; val s by rememberUpdatedState(save)
     LaunchedEffect(v) { if (!foc && !edited) t = v }; LaunchedEffect(t) { if (edited) { delay(600); s(t); edited = false } }
@@ -106,7 +115,7 @@ fun copy(c: android.content.Context, t: String) { c.getSystemService(android.con
 fun mail(c: android.content.Context, to: String, sub: String, body: String) { runCatching { c.startActivity(android.content.Intent(android.content.Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:" + android.net.Uri.encode(to) + "?subject=" + android.net.Uri.encode(sub) + "&body=" + android.net.Uri.encode(body)))) }.onFailure { Nav.say("No email app found") } }
 
 @Composable fun TaskLine(t: JSONObject, day: Boolean = true) { Store.rev; val done = t.s("status") == "done"; val due = t.s("due"); val co = coOf(t)
-    CardBox(onClick = { Nav.go("item:" + t.id) }, pad = 6) { Row(verticalAlignment = Alignment.CenterVertically) { Tick(done, if (done) "Mark not done" else "Mark done") { toggleTask(t); if (!done) Nav.say("Done") }
+    CardBox(onClick = { Nav.go("item:" + t.id) }, pad = 6) { Row(verticalAlignment = Alignment.CenterVertically) { Tick(done, if (done) "Mark not done" else "Mark done") { val snap = JSONObject(t.toString()); toggleTask(t); if (!done) Nav.say("Done", "Undo") { Store.restore(snap) } }
         Column(Modifier.weight(1f).padding(vertical = 4.dp)) { Text(t.title.ifEmpty { "Untitled" }, fontSize = 15.sp, color = if (done) C.muted else C.text, textDecoration = if (done) TextDecoration.LineThrough else null, maxLines = 3, overflow = TextOverflow.Ellipsis)
             val sub = listOf(nameOf(co), nameOf(t.s("project")), if (t.s("status") == "doing") "In progress" else "", t.s("est").let { if (it.isEmpty()) "" else "${it}h" }).filter { it.isNotEmpty() }.joinToString(" · ")
             if (sub.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) { if (co.isNotEmpty()) Dot(C.co(co)); Hint(sub) }

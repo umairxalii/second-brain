@@ -45,6 +45,36 @@ fun capture(input: String): String {
 fun addTask(raw: String, area: String = "", project: String = "", myDay: String = ""): JSONObject { val r = parseTask(raw, area, project)
     return Store.create("kind" to "task", "title" to r.title, "status" to "todo", "area" to r.area, "project" to r.project, "due" to r.due, "at" to r.at, "est" to r.est, "priority" to r.priority, "myDay" to myDay) }
 
+// ---------- Claude task cleanup & From Claude review queue (same format as PC/Web) ----------
+fun cleanTitle(s: String): String = s.replace(Regex("^[\\s\\-*•]+(?:\\[[ xX]\\]\\s*)?"), "")
+    .replace(Regex("^\\d+[.)]\\s+"), "")
+    .replace(Regex("^(?:task|todo|action(?: item)?)\\s*:\\s*", RegexOption.IGNORE_CASE), "")
+    .replace(Regex("\\*\\*([^*]+)\\*\\*"), "$1")
+    .replace(Regex("\\s+"), " ").trim().take(200)
+
+fun splitTask(rawTitle: String, rawNotes: String): Pair<String, String> {
+    var t = cleanTitle(rawTitle); var n = rawNotes.trim()
+    if (t.length > 90) {
+        val m = Regex("^(.{20,85}?)(?:\\s+[—–-]\\s+|:\\s+|\\.\\s+)(.+)$").find(t)
+        if (m != null) { t = m.groupValues[1].trim(); n = if (n.isEmpty()) m.groupValues[2].trim() else m.groupValues[2].trim() + "\n" + n }
+    }
+    return t.take(160) to n.take(2000)
+}
+
+fun cnQueue(): List<JSONObject> = live("inbox").filter { it.s("src") == "connector" && it.s("cnKind") == "task" }.sortedByDescending { it.l("created") }
+fun cnApprove(id: String): JSONObject? {
+    val it = Store.get(id) ?: return null; val snap = JSONObject(it.toString())
+    it.put("kind", "task").put("status", "todo"); if (it.s("est").isEmpty()) it.put("est", ""); if (it.s("myDay").isEmpty()) it.put("myDay", ""); if (it.s("prompt").isEmpty()) it.put("prompt", ""); it.remove("cnKind")
+    Store.touch(it); return snap
+}
+fun cnApproveAll(): List<JSONObject> {
+    val q = cnQueue(); val snaps = q.map { JSONObject(it.toString()) }
+    q.forEach { it -> it.put("kind", "task").put("status", "todo"); if (it.s("est").isEmpty()) it.put("est", ""); if (it.s("myDay").isEmpty()) it.put("myDay", ""); if (it.s("prompt").isEmpty()) it.put("prompt", ""); it.remove("cnKind"); Store.touch(it) }
+    return snaps
+}
+fun cnDismiss(id: String): JSONObject? { val it = Store.get(id) ?: return null; val snap = JSONObject(it.toString()); Store.remove(id); return snap }
+fun cnDismissAll(): List<JSONObject> { val q = cnQueue(); val snaps = q.map { JSONObject(it.toString()) }; q.forEach { Store.remove(it.id) }; return snaps }
+
 // ---------- day pages: nothing is saved until something changes ----------
 fun jGet(d: String) = Store.get("j-$d"); fun hGet(d: String) = Store.get("h-$d")
 fun fixed(id: String, kind: String, vararg p: Pair<String, Any?>): JSONObject = Store.get(id) ?: jo("id" to id, "kind" to kind, "created" to System.currentTimeMillis(), "updated" to 0L).apply { p.forEach { (k, v) -> put(k, v) } }

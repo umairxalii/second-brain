@@ -33,4 +33,79 @@ class ToolsTest {
         t[1].list("actions").forEach { Claude.apply(it) }; assertEquals("From Claude", live("task")[0].title); assertEquals("09:00", jGet(today())!!.list("blocks")[0].s("start")); Chat.send(c.id, "More"); waitChat(); assertEquals(3, got[1].list("messages").size); assertEquals(4, Store.get(c.id)!!.list("turns").size) }
     @Test fun chatErrorThenRetry() { claude("!529", "Hello"); val c = Store.create("kind" to "convo", "title" to "x", "turns" to emptyList<Any>()); Chat.send(c.id, "Hi"); waitChat(); assertTrue(Chat.err, Chat.err.contains("busy")); Chat.retry(c.id); waitChat(); assertEquals(listOf("user", "assistant"), Store.get(c.id)!!.list("turns").map { it.s("role") }); assertEquals("", Chat.err) }
     @Test fun meetingToTasks() { claude("""{"title":"Weekly","date":"${today()}","summary":"Talked.","decisions":["Go"],"myActions":[{"title":"Send audit","due":"${today()}","estHours":2}],"othersActions":[{"title":"Share access","owner":"Ali"}],"weekPlan":[]}"""); val n = newMeeting("Rec", "[0:00] hello", "rec"); go { meetingNotes(n.id) }; val m = Store.get(n.id)!!; assertTrue(m.title, m.title.startsWith("Weekly")); assertTrue(m.s("body").contains("- Send audit") && m.s("body").endsWith("[0:00] hello")); m.o("mt").list("myActions")[0].let { actionToTask(m, it, true); actionToTask(m, it, true) }; assertEquals(1, live("task").size); assertEquals("[0:00] hello", transcriptOf(m)) }
+    @Test fun extendedClaudeToolsAndContext() {
+        Claude.saveCustomInstructions("Be concise and direct.")
+        assertTrue(Claude.memory().contains("UMAIR'S CUSTOM INSTRUCTIONS"))
+        assertTrue(Claude.memory().contains("Be concise and direct."))
+        val co = Store.create("kind" to "area", "title" to "Lavish Cars", "body" to "Luxury car rental in Dubai")
+        Store.create("kind" to "project", "title" to "lavishcars.ae", "area" to co.id, "status" to "active", "body" to "Core web vitals migration")
+        Store.create("kind" to "note", "title" to "Hreflang SOP", "area" to co.id, "pinned" to true, "body" to "Check x-default tags")
+        Store.create("kind" to "resource", "title" to "GSC Docs", "url" to "https://developers.google.com/search", "tags" to "seo")
+        Store.create("kind" to "notebook", "title" to "SEO Research", "sources" to listOf(jo("id" to "s1", "name" to "Guide.pdf")))
+        val ctxJson = JSONObject(Claude.context("hreflang"))
+        assertTrue(ctxJson.list("notes").any { it.title == "Hreflang SOP" && it.s("excerpt").contains("x-default") })
+        assertTrue(ctxJson.list("resources").any { it.title == "GSC Docs" })
+        assertTrue(ctxJson.list("notebooks").any { it.title == "SEO Research" })
+        assertTrue(ctxJson.list("companies").any { it.s("about").contains("Luxury car rental") })
+        assertTrue(ctxJson.list("projects").any { it.s("brief").contains("Core web vitals") })
+        Claude.saveMcpList(listOf(jo("id" to "m1", "name" to "Notion Docs", "url" to "https://mcp.notion.com/sse", "token" to "tok123", "on" to true)))
+        val spec = Claude.buildTools(web = true, mcp = true)
+        assertTrue(spec.tools.any { it.s("name") == "web_search" })
+        assertTrue(spec.tools.any { it.s("name") == "web_fetch" })
+        assertTrue(spec.tools.any { it.s("type") == "mcp_toolset" && it.s("mcp_server_name") == "notion-docs" })
+        assertEquals(1, spec.mcpServers.size)
+        assertEquals("tok123", spec.mcpServers[0].s("authorization_token"))
+        assertTrue("mcp-client-2025-11-20" in spec.betas)
+        // Verify streamEx 400 fallback for web_fetch + citations extraction
+        var calls = 0
+        val w = Web { _, _, b, _ ->
+            calls++
+            val req = JSONObject(b)
+            if (calls == 1 && req.list("tools").any { it.s("name") == "web_fetch" }) {
+                400 to """{"error":{"message":"web_fetch is not supported"}}"""
+            } else {
+                200 to (
+                    "data: {\"type\":\"content_block_start\",\"content_block\":{\"type\":\"server_tool_use\",\"name\":\"web_search\"}}\n\n" +
+                    "data: {\"type\":\"content_block_start\",\"content_block\":{\"type\":\"web_search_tool_result\",\"content\":[{\"type\":\"web_search_result\",\"url\":\"https://example.com/seo\",\"title\":\"SEO Update\"}]}}\n\n" +
+                    "data: {\"type\":\"content_block_delta\",\"delta\":{\"type\":\"text_delta\",\"text\":\"Here is the latest update.\"}}\n\n" +
+                    "data: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\"}}\n\n"
+                )
+            }
+        }
+        Claude.url = w.url; Secrets["ak"] = "k"
+        val res = go { Claude.streamEx(Claude.generalSystem(true, 0), ja(listOf(jo("role" to "user", "content" to "latest seo"))), 1000, Claude.model, Claude.buildTools(true, false)) }
+        assertEquals(2, calls)
+        assertEquals("Here is the latest update.", res.text)
+        assertEquals(listOf("Web search"), res.toolsUsed)
+        assertEquals(1, res.sources.size)
+        assertEquals("https://example.com/seo", res.sources[0].s("url"))
+    }
+    @Test fun fromClaudeQueueAndUndo() {
+        val it = Store.create("kind" to "inbox", "src" to "connector", "cnKind" to "task", "cnFrom" to "Lavish", "title" to "Fix sitemap", "due" to today())
+        assertEquals(1, cnQueue().size)
+        val snap = cnApprove(it.id)!!
+        assertEquals(0, cnQueue().size)
+        assertEquals("task", Store.get(it.id)!!.kind)
+        Store.restore(snap)
+        assertEquals(1, cnQueue().size)
+        val snapDel = cnDismiss(it.id)!!
+        assertNull(Store.get(it.id))
+        Store.restore(snapDel)
+        assertNotNull(Store.get(it.id))
+    }
+    @Test fun timeConverterAndAppearance() {
+        assertTrue(TimeConv.search("manila").contains("Asia/Manila"))
+        assertEquals("America/New_York", TimeConv.resolve("EST"))
+        val (tz, ms, msg) = TimeConv.parseQuery("3pm EST", System.currentTimeMillis())
+        assertEquals("America/New_York", tz)
+        assertNotNull(ms)
+        assertTrue(msg, msg.contains("New York"))
+        val places = listOf(TimeConv.Place("Asia/Karachi", "Pakistan", true), TimeConv.Place("Asia/Manila", "Manila"))
+        val best = TimeConv.bestOverlap(places, ms!!)
+        assertTrue(best.ok)
+        assertNotNull(best.jumpMs)
+        assertTrue(TimeConv.copySummary(places, ms).contains("Manila"))
+        C.saveTheme("dark"); assertEquals("dark", C.mode)
+        C.saveTheme(""); assertEquals("", C.mode)
+    }
 }

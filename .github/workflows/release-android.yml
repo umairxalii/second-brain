@@ -1,0 +1,75 @@
+name: Release Android App
+
+on:
+  workflow_dispatch:
+    inputs:
+      notes:
+        description: 'Release notes shown in the in-app updater'
+        required: false
+        default: 'Extended My Claude (Web Search, General mode, Knowledge, Custom Instructions, MCP), From Claude review queue with Undo, Calendar Time Converter, Voice dictation, and Appearance switcher.'
+  push:
+    tags:
+      - 'phone-v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      - name: Decode optional keystore secret
+        if: ${{ secrets.ANDROID_KEYSTORE_B64 != '' }}
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          echo "$ANDROID_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+
+      - name: Run unit tests
+        working-directory: android-app
+        env:
+          TZ: Asia/Karachi
+        run: gradle --console=plain testDebugUnitTest --tests "*.ToolsTest" --tests "*.ParseTest" --tests "*.SyncTest" --tests "*.UpdateTest" --tests "*.UseTest" --tests "*.WidgetTest" --tests "*.AccountsTest"
+
+      - name: Build release APK
+        working-directory: android-app
+        env:
+          ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
+        run: gradle --console=plain assembleRelease
+
+      - name: Publish pre-release APK to GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NOTES: ${{ github.event.inputs.notes || 'Second Brain Android update.' }}
+        run: |
+          VER=$(grep -oP "versionName\s+'\K[^']+" android-app/app/build.gradle)
+          TAG="phone-v${VER}"
+          APK="android-app/app/build/outputs/apk/release/app-release.apk"
+          OUT="Second-Brain-phone-v${VER}.apk"
+          cp "$APK" "$OUT"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$OUT" --clobber
+          else
+            gh release create "$TAG" "$OUT" \
+              --title "Second Brain Phone ${VER}" \
+              --notes "$NOTES" \
+              --prerelease
+          fi

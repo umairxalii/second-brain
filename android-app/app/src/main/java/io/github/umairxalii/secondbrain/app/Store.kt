@@ -60,6 +60,7 @@ object Store {
     fun edit(id: String, f: JSONObject.() -> Unit) { items[id]?.let { it.f(); touch(it) } }
     fun create(vararg p: Pair<String, Any?>): JSONObject { val now = System.currentTimeMillis(); val it = jo("id" to uid(), "created" to now, "updated" to now); p.forEach { (k, v) -> it.put(k, if (v is Collection<*>) JSONArray(v) else v) }; put(it, true); return it }
     fun remove(id: String) { if (items.remove(id) == null) return; raw.remove(id); tomb[id] = System.currentTimeMillis(); dirty += id; changed() }
+    fun restore(snap: JSONObject) { val copy = JSONObject(snap.toString()); tomb.remove(copy.id); copy.put("updated", maxOf(System.currentTimeMillis(), copy.l("updated") + 1)); put(copy, true) }
     private fun put(it: JSONObject, mark: Boolean) { items[it.id] = it; raw[it.id] = it.toString(); if (mark) dirty += it.id; changed() }
     fun changed() { rev++; saveSoon(); onChange() }
 

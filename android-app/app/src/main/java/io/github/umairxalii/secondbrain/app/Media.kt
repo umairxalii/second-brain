@@ -51,6 +51,58 @@ object Recorder {
             val mins = ((System.currentTimeMillis() - prefs.getLong("at", started)) / 60000).toInt(); val n = newMeeting(prefs.getString("title", "")!!.ifEmpty { "Meeting · " + shortDate(today()) + " " + fmtClock(nowMin()) }, text, "rec", "$mins min"); prefs.edit().clear().apply(); text = ""; Store.saveNow(); return n.id } finally { finishing = false } }
     fun discard() { dir.listFiles()?.forEach { it.delete() }; prefs.edit().clear().apply(); text = ""; error = "" }
 }
+
+/** Quick voice dictation (short clips in Capture & My Claude) using the same /transcribe helper as the PC. */
+object VoiceClip {
+    var recording by mutableStateOf(false); private set
+    var busy by mutableStateOf(false); private set
+    var error by mutableStateOf("")
+    private var mr: MediaRecorder? = null
+    private var file: File? = null
+
+    fun start(c: Context) {
+        if (recording || busy) return
+        error = ""
+        try {
+            val f = File(c.cacheDir, "vc-${System.currentTimeMillis()}.m4a")
+            @Suppress("DEPRECATION")
+            val r = if (Build.VERSION.SDK_INT >= 31) MediaRecorder(c.applicationContext) else MediaRecorder()
+            r.setAudioSource(MediaRecorder.AudioSource.VOICE_RECOGNITION)
+            r.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
+            r.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+            r.setAudioSamplingRate(16000)
+            r.setAudioEncodingBitRate(32000)
+            r.setOutputFile(f.path)
+            r.prepare(); r.start()
+            mr = r; file = f; recording = true
+        } catch (e: Exception) {
+            runCatching { mr?.release() }; mr = null; file?.delete(); file = null
+            error = "Couldn’t open the microphone."
+        }
+    }
+
+    suspend fun stopAndTranscribe(): String {
+        if (!recording) return ""
+        recording = false; busy = true; error = ""
+        val f = file
+        try {
+            runCatching { mr?.stop() }; runCatching { mr?.release() }; mr = null
+            if (f == null || !f.exists() || f.length() < 400) return ""
+            val cos = companies().take(8).joinToString(", ") { it.title }
+            val prompt = "Short voice note in English or Roman Urdu (Latin letters only). Companies: $cos. Topics: SEO, tasks, calendar, reminders."
+            val t = Recorder.transcribe(f, prompt).trim()
+            return if (Regex("^(thank you|thanks|you|bye|okay|\\.+)[.!\\s]*$", RegexOption.IGNORE_CASE).matches(t)) "" else t
+        } catch (e: Exception) {
+            error = Claude.message(e); return ""
+        } finally {
+            f?.delete(); file = null; busy = false
+        }
+    }
+
+    fun cancel() {
+        recording = false; runCatching { mr?.stop() }; runCatching { mr?.release() }; mr = null; file?.delete(); file = null
+    }
+}
 const val MARK = "--- Transcript ---\n"
 fun newMeeting(title: String, text: String, how: String, dur: String = "") = Store.create("kind" to "note", "ntype" to "Meeting", "title" to title.take(200), "area" to "", "project" to "", "ctx" to null, "how" to how, "dur" to dur, "autoTitle" to true, "mtState" to "pending", "body" to MARK + text.take(120000))
 fun transcriptOf(n: JSONObject) = n.s("body").let { b -> val i = b.indexOf(MARK); if (i >= 0) b.substring(i + MARK.length) else if (n.optJSONObject("mt") != null) "" else b }

@@ -19,7 +19,7 @@ import java.io.File
 import kotlinx.coroutines.launch
 
 class App : Application() { override fun onCreate() { super.onCreate(); boot(this) } }
-fun boot(c: android.content.Context) { Net.cache = File(c.filesDir, "saved"); Secrets.init(c); Store.init(c); Sync.init(c); Claude.init(c); Cal.init(c); Recorder.init(c); Update.init(c); Reminders.init(c); Reminders.soon() }
+fun boot(c: android.content.Context) { Net.cache = File(c.filesDir, "saved"); C.init(c); Secrets.init(c); Store.init(c); Sync.init(c); Claude.init(c); Cal.init(c); Recorder.init(c); Update.init(c); Reminders.init(c); Reminders.soon() }
 
 object Nav {
     val stack = mutableStateListOf("home")
@@ -29,7 +29,14 @@ object Nav {
     fun back() { if (stack.size > 1) stack.removeAt(stack.lastIndex) }
     var capture by mutableStateOf(false); var captureText by mutableStateOf("")
     val snack = SnackbarHostState()
-    fun say(m: String) { if (m.isNotEmpty()) appScope.launch { snack.currentSnackbarData?.dismiss(); snack.showSnackbar(m, duration = SnackbarDuration.Short) } }
+    fun say(m: String, action: String? = null, onAction: (() -> Unit)? = null) {
+        if (m.isEmpty()) return
+        appScope.launch {
+            snack.currentSnackbarData?.dismiss()
+            val r = snack.showSnackbar(m, actionLabel = action, duration = if (action != null) SnackbarDuration.Long else SnackbarDuration.Short)
+            if (r == SnackbarResult.ActionPerformed) onAction?.invoke()
+        }
+    }
 }
 
 class MainActivity : ComponentActivity() {
