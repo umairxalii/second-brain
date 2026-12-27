@@ -54,11 +54,14 @@ class MainActivity : ComponentActivity() {
         Box(Modifier.padding(pad).consumeWindowInsets(pad).imePadding().fillMaxSize()) { holder.SaveableStateProvider(Nav.route) { Screen(Nav.route) } } }
     if (Nav.capture) CaptureSheet()
 }
-@Composable private fun Tabs() = NavigationBar(containerColor = C.card, tonalElevation = 0.dp) {
-    @Composable fun RowScope.tab(r: String, l: String, i: androidx.compose.ui.graphics.vector.ImageVector) = NavigationBarItem(Nav.route == r, { Nav.go(r) }, { Icon(i, null) }, label = { Text(l) }, modifier = Modifier.testTag("tab-$r"), colors = NavigationBarItemDefaults.colors(selectedIconColor = C.accent, selectedTextColor = C.accent, indicatorColor = C.accent.copy(alpha = .14f)))
-    tab("home", "Home", Icons.Outlined.Home); tab("myday", "My Day", Icons.Outlined.WbSunny)
-    NavigationBarItem(false, { Nav.capture = true }, { Icon(Icons.Outlined.AddCircle, null, tint = C.accent, modifier = Modifier.size(32.dp)) }, label = { Text("Capture") }, modifier = Modifier.testTag("capture"))
-    tab("tasks", "Tasks", Icons.Outlined.CheckBox); tab("more", "More", Icons.Outlined.Menu)
+@Composable private fun Tabs() = Column {
+    HorizontalDivider(thickness = 1.dp, color = C.line)
+    NavigationBar(containerColor = C.card, tonalElevation = 0.dp) {
+        @Composable fun RowScope.tab(r: String, l: String, i: androidx.compose.ui.graphics.vector.ImageVector) = NavigationBarItem(Nav.route == r, { Nav.go(r) }, { Icon(i, null) }, label = { Text(l) }, modifier = Modifier.testTag("tab-$r"), colors = NavigationBarItemDefaults.colors(selectedIconColor = C.accent, selectedTextColor = C.accent, unselectedIconColor = C.muted, unselectedTextColor = C.muted, indicatorColor = C.accent.copy(alpha = .14f)))
+        tab("home", "Home", Icons.Outlined.Home); tab("myday", "My Day", Icons.Outlined.WbSunny)
+        NavigationBarItem(false, { Nav.capture = true }, { Icon(Icons.Outlined.AddCircle, null, tint = C.accent, modifier = Modifier.size(32.dp)) }, label = { Text("Capture") }, modifier = Modifier.testTag("capture"), colors = NavigationBarItemDefaults.colors(unselectedTextColor = C.muted))
+        tab("tasks", "Tasks", Icons.Outlined.CheckBox); tab("more", "More", Icons.Outlined.Menu)
+    }
 }
 @Composable fun Screen(r: String) = when {
     r.startsWith("item:") -> ItemScreen(r.drop(5)); r.startsWith("nb:") -> NotebookScreen(r.drop(3)); r.startsWith("chat:") -> ChatScreen(r.drop(5)); r.startsWith("job:") -> JobScreen(r.drop(4)); r.startsWith("quran:") -> QuranScreen(r.drop(6).toIntOrNull() ?: 1)
