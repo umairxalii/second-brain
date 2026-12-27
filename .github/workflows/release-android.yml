@@ -33,13 +33,17 @@ jobs:
           gradle-version: '8.10.2'
 
       - name: Decode optional keystore secret
-        if: ${{ secrets.ANDROID_KEYSTORE_B64 != '' }}
         shell: bash
         env:
           ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
         run: |
-          echo "$ANDROID_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
-          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+          if [ -n "$ANDROID_KEYSTORE_B64" ]; then
+            printf '%s' "$ANDROID_KEYSTORE_B64" | tr -d ' \t\r\n' | base64 -d > "$RUNNER_TEMP/release.keystore"
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+            echo "Using repository signing keystore."
+          else
+            echo "No ANDROID_KEYSTORE_B64 secret set; falling back to runner debug keystore."
+          fi
 
       - name: Run unit tests
         working-directory: android-app
