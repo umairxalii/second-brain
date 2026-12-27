@@ -100,6 +100,7 @@ fun foodTarget(k: String) = hset().n(k).let { if (it > 0) it else FOOD_T[k]!!.to
 fun mealNow() = nowDT().hour.let { if (it < 11) "breakfast" else if (it < 16) "lunch" else if (it < 19) "snacks" else "dinner" }
 fun foodClean(x: JSONObject) = jo("id" to uid(), "name" to x.s("name").trim().take(80), "portion" to x.s("portion").trim().take(80), "note" to x.s("note").trim().take(100)).apply { NUTR.forEach { k -> put(k, Math.round(x.n(k).coerceIn(0.0, if (k == "sodium") 20000.0 else 5000.0))) } }
 fun addFood(d: String, meal: String, items: List<JSONObject>) = hEdit(d) { val a = optJSONArray("food") ?: JSONArray(); items.forEach { a.put(JSONObject(it.toString()).put("id", uid()).put("meal", meal).put("at", System.currentTimeMillis())) }; put("food", a) }
+fun foodRemCopy(d: String): Pair<String, String> { if (d != today()) return "Log today’s food" to "End-of-day food log check-in"; val h = hGet(d); val n = h?.list("food")?.size ?: 0; if (n <= 0) return "Log today’s food" to "Nothing logged today yet · tap to log your meals."; val k = Math.round(foodTotals(h)["kcal"] ?: 0.0); val g = Math.round(foodTarget("kcalTarget")); return "Finish today’s food log" to "${String.format(java.util.Locale.US, "%,d", k)} / ${String.format(java.util.Locale.US, "%,d", g)} kcal logged so far · anything else to add?" }
 fun reviewItems() = listOf("inbox" to "Process the inbox to zero") + companies().map { "co-" + it.id to "${it.title.ifEmpty { "Untitled" }}: review projects, set next actions, check hours" } + listOf("archive" to "Archive finished projects and stale notes", "next" to "Pick the 3 most important outcomes for next week")
 
 // ---------- personal to-dos ----------
@@ -128,6 +129,6 @@ fun studyImport(raw: String): Pair<Int, Int> { var add = 0; var upd = 0; val see
     return add to upd }
 
 // ---------- reminder settings (item "nset"); defaults only fill gaps, they are not saved until changed ----------
-private val NT_DEF = mapOf("namaz" to """{"on":true,"lead":10}""", "office" to """{"on":true,"in":"10:00","out":"19:00","days":[1,2,3,4,5]}""", "meet" to """{"on":true,"lead":10,"start":true}""", "study" to """{"on":true,"at":"11:30"}""")
+private val NT_DEF = mapOf("namaz" to """{"on":true,"lead":10}""", "office" to """{"on":true,"in":"10:00","out":"19:00","days":[1,2,3,4,5]}""", "meet" to """{"on":true,"lead":10,"start":true}""", "study" to """{"on":true,"at":"11:30"}""", "food" to """{"on":true,"at":"21:30"}""")
 fun nset(): JSONObject { val x = fixed("nset", "nsettings"); val r = JSONObject(x.toString()); NT_DEF.forEach { (k, v) -> val d = JSONObject(v); x.optJSONObject(k)?.let { c -> c.keys().forEach { d.put(it, c.get(it)) } }; r.put(k, d) }; return r }
 fun nsetEdit(f: JSONObject.() -> Unit) { val x = nset(); x.f(); Store.touch(x) }

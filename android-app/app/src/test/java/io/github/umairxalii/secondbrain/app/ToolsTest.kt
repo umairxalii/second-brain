@@ -15,10 +15,39 @@ class ToolsTest {
     private val shown get() = shadowOf(ctx.getSystemService(NotificationManager::class.java)).allNotifications
     private fun hm(plusMin: Int) = java.time.LocalDateTime.now().plusMinutes(plusMin.toLong())
     @Test fun remindersPlan() { Clock.fixed = ref.l("now"); hsetEdit { put("jamaat", jo("asr" to "16:15", "maghrib" to "17:20")) }; addTodo("Pay bill fri 6pm #bills"); addTodo("Vitamins daily at 9pm"); addTask("Audit fri 5pm"); studyImport(ref.s("lms")); hEdit(today()) { o("prayers").put("maghrib", "masjid") }
-        val p = Reminders.plan(); val t = p.map { it.title + "@" + hmOf(it.at) + " " + dayOf(it.at) }; println(t.joinToString("\n")); assertTrue(t.toString(), "Asr jamaat in 10 min@16:05 2026-12-25" in t); assertFalse(t.any { it.startsWith("Maghrib") && it.endsWith("12-25") }); assertTrue(t.any { it.startsWith("Maghrib") && it.endsWith("12-26") }); assertTrue(t.any { it == "Pay bill@18:00 2026-12-25" }); assertEquals(3, t.count { it.startsWith("Vitamins@21:00") }); assertTrue(t.any { it.startsWith("Audit@17:00") }); assertTrue(t.any { it.startsWith("Last day: CS101 Quiz 1@11:30 2026-12-28") }); assertTrue(t.any { it.contains("opens today: MTH202") }) }
-    @Test fun remindersFireOnceLateToo() { Reminders.enabled = true; ctx.getSharedPreferences("reminders", 0).edit().putLong("since", 0).commit(); val x = hm(-9); val it = Store.create("kind" to "todo", "title" to "Late one", "due" to x.toLocalDate().toString(), "at" to pad(x.hour) + ":" + pad(x.minute), "status" to "todo", "list" to "home"); Reminders.fire(); assertEquals(1, shown.size); Reminders.fire(); assertEquals(1, shown.size); assertNotNull(shadowOf(ctx.getSystemService(android.app.AlarmManager::class.java)).nextScheduledAlarm)
+        val p = Reminders.plan(); val t = p.map { it.title + "@" + hmOf(it.at) + " " + dayOf(it.at) }; println(t.joinToString("\n")); assertTrue(t.toString(), "Asr jamaat in 10 min@16:05 2026-12-25" in t); assertFalse(t.any { it.startsWith("Maghrib") && it.endsWith("12-25") }); assertTrue(t.any { it.startsWith("Maghrib") && it.endsWith("12-26") }); assertTrue(t.any { it == "Pay bill@18:00 2026-12-25" }); assertEquals(3, t.count { it.startsWith("Vitamins@21:00") }); assertTrue(t.any { it.startsWith("Audit@17:00") }); assertTrue(t.any { it.startsWith("Last day: CS101 Quiz 1@11:30 2026-12-28") }); assertTrue(t.any { it.contains("opens today: MTH202") }); assertTrue(t.any { it == "Log today’s food@21:30 2026-12-25" }) }
+    @Test fun foodReminderSmartCopyAndSnooze() {
+        Clock.fixed = ref.l("now")
+        val empty = Reminders.plan().first { it.kind == "food" && it.date == today() }
+        assertEquals("Log today’s food", empty.title)
+        assertTrue(empty.body, empty.body.contains("Nothing logged today yet"))
+        assertEquals("21:30", hmOf(empty.at))
+        addFood(today(), "lunch", listOf(jo("name" to "Biryani", "portion" to "1 plate", "kcal" to 650)))
+        val partial = Reminders.plan().first { it.kind == "food" && it.date == today() }
+        assertEquals("Finish today’s food log", partial.title)
+        assertTrue(partial.body, partial.body.contains("650 / 2,200 kcal"))
+        nsetEdit { o("food").put("at", "22:00") }
+        assertEquals("22:00", hmOf(Reminders.plan().first { it.kind == "food" && it.date == today() }.at))
+        nsetEdit { o("food").put("on", false) }
+        assertFalse(Reminders.plan().any { it.kind == "food" })
+        // Fire & snooze behavior
+        Clock.fixed = null
+        val x = hm(-5)
+        nsetEdit { o("food").put("on", true).put("at", pad(x.hour) + ":" + pad(x.minute)) }
+        Reminders.enabled = true; ctx.getSharedPreferences("reminders", 0).edit().putLong("since", 0).commit()
+        Reminders.fire()
+        val fNotif = shown.first { it.channelId == "food" }
+        assertEquals(2, fNotif.actions.size)
+        assertEquals("Log food", fNotif.actions[0].title)
+        assertEquals("Snooze 1 hr", fNotif.actions[1].title)
+        val snoozeIntent = shadowOf(fNotif.actions[1].actionIntent).savedIntent
+        assertEquals("snooze", snoozeIntent.action)
+        Reminders.action(snoozeIntent)
+        assertFalse(shown.any { it.channelId == "food" })
+    }
+    @Test fun remindersFireOnceLateToo() { nsetEdit { o("food").put("on", false) }; Reminders.enabled = true; ctx.getSharedPreferences("reminders", 0).edit().putLong("since", 0).commit(); val x = hm(-9); val it = Store.create("kind" to "todo", "title" to "Late one", "due" to x.toLocalDate().toString(), "at" to pad(x.hour) + ":" + pad(x.minute), "status" to "todo", "list" to "home"); Reminders.fire(); assertEquals(1, shown.size); Reminders.fire(); assertEquals(1, shown.size); assertNotNull(shadowOf(ctx.getSystemService(android.app.AlarmManager::class.java)).nextScheduledAlarm)
         val i = shadowOf(shown[0].actions[0].actionIntent).savedIntent; assertEquals("done", i.action); Reminders.action(i); assertEquals("done", Store.get(it.id)!!.s("status")); assertEquals(0, shown.size) }
-    @Test fun turningOnDoesNotReplayOldOnes() { val x = hm(-9); Store.create("kind" to "todo", "title" to "Old", "due" to x.toLocalDate().toString(), "at" to pad(x.hour) + ":" + pad(x.minute), "status" to "todo"); Reminders.enabled = true; Reminders.fire(); assertEquals(0, shown.size); Reminders.test(); assertEquals(1, shown.size) }
+    @Test fun turningOnDoesNotReplayOldOnes() { nsetEdit { o("food").put("on", false) }; val x = hm(-9); Store.create("kind" to "todo", "title" to "Old", "due" to x.toLocalDate().toString(), "at" to pad(x.hour) + ":" + pad(x.minute), "status" to "todo"); Reminders.enabled = true; Reminders.fire(); assertEquals(0, shown.size); Reminders.test(); assertEquals(1, shown.size) }
     @Test fun repeatingTodoMovesOn() { Clock.fixed = ref.l("now"); addTodo("Rent every month on 25 #bills"); val it = live("todo")[0]; assertEquals("2026-12-25", it.s("due")); todoDone(it); assertEquals("2027-01-25", it.s("due")); assertEquals("todo", it.s("status")); assertEquals("", todoDone(it, "2026-12-25")); assertEquals("2027-01-25", it.s("due")) }
     @Test fun quranCounts() { val a = jo("number" to 1, "numberInSurah" to 1, "surah" to jo("number" to 1, "englishName" to "X")); hsetEdit { put("quranPage", 10) }; markRead(300, a, 300, true); assertEquals("1", hGet(today())!!.o("quran").s("pages")); assertEquals(300, hset().n("quranPage").toInt()); markRead(302, a, 301); assertEquals("2", hGet(today())!!.o("quran").s("pages")); hsetEdit { put("quranPage", 603) }; markRead(604, a, 604, true); assertEquals(0, hset().n("quranPage").toInt()); assertEquals(1, hset().n("khatams").toInt()) }
     @Test fun signInHandoff() { val s = ServerSocket(0, 8, InetAddress.getByName("127.0.0.1")); fun post(n: String): Int { val c = URL("http://127.0.0.1:${s.localPort}/done").openConnection() as HttpURLConnection; c.requestMethod = "POST"; c.doOutput = true; c.outputStream.use { it.write("nonce=$n&data=${URLEncoder.encode("{\"token\":\"t1\",\"rt\":\"r1\"}", "UTF-8")}".toByteArray()) }; return c.responseCode }

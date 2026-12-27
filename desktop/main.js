@@ -206,7 +206,7 @@ const fromApp = e => isApp(e.senderFrame ? e.senderFrame.url : '');
 //  - the tray shows the next meeting with a countdown and an agenda with Join; Ctrl+Shift+J joins the next meeting.
 const CARD_W = 460;
 let nwin = null, nReady = false; const nQueue = [], cards = new Map(), muted = {};
-const SNOOZE_MS = { snooze1: 60e3, snooze5: 5 * 60e3, snooze10: 10 * 60e3, snooze15: 15 * 60e3, snooze60: 60 * 60e3 };
+const SNOOZE_MS = { snooze1: 60e3, snooze5: 5 * 60e3, snooze10: 10 * 60e3, snooze15: 15 * 60e3, snooze30: 30 * 60e3, snooze60: 60 * 60e3 };
 const joined = new Map(); // meeting id -> time it was joined (no pop-up again for that meeting)
 const shownMeet = new Map(); // meeting id + phase -> start time it was shown for
 let agenda = []; // next meetings from the page: {id,title,start,end,join}

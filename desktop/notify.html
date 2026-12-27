@@ -240,6 +240,7 @@
   const ICONS = {
     meeting: '<svg class="ico" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4z"/></svg>',
     mosque: '<svg class="ico" viewBox="0 0 24 24"><path d="M3 21h18M6 21v-7h12v7M6 14a6 6 0 0 1 12 0M12 8V4.5M10 21v-3a2 2 0 0 1 4 0v3"/></svg>',
+    utensils: '<svg class="ico" viewBox="0 0 24 24"><path d="M3 2v7a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2h3zm0 0v7"/></svg>',
     briefcase: '<svg class="ico" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>',
     list: '<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/></svg>',
     bell: '<svg class="ico" viewBox="0 0 24 24"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/></svg>',
@@ -255,6 +256,7 @@
     meeting: ['var(--accent-g)', 'var(--accent)', 'Meeting'],
     record: ['var(--red-g)', 'var(--red-t)', 'Call detected'],
     mosque: ['var(--green-g)', 'var(--green-t)', 'Namaz'],
+    utensils: ['var(--amber-g)', 'var(--amber-t)', 'Food log'],
     briefcase: ['var(--amber-g)', 'var(--amber-t)', 'Check-in'],
     list: ['var(--purple-g)', 'var(--purple-t)', 'Reminder'],
     update: ['var(--accent-g)', 'var(--accent)', 'Update ready'],
@@ -334,6 +336,10 @@
       dock.append(seg, el('span', 'sp'));
       ban.append(dock);
       snz = addSnooze(ban, dock, [['5 min', 'snooze5'], ['10 min', 'snooze10'], ['15 min', 'snooze15'], ['Open Habits', 'open']]);
+    } else if (c.kind === 'utensils') {
+      dock.append(mkBtn('Log food', 'prim', 'open', 'Open Food log'), el('span', 'sp'));
+      ban.append(dock);
+      snz = addSnooze(ban, dock, [['15 min', 'snooze15'], ['30 min', 'snooze30'], ['1 hour', 'snooze60'], ['Not tonight', 'mute']]);
     } else if (c.kind === 'list' && c.tid) {
       dock.append(mkBtn('Mark done', 'ok', 'tdone', 'Mark reminder done', ICONS.check), mkBtn('Open', '', 'open'), el('span', 'sp'));
       ban.append(dock);
