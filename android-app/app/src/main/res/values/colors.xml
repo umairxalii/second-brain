@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Same palette as the app's Obsidian Craft style (DESIGN.md): light -->
+<!-- Unified Second Brain design tokens: light -->
 <resources>
     <color name="w_bg">#FFFFFF</color>
-    <color name="w_card">#EFF1F5</color>
-    <color name="text">#181A20</color>
-    <color name="sub">#5A6270</color>
-    <color name="faint">#858D9C</color>
+    <color name="w_card">#EEF1F5</color>
+    <color name="text">#0F172A</color>
+    <color name="sub">#526075</color>
+    <color name="faint">#64748B</color>
     <color name="accent">#2563EB</color>
-    <color name="namaz">#16A34A</color>
-    <color name="todo">#D97706</color>
-    <color name="app_bg">#F7F8FA</color>
-    <color name="line">#E2E6EE</color>
-    <color name="icon_bg">#0A0B0E</color>
+    <color name="namaz">#15803D</color>
+    <color name="todo">#B45309</color>
+    <color name="app_bg">#F6F7F9</color>
+    <color name="line">#DBE0E8</color>
+    <color name="icon_bg">#090B10</color>
 </resources>
