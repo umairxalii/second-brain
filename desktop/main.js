@@ -72,7 +72,7 @@ setInterval(() => {
 const TITLE_H = 40;
 let appTheme = 'auto';
 const isDarkNow = () => appTheme === 'dark' || (appTheme !== 'light' && nativeTheme.shouldUseDarkColors);
-const barColors = () => isDarkNow() ? { color: '#0a0b0e', symbolColor: '#e6e8ee', height: TITLE_H } : { color: '#f7f8fa', symbolColor: '#181a20', height: TITLE_H };
+const barColors = () => isDarkNow() ? { color: '#12161f', symbolColor: '#f1f5f9', height: TITLE_H } : { color: '#ffffff', symbolColor: '#0f172a', height: TITLE_H };
 nativeTheme.on('updated', () => { try { if (win) win.setTitleBarOverlay(barColors()); } catch (e) {} });
 
 // The window remembers its size and place (also on a second monitor). A saved place is only used while it still
@@ -100,7 +100,7 @@ function createWindow() {
   win = new BrowserWindow({
     width: sb ? sb.width : 1360, height: sb ? sb.height : 880, x: sb ? sb.x : undefined, y: sb ? sb.y : undefined,
     minWidth: MIN_W, minHeight: MIN_H, show: !startHidden,
-    title: 'Second Brain', icon: ICON, backgroundColor: isDarkNow() ? '#0a0b0e' : '#f7f8fa', autoHideMenuBar: true,
+    title: 'Second Brain', icon: ICON, backgroundColor: isDarkNow() ? '#090b10' : '#f6f7f9', autoHideMenuBar: true,
     titleBarStyle: 'hidden', titleBarOverlay: barColors(),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: false, spellcheck: true },
   });

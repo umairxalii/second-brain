@@ -2,152 +2,154 @@
 <html><head><meta charset="utf-8"><title>Second Brain reminder</title>
 <style>
   :root{
-    --glass:linear-gradient(155deg,rgba(255,255,255,.97) 0%,rgba(246,247,251,.95) 100%);
-    --dock:rgba(17,17,19,.042);--dock-b:rgba(0,0,0,.065);
-    --pill:rgba(255,255,255,.88);--pill-h:#ffffff;--pill-b:rgba(0,0,0,.1);
-    --ink:#111113;--text:#1d1d1f;--muted:#636368;--faint:#86868b;
-    --line:rgba(0,0,0,.08);--hover:rgba(0,0,0,.055);
-    --accent:#0071e3;--accent-g:rgba(0,113,227,.18);
-    --green:#1e8e3e;--green-g:rgba(30,142,62,.16);--green-t:#157030;
-    --amber:#d97706;--amber-g:rgba(217,119,6,.16);--amber-t:#a15600;
-    --red:#e11d48;--red-g:rgba(225,29,72,.16);--red-t:#be123c;
-    --purple:#7c3aed;--purple-g:rgba(124,58,237,.15);--purple-t:#6d28d9;
-    --rim:0 18px 46px rgba(0,0,0,.16),0 3px 10px rgba(0,0,0,.07),0 0 0 1px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.95);
-    --ring-bg:rgba(0,0,0,.08);
+    --glass:#ffffff;
+    --dock:#eef1f5;--dock-b:#dbe0e8;
+    --pill:#ffffff;--pill-h:#e6ebf2;--pill-b:#dbe0e8;
+    --ink:#0f172a;--text:#0f172a;--muted:#475569;--faint:#526075;
+    --line:#dbe0e8;--hover:#eef1f5;
+    --accent:#2563eb;--accent-g:rgba(37,99,235,.14);
+    --green:#15803d;--green-g:rgba(21,128,61,.14);--green-t:#15803d;
+    --amber:#b45309;--amber-g:rgba(180,83,9,.14);--amber-t:#b45309;
+    --red:#b91c1c;--red-g:rgba(185,28,28,.14);--red-t:#b91c1c;
+    --purple:#7c3aed;--purple-g:rgba(124,58,237,.14);--purple-t:#6d28d9;
+    --cta-bg:#0f172a;--cta-fg:#ffffff;
+    --rim:0 16px 40px rgba(15,23,42,.14),0 2px 6px rgba(15,23,42,.06),0 0 0 1px #dbe0e8;
+    --ring-bg:rgba(15,23,42,.1);
   }
   @media (prefers-color-scheme:dark){
     :root:not([data-theme="light"]){
-      --glass:linear-gradient(155deg,rgba(28,28,33,.95) 0%,rgba(17,17,21,.97) 100%);
-      --dock:rgba(255,255,255,.045);--dock-b:rgba(255,255,255,.075);
-      --pill:rgba(255,255,255,.075);--pill-h:rgba(255,255,255,.13);--pill-b:rgba(255,255,255,.12);
-      --ink:#ffffff;--text:#f2f2f7;--muted:#a1a1aa;--faint:#71717a;
-      --line:rgba(255,255,255,.09);--hover:rgba(255,255,255,.08);
-      --accent:#0a84ff;--accent-g:rgba(10,132,255,.24);
-      --green:#30d158;--green-g:rgba(48,209,88,.2);--green-t:#4ade80;
-      --amber:#ff9f0a;--amber-g:rgba(255,159,10,.22);--amber-t:#fbbf24;
-      --red:#ff3b5c;--red-g:rgba(255,59,92,.24);--red-t:#ff6b81;
-      --purple:#bf5af2;--purple-g:rgba(191,90,242,.22);--purple-t:#d8b4fe;
-      --rim:0 22px 54px rgba(0,0,0,.62),0 4px 14px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.13),inset 0 1px 0 rgba(255,255,255,.12);
-      --ring-bg:rgba(255,255,255,.1);
+      --glass:#12161f;
+      --dock:#1a202c;--dock-b:#252d3d;
+      --pill:#1a202c;--pill-h:#222a3a;--pill-b:#252d3d;
+      --ink:#f1f5f9;--text:#f1f5f9;--muted:#b6c2d2;--faint:#94a3b8;
+      --line:#252d3d;--hover:#222a3a;
+      --accent:#60a5fa;--accent-g:rgba(96,165,250,.18);
+      --green:#4ade80;--green-g:rgba(74,222,128,.18);--green-t:#86efac;
+      --amber:#fcd34d;--amber-g:rgba(252,211,77,.18);--amber-t:#fcd34d;
+      --red:#fca5a5;--red-g:rgba(248,113,113,.2);--red-t:#fca5a5;
+      --purple:#c084fc;--purple-g:rgba(192,132,252,.18);--purple-t:#d8b4fe;
+      --cta-bg:#f1f5f9;--cta-fg:#0f172a;
+      --rim:0 20px 48px rgba(0,0,0,.58),0 4px 12px rgba(0,0,0,.38),0 0 0 1px #252d3d;
+      --ring-bg:rgba(255,255,255,.12);
     }
   }
   :root[data-theme="dark"]{
-    --glass:linear-gradient(155deg,rgba(28,28,33,.95) 0%,rgba(17,17,21,.97) 100%);
-    --dock:rgba(255,255,255,.045);--dock-b:rgba(255,255,255,.075);
-    --pill:rgba(255,255,255,.075);--pill-h:rgba(255,255,255,.13);--pill-b:rgba(255,255,255,.12);
-    --ink:#ffffff;--text:#f2f2f7;--muted:#a1a1aa;--faint:#71717a;
-    --line:rgba(255,255,255,.09);--hover:rgba(255,255,255,.08);
-    --accent:#0a84ff;--accent-g:rgba(10,132,255,.24);
-    --green:#30d158;--green-g:rgba(48,209,88,.2);--green-t:#4ade80;
-    --amber:#ff9f0a;--amber-g:rgba(255,159,10,.22);--amber-t:#fbbf24;
-    --red:#ff3b5c;--red-g:rgba(255,59,92,.24);--red-t:#ff6b81;
-    --purple:#bf5af2;--purple-g:rgba(191,90,242,.22);--purple-t:#d8b4fe;
-    --rim:0 22px 54px rgba(0,0,0,.62),0 4px 14px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.13),inset 0 1px 0 rgba(255,255,255,.12);
-    --ring-bg:rgba(255,255,255,.1);
+    --glass:#12161f;
+    --dock:#1a202c;--dock-b:#252d3d;
+    --pill:#1a202c;--pill-h:#222a3a;--pill-b:#252d3d;
+    --ink:#f1f5f9;--text:#f1f5f9;--muted:#b6c2d2;--faint:#94a3b8;
+    --line:#252d3d;--hover:#222a3a;
+    --accent:#60a5fa;--accent-g:rgba(96,165,250,.18);
+    --green:#4ade80;--green-g:rgba(74,222,128,.18);--green-t:#86efac;
+    --amber:#fcd34d;--amber-g:rgba(252,211,77,.18);--amber-t:#fcd34d;
+    --red:#fca5a5;--red-g:rgba(248,113,113,.2);--red-t:#fca5a5;
+    --purple:#c084fc;--purple-g:rgba(192,132,252,.18);--purple-t:#d8b4fe;
+    --cta-bg:#f1f5f9;--cta-fg:#0f172a;
+    --rim:0 20px 48px rgba(0,0,0,.58),0 4px 12px rgba(0,0,0,.38),0 0 0 1px #252d3d;
+    --ring-bg:rgba(255,255,255,.12);
   }
   *{box-sizing:border-box}
-  html,body{margin:0;background:transparent;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter","Segoe UI Variable Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased;user-select:none}
-  #stack{display:flex;flex-direction:column;gap:12px;padding:10px 10px 18px}
+  html,body{margin:0;background:transparent;overflow:hidden;font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;user-select:none}
+  #stack{display:flex;flex-direction:column;gap:16px;padding:8px 8px 16px}
 
-  /* Liquid Glass Floating Capsule Card */
+  /* Solid elevated floating notification card with subtle top-right ambient light */
   .ban{
-    position:relative;display:flex;flex-direction:column;gap:10px;
+    position:relative;display:flex;flex-direction:column;gap:8px;
     background:var(--glass);color:var(--text);
-    border-radius:24px;box-shadow:var(--rim);
-    padding:13px 14px 12px;overflow:hidden;cursor:default;
-    animation:springIn .34s cubic-bezier(.18,.95,.28,1.04);
+    border-radius:16px;box-shadow:var(--rim);
+    padding:16px;overflow:hidden;cursor:default;
+    animation:springIn .28s cubic-bezier(.18,.95,.28,1.04);
   }
-  /* Subtle ambient category aura behind the orb (top-left) */
   .ban::before{
-    content:"";position:absolute;left:-24px;top:-28px;width:150px;height:120px;pointer-events:none;
+    content:"";position:absolute;right:-24px;top:-28px;width:180px;height:120px;pointer-events:none;
     background:radial-gradient(circle,var(--aura,var(--accent-g)) 0%,transparent 72%);
-    opacity:.9;
+    opacity:.75;
   }
-  .ban.out{animation:springOut .18s cubic-bezier(.4,0,1,1) forwards}
+  .ban.out{animation:springOut .16s cubic-bezier(.4,0,1,1) forwards}
   @keyframes springIn{
-    0%{opacity:0;transform:translateY(-10px) scale(.94)}
+    0%{opacity:0;transform:translateY(-8px) scale(.96)}
     100%{opacity:1;transform:none}
   }
-  @keyframes springOut{to{opacity:0;transform:translateX(20px) scale(.95)}}
+  @keyframes springOut{to{opacity:0;transform:translateX(16px) scale(.96)}}
+  @media (prefers-reduced-motion:reduce){
+    .ban,.ban.out,.eq i,.live-chip.now::before{animation:none!important;transition:none!important}
+  }
 
   /* Top row */
-  .top{position:relative;display:flex;align-items:center;gap:12px}
+  .top{position:relative;display:flex;align-items:center;gap:16px}
   .orb{
-    position:relative;width:44px;height:44px;border-radius:50%;flex:none;
+    position:relative;width:48px;height:48px;border-radius:50%;flex:none;
     display:grid;place-items:center;
     background:var(--orb-bg,var(--accent-g));color:var(--orb-fg,var(--accent));
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.22);
   }
-  .orb svg.ico{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.95;stroke-linecap:round;stroke-linejoin:round;position:relative;z-index:1}
+  .orb svg.ico{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.95;stroke-linecap:round;stroke-linejoin:round;position:relative;z-index:1}
   /* Live SVG countdown ring around Meeting orb */
-  .orb svg.ring{position:absolute;inset:-2px;width:48px;height:48px;transform:rotate(-90deg);pointer-events:none}
+  .orb svg.ring{position:absolute;inset:0;width:48px;height:48px;transform:rotate(-90deg);pointer-events:none}
   .orb svg.ring circle{fill:none;stroke-width:2.5;stroke-linecap:round}
   .orb svg.ring .bg{stroke:var(--ring-bg)}
   .orb svg.ring .fg{stroke:var(--orb-fg,var(--accent));transition:stroke-dashoffset .8s linear}
 
   /* Live 4-bar audio equalizer inside Auto-Record orb */
-  .eq{display:flex;align-items:center;gap:2.5px;height:18px;position:relative;z-index:1}
+  .eq{display:flex;align-items:center;gap:4px;height:16px;position:relative;z-index:1}
   .eq i{display:block;width:3px;border-radius:99px;background:currentColor;animation:eq 1.05s ease-in-out infinite}
-  .eq i:nth-child(1){height:7px;animation-delay:0s}
+  .eq i:nth-child(1){height:8px;animation-delay:0s}
   .eq i:nth-child(2){height:16px;animation-delay:.18s}
-  .eq i:nth-child(3){height:11px;animation-delay:.36s}
+  .eq i:nth-child(3){height:12px;animation-delay:.36s}
   .eq i:nth-child(4){height:14px;animation-delay:.12s}
   @keyframes eq{0%,100%{transform:scaleY(.42)}50%{transform:scaleY(1)}}
 
   .meta{flex:1;min-width:0}
-  .krow{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--muted);line-height:1.2}
+  .krow{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--muted);line-height:1.3}
   .live-chip{
-    display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;
-    font-size:11px;font-weight:650;font-variant-numeric:tabular-nums;
+    display:inline-flex;align-items:center;gap:4px;padding:0 8px;min-height:24px;border-radius:999px;
+    font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;
     background:var(--amber-g);color:var(--amber-t);
   }
   .live-chip.now{background:var(--red-g);color:var(--red-t)}
-  .live-chip.now::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;animation:blink 1.2s infinite}
+  .live-chip.now::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;animation:blink 1.2s infinite}
   .live-chip.blue{background:var(--accent-g);color:var(--accent)}
   @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
 
-  .title{font-size:15px;font-weight:650;color:var(--ink);line-height:1.25;letter-spacing:-.018em;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .sub{font-size:12.5px;color:var(--muted);line-height:1.35;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+  .title{font-size:16px;font-weight:600;color:var(--ink);line-height:1.35;letter-spacing:-.015em;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sub{font-size:13px;color:var(--muted);line-height:1.4;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 
   .x{
-    align-self:flex-start;width:26px;height:26px;border-radius:50%;border:0;
+    align-self:flex-start;width:32px;height:32px;border-radius:50%;border:0;
     background:transparent;color:var(--faint);font-size:16px;line-height:1;
-    display:grid;place-items:center;cursor:pointer;flex:none;margin:-2px -3px 0 0;
-    transition:background-color .14s,color .14s,transform .12s;
+    display:grid;place-items:center;cursor:pointer;flex:none;
+    transition:background-color .14s,color .14s;
   }
-  .x:hover{background:var(--hover);color:var(--ink);transform:scale(1.06)}
+  .x:hover{background:var(--hover);color:var(--ink)}
 
-  /* Floating recessed glass Action Dock */
+  /* Solid Action Dock on 8pt grid */
   .dock{
-    position:relative;display:flex;align-items:center;gap:6px;
-    padding:5px;border-radius:16px;
+    position:relative;display:flex;align-items:center;gap:8px;
+    padding:8px;border-radius:16px;
     background:var(--dock);border:1px solid var(--dock-b);
   }
   .btn{
-    display:inline-flex;align-items:center;justify-content:center;gap:6px;
-    height:32px;padding:0 13px;border-radius:12px;
+    display:inline-flex;align-items:center;justify-content:center;gap:4px;
+    height:32px;padding:0 16px;border-radius:8px;
     border:1px solid var(--pill-b);background:var(--pill);color:var(--ink);
-    font:inherit;font-size:12.5px;font-weight:550;cursor:pointer;white-space:nowrap;
-    transition:background-color .14s,transform .1s,box-shadow .14s,filter .14s;
+    font:inherit;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;
+    transition:background-color .14s,transform .1s,opacity .14s;
   }
   .btn:hover{background:var(--pill-h)}
-  .btn:active{transform:scale(.965)}
+  .btn:active{transform:scale(.97)}
   .btn.prim{
-    background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 92%,#fff) 0%,var(--accent) 100%);
-    border-color:transparent;color:#fff;font-weight:600;
-    box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 36%,transparent),inset 0 1px 0 rgba(255,255,255,.25);
+    background:var(--cta-bg);border-color:transparent;color:var(--cta-fg);
+    border-radius:999px;font-weight:600;
   }
-  .btn.prim:hover{filter:brightness(1.07)}
+  .btn.prim:hover{opacity:.9}
   .btn.rec{
-    background:linear-gradient(180deg,color-mix(in srgb,var(--red) 90%,#fff) 0%,var(--red) 100%);
-    border-color:transparent;color:#fff;font-weight:600;
-    box-shadow:0 4px 14px color-mix(in srgb,var(--red) 38%,transparent),inset 0 1px 0 rgba(255,255,255,.24);
+    background:var(--red);border-color:transparent;color:#0f172a;
+    border-radius:999px;font-weight:600;
   }
-  .btn.rec:hover{filter:brightness(1.07)}
-  .btn.soft-rec{background:var(--red-g);border-color:transparent;color:var(--red-t);font-weight:600;padding:0 11px}
-  .btn.soft-rec:hover{filter:brightness(1.08)}
+  .btn.rec:hover{opacity:.9}
+  .btn.soft-rec{background:var(--red-g);border-color:transparent;color:var(--red-t);font-weight:600;padding:0 12px}
+  .btn.soft-rec:hover{opacity:.9}
   .btn.ok{background:var(--green-g);border-color:transparent;color:var(--green-t);font-weight:600}
-  .btn.ok:hover{filter:brightness(1.08)}
+  .btn.ok:hover{opacity:.9}
   .btn.ghost{background:transparent;border-color:transparent;color:var(--muted);padding:0 10px}
   .btn.ghost:hover{background:var(--hover);color:var(--ink)}
   .btn svg{width:13.5px;height:13.5px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
