@@ -7157,7 +7157,7 @@ async function recPump(){
   rec.busy=true;recPaint();
   try{const r=await fetch(CAL_WORKER+'/transcribe?prompt='+encodeURIComponent(recPrompt()),{method:'POST',headers:{'content-type':job.blob.type||'audio/webm'},body:job.blob});
     const j=await r.json().catch(()=>({}));
-    if(!r.ok){const e=new Error(r.status===429?'Groq’s free limit was reached for now; it will retry.':(j.error_description||j.error||('transcription error '+r.status)));e.wait=r.status===429?20000:0;throw e}
+    if(!r.ok){const e=new Error(r.status===429?'The transcription free limit was reached for now; it will retry.':(j.error_description||j.error||('transcription error '+r.status)));e.wait=r.status===429?20000:0;throw e}
     const text=devaToRoman(String(j.text||'').trim());if(text&&!HALLU.test(text))rec.segs.push({at:job.at,text});
     rec.queue.shift();rec.err='';recSaveDraft();
   }catch(e){job.tries=(job.tries||0)+1;rec.err='Transcription: '+(e.message||'failed');if(job.tries>=4&&!e.wait){rec.queue.shift();rec.failed++}else await new Promise(r=>setTimeout(r,e.wait||2500*job.tries))}
@@ -7176,7 +7176,7 @@ function recFinish(){
   if(!rec.finishing||rec.awaitFinal||rec.busy||rec.queue.length)return;rec.finishing=false;clearInterval(rec.tick);
   const segs=rec.segs;const meet=rec.meet;const dur=recClock(Date.now()-rec.t0);
   recPaint();
-  if(!segs.length){recClearDraft();rec.err=rec.failed?'The recording couldn’t be transcribed. Check your internet and the Groq key, then try again.':'Nothing was heard during the recording, so there are no notes.';render();return}
+  if(!segs.length){recClearDraft();rec.err=rec.failed?'The recording couldn’t be transcribed. Check your internet and the transcription API key, then try again.':'Nothing was heard during the recording, so there are no notes.';render();return}
   recToNotes({segs,meet,dur});
 }
 function recPaint(){recReport();
@@ -7585,7 +7585,7 @@ async function vcTranscribe(blob){
   vc.st='hear';vcPaint();
   try{const r=await fetch(CAL_WORKER+'/transcribe?prompt='+encodeURIComponent(vcHint()),{method:'POST',headers:{'content-type':blob.type||'audio/webm'},body:blob});
     const j=await r.json().catch(()=>({}));
-    if(!r.ok)throw {message:r.status===429?'The speech service is busy for a moment. Try again in a minute, or type it.':j.error==='server_not_configured'?'Speech-to-text isn’t set up on the sign-in helper yet (GROQ_API_KEY). Type it for now.':'Couldn’t turn the recording into text ('+(j.error_description||j.error||r.status)+'). Try again, or type it.'};
+    if(!r.ok)throw {message:r.status===429?'The speech service is busy for a moment. Try again in a minute, or type it.':j.error==='server_not_configured'?'Speech-to-text isn’t set up on the sign-in helper yet (GEMINI_API_KEY). Type it for now.':'Couldn’t turn the recording into text ('+(j.error_description||j.error||r.status)+'). Try again, or type it.'};
     if(vc.st!=='hear')return;
     const text=devaToRoman(String(j.text||'').trim());
     if(!text||HALLU.test(text)){vc.st='type';vc.err='I couldn’t make out any words'+(vc.mic?' from your mic “'+vc.mic+'”':'')+'. If that isn’t the mic you talk into, pick the right one below and tap Speak again. Or type it.';vcPaint();return}
@@ -7695,7 +7695,7 @@ async function dctTranscribe(blob){
   dct.st='hear';dctPaint();const ctl=new AbortController();dct.ctl=ctl;
   try{const r=await fetch(CAL_WORKER+'/transcribe?prompt='+encodeURIComponent(vcHint()),{method:'POST',headers:{'content-type':blob.type||'audio/webm'},body:blob,signal:ctl.signal});
     const j=await r.json().catch(()=>({}));
-    if(!r.ok)throw {message:r.status===429?'The speech service is busy for a moment. Try again in a minute.':j.error==='server_not_configured'?'Speech-to-text isn’t set up on the sign-in helper yet (GROQ_API_KEY).':'Couldn’t turn the recording into text ('+(j.error_description||j.error||r.status)+').'};
+    if(!r.ok)throw {message:r.status===429?'The speech service is busy for a moment. Try again in a minute.':j.error==='server_not_configured'?'Speech-to-text isn’t set up on the sign-in helper yet (GEMINI_API_KEY).':'Couldn’t turn the recording into text ('+(j.error_description||j.error||r.status)+').'};
     if(dct.ctl!==ctl)return;
     const text=devaToRoman(String(j.text||'').trim());
     if(!text||HALLU.test(text)){toast('I couldn’t make out any words. Check the mic (the voice button lets you pick one) and try again.');return}

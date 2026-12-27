@@ -6,7 +6,8 @@
 //
 // Setup (Cloudflare dashboard): paste this file as the Worker's code, then add
 // a Secret named GOOGLE_CLIENT_SECRET with your Google OAuth client secret.
-// For the meeting notetaker, also add a Secret named GROQ_API_KEY (console.groq.com).
+// For the meeting notetaker & voice dictation, also add a Secret named GEMINI_API_KEY (aistudio.google.com);
+// optional GROQ_API_KEY (console.groq.com) works as an automatic fallback, and GEMINI_MODEL overrides the default model.
 //
 // Reminders (namaz, office, meetings) as notifications, even when the app is closed:
 //   1. Create a KV namespace and bind it to this Worker with the variable name PUSH.
@@ -436,21 +437,85 @@ function b64u(buf) {
   return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-// Meeting notetaker: forwards one short audio chunk to Groq's Whisper and returns the text.
-// Needs a Secret named GROQ_API_KEY. Audio is passed through, never stored.
-async function transcribe(request, env, cors) {
-  if (!env.GROQ_API_KEY) return reply({ error: 'server_not_configured', error_description: 'Add the GROQ_API_KEY secret in Cloudflare.' }, 500, cors);
-  const audio = await request.arrayBuffer();
-  if (audio.byteLength < 1000) return reply({ text: '' }, 200, cors);
-  if (audio.byteLength > 20 * 1024 * 1024) return reply({ error: 'too_large' }, 413, cors);
-  const type = (request.headers.get('content-type') || 'audio/webm').split(';')[0];
+function bytesToBase64(buf) {
+  const bytes = new Uint8Array(buf);
+  const chunks = [];
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    chunks.push(String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)));
+  }
+  return btoa(chunks.join(''));
+}
+
+function geminiAudioMime(type) {
+  const t = (type || 'audio/webm').split(';')[0].trim().toLowerCase();
+  if (t === 'audio/mp4' || t === 'audio/x-m4a' || t === 'video/mp4') return 'audio/m4a';
+  if (t === 'video/webm') return 'audio/webm';
+  if (t === 'audio/x-wav') return 'audio/wav';
+  return t || 'audio/webm';
+}
+
+async function transcribeWithGemini(audio, type, prompt, env) {
+  const model = (env.GEMINI_MODEL || 'gemini-3.5-flash-lite').trim();
+  const systemText = [
+    'You are a verbatim speech-to-text transcriber for Pakistani English and Roman Urdu.',
+    'Rules:',
+    '- Output ONLY the spoken words as plain text. No timestamps, speaker labels, commentary, markdown, or surrounding quotes.',
+    '- Write Urdu words in natural Pakistani Roman Urdu using Latin letters ONLY (for example: "Acha suno, yeh kaam aaj khatam karna hai").',
+    '- NEVER output Urdu/Arabic script or Devanagari/Hindi script.',
+    '- Keep English words in normal English spelling. Do NOT translate Urdu to English or English to Urdu.',
+    '- If the clip contains only silence, noise, breathing, or no intelligible speech, output an empty string.',
+  ].join('\n');
+  const userText = prompt
+    ? 'Transcribe this audio clip verbatim in Roman Urdu and English (Latin letters only).\nContext / expected names and vocabulary (do NOT repeat unless actually spoken): ' + prompt
+    : 'Transcribe this audio clip verbatim in Roman Urdu and English (Latin letters only).';
+
+  let g;
+  try {
+    g = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-goog-api-key': env.GEMINI_API_KEY,
+      },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemText }] },
+        contents: [{
+          role: 'user',
+          parts: [
+            { inlineData: { mimeType: geminiAudioMime(type), data: bytesToBase64(audio) } },
+            { text: userText },
+          ],
+        }],
+        generationConfig: { maxOutputTokens: 2048 },
+      }),
+    });
+  } catch (e) {
+    return { ok: false, status: 502, error: 'gemini_unreachable', error_description: 'Could not reach Gemini API.' };
+  }
+
+  const j = await g.json().catch(() => ({}));
+  if (!g.ok) {
+    const msg = (j.error && j.error.message) || ('Gemini error ' + g.status);
+    const code = (j.error && j.error.status) || 'gemini_error';
+    return { ok: false, status: g.status, error: code, error_description: msg };
+  }
+
+  const parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
+  const raw = parts.filter(p => !p.thought && typeof p.text === 'string').map(p => p.text).join('').trim();
+  const cleaned = raw.replace(/^["'`]+|["'`]+$/g, '').trim();
+  if (/^[\[\(]?(no speech|silence|inaudible|background noise|music|empty|none)[\]\)]?[.!]?$/i.test(cleaned)) {
+    return { ok: true, text: '' };
+  }
+  return { ok: true, text: cleaned };
+}
+
+async function transcribeWithGroq(audio, type, prompt, env) {
   const ext = type.includes('ogg') ? 'ogg' : type.includes('mp4') ? 'mp4' : type.includes('wav') ? 'wav' : 'webm';
   const form = new FormData();
   form.append('file', new Blob([audio], { type }), 'chunk.' + ext);
   form.append('model', 'whisper-large-v3');
   form.append('response_format', 'json');
   form.append('temperature', '0');
-  const prompt = (new URL(request.url).searchParams.get('prompt') || '').slice(0, 800);
   if (prompt) form.append('prompt', prompt);
   let g;
   try {
@@ -460,11 +525,41 @@ async function transcribe(request, env, cors) {
       body: form,
     });
   } catch (e) {
-    return reply({ error: 'groq_unreachable' }, 502, cors);
+    return { ok: false, status: 502, error: 'groq_unreachable', error_description: 'Could not reach Groq API.' };
   }
   const j = await g.json().catch(() => ({}));
-  if (!g.ok) return reply({ error: (j.error && j.error.code) || 'groq_error', error_description: (j.error && j.error.message) || ('Groq error ' + g.status) }, g.status, cors);
-  return reply({ text: j.text || '' }, 200, cors);
+  if (!g.ok) {
+    return { ok: false, status: g.status, error: (j.error && j.error.code) || 'groq_error', error_description: (j.error && j.error.message) || ('Groq error ' + g.status) };
+  }
+  return { ok: true, text: j.text || '' };
+}
+
+// Meeting notetaker & voice dictation: transcribes one short audio chunk in Roman Urdu + English.
+// Prefers Gemini (GEMINI_API_KEY, default model gemini-3.5-flash-lite) and falls back to Groq Whisper (GROQ_API_KEY)
+// if Gemini is unset, rate-limited, or unavailable. Audio is passed through, never stored.
+async function transcribe(request, env, cors) {
+  if (!env.GEMINI_API_KEY && !env.GROQ_API_KEY) {
+    return reply({ error: 'server_not_configured', error_description: 'Add the GEMINI_API_KEY secret in Cloudflare (or GROQ_API_KEY as fallback).' }, 500, cors);
+  }
+  const audio = await request.arrayBuffer();
+  if (audio.byteLength < 1000) return reply({ text: '' }, 200, cors);
+  if (audio.byteLength > 20 * 1024 * 1024) return reply({ error: 'too_large' }, 413, cors);
+  const type = (request.headers.get('content-type') || 'audio/webm').split(';')[0];
+  const prompt = (new URL(request.url).searchParams.get('prompt') || '').slice(0, 800);
+
+  if (env.GEMINI_API_KEY) {
+    const res = await transcribeWithGemini(audio, type, prompt, env);
+    if (res.ok) return reply({ text: res.text }, 200, cors);
+    if (env.GROQ_API_KEY) {
+      const fallback = await transcribeWithGroq(audio, type, prompt, env);
+      if (fallback.ok) return reply({ text: fallback.text }, 200, cors);
+    }
+    return reply({ error: res.error, error_description: res.error_description }, res.status, cors);
+  }
+
+  const res = await transcribeWithGroq(audio, type, prompt, env);
+  if (!res.ok) return reply({ error: res.error, error_description: res.error_description }, res.status, cors);
+  return reply({ text: res.text }, 200, cors);
 }
 
 // ---------- Sync between devices ----------
