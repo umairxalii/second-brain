@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <!-- The app's own styles and icons are loaded from index.html at runtime (single source of truth). -->
 <style id="app-css"></style>
 <style>
@@ -69,7 +69,8 @@
 <div id="sprite"></div>
 <div class="ds">
   <nav class="ds-nav" aria-label="Design system">
-    <div class="ds-brand"><img src="logo.svg" alt=""><div><b>Second Brain</b><span>Design system</span></div></div>
+    <div class="ds-brand"><img src="logo.svg" alt=""><div><b>Second Brain</b><span>Obsidian Craft</span></div></div>
+    <div class="sb-theme" id="ds-theme" role="group" aria-label="Preview theme" style="margin:0 0 14px"><button type="button" class="on" data-t="auto">Auto</button><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button></div>
     <a href="#principles">Principles</a>
     <div class="grp">Foundations</div>
     <a href="#colour">Colour</a><a href="#type">Typography</a><a href="#space">Spacing</a><a href="#corners">Corners</a><a href="#elevation">Elevation</a><a href="#motion">Motion</a><a href="#icons">Icons</a><a href="#logo">Logo</a>
@@ -89,29 +90,29 @@ const sw=(v,label)=>`<div class="ds-sw"><i style="background:var(${v})"></i><div
 const note=(d,x)=>`<div class="ds-note"><div class="ds-do"><b>Do</b>${d}</div><div class="ds-dont"><b>Don’t</b>${x}</div></div>`;
 function page(icons){return `
 <section id="principles" style="padding-top:0"><h1>Second Brain design system</h1>
-<p class="ds-lead">The foundations, components and writing rules behind the Second Brain app. The visual language follows <a class="lnk" style="font-size:inherit" href="https://ui.shadcn.com" target="_blank" rel="noopener">shadcn/ui</a> (new-york style, neutral theme), rebuilt in plain HTML and CSS. Everything on this page is rendered with the app’s own styles and icons, so it always matches what’s live.</p>
+<p class="ds-lead">The foundations, components and writing rules behind the Second Brain app. Built in <b>Obsidian Craft</b> (Linear × Raycast precision): calibrated obsidian slate surfaces, crisp 1px specular borders, unified AI command chrome, and zero-occlusion responsive layouts. Everything on this page is rendered live from <code class="ds-code">index.html</code>.</p>
 <h3>Principles</h3>
 <table class="ds-tbl"><tr><th>Principle</th><th>What it means in practice</th></tr>
-<tr><td>One system</td><td>One button family, one card style, one corner scale, one type scale. New UI is built from the tokens and components below, never from one-off values.</td></tr>
-<tr><td>Monochrome, colour with meaning</td><td>The interface is black, graphite and silver, taken from the brain logo. Colour appears only when it carries information: prayer status, calendar colours, priority, success or danger.</td></tr>
-<tr><td>Quiet until you act</td><td>Surfaces are calm: white or near-black, thin borders, soft shadows. Things respond with a change of tint on hover and a clear 3px focus ring from the keyboard, never by jumping around.</td></tr>
-<tr><td>Calm motion</td><td>Each page eases in once when it opens; nothing animates on scroll. All motion stops when the device asks for reduced motion.</td></tr>
+<tr><td>One system</td><td>One button family, one card style, one architectural corner scale (5 · 7 · 9 · 12 · 14px), one type scale. New UI is built strictly from tokens below.</td></tr>
+<tr><td>Calibrated slate &amp; precision cobalt</td><td>Surfaces step cleanly in neutral slate (<code class="ds-code">#0a0b0e</code> → <code class="ds-code">#13161d</code> → <code class="ds-code">#1a1e28</code> dark; <code class="ds-code">#f7f8fa</code> → <code class="ds-code">#ffffff</code> light). Cobalt accent highlights only primary actions, active states, and AI triggers.</td></tr>
+<tr><td>AI-first command chrome</td><td>Search (<code class="ds-code">Ctrl K</code>), Voice capture, and Ask Claude live permanently in the frosted sticky topbar — always one click away without floating corner buttons covering page controls.</td></tr>
+<tr><td>Responsive at every width</td><td>Compact 242px desktop rail, dimmed tablet drawer with explicit close, and touch-friendly mobile controls (&gt;=38px) with zero horizontal overflow.</td></tr>
 <tr><td>You stay in control</td><td>Claude and the calendar suggest; nothing changes until you approve it. Destructive actions confirm inline, never in a browser pop-up.</td></tr>
-<tr><td>Keyboard-friendly</td><td>Every control is reachable with Tab and shows a visible focus ring. Power shortcuts (Ctrl K, the calendar’s T/D/W/M/J/K/N) are listed where they apply.</td></tr></table>
+<tr><td>Keyboard-friendly</td><td>Every control is reachable with Tab and shows a clear focus state. Power shortcuts (Ctrl K, calendar T/D/W/M/J/K/N) hide automatically on touch devices.</td></tr></table>
 </section>
 
-<section id="colour"><h2>Colour</h2><p class="ds-p">Surface and text tokens switch automatically between light and dark mode (this page follows your system setting; switch it to see the other theme). Values shown are for the current theme.</p>
-<h3>Based on shadcn/ui</h3><p class="ds-p">shadcn’s tokens are mapped onto the app’s existing names, so the whole app picked them up at once.</p><table class="ds-tbl"><tr><th>shadcn token</th><th>Second Brain token</th></tr><tr><td><code class="ds-code">--background</code></td><td><code class="ds-code">--bg</code></td></tr><tr><td><code class="ds-code">--foreground</code></td><td><code class="ds-code">--text</code></td></tr><tr><td><code class="ds-code">--card</code> <span style="color:var(--muted)"> / popover</span></td><td><code class="ds-code">--card</code></td></tr><tr><td><code class="ds-code">--primary</code></td><td><code class="ds-code">--accent</code></td></tr><tr><td><code class="ds-code">--primary-foreground</code></td><td><code class="ds-code">--on-accent</code></td></tr><tr><td><code class="ds-code">--secondary</code> <span style="color:var(--muted)"> / muted</span></td><td><code class="ds-code">--secondary</code></td></tr><tr><td><code class="ds-code">--muted-foreground</code></td><td><code class="ds-code">--muted</code></td></tr><tr><td><code class="ds-code">--accent</code> <span style="color:var(--muted)"> (hover)</span></td><td><code class="ds-code">--hover</code></td></tr><tr><td><code class="ds-code">--destructive</code></td><td><code class="ds-code">--red · --danger</code></td></tr><tr><td><code class="ds-code">--border</code></td><td><code class="ds-code">--line</code></td></tr><tr><td><code class="ds-code">--input</code></td><td><code class="ds-code">--input</code></td></tr><tr><td><code class="ds-code">--ring</code></td><td><code class="ds-code">--ring</code></td></tr><tr><td><code class="ds-code">--sidebar</code></td><td><code class="ds-code">--side</code></td></tr><tr><td><code class="ds-code">--sidebar-accent</code></td><td><code class="ds-code">--active</code></td></tr><tr><td><code class="ds-code">--input/30</code> <span style="color:var(--muted)"> (dark fields)</span></td><td><code class="ds-code">--field</code></td></tr><tr><td><code class="ds-code">--radius</code> <span style="color:var(--muted)"> sm · md · lg · xl</span></td><td><code class="ds-code">--r-sm · --r · --r-lg · --r-xl</code></td></tr></table><h3>Surfaces &amp; text</h3><div class="ds-grid">
-${sw('--bg','Page background')}${sw('--side','Sidebar, secondary surface')}${sw('--card','Cards, panels, inputs')}${sw('--hover','Hover wash')}${sw('--active','Selected wash')}${sw('--line','Borders, dividers')}${sw('--line-2','Strong border, hover border')}${sw('--text','Primary text')}${sw('--muted','Secondary text')}${sw('--faint','Hints, labels, placeholders')}${sw('--accent','Primary action')}${sw('--on-accent','Text on primary action')}${sw('--secondary','Muted surface, tab track')}${sw('--input','Field border')}${sw('--ring','Focus ring')}${sw('--field','Field fill (dark mode)')}${sw('--brand-ink','Logo tile, brand black')}</div>
+<section id="colour"><h2>Colour</h2><p class="ds-p">Surface and text tokens switch cleanly between light and dark mode (use the Auto / Light / Dark switcher in the sidebar to inspect both themes). Values shown are computed live.</p>
+<h3>Surfaces &amp; text</h3><div class="ds-grid">
+${sw('--bg','Page canvas')}${sw('--side','Sidebar rail')}${sw('--card','Cards & panels')}${sw('--elevated','Popovers & active segments')}${sw('--field','Recessed inputs')}${sw('--hover','Hover wash')}${sw('--active','Selected wash')}${sw('--line','Hairline borders')}${sw('--line-2','Strong / hover borders')}${sw('--ink','Headings & emphasis')}${sw('--text','Primary text')}${sw('--muted','Secondary text')}${sw('--faint','Hints & placeholders')}${sw('--accent','Precision cobalt accent')}${sw('--on-accent','Text on accent')}${sw('--secondary','Muted tracks & pills')}${sw('--sel','Selection & AI tint')}</div>
 <h3>Meaning</h3><div class="ds-grid">${sw('--success','Done, connected, accepted')}${sw('--danger','Errors, delete, overdue, now line')}${sw('--warning','Maybe, primary star, attention')}${sw('--info','Converter best time, neutral highlight')}${sw('--prio-med','Medium priority dot')}${sw('--gold','Quran progress')}</div>
 <h3>Prayer status</h3><div class="ds-grid">${sw('--p-masjid','Prayed in masjid')}${sw('--p-home','Prayed at home')}${sw('--p-qaza','Qaza')}${sw('--p-missed','Missed')}</div>
 <h3>Tags (chips)</h3><div class="ds-demo">${['gray','blue','green','orange','red','purple','yellow'].map(c=>`<span class="chip ${c==='gray'?'':c}">${c}</span>`).join('')}</div>
 <p class="ds-p">Chip colours come in background/text pairs (<code class="ds-code">--c-blue</code> / <code class="ds-code">--t-blue</code>) tuned for contrast in both themes.</p>
 <h3>Time converter</h3><div class="ds-grid">${sw('--cv-night','Night')}${sw('--cv-dusk','Dawn and dusk')}${sw('--cv-day','Working day')}</div>
-${note('Use a token for every colour, and colour only things that mean something.','Pick a new hex value in a component, or use colour purely for decoration. Calendar colours come from Google; don’t restyle them.')}
+${note('Use a token for every colour, and colour only things that mean something.','Pick a new hex value in a component, use pure #000000 dark backgrounds, or add decorative neon/purple glows.')}
 </section>
 
-<section id="type"><h2>Typography</h2><p class="ds-p"><b>Geist</b> for everything, <b>Geist Mono</b> for small technical labels (time ticks, keyboard shortcuts, tokens). Numbers in stats use tabular figures so columns line up.</p>
+<section id="type"><h2>Typography</h2><p class="ds-p"><b>Geist</b> &amp; <b>Inter</b> for UI copy, <b>Geist Mono</b> for time ticks, keyboard shortcuts, and inline code tokens. Numbers use tabular figures so columns align crisply.</p>
 ${[['--fs-5xl','Page title on wide screens',700],['--fs-4xl','Home greeting',600],['--fs-3xl','Large stat',600],['--fs-2xl','Section title, calendar month',600],['--fs-xl','Panel title, event title',600],['--fs-lg','Card title, emphasised body',600],['--fs-base','Body text',400],['--fs-md','Secondary body, controls',400],['--fs-sm','Meta text, chips, hints',400],['--fs-xs','Small labels',500],['--fs-2xs','Overlines, time ticks',600]].map(([t,u,w])=>`<div class="ds-row"><code>${t} · <span data-val="${t}"></span></code><span style="font-size:var(${t});font-weight:${w};letter-spacing:${w>=600?'-.02em':'0'}">${u}</span></div>`).join('')}
 <div class="ds-row"><code>--mono</code><span style="font-family:var(--mono);font-size:var(--fs-sm)">9:30 AM · Ctrl K · --fs-sm</span></div>
 ${note('Use the type scale tokens; headings in sentence case; one h1 per page.','Set a pixel font size, use ALL CAPS for anything but tiny overlines, or bold whole paragraphs.')}
@@ -121,13 +122,13 @@ ${note('Use the type scale tokens; headings in sentence case; one h1 per page.',
 ${['--s-1','--s-2','--s-3','--s-4','--s-5','--s-6','--s-7','--s-8','--s-9','--s-10'].map(t=>`<div class="ds-space"><code class="ds-code">${t} · <span data-val="${t}"></span></code><i style="width:calc(var(${t}) * 4)"></i></div>`).join('')}
 </section>
 
-<section id="corners"><h2>Corners</h2><p class="ds-p">shadcn’s scale from a 10px base radius: 6 · 8 · 10 · 14, plus 4px for checkboxes and full pills for badges.</p>
-<div class="ds-rad">${[['--r-xs','checkboxes'],['--r-sm','small items'],['--r','buttons, inputs'],['--r-lg','alerts, dialogs, tabs'],['--r-xl','cards, panels'],['--r-pill','badges, pills']].map(([t,u])=>`<div style="border-radius:var(${t})" title="${u}">${t}</div>`).join('')}</div>
+<section id="corners"><h2>Corners</h2><p class="ds-p">Architectural Obsidian Craft corner scale: 5 · 7 · 9 · 12 · 14px, plus full pills for compact status badges.</p>
+<div class="ds-rad">${[['--r-xs','tags'],['--r-sm','small buttons, nav'],['--r','buttons, inputs'],['--r-lg','dialogs, bars'],['--r-xl','cards, panels'],['--r-pill','status badges']].map(([t,u])=>`<div style="border-radius:var(${t})" title="${u}">${t}</div>`).join('')}</div>
 </section>
 
-<section id="elevation"><h2>Elevation</h2><p class="ds-p">shadcn’s three shadows: a hairline under controls, a soft one under cards, a larger one for anything floating.</p>
-<div class="ds-demo">${[['--shadow-xs','buttons, inputs'],['--shadow-sm','cards'],['--shadow','dialogs, toasts, floating']].map(([t,u])=>`<div style="width:150px;height:84px;border-radius:var(--r);background:var(--card);box-shadow:var(${t});display:grid;place-items:center;text-align:center;font-size:var(--fs-xs);color:var(--muted)"><span><b style="font-family:var(--mono)">${t}</b><br>${u}</span></div>`).join('')}</div>
-<h3>Layers</h3><table class="ds-tbl"><tr><th>Token</th><th>Used for</th></tr>${[['--z-sticky','Sticky top bar'],['--z-fab','Ask Claude button'],['--z-drawer','Item side panel'],['--z-overlay','Search, settings, pop-ups'],['--z-recbar','Notetaker recording bar'],['--z-toast','Toast messages']].map(([a,b])=>`<tr><td><code class="ds-code">${a}</code></td><td>${b}</td></tr>`).join('')}</table>
+<section id="elevation"><h2>Elevation</h2><p class="ds-p">Calibrated shadows paired with hairline borders and top specular highlights in dark mode.</p>
+<div class="ds-demo">${[['--shadow-xs','buttons, inputs'],['--card-shadow','cards, lanes'],['--lift','hovered cards'],['--shadow','dialogs, toasts, drawers']].map(([t,u])=>`<div style="width:150px;height:84px;border-radius:var(--r-lg);background:var(--card);box-shadow:var(${t});display:grid;place-items:center;text-align:center;font-size:var(--fs-xs);color:var(--muted)"><span><b style="font-family:var(--mono)">${t}</b><br>${u}</span></div>`).join('')}</div>
+<h3>Layers</h3><table class="ds-tbl"><tr><th>Token</th><th>Used for</th></tr>${[['--z-sticky','Sticky frosted topbar'],['--z-drawer','Item & tablet sidebar drawer'],['--z-overlay','Command search, settings, pop-ups'],['--z-recbar','Notetaker recording bar'],['--z-toast','Toast messages']].map(([a,b])=>`<tr><td><code class="ds-code">${a}</code></td><td>${b}</td></tr>`).join('')}</table>
 </section>
 
 <section id="motion"><h2>Motion</h2><p class="ds-p">One easing curve, three durations. Hover the boxes.</p>
@@ -223,8 +224,11 @@ ${note('Say what happened and what to do next, in one or two sentences.','Show r
     document.getElementById('sprite').innerHTML=sprite;
     const icons=[...document.querySelectorAll('#sprite symbol')].map(s=>s.id.replace(/^i-/,''));
     document.getElementById('ds').innerHTML=page(icons);
-    document.querySelectorAll('[data-val]').forEach(el=>{el.textContent=val(el.dataset.val)});
-    matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>document.querySelectorAll('[data-val]').forEach(el=>{el.textContent=val(el.dataset.val)}));
+    const refresh=()=>document.querySelectorAll('[data-val]').forEach(el=>{el.textContent=val(el.dataset.val)});
+    refresh();
+    const dt=document.getElementById('ds-theme');
+    if(dt)dt.addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;const t=b.dataset.t;if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;dt.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));refresh()});
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change',refresh);
     if(location.hash)document.querySelector(location.hash)?.scrollIntoView();
   }catch(e){document.getElementById('ds').innerHTML='<p class="ds-loading">Couldn’t load the app’s styles. Open this page from the website, not as a file.</p>'}
 })();

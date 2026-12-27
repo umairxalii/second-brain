@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Same palette as the app's Apple style (DESIGN.md): dark -->
+<!-- Same palette as the app's Obsidian Craft style (DESIGN.md): dark -->
 <resources>
-    <color name="w_bg">#1C1C1E</color>
-    <color name="w_card">#2C2C2E</color>
-    <color name="text">#F5F5F7</color>
-    <color name="sub">#A1A1A6</color>
-    <color name="faint">#8E8E93</color>
-    <color name="accent">#0A84FF</color>
-    <color name="namaz">#30D158</color>
-    <color name="todo">#FF9F0A</color>
-    <color name="app_bg">#000000</color>
-    <color name="line">#2C2C2E</color>
+    <color name="w_bg">#13161D</color>
+    <color name="w_card">#1C202A</color>
+    <color name="text">#E6E8EE</color>
+    <color name="sub">#9198A6</color>
+    <color name="faint">#656C7C</color>
+    <color name="accent">#3B82F6</color>
+    <color name="namaz">#22C55E</color>
+    <color name="todo">#F59E0B</color>
+    <color name="app_bg">#0A0B0E</color>
+    <color name="line">#252A36</color>
 </resources>
