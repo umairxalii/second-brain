@@ -37,13 +37,36 @@ jobs:
         env:
           ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
         run: |
-          if [ -n "$ANDROID_KEYSTORE_B64" ]; then
-            printf '%s' "$ANDROID_KEYSTORE_B64" | tr -d ' \t\r\n' | base64 -d > "$RUNNER_TEMP/release.keystore"
-            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
-            echo "Using repository signing keystore."
-          else
-            echo "No ANDROID_KEYSTORE_B64 secret set; falling back to runner debug keystore."
-          fi
+          python3 - <<'PY'
+          import base64, os, re, sys
+          raw = os.environ.get("ANDROID_KEYSTORE_B64", "")
+          if not raw.strip():
+              print("No ANDROID_KEYSTORE_B64 secret set; falling back to runner debug keystore.")
+              sys.exit(0)
+          s = raw.strip().lstrip("\ufeff").strip('"\'')
+          s = re.sub(r"\s+", "", s)
+          bad = sorted(set(re.findall(r"[^A-Za-z0-9+/=_-]", s)))
+          if bad:
+              print(f"ERROR: ANDROID_KEYSTORE_B64 is not valid base64 (raw_len={len(raw)}, clean_len={len(s)}, invalid_char_kinds={len(bad)}).")
+              sys.exit(1)
+          s = s.replace("-", "+").replace("_", "/")
+          if len(s) % 4:
+              s += "=" * (4 - len(s) % 4)
+          try:
+              data = base64.b64decode(s, validate=True)
+          except Exception as e:
+              print(f"ERROR: base64 decode failed (clean_len={len(s)}): {e}")
+              sys.exit(1)
+          if len(data) < 500:
+              print(f"ERROR: decoded keystore is too small ({len(data)} bytes); expected ~2000-4000 bytes.")
+              sys.exit(1)
+          out = os.path.join(os.environ["RUNNER_TEMP"], "release.keystore")
+          with open(out, "wb") as f:
+              f.write(data)
+          with open(os.environ["GITHUB_ENV"], "a") as f:
+              f.write(f"ANDROID_KEYSTORE_PATH={out}\n")
+          print(f"Decoded repository signing keystore ({len(data)} bytes).")
+          PY
 
       - name: Run unit tests
         working-directory: android-app
