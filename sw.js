@@ -1,6 +1,6 @@
 // Network-first: always try the latest version from GitHub, fall back to the cached copy offline.
-const CACHE = 'second-brain-v5';
-self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html', './manifest.webmanifest', './icon-192.png', './logo.svg', './notify/badge.png', './notify/n-namaz.png', './notify/n-check.png', './notify/n-meet.png', './notify/n-bell.png']).catch(() => {}))); });
+const CACHE = 'second-brain-v6';
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html', './manifest.webmanifest', './icon-192.png', './logo.svg', './notify/badge.png', './notify/n-namaz.png', './notify/n-check.png', './notify/n-meet.png', './notify/n-bell.png', './notify/n-food.png']).catch(() => {}))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('second-brain-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const req = e.request;
@@ -22,6 +22,7 @@ const LOOK = {
   office: { icon: 'notify/n-check.png', vibrate: [150] },
   meet: { icon: 'notify/n-meet.png', vibrate: [90, 60, 90, 60, 90] },
   todo: { icon: 'notify/n-bell.png', vibrate: [200, 100, 200] },
+  food: { icon: 'notify/n-food.png', vibrate: [200, 100, 200] },
 };
 const look = k => LOOK[k] || { icon: 'notify/n-bell.png', vibrate: [150] };
 const BADGE = 'notify/badge.png';
@@ -47,6 +48,7 @@ self.addEventListener('push', e => e.waitUntil((async () => {
       requireInteraction: !!x.sticky, timestamp: x.at || Date.now(),
       data: { url: isStudy(x) ? './#study' : x.url || './#home', join: x.join || '', kind: x.kind || '', prayer: x.prayer || '', date: x.date || '', tid: x.tid || '' },
       actions: x.kind === 'todo' && x.tid ? [{ action: 'tdone', title: 'Done' }, { action: 'snooze', title: 'Snooze 1 hr' }]
+        : x.kind === 'food' ? [{ action: 'open', title: 'Log food' }, { action: 'snooze', title: 'Snooze 1 hr' }]
         : x.kind === 'namaz' && x.prayer ? [{ action: 'masjid', title: 'Masjid' }, { action: 'home', title: 'Home' }]
         : x.kind === 'check' && x.join ? [{ action: 'join', title: 'Open chat' }, { action: 'open', title: 'Open app' }]
         : x.join ? [{ action: 'join', title: 'Join' }, { action: 'open', title: 'Open app' }] : [],
@@ -66,9 +68,9 @@ self.addEventListener('notificationclick', e => {
       (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).forEach(c => c.postMessage({ sb: 'tdone' }));
       return;
     }
-    if (e.action === 'snooze' && d.tid) {
+    if (e.action === 'snooze' && (d.tid || d.kind === 'food')) {
       const id = await pushGet('id', '');
-      try { await fetch(WORKER + '/push/snooze', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, tid: d.tid, date: d.date, title: e.notification.title, at: Date.now() + 3600000 }) }); } catch (err) { /* offline */ }
+      try { await fetch(WORKER + '/push/snooze', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, tid: d.tid || ('food-' + d.date), date: d.date, kind: d.kind || 'todo', url: d.url || '', title: e.notification.title, body: e.notification.body || '', at: Date.now() + 3600000 }) }); } catch (err) { /* offline */ }
       return;
     }
     // a check-in reminder: tapping the card opens the app (My Day); only the "Open chat" button opens the chat

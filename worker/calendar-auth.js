@@ -120,7 +120,7 @@ export default {
 // what to show, so nothing needs encrypting and the reminder text never passes through Google's push servers.
 const PRAYERS = [['fajr', 'Fajr'], ['dhuhr', 'Dhuhr'], ['asr', 'Asr'], ['maghrib', 'Maghrib'], ['isha', 'Isha']];
 const SITE = 'https://umairxalii.github.io/second-brain/';
-const VERSION = 6; // shown in the app so it can tell when this code needs re-pasting
+const VERSION = 7; // shown in the app so it can tell when this code needs re-pasting
 
 async function push(request, env, cors) {
   if (!env.PUSH) return reply({ error: 'push_not_configured', error_description: 'Bind a KV namespace named PUSH to this Worker.' }, 500, cors);
@@ -181,7 +181,9 @@ async function push(request, env, cors) {
     const now = Date.now(); const at = Math.floor((+body.at || 0) / 60000) * 60000;
     if (!(at > now && at < now + 7 * 86400000)) return reply({ error: 'bad_request' }, 400, cors);
     const tid = String(body.tid || '').slice(0, 40);
-    const x = { id: tid + '.s' + at, tid, date: /^\d{4}-\d{2}-\d{2}$/.test(body.date || '') ? body.date : '', at, title: String(body.title || 'To-do').slice(0, 200), body: 'Snoozed reminder' };
+    const kind = body.kind === 'food' ? 'food' : 'todo';
+    const url = typeof body.url === 'string' && /^\.\/#[\w-]+$/.test(body.url) ? body.url : (kind === 'food' ? './#food' : './#personal');
+    const x = { id: tid + '.s' + at, tid, kind, url, date: /^\d{4}-\d{2}-\d{2}$/.test(body.date || '') ? body.date : '', at, title: String(body.title || (kind === 'food' ? 'Log today’s food' : 'To-do')).slice(0, 200), body: String(body.body || 'Snoozed reminder').slice(0, 120) };
     dev.snz = [...(dev.snz || []).filter(s => s.at > now - 3600000 && s.tid !== tid), x].slice(-20);
     await env.PUSH.put('devices', JSON.stringify(devs));
     return reply({ ok: true }, 200, cors);
@@ -221,6 +223,15 @@ function cleanRules(r) {
         name: String(c.name || 'Work').slice(0, 60), type: c.type === 'out' ? 'out' : 'in', at: hm(c.at),
         app: String(c.app || '').slice(0, 20), url: /^https:\/\//.test(c.url || '') ? String(c.url).slice(0, 500) : '', msg: String(c.msg || '').slice(0, 300),
       })).filter(c => c.at) },
+    // end-of-day food log reminder with today's synced calorie summary
+    food: {
+      on: !!(r.food && r.food.on),
+      at: hm(r.food && r.food.at) || '21:30',
+      date: /^\d{4}-\d{2}-\d{2}$/.test(r.food && r.food.date || '') ? r.food.date : '',
+      kcal: Math.max(0, Math.min(50000, Math.round(+(r.food && r.food.kcal) || 0))),
+      count: Math.max(0, Math.min(500, Math.round(+(r.food && r.food.count) || 0))),
+      target: Math.max(100, Math.min(20000, Math.round(+(r.food && r.food.target) || 2200))),
+    },
   };
 }
 
@@ -320,6 +331,7 @@ function wall(ms, tz) {
 const hmShift = (hm, d) => { const [h, m] = hm.split(':').map(Number); const x = ((h * 60 + m + d) % 1440 + 1440) % 1440; return String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0'); };
 const hm12 = hm => { const [h, m] = hm.split(':').map(Number); return (h % 12 || 12) + ':' + String(m).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'); };
 const at12 = (ms, tz) => hm12(wall(ms, tz).hm);
+const fmtNum = n => Math.round(+n || 0).toLocaleString('en-US');
 
 // Every reminder due in [from, to)
 function dueItems(dev, from, to) {
@@ -343,6 +355,13 @@ function dueItems(dev, from, to) {
       out.push({ id: 'c-' + i + '-' + c.type + '-' + w.date, kind: 'check', at: m, title: (c.type === 'out' ? 'Check out' : 'Check in') + ' · ' + c.name,
         body: c.msg ? 'Send “' + c.msg + '” in ' + app + '.' : 'Time to ' + (c.type === 'out' ? 'check out' : 'check in') + ' on ' + app + '.', url: './#myday', join: c.url, sticky: true });
     });
+    if (R.food && R.food.on && R.food.at === w.hm) {
+      const logged = R.food.date === w.date && R.food.count > 0;
+      out.push({ id: 'f-' + w.date + '-' + R.food.at, kind: 'food', tid: 'food-' + w.date, date: w.date, at: m,
+        title: logged ? 'Finish today’s food log' : 'Log today’s food',
+        body: logged ? fmtNum(R.food.kcal) + ' / ' + fmtNum(R.food.target) + ' kcal logged so far · anything else to add?' : 'Nothing logged today yet · tap to log your meals.',
+        url: './#food', sticky: true });
+    }
   }
   if (R.meet && R.meet.on) (dev.meetings || []).forEach(ev => {
     const pre = ev.at - R.meet.lead * 60000;
@@ -350,9 +369,10 @@ function dueItems(dev, from, to) {
     if (R.meet.start && ev.at >= from && ev.at < to) out.push({ id: 'm-' + ev.id + '-now', kind: 'meet', at: ev.at, title: ev.title, body: 'Starting now · ' + at12(ev.at, tz), url: './#calendar', join: ev.url, sticky: true });
   });
   [...(dev.todos || []), ...(dev.snz || [])].forEach(x => {
-    if (x.at >= from && x.at < to) out.push({ id: 't-' + x.id, kind: 'todo', tid: x.tid, date: x.date, at: x.at, title: x.title, body: x.body || 'Personal reminder', url: './#personal', sticky: true });
+    const k = x.kind === 'food' ? 'food' : 'todo';
+    if (x.at >= from && x.at < to) out.push({ id: (k === 'food' ? 'f-' : 't-') + x.id, kind: k, tid: x.tid, date: x.date, at: x.at, title: x.title, body: x.body || (k === 'food' ? 'Snoozed food log reminder' : 'Personal reminder'), url: x.url || (k === 'food' ? './#food' : './#personal'), sticky: true });
   });
-  if (dev.test && dev.test >= from - 60000 && dev.test < to) out.push({ id: 'test-' + dev.test, kind: 'test', title: 'Notifications are working', body: 'Namaz, check-ins and meetings will arrive like this.', url: './#notifications' });
+  if (dev.test && dev.test >= from - 60000 && dev.test < to) out.push({ id: 'test-' + dev.test, kind: 'test', title: 'Notifications are working', body: 'Namaz, check-ins, meetings and food log reminders will arrive like this.', url: './#notifications' });
   return out;
 }
 
@@ -367,9 +387,10 @@ function nextItems(dev, from, to) {
       if (R.office.out) out.push({ fire: atWall(date, R.office.out, tz), title: 'Check out', kind: 'office' });
     }
     if (R.checks && R.checks.on && (R.checks.days || []).includes(dow)) R.checks.list.forEach(c => out.push({ fire: atWall(date, c.at, tz), title: (c.type === 'out' ? 'Check out' : 'Check in') + ' · ' + c.name, kind: 'check' }));
+    if (R.food && R.food.on && R.food.at) out.push({ fire: atWall(date, R.food.at, tz), title: 'Log today’s food', kind: 'food' });
   }
   if (R.meet && R.meet.on) (dev.meetings || []).forEach(ev => { if (R.meet.lead) out.push({ fire: ev.at - R.meet.lead * 60000, title: ev.title, kind: 'meet' }); if (R.meet.start) out.push({ fire: ev.at, title: ev.title, kind: 'meet' }); });
-  [...(dev.todos || []), ...(dev.snz || [])].forEach(x => out.push({ fire: x.at, title: x.title, kind: 'todo' }));
+  [...(dev.todos || []), ...(dev.snz || [])].forEach(x => out.push({ fire: x.at, title: x.title, kind: x.kind === 'food' ? 'food' : 'todo' }));
   return out.filter(x => x.fire >= from && x.fire < to).sort((a, b) => a.fire - b.fire);
 }
 
