@@ -5120,6 +5120,46 @@ textarea.title-input{display:block;resize:none;overflow:hidden;field-sizing:cont
 .home-v2 .proj-row{padding:10px 12px}
 .home-v2 .hm-stack{gap:6px}
 
+/* The name of a task always comes first. Long names wrap instead of being cut. When a list is too narrow for the name and its labels side by side
+   (a Prompt button or four labels: under 860px; three labels: under 460px), the labels and buttons move to a line under the name */
+@media (min-width:761px){
+  #view .list{container-type:inline-size}
+  #view .row>.t:not(.tw){white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+  @container (max-width:860px){
+    #view :is(.list:has(.tp-chip),.page:not(.home-v2) .list:has(.row>.meta>:nth-child(4)),.pg-inbox .list) .row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;row-gap:4px;align-items:center;padding-top:10px;padding-bottom:10px;
+      &>:first-child{grid-column:1;grid-row:1;align-self:start}
+      &>.t{grid-column:2/-1;grid-row:1}
+      &>.prio{grid-column:1;grid-row:2;justify-self:center}
+      &>.meta{grid-column:2;grid-row:2;min-height:28px;margin:0;padding:0;justify-content:flex-start;flex-wrap:wrap}
+      &>.acts{grid-column:3;grid-row:2;justify-self:end}
+      &>.meta>.tp-chip{order:9}
+    }
+  }
+  @container (max-width:460px){
+    #view .list:has(.row>.meta>:nth-child(3)) .row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;row-gap:4px;align-items:center;padding-top:10px;padding-bottom:10px;
+      &>:first-child{grid-column:1;grid-row:1;align-self:start}
+      &>.t{grid-column:2/-1;grid-row:1}
+      &>.prio{grid-column:1;grid-row:2;justify-self:center}
+      &>.meta{grid-column:2;grid-row:2;min-height:28px;margin:0;padding:0;justify-content:flex-start;flex-wrap:wrap}
+      &>.acts{grid-column:3;grid-row:2;justify-self:end}
+      &>.meta>.tp-chip{order:9}
+    }
+  }
+}
+
+/* Buttons that appear on hover never take room from the name, so a row keeps its height: they sit over the labels on the right, clear of the Prompt button */
+@media (min-width:761px) and (hover:hover){
+  @container (min-width:861px){
+    #view .page:not(.pg-inbox) .row:has(>.acts){
+      &>.meta{min-width:150px;justify-content:flex-end}
+      &>.meta:has(.tp-chip){min-width:244px}
+      &>.acts{position:absolute;right:6px;top:50%;transform:translateY(-50%);padding-left:20px;background:linear-gradient(90deg,transparent,var(--surf-subtle) 16px)}
+      &>.acts:has([data-action=unmyday]){position:static;transform:none;padding:0;background:none;display:flex;visibility:hidden}
+      &:hover>.acts{visibility:visible}
+    }
+  }
+}
+
 /* Filing buttons in the inbox are always visible, not only on hover */
 .pg-inbox .row .acts{display:flex;opacity:1;position:static;gap:6px}
 .pg-inbox .row .acts .i{width:14px;height:14px}
