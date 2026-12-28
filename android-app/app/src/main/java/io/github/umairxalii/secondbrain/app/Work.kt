@@ -119,7 +119,7 @@ private fun LazyListScope.solid(key: Any? = null, body: @Composable ColumnScope.
 
             // Solid surfaces below the hero (zero glass)
             if (Update.found != null) solid("update") { UpdateCard() }
-            if (!Sync.on) solid("sync") { CardBox(onClick = { Nav.go("settings") }) { Bold("Connect your Second Brain"); Hint("Add the sync code from your PC to see your tasks, notes and habits here. Tap to set up.") } }
+            if (!Sync.on) solid("sync") { CardBox(onClick = { Nav.go("settings:sync") }) { Bold("Connect your Second Brain"); Hint("Add the sync code from your PC to see your tasks, notes and habits here. Tap to set up.") } }
             else if (Sync.error.isNotEmpty()) solid("syncerr") { Err(Sync.error) }
             if (cnQueue().isNotEmpty()) solid("cn") { FromClaudeBanner() }
             if (next != null && next.meet.isNotEmpty()) solid("meet") { CardBox(onClick = { Nav.go("calendar") }) { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { Column(Modifier.weight(1f)) { Hint(if (next.start <= now) "Happening now" else "Next meeting"); Bold(next.title); Hint(fmtClock(hmOf(next.start)) + " – " + fmtClock(hmOf(next.end))) }; Btn("Join") { openUrl(c, next.meet) } } } }
@@ -198,7 +198,7 @@ private fun LazyListScope.solid(key: Any? = null, body: @Composable ColumnScope.
     val regular = live("inbox").filter { !(it.s("src") == "connector" && it.s("cnKind") == "task") }.sortedByDescending { it.l("created") }
     val tot = q.size + regular.size
     Page("Inbox", "Turn each item into a task, note, resource or project.") {
-        one("focal") { FocalHeader("$tot", if (tot == 1) "item to process" else "items to process", if (q.isNotEmpty()) "${q.size} from Claude · ${regular.size} captured" else if (tot > 0) "Ready to triage" else "Inbox zero") }
+        one("focal") { FocalHeader("$tot", if (tot == 1) "item to process" else "items to process", if (q.isNotEmpty()) "${q.size} from Claude · ${regular.size} captured" else "") }
         one { AddBox("Capture anything", "Save") { Nav.say(capture(it)) } }
         if (q.isNotEmpty()) {
             one("cn-head") {
@@ -261,23 +261,23 @@ private fun LazyListScope.solid(key: Any? = null, body: @Composable ColumnScope.
 }
 @Composable fun ProjectsScreen() { val allP = live("project"); val actN = allP.count { it.s("status").ifEmpty { "planning" } == "active" }
     Page("Projects", actions = { IconBtn(Icons.Outlined.Add, "New project") { Nav.go("item:" + Store.create("kind" to "project", "title" to "", "emoji" to "🌐", "status" to "active", "area" to "").id) } }) {
-        one("focal") { FocalHeader("$actN", if (actN == 1) "active project" else "active projects", "${allP.size} total") }
+        one("focal") { FocalHeader("$actN", if (actN == 1) "active project" else "active projects", if (allP.size > actN) "${allP.size} in total" else "") }
         PSTATUS.forEach { (k, l) -> val p = allP.filter { it.s("status").ifEmpty { "planning" } == k }; if (p.isNotEmpty()) { head(l, p.size); rows(p.sortedBy { it.title.lowercase() }, "") { ProjLine(it) } } }; if (allP.isEmpty()) one { Empty("No projects yet.") } } }
 @Composable fun ProjLine(p: JSONObject) { Store.rev; val (d, n) = progress(p.id); CardBox(onClick = { Nav.go("item:" + p.id) }) { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Text(p.s("emoji").ifEmpty { "🌐" }, fontSize = 16.sp); Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) { Bold(p.title.ifEmpty { "Untitled" }); Hint(listOf(nameOf(p.s("area")), "$d/$n tasks", p.s("deadline").let { if (it.isEmpty()) "" else "due " + fmtDate(it) }).filter { it.isNotEmpty() }.joinToString(" · ")) } }; if (n > 0) Bar(d / n.toFloat(), C.co(p.s("area"))) } }
 @Composable fun CompaniesScreen() { val cos = companies()
     Page("Companies", actions = { IconBtn(Icons.Outlined.Add, "New company") { val n = cos.size; Nav.go("item:" + Store.create("kind" to "area", "title" to "", "emoji" to "🏢", "color" to listOf("blue", "purple", "green", "orange", "teal", "pink", "red", "yellow")[n % 8], "order" to n).id) } }) {
-        one("focal") { FocalHeader("${cos.size}", if (cos.size == 1) "company" else "companies", "${openTasks().size} open tasks across workspace") }
-        rows(cos, "No companies yet.") { c -> Line((c.s("emoji") + " " + c.title).trim(), "Projects ${live("project").count { it.s("area") == c.id && it.s("status") != "done" }} · Open tasks ${openTasks().count { coOf(it) == c.id }}", C.co(c.id)) { Nav.go("item:" + c.id) } } } }
+        one("focal") { FocalHeader("${cos.size}", if (cos.size == 1) "company" else "companies", nOf(openTasks().size, "open task")) }
+        rows(cos, "No companies yet.") { c -> Line((c.s("emoji") + " " + c.title).trim(), nOf(live("project").count { it.s("area") == c.id && it.s("status") != "done" }, "project") + " · " + nOf(openTasks().count { coOf(it) == c.id }, "open task"), C.co(c.id)) { Nav.go("item:" + c.id) } } } }
 @Composable fun NotesScreen() { Store.rev; var f by rememberSaveable { mutableStateOf("All") }; var q by rememberState(""); val allN = live("note"); Page("Notes", actions = { IconBtn(Icons.Outlined.Add, "New note") { Nav.go("item:" + Store.create("kind" to "note", "title" to "", "ntype" to (if (f == "All") "Note" else f), "project" to "", "area" to "").id) } }) {
-    one("focal") { FocalHeader("${allN.size}", if (allN.size == 1) "note" else "notes", "${allN.count { it.b("pinned") }} pinned") }
+    one("focal") { FocalHeader("${allN.size}", if (allN.size == 1) "note" else "notes", allN.count { it.b("pinned") }.let { if (it > 0) "$it pinned" else "" }) }
     one { Input(q, { q = it }, "Search notes") }; one { Choices((listOf("All") + NTYPES).map { it to it }, f) { f = it } }
     rows(allN.filter { (f == "All" || it.s("ntype").ifEmpty { "Note" } == f) && (q.isBlank() || (it.title + " " + it.s("body")).contains(q.trim(), true)) }.sortedWith(compareBy({ !it.b("pinned") }, { -it.l("updated") })), "No notes here.") { n -> Line((if (n.b("pinned")) "📌 " else "") + n.title.ifEmpty { "Untitled" }, listOf(n.s("ntype").ifEmpty { "Note" }, nameOf(coOf(n)), fmtDate(dayOf(n.l("updated")))).filter { it.isNotEmpty() }.joinToString(" · ")) { Nav.go("item:" + n.id) } } } }
 @Composable fun ResourcesScreen() { Store.rev; var f by rememberSaveable { mutableStateOf("All") }; val c = LocalContext.current; val allR = live("resource"); Page("Resources", actions = { IconBtn(Icons.Outlined.Add, "New resource") { Nav.go("item:" + Store.create("kind" to "resource", "title" to "", "rtype" to (if (f == "All") "Link" else f), "url" to "", "project" to "", "area" to "").id) } }) {
-    one("focal") { FocalHeader("${allR.size}", if (allR.size == 1) "saved resource" else "saved resources", if (f == "All") "All resource types" else "Filtered by $f") }
+    one("focal") { FocalHeader("${allR.size}", if (allR.size == 1) "saved resource" else "saved resources") }
     one { Choices((listOf("All") + RTYPES).map { it to it }, f) { f = it } }; rows(allR.filter { f == "All" || it.s("rtype").ifEmpty { "Link" } == f }.sortedByDescending { it.l("updated") }, "Nothing saved here.") { r -> Line(r.title, listOf(r.s("rtype"), nameOf(coOf(r)), r.s("tags")).filter { it.isNotEmpty() }.joinToString(" · "), end = { if (r.s("url").startsWith("https://")) IconBtn(Icons.AutoMirrored.Outlined.OpenInNew, "Open link", C.accent) { openUrl(c, r.s("url")) } }) { Nav.go("item:" + r.id) } } } }
 @Composable fun ArchiveScreen() { val arch = Store.items.values.filter { it.b("archived") && it.kind in KLABEL }.sortedByDescending { it.l("updated") }
-    Page("Archive") { one("focal") { FocalHeader("${arch.size}", if (arch.size == 1) "archived item" else "archived items", "Restore any time") }
-        rows(arch, "Archive is empty.") { x -> Line(x.title, KLABEL[x.kind]!!, end = { Btn("Restore") { x.put("archived", false); Store.touch(x) } }) { if (x.kind != "habit") Nav.go("item:" + x.id) } } } }
+    Page("Archive") { one("focal") { FocalHeader("${arch.size}", if (arch.size == 1) "item in the archive" else "items in the archive") }
+        rows(arch, "Nothing archived yet.") { x -> Line(x.title, KLABEL[x.kind]!!, end = { Btn("Restore") { x.put("archived", false); Store.touch(x) } }) { if (x.kind != "habit") Nav.go("item:" + x.id) } } } }
 @Composable fun SearchScreen() { Store.rev; var q by rememberState(""); Page("Search") { one { Input(q, { q = it }, "Search everything") }; if (q.trim().length > 1) rows(Store.items.values.filter { it.kind in listOf("task", "note", "project", "area", "resource", "inbox", "todo", "study", "convo", "job") && (it.title + " " + it.s("body") + " " + it.s("company")).contains(q.trim(), true) }.sortedWith(compareBy({ it.b("archived") }, { !it.title.contains(q.trim(), true) }, { -it.l("updated") })).take(60), "Nothing found.") { x -> Line(x.title, listOf(KLABEL[x.kind] ?: mapOf("todo" to "Personal", "study" to "Study", "convo" to "Chat", "job" to "Job")[x.kind]!!, nameOf(coOf(x)), if (x.b("archived")) "Archived" else "").filter { it.isNotEmpty() }.joinToString(" · ")) { Nav.go(when (x.kind) { "todo" -> "personal"; "study" -> "study"; "convo" -> if (x.s("nb").isNotEmpty()) "nb:" + x.s("nb") else "chat:" + x.id; "job" -> "job:" + x.id; else -> "item:" + x.id }) } } } }
 
 @Composable fun ItemScreen(id: String) { Store.rev; val it = Store.get(id); val c = LocalContext.current; if (it == null) { Page("Not found") { one { Empty("This item was deleted.") } }; return }; val k = it.kind; val co = coOf(it)

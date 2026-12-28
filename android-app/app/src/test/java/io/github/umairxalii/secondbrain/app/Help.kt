@@ -14,7 +14,7 @@ val ref by lazy { JSONObject(Web::class.java.getResource("/ref.json")!!.readText
 val ctx: android.content.Context get() = ApplicationProvider.getApplicationContext()
 /** Runs app work while the pretend phone's main thread keeps going. */
 fun <T> go(f: suspend () -> T): T { val d = appScope.async { f() }; val end = System.currentTimeMillis() + 20000; while (!d.isCompleted) { shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(5)); Thread.sleep(2); check(System.currentTimeMillis() < end) { "timed out" } }; @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class) return d.getCompleted() }
-fun reset() { Secrets.testKey = SecretKeySpec(ByteArray(32) { 7 }, "AES"); Clock.fixed = null; java.io.File(ctx.filesDir, "brain.json").delete(); listOf("secrets", "sync", "reminders", "rec", "update", "agenda", "claude", "ui", "cal_tz").forEach { ctx.getSharedPreferences(it, 0).edit().clear().commit() }; Net.base = "http://127.0.0.1:1"; boot(ctx); Sync.disconnect(); Nav.stack.clear(); Nav.stack += "home"; Nav.capture = false }
+fun reset() { Secrets.testKey = SecretKeySpec(ByteArray(32) { 7 }, "AES"); Clock.fixed = null; java.io.File(ctx.filesDir, "brain.json").delete(); listOf("secrets", "sync", "reminders", "rec", "update", "agenda", "claude", "ui", "cal_tz").forEach { ctx.getSharedPreferences(it, 0).edit().clear().commit() }; Net.base = "http://127.0.0.1:1"; boot(ctx); Sync.disconnect(); Nav.stack.clear(); Nav.stack += "home"; Nav.capture = false; Nav.settings = null }
 
 /** A tiny pretend web server. */
 class Web(val h: (method: String, path: String, body: String, head: String) -> Pair<Int, String>) { val s = ServerSocket(0, 50, InetAddress.getByName("127.0.0.1")); val url = "http://127.0.0.1:${s.localPort}"

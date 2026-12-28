@@ -29,10 +29,12 @@ object Nav {
     val stack = mutableStateListOf("home")
     val route get() = stack.last()
     val tabs = listOf("home", "myday", "tasks", "more")
-    fun go(r: String) { if (r == "appearance") look = true else if (r in tabs) { stack.clear(); if (r != "home") stack += "home"; stack += r } else if (route != r) stack += r }
+    fun go(r: String) { if (r.substringBefore(':') == "settings") { look = false; settings = r.substringAfter(':', "general"); return }; settings = null; if (r == "appearance") look = true else if (r in tabs) { stack.clear(); if (r != "home") stack += "home"; stack += r } else if (route != r) stack += r }
     fun back() { if (stack.size > 1) stack.removeAt(stack.lastIndex) }
     /** The Appearance sheet opens over the page you are on, with that page blurred behind it. */
     var look by mutableStateOf(false)
+    /** The open Settings section, or null when Settings is closed. "settings:sync" opens a section directly. */
+    var settings by mutableStateOf<String?>(null)
     var capture by mutableStateOf(false); var captureText by mutableStateOf("")
     val snack = SnackbarHostState()
     fun say(m: String, action: String? = null, onAction: (() -> Unit)? = null) {
@@ -48,7 +50,7 @@ object Nav {
 class MainActivity : ComponentActivity() {
     override fun onCreate(b: Bundle?) { super.onCreate(b); enableEdgeToEdge(); if (b == null) handle(intent); setContent { SecondBrain() } }
     override fun onNewIntent(i: Intent) { super.onNewIntent(i); handle(i) }
-    private fun handle(i: Intent?) { i?.getStringExtra("route")?.let { if (it == "capture") Nav.capture = true else { Nav.capture = false; Nav.go(it) } }; if (i?.action == Intent.ACTION_SEND) { Nav.captureText = listOfNotNull(i.getStringExtra(Intent.EXTRA_SUBJECT), i.getStringExtra(Intent.EXTRA_TEXT)).joinToString(" ").take(2000); Nav.capture = true } }
+    private fun handle(i: Intent?) { i?.getStringExtra("route")?.let { if (it == "capture") { Nav.settings = null; Nav.capture = true } else { Nav.capture = false; Nav.go(it) } }; if (i?.action == Intent.ACTION_SEND) { Nav.settings = null; Nav.captureText = listOfNotNull(i.getStringExtra(Intent.EXTRA_SUBJECT), i.getStringExtra(Intent.EXTRA_TEXT)).joinToString(" ").take(2000); Nav.capture = true } }
     override fun onResume() { super.onResume(); Reminders.soon(); appScope.launch { Sync.run() }; appScope.launch { Cal.load() }; appScope.launch { Update.check() } }
     override fun onStop() { super.onStop(); appScope.launch { Store.saveNow(); Sync.run() } }
 }
@@ -58,10 +60,11 @@ class MainActivity : ComponentActivity() {
 @Composable fun SecondBrain() = AppTheme { BarIcons()
     BackHandler(Nav.stack.size > 1) { Nav.back() }
     val holder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
-    Scaffold(if (Nav.look) Modifier.blur(10.dp) else Modifier, containerColor = C.bg, snackbarHost = { SnackbarHost(Nav.snack) }, bottomBar = { Tabs() }) { pad ->
+    Scaffold(if (Nav.look || Nav.settings != null) Modifier.blur(10.dp) else Modifier, containerColor = C.bg, snackbarHost = { if (Nav.settings == null) SnackbarHost(Nav.snack) }, bottomBar = { Tabs() }) { pad ->
         Box(Modifier.padding(pad).consumeWindowInsets(pad).imePadding().fillMaxSize()) { holder.SaveableStateProvider(Nav.route) { Screen(Nav.route) } } }
     if (Nav.capture) CaptureSheet()
     if (Nav.look) LookSheet { Nav.look = false }
+    Nav.settings?.let { t -> SettingsSheet(t, { Nav.settings = it }) { Nav.settings = null } }
 }
 @Composable private fun Tabs() = Column {
     HorizontalDivider(thickness = 1.dp, color = C.line)
@@ -75,4 +78,4 @@ class MainActivity : ComponentActivity() {
 @Composable fun Screen(r: String) = when {
     r.startsWith("item:") -> ItemScreen(r.drop(5)); r.startsWith("nb:") -> NotebookScreen(r.drop(3)); r.startsWith("chat:") -> ChatScreen(r.drop(5)); r.startsWith("job:") -> JobScreen(r.drop(4)); r.startsWith("quran:") -> QuranScreen(r.drop(6).toIntOrNull() ?: 1)
     else -> when (r) { "home" -> HomeScreen(); "myday" -> MyDayScreen(); "tasks" -> TasksScreen(); "more" -> MoreScreen(); "calendar" -> CalendarScreen(); "personal" -> PersonalScreen(); "inbox" -> InboxScreen(); "projects" -> ProjectsScreen(); "companies" -> CompaniesScreen(); "notes" -> NotesScreen(); "resources" -> ResourcesScreen(); "archive" -> ArchiveScreen(); "search" -> SearchScreen()
-        "notetaker" -> NotetakerScreen(); "jobs" -> JobsScreen(); "interview" -> InterviewScreen(); "claude" -> ClaudeScreen(); "notebooks" -> NotebooksScreen(); "study" -> StudyScreen(); "habits" -> HabitsScreen(); "gym" -> GymScreen(); "food" -> FoodScreen(); "azkar" -> AzkarScreen(); "reminders" -> RemindersScreen(); "widgets" -> WidgetsScreen(); "settings" -> SettingsScreen(); else -> HomeScreen() } }
+        "notetaker" -> NotetakerScreen(); "jobs" -> JobsScreen(); "interview" -> InterviewScreen(); "claude" -> ClaudeScreen(); "notebooks" -> NotebooksScreen(); "study" -> StudyScreen(); "habits" -> HabitsScreen(); "gym" -> GymScreen(); "food" -> FoodScreen(); "azkar" -> AzkarScreen(); "reminders" -> RemindersScreen(); "widgets" -> WidgetsScreen(); else -> HomeScreen() } }
