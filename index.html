@@ -1078,7 +1078,7 @@ body.wco .aiw .ai-head{top:40px}
 .cl-gut{position:relative}
 .cl-gut span{position:absolute;right:6px;transform:translateY(-50%);font-size:var(--fs-2xs);font-weight:600;color:var(--faint);white-space:nowrap}
 .cl-nowpill{position:absolute;right:2px;transform:translateY(-50%);background:var(--red);color:var(--on-strong);font-style:normal;font-size:var(--fs-2xs);font-weight:700;padding:1px 5px;border-radius:var(--r-xs);z-index:4;white-space:nowrap}
-.cl-col{position:relative;border-left:1px solid var(--line);background:repeating-linear-gradient(to bottom,color-mix(in srgb,var(--line) 75%,transparent) 0 1px,transparent 1px 48px);cursor:cell}
+.cl-col{position:relative;border-left:1px solid var(--line);background:repeating-linear-gradient(to bottom,color-mix(in srgb,var(--line) 75%,transparent) 0 1px,transparent 1px var(--hh,48px));cursor:cell}
 .cl-nowall{position:absolute;left:calc(var(--tzn) * 52px);right:0;height:1px;background:color-mix(in srgb,var(--red) 45%,transparent);z-index:2;pointer-events:none}
 .cl-nowl{position:absolute;left:0;right:0;height:2px;margin-top:-.5px;background:var(--red);z-index:3;pointer-events:none}
 .cl-nowl::before{content:"";position:absolute;left:-1px;top:-4px;width:2px;height:10px;background:var(--red)}
@@ -2423,7 +2423,7 @@ a.lane-link .lane-h{border-bottom:0;margin-bottom:0;padding-bottom:2px}
 .cl-add{position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:4px}
 .cl-dh{padding:9px 0;font-size:13px;font-weight:500}
 .cl-dh.today b{border-radius:999px;padding:0 7px;line-height:22px}
-.cl-col{background:repeating-linear-gradient(to bottom,color-mix(in srgb,var(--line) 85%,transparent) 0 1px,transparent 1px 48px)}
+.cl-col{background:repeating-linear-gradient(to bottom,color-mix(in srgb,var(--line) 85%,transparent) 0 1px,transparent 1px var(--hh,48px))}
 .cl-ev{border-radius:7px;padding:4px 8px;background:color-mix(in srgb,var(--c) 18%,var(--card));color:color-mix(in srgb,var(--c) 35%,var(--ink));box-shadow:inset 3px 0 0 var(--c),0 0 0 1px color-mix(in srgb,var(--card) 92%,transparent)}
 .cl-ev:hover{filter:none;background:color-mix(in srgb,var(--c) 26%,var(--card))}
 .cl-nowpill{border-radius:999px;padding:1px 6px;box-shadow:0 0 0 2px var(--card)}
@@ -5423,6 +5423,14 @@ textarea.title-input{display:block;resize:none;overflow:hidden;field-sizing:cont
   .rs-host{max-width:19vw}
 }
 @media (max-width:360px){.page:not(.home-v2) table.db td,.page:not(.home-v2) table.db th{padding-left:8px;padding-right:8px}}
+/* ===== CALENDAR DRAG: move reminders and meetings ===== */
+.cl-chip[data-edit],.cl-mev[data-edit]{cursor:grab}
+.cl-main .cl-src{opacity:.35}
+.cl-main .cl-drop{background:color-mix(in srgb,var(--accent) 16%,transparent);box-shadow:inset 0 0 0 2px var(--accent);border-radius:8px}
+.cl-ev.dragging{pointer-events:none}
+.cl-ev.dragging:has(.cl-rs){pointer-events:auto}
+.cl-dragging,.cl-dragging *{cursor:grabbing!important;user-select:none!important}
+.cl-tip{position:fixed;z-index:90;padding:6px 10px;border-radius:8px;background:var(--ink-primary);color:var(--surf-solid);font-family:var(--font-ui);font-size:13px;font-weight:600;line-height:18px;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -9347,11 +9355,17 @@ async function calRsvp(k,v){
     toast(v==='accepted'?'Replied: going':v==='declined'?'Replied: not going':'Replied: maybe');calSaveList()}
   catch(e){set(prev);cal.err=calErrMsg(e);render()}
 }
+const calWhen=(w,ad)=>fW(w,{weekday:'short',month:'short',day:'numeric'})+(ad?'':', '+wT(w));
+/* A reminder dropped on another day or time. All-day reminders have no time, so they send no notification. */
+function calMoveTodo(id,s,ad){const it=get(id);if(!it)return render();const old={due:it.due,at:it.at,dom:it.dom,someday:it.someday};
+  const put=v=>{const x=get(id);if(!x)return;Object.assign(x,v);touch(x,false);ntSoon();render()};const due=wISO(s);
+  put({due,at:ad?'':wHM(s),someday:false,dom:/^[my]/.test(it.rep||'')?+due.slice(8,10):0});
+  toast('Moved to '+calWhen(s,ad)+(ad?old.at?' · all day, no notification':'':'')+(it.rep&&it.repFrom!=='done'&&old.due!==due?' · repeats from there':''),{undo:()=>put(old)})}
 async function calMove(k,ns,ne){
   const ev=findEv(k);if(!ev)return render();const acc=needWrite(ev);if(!acc)return;
   const old=[ev.s,ev.e,ev.si,ev.ei];ev.s=ns;ev.e=ne;ev.si=fromW(ns);ev.ei=fromW(ne);render();
   try{await gapi(acc,`calendars/${enc(ev.cid)}/events/${enc(ev.id)}?sendUpdates=all`,{method:'PATCH',body:{start:{dateTime:new Date(ev.si).toISOString(),timeZone:TZ},end:{dateTime:new Date(ev.ei).toISOString(),timeZone:TZ}}});
-    toast('Moved to '+fW(ns,{weekday:'short',month:'short',day:'numeric'})+', '+wT(ns));calSaveList()}
+    toast('Moved to '+calWhen(ns),{undo:()=>{const x=cal.list.find(y=>y.id===ev.id&&y.cid===ev.cid);if(x)calMove(x.k,old[0],old[1])}});calSaveList()}
   catch(e){[ev.s,ev.e,ev.si,ev.ei]=old;cal.err=calErrMsg(e);render()}
 }
 async function calDelete(k){
@@ -9528,27 +9542,27 @@ function weekGrid(r,all){
   const cols=`style="--tzn:${zs.length};--days:${r.n}"`;
   const head=`<div class="cl-row cl-head" ${cols}>${zs.map((z,i)=>`<div class="cl-tzh">${i===0?`<button class="cl-add" data-cal="conv" title="Add a time zone" aria-label="Add a time zone">${ICO('plus')}</button>`:''}<span title="${esc(z.label)}">${esc(z.label.length>8?z.label.slice(0,7)+'…':z.label)}</span></div>`).join('')}${days.map(d=>`<button class="cl-dh ${d===today?'today':''}" data-cal="goto" data-w="${d}" data-v="day"><span>${esc(fW(d,{weekday:'short'}))}</span><b>${new Date(d).getUTCDate()}</b></button>`).join('')}</div>`;
   const adMap=days.map(d=>all.filter(e=>e.ad&&e.s<d+DAY&&e.e>d));
-  const ad=`<div class="cl-row cl-ad" ${cols}>${zs.map((z,i)=>`<div class="cl-tzh">${i===zs.length-1?'All-day':''}</div>`).join('')}${adMap.map(x=>`<div class="cl-adc">${x.map(e=>`<div class="cl-chip ${cal.selK===e.k?'sel':''} ${e.todo?'todo':''} ${e.done?'done':''}" role="button" tabindex="0" data-cal="open" data-k="${esc(e.k)}" style="--c:${esc(e.c)}">${e.todo?(e.done?'✓ ':'☐ '):''}${esc(e.t)}</div>`).join('')}</div>`).join('')}</div>`;
+  const ad=`<div class="cl-row cl-ad" ${cols}>${zs.map((z,i)=>`<div class="cl-tzh">${i===zs.length-1?'All-day':''}</div>`).join('')}${adMap.map((x,i)=>`<div class="cl-adc" data-day="${days[i]}">${x.map(e=>`<div class="cl-chip ${cal.selK===e.k?'sel':''} ${e.todo?'todo':''} ${e.done?'done':''}" role="button" tabindex="0" data-cal="open" data-k="${esc(e.k)}" ${e.canEdit?'data-edit="1"':''} style="--c:${esc(e.c)}">${e.todo?(e.done?'✓ ':'☐ '):''}${esc(e.t)}</div>`).join('')}</div>`).join('')}</div>`;
   const gut=zs.map((z,zi)=>`<div class="cl-gut">${[...Array(24)].map((_,h)=>h?`<span style="top:${h*HH}px">${esc(wH(toW(fromW(days[0]+h*36e5),z.tz)))}</span>`:'').join('')}${zi===zs.length-1&&now>=r.from&&now<r.to?`<em class="cl-nowpill" style="top:${(now-today)/36e5*HH}px">${esc(wT(now).replace(' ',''))}</em>`:''}</div>`).join('');
   const dcols=days.map(d=>{
     const evs=all.filter(e=>!e.ad&&e.s<d+DAY&&e.e>d).map(e=>({...e,s:Math.max(e.s,d),e:Math.min(e.e,d+DAY),o:e})).sort((a,b)=>a.s-b.s||b.e-a.e);
     const blocks=calLayout(evs).map(({ev:e,col,n})=>{const t=(e.s-d)/36e5*HH,h=Math.max(18,(e.e-e.s)/36e5*HH-2);const o=e.o;
-      return `<div class="cl-ev ${o.e<now?'past':''} ${o.me==='declined'?'declined':''} ${h<36?'short':''} ${cal.selK===o.k?'sel':''} ${o.todo?'todo':''} ${o.done?'done':''}" role="button" tabindex="0" data-cal="open" data-k="${esc(o.k)}" ${o.canEdit?'data-edit="1"':''} style="--c:${esc(o.c)};top:${t}px;height:${h}px;left:calc(${col/n*100}% + 1px);width:calc(${100/n}% - 3px)"><b>${o.todo?(o.done?'✓ ':'☐ '):''}${esc(o.t)}</b><span>${esc(wT(o.s))}${h<36?'':' – '+esc(wT(o.e))}</span>${o.canEdit?'<i class="cl-rs" data-rs></i>':''}</div>`}).join('');
+      return `<div class="cl-ev ${o.e<now?'past':''} ${o.me==='declined'?'declined':''} ${h<36?'short':''} ${cal.selK===o.k?'sel':''} ${o.todo?'todo':''} ${o.done?'done':''}" role="button" tabindex="0" data-cal="open" data-k="${esc(o.k)}" ${o.canEdit?'data-edit="1"':''} style="--c:${esc(o.c)};top:${t}px;height:${h}px;left:calc(${col/n*100}% + 1px);width:calc(${100/n}% - 3px)"><b>${o.todo?(o.done?'✓ ':'☐ '):''}${esc(o.t)}</b><span>${esc(wT(o.s))}${h<36?'':' – '+esc(wT(o.e))}</span>${o.canEdit&&!o.todo?'<i class="cl-rs" data-rs></i>':''}</div>`}).join('');
     const dr=cal.panel==='new'&&cal.draft&&!cal.draft.ad&&wDay(cal.draft.s)===d?`<div class="cl-ghost" style="top:${(cal.draft.s-d)/36e5*HH}px;height:${Math.max(18,(cal.draft.e-cal.draft.s)/36e5*HH-2)}px">${esc(cal.draft.title||(cal.draft.kind==='reminder'?'New reminder':'New event'))}<span>${esc(wT(cal.draft.s))}${cal.draft.kind==='reminder'?'':' – '+esc(wT(cal.draft.e))}</span></div>`:'';
     const nl=d===today?`<div class="cl-nowl" style="top:${(now-d)/36e5*HH}px"></div>`:'';
     return `<div class="cl-col ${d===today?'today':''}" data-day="${d}">${blocks}${dr}${nl}</div>`}).join('');
   const allLine=now>=r.from&&now<r.to?`<div class="cl-nowall" style="top:${(now-today)/36e5*HH}px"></div>`:'';
-  return `<section class="cl-main">${head}${adMap.some(x=>x.length)?ad:''}<div class="cl-scroll"><div class="cl-row cl-body" style="--tzn:${zs.length};--days:${r.n};height:${24*HH}px">${gut}${dcols}${allLine}</div></div></section>`;
+  return `<section class="cl-main">${head}${adMap.some(x=>x.length)?ad:''}<div class="cl-scroll"><div class="cl-row cl-body" style="--tzn:${zs.length};--days:${r.n};--hh:${HH}px;height:${24*HH}px">${gut}${dcols}${allLine}</div></div></section>`;
 }
 function monthGrid(r,all){const today=wDay(nowW());const mo=new Date(r.month).getUTCMonth();
   return `<section class="cl-main cl-month"><div class="cl-mh">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<span>${x}</span>`).join('')}</div><div class="cl-mg">${[...Array(42)].map((_,i)=>{const d=r.from+i*DAY;const evs=all.filter(e=>e.s<d+DAY&&e.e>d);
-    return `<div class="cl-mc ${new Date(d).getUTCMonth()!==mo?'out':''} ${d===today?'today':''}"><button class="cl-mn" data-cal="goto" data-w="${d}" data-v="day">${new Date(d).getUTCDate()}</button>${evs.slice(0,3).map(e=>`<div class="cl-mev ${e.ad?'ad':''} ${e.todo?'todo':''} ${e.done?'done':''}" role="button" tabindex="0" data-cal="open" data-k="${esc(e.k)}" style="--c:${esc(e.c)}">${e.ad?'':`<i></i><span class="cl-mt">${esc(wT(e.s))}</span>`}<span>${e.todo?(e.done?'✓ ':'☐ '):''}${esc(e.t)}</span></div>`).join('')}${evs.length>3?`<button class="cl-more" data-cal="goto" data-w="${d}" data-v="day">+${evs.length-3} more</button>`:''}</div>`}).join('')}</div></section>`}
+    return `<div class="cl-mc ${new Date(d).getUTCMonth()!==mo?'out':''} ${d===today?'today':''}" data-day="${d}"><button class="cl-mn" data-cal="goto" data-w="${d}" data-v="day">${new Date(d).getUTCDate()}</button>${evs.slice(0,3).map(e=>`<div class="cl-mev ${e.ad?'ad':''} ${e.todo?'todo':''} ${e.done?'done':''}" role="button" tabindex="0" data-cal="open" data-k="${esc(e.k)}" ${e.canEdit?'data-edit="1"':''} style="--c:${esc(e.c)}">${e.ad?'':`<i></i><span class="cl-mt">${esc(wT(e.s))}</span>`}<span>${e.todo?(e.done?'✓ ':'☐ '):''}${esc(e.t)}</span></div>`).join('')}${evs.length>3?`<button class="cl-more" data-cal="goto" data-w="${d}" data-v="day">+${evs.length-3} more</button>`:''}</div>`}).join('')}</div></section>`}
 /* Personal to-dos on the calendar: a to-do with a time is a timed block, one with only a day is an all-day chip. Tap opens the to-do editor. */
 const PT_HEX={blue:'#3b82f6',orange:'#f59e0b',red:'#ef4444',purple:'#8b5cf6',green:'#22c55e',yellow:'#eab308'};
 function ptCalEvents(r){const from=r.from,to=r.view==='month'?r.from+42*DAY:r.to;const out=[];
   ptLive().forEach(it=>{if(!it.due||!/^\d{4}-\d{2}-\d{2}$/.test(it.due))return;const [y,m,d]=it.due.split('-').map(Number);const day=Date.UTC(y,m-1,d);if(day>=to||day+DAY<=from)return;
     const hm=/^(\d{2}):(\d{2})$/.exec(it.at||'');const s=hm?Date.UTC(y,m-1,d,+hm[1],+hm[2]):day;const l=ptList(it.list);
-    out.push({k:'todo:'+it.id,s,e:hm?s+30*6e4:day+DAY,t:it.title||'To-do',ad:!hm,c:PT_HEX[l[3]]||'#8b5cf6',todo:true,done:it.status==='done',list:l[1],acc:'',cid:''})});
+    out.push({k:'todo:'+it.id,s,e:hm?s+30*6e4:day+DAY,t:it.title||'To-do',ad:!hm,c:PT_HEX[l[3]]||'#8b5cf6',todo:true,canEdit:it.status!=='done',done:it.status==='done',list:l[1],acc:'',cid:''})});
   return out}
 function nextMeet(){const n=nowW();const st=calStore();const on=new Set();st.accounts.forEach(a=>(a.calendars||[]).forEach(c=>{if(c.on)on.add(a.email+'\n'+c.id)}));
   const pool=[...cal.list,...(cal.events['week:'+wWeek(n)]||calCache()['week:'+wWeek(n)]||[])];
@@ -9663,35 +9677,61 @@ document.addEventListener('change',e=>{const el=e.target;
     if(f!=='cal'||true)render();}
   if(el.dataset.dr==='meet'&&cal.draft)cal.draft.meet=el.checked;
 });
-/* drag: create, move, resize */
+/* drag: create, move, resize. Reminders and meetings move the same way; Month view and the all-day row move by day. */
 const snap15=m=>Math.round(m/15)*15;
+const calFind=k=>String(k).startsWith('todo:')?ptCalEvents({...calRange(),view:cal.view}).find(x=>x.k===k):findEv(k);
 document.addEventListener('pointerdown',e=>{
-  if(state.route!=='calendar'||e.button!==0||e.pointerType==='touch')return;
-  const col=e.target.closest('.cl-col');if(!col)return;const cols=[...document.querySelectorAll('.cl-col')];const ci=cols.indexOf(col);
-  const evEl=e.target.closest('.cl-ev');
-  if(evEl){if(!evEl.dataset.edit)return;const ev=findEv(evEl.dataset.k);if(!ev)return;cal.drag={type:e.target.closest('[data-rs]')?'resize':'move',k:ev.k,el:evEl,x0:e.clientX,y0:e.clientY,ci0:ci,s0:ev.s,e0:ev.e,cols,moved:false}}
-  else if(e.target===col||e.target.classList.contains('cl-nowl'))cal.drag={type:'create',col,ci0:ci,x0:e.clientX,y0:e.clientY,cols,moved:false};
+  if(state.route!=='calendar'||e.button!==0||e.pointerType==='touch'||!(e.target instanceof Element))return;
+  const el=e.target.closest('.cl-main [data-edit]');const col=e.target.closest('.cl-col');
+  if(el){const ev=calFind(el.dataset.k),cell=el.closest('[data-day]');if(!ev||!cell)return;
+    cal.drag={type:e.target.closest('[data-rs]')?'resize':'move',ev,el,x0:e.clientX,y0:e.clientY,day0:+cell.dataset.day,y:e.clientY-cell.getBoundingClientRect().top,moved:false}}
+  else if(col&&(e.target===col||e.target.classList.contains('cl-nowl')))cal.drag={type:'create',col,day:+col.dataset.day,x0:e.clientX,y0:e.clientY,moved:false};
   else return;
   e.preventDefault();
 });
+// where the item would land: {s: new start, ad: all day, col or cell to show it in}; null = outside the calendar, so letting go cancels
+function calDropAt(d){const ev=d.ev,x=d.x1,y=d.y1;const main=$('.cl-main')?.getBoundingClientRect();
+  if(!main||x<main.left-30||x>main.right+30||y<main.top-30||y>main.bottom+30)return null;
+  const near=q=>{let best=null,gap=1e9;document.querySelectorAll(q).forEach(c=>{const r=c.getBoundingClientRect();const g=x<r.left?r.left-x:x>=r.right?x-r.right+1:0;if(g<gap){gap=g;best=c}});return best};
+  if(cal.view==='month'){const cell=[...document.querySelectorAll('.cl-mc')].find(c=>{const r=c.getBoundingClientRect();return x>=r.left&&x<r.right&&y>=r.top&&y<r.bottom});return cell?{cell,s:ev.s+(+cell.dataset.day-d.day0),ad:ev.ad}:null}
+  const sc=$('.cl-scroll'),col=near('.cl-col');if(!sc||!col)return null;const day=+col.dataset.day;
+  if(ev.todo&&y<sc.getBoundingClientRect().top)return {cell:near('.cl-adc')||near('.cl-dh'),s:day,ad:true};
+  const off=y-col.getBoundingClientRect().top;const last=day+1425*6e4;
+  if(ev.ad)return {col,s:Math.max(day,Math.min(last,day+Math.floor(off/HH*4)*9e5)),ad:false};
+  // moving to another day keeps the exact time unless you clearly move up or down as well
+  const dy=off-d.y;let s=ev.s+day-d.day0+(day!==d.day0&&Math.abs(dy)<14?0:snap15(dy/HH*60)*6e4);
+  if(ev.s>=d.day0)s=Math.max(day,Math.min(last,s));return {col,s,ad:false}}
+function calDragPaint(d){const ev=d.ev,t=d.t=calDropAt(d);d.el.classList.add('cl-src');document.documentElement.classList.add('cl-dragging');
+  document.querySelectorAll('.cl-drop').forEach(c=>{if(c!==t?.cell)c.classList.remove('cl-drop')});t?.cell?.classList.add('cl-drop');
+  if(t?.col){const h=Math.max(18,(ev.ad?18e5:ev.e-ev.s)/36e5*HH-2);if(!d.g)d.g=document.createElement('div');
+    d.g.className=`cl-ev dragging ${ev.todo?'todo':''} ${h<36?'short':''}`;d.g.style.cssText=`top:${(t.s-t.col.dataset.day)/36e5*HH}px;height:${h}px;left:1px;width:calc(100% - 3px)`;d.g.style.setProperty('--c',ev.c);
+    d.g.innerHTML=`<b>${ev.todo?'☐ ':''}${esc(ev.t)}</b><span>${esc(wT(t.s))}</span>`;if(d.g.parentNode!==t.col)t.col.appendChild(d.g)}
+  else d.g?.remove();
+  if(!d.tip){d.tip=document.createElement('div');d.tip.className='cl-tip';document.body.appendChild(d.tip)}
+  d.tip.textContent=t?calWhen(t.s,t.ad)+(t.ad?', all day':''):'Let go to cancel';
+  d.tip.style.left=Math.max(8,Math.min(innerWidth-d.tip.offsetWidth-8,d.x1+14))+'px';d.tip.style.top=Math.min(innerHeight-d.tip.offsetHeight-8,d.y1+18)+'px'}
+// holding at the top or bottom edge of the hours scrolls them; just passing through does not
+function calDragScroll(){const d=cal.drag;if(!d||d.type!=='move')return;const s=$('.cl-scroll');
+  if(s&&cal.view!=='month'){const r=s.getBoundingClientRect();const v=d.y1>r.bottom-32&&d.y1<r.bottom+30?7:d.y1>r.top&&d.y1<r.top+32?-7:0;if(!v)d.edge=0;else if(!d.edge)d.edge=Date.now();else if(Date.now()-d.edge>300){const o=s.scrollTop;s.scrollTop=o+v;if(s.scrollTop!==o)calDragPaint(d)}}
+  requestAnimationFrame(calDragScroll)}
 document.addEventListener('pointermove',e=>{const d=cal.drag;if(!d)return;
-  if(!d.moved&&Math.abs(e.clientX-d.x0)+Math.abs(e.clientY-d.y0)<5)return;d.moved=true;
-  const day=i=>+d.cols[i].dataset.day;
+  if(!(e.buttons&1))return calDragEnd(e,true);
+  if(!d.moved&&Math.abs(e.clientX-d.x0)+Math.abs(e.clientY-d.y0)<5)return;const first=!d.moved;d.moved=true;
   if(d.type==='create'){const top=d.col.getBoundingClientRect().top;let a=snap15((d.y0-top)/HH*60),b=snap15((e.clientY-top)/HH*60);if(b<a)[a,b]=[b,a];if(b===a)b=a+15;a=Math.max(0,a);b=Math.min(1440,b);d.a=a;d.b=b;
-    if(!d.g){d.g=document.createElement('div');d.g.className='cl-ghost';d.col.appendChild(d.g)}d.g.style.top=a/60*HH+'px';d.g.style.height=Math.max(16,(b-a)/60*HH-2)+'px';d.g.textContent=wT(day(d.ci0)+a*6e4)+' – '+wT(day(d.ci0)+b*6e4);return}
-  const dm=snap15((e.clientY-d.y0)/HH*60)*6e4;
-  if(d.type==='move'){let ci=d.ci0;d.cols.forEach((c,i)=>{const r=c.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<r.right)ci=i});
-    d.ns=d.s0+dm+(day(ci)-day(d.ci0));d.ne=d.ns+(d.e0-d.s0);if(d.el.parentNode!==d.cols[ci])d.cols[ci].appendChild(d.el);
-    d.el.style.top=(d.ns-day(ci))/36e5*HH+'px';d.el.style.left='1px';d.el.style.width='calc(100% - 3px)'}
-  else{d.ns=d.s0;d.ne=Math.max(d.s0+9e5,d.e0+dm);d.el.style.height=Math.max(18,(d.ne-d.s0)/36e5*HH-2)+'px'}
-  d.el.classList.add('dragging');const sp=d.el.querySelector('span');if(sp)sp.textContent=wT(d.ns)+' – '+wT(d.ne);
+    if(!d.g){d.g=document.createElement('div');d.g.className='cl-ghost';d.col.appendChild(d.g)}d.g.style.top=a/60*HH+'px';d.g.style.height=Math.max(16,(b-a)/60*HH-2)+'px';d.g.textContent=wT(d.day+a*6e4)+' – '+wT(d.day+b*6e4);return}
+  if(d.type==='resize'){d.ne=Math.max(d.ev.s+9e5,d.ev.e+snap15((e.clientY-d.y0)/HH*60)*6e4);d.el.style.height=Math.max(18,(d.ne-d.ev.s)/36e5*HH-2)+'px';d.el.classList.add('dragging');const sp=d.el.querySelector('span');if(sp)sp.textContent=wT(d.ev.s)+' – '+wT(d.ne);return}
+  d.x1=e.clientX;d.y1=e.clientY;calDragPaint(d);if(first)requestAnimationFrame(calDragScroll);
 });
-function calDragEnd(e,cancel){const d=cal.drag;if(!d)return;cal.drag=null;
-  if(d.type==='create'){if(d.g)d.g.remove();if(cancel)return render();let a=d.a,b=d.b;if(!d.moved){const top=d.col.getBoundingClientRect().top;a=Math.floor((d.y0-top)/HH*60/30)*30;b=a+30}const day=+d.col.dataset.day;calNew(day+a*6e4,day+b*6e4);return}
-  if(!d.moved||cancel){if(cal.pendingRender||cancel){cal.pendingRender=false;render()}return}
-  cal.suppressUntil=Date.now()+400;cal.pendingRender=false;
-  if(d.ns!==d.s0||d.ne!==d.e0)calMove(d.k,d.ns,d.ne);else render();
+function calDragEnd(e,cancel){const d=cal.drag;if(!d)return;cal.drag=null;d.g?.remove();d.tip?.remove();document.documentElement.classList.remove('cl-dragging');
+  if(d.type==='create'){if(cancel)return render();let a=d.a,b=d.b;if(!d.moved){const top=d.col.getBoundingClientRect().top;a=Math.floor((d.y0-top)/HH*60/30)*30;b=a+30}calNew(d.day+a*6e4,d.day+b*6e4);return}
+  if(!d.moved){if(cal.pendingRender)setTimeout(()=>{cal.pendingRender=false;if(state.route==='calendar')render()},60);return} // a plain click: let it open first
+  cal.suppressUntil=Date.now()+400;cal.pendingRender=false;const ev=d.ev,t=d.t;
+  if(cancel)return render();
+  if(d.type==='resize')return d.ne!==ev.e?calMove(ev.k,ev.s,d.ne):render();
+  if(!t||(t.s===ev.s&&!!t.ad===!!ev.ad))return render();
+  if(ev.todo)calMoveTodo(ev.k.slice(5),t.s,t.ad);else calMove(ev.k,t.s,t.s+(ev.e-ev.s));
 }
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cal.drag){e.preventDefault();e.stopImmediatePropagation();calDragEnd(e,true)}},true);
 document.addEventListener('pointerup',e=>calDragEnd(e,false));
 document.addEventListener('pointercancel',e=>calDragEnd(e,true));
 setInterval(()=>{if(state.route!=='calendar'||cal.drag)return;const a=document.activeElement;if(a&&a.closest&&a.closest('#view')&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;render()},60000);
@@ -10519,7 +10559,7 @@ function prayFromNote(){if(!prayQ||!state.ready)return;const [k,v,d]=prayQ.split
   const P=PRAYERS.find(x=>x[0]===k);if(!P||!['masjid','home'].includes(v)||!/^\d{4}-\d{2}-\d{2}$/.test(d||''))return;
   const h=hEntry(d);h.prayers={...h.prayers,[k]:v};touch(h,false);toast(`${P[1]} marked: ${v==='masjid'?'Masjid':'Home'}`)}
 function ptNoDay(){if(!state.ready)return;const t=today();let n=0;live('todo').forEach(it=>{if(it.status!=='done'&&!it.due){it.due=t;it.someday=false;touch(it,false);n++}});if(n)ntSoon()}
-function render(){if(typeof rec!=='undefined')recReport();ptNoDay();
+function render(){if(cal.drag&&state.route==='calendar'){cal.pendingRender=true;return}if(typeof rec!=='undefined')recReport();ptNoDay();
   if(prayQ&&state.ready){prayFromNote()}
   const keep=captureFocus();
   renderSidebar();
