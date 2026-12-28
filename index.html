@@ -5034,6 +5034,214 @@ textarea.title-input{display:block;resize:none;overflow:hidden;field-sizing:cont
   border-color:var(--surf-border-strong);
   font-weight:var(--w-semi);
 }
+/* ==========================================================================
+   UI POLISH LAYER
+   Content first (short page headers), one button style, two-line phone rows,
+   section titles smaller than page titles, text at 12px or more and 4.5:1.
+   ========================================================================== */
+:root{--t-section:17px;--cta:#2563eb;--cta-h:#1d4ed8;--faint:#646c7b;--p-masjid:#1f7f48}
+:root[data-theme="dark"]{--faint:#8e97a7}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--faint:#8e97a7}}
+.vh{position:absolute!important;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.chip.co{min-width:0;max-width:240px}
+.only-m{display:none}
+@media (max-width:900px){.only-m{display:inline}}
+
+/* Page header: one short row instead of a tall card */
+.pg-focal{align-items:center;padding:12px 16px;margin-bottom:20px;gap:12px 24px}
+.pg-focal-main{flex-direction:row;flex-wrap:wrap;align-items:center;gap:2px 20px}
+.pg-focal-k{font-size:22px}
+.pg-focal-k .i{width:22px;height:22px}
+.pg-focal-sub{flex:1 0 100%;order:3}
+.pg-focal-stat{margin:0;padding-left:20px;border-left:1px solid var(--surf-border);gap:10px;flex-wrap:nowrap}
+.pg-focal-num{font-size:26px;line-height:1.15;letter-spacing:-.02em;white-space:nowrap}
+.pg-focal-copy{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:0 10px}
+.pg-focal-lbl{font-size:14px}
+
+/* Section titles sit below page titles */
+.page:not(.home-v2) h2,.page:not(.home-v2) .hcard h3,.page:not(.home-v2) .fd-card h3,.page:not(.home-v2) .nt-card h3,.home-v2 h2{font-size:var(--t-section);letter-spacing:-.012em}
+.home-v2 h2 .i,.page:not(.home-v2) h2>.i,.page:not(.home-v2) .hcard h3>.i{width:18px;height:18px}
+
+/* One button style everywhere */
+.page:not(.home-v2) button.btn,.page:not(.home-v2) a.btn,#drawer button.btn,#modal button.btn{justify-content:center}
+.page:not(.home-v2) .btn.primary,#drawer .btn.primary,#modal .btn.primary{min-height:40px;padding:0 16px;border-radius:10px;font-size:14px;background:var(--cta);color:#fff;box-shadow:var(--elev-sm)}
+.page:not(.home-v2) .btn.primary:hover,#drawer .btn.primary:hover,#modal .btn.primary:hover{opacity:1;background:var(--cta-h);transform:none;box-shadow:var(--elev-sm)}
+.home-v2 .btn.primary.hm-primary-btn,.home-v2 .hm-hero-ghost{border-radius:10px;min-height:44px;font-size:14px}
+.home-v2 .capture .btn{font-size:14px;padding:0 16px;min-height:40px}
+.home-v2 .capture,.page:not(.home-v2) .capture{min-height:56px}
+
+@media (min-width:761px){
+  .hgrid .prow .seg{display:flex;flex-wrap:nowrap;gap:4px;flex:1 1 0;min-width:0}
+  .hgrid .prow .seg button{flex:1 1 0;padding:0 4px;min-height:32px;justify-content:center;text-align:center}
+  .hgrid .prow .seg .i{display:none}
+}
+
+/* Day switcher */
+.jnav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.page:not(.home-v2) .jnav .btn{min-height:36px}
+.page:not(.home-v2) .jnav .jn-ar{width:36px;padding:0}
+.jnav>.jn-d{min-width:200px;margin:0!important;text-align:center;font-size:15px;font-variant-numeric:tabular-nums}
+.jn-cal{position:relative;display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--surf-border);border-radius:var(--rad-sm);background:var(--surf-solid);color:var(--ink-secondary);box-shadow:var(--elev-sm)}
+.jn-cal:hover{background:var(--surf-subtle)}
+.jn-cal:focus-within{outline:2px solid var(--tod-accent);outline-offset:2px}
+.jn-cal input{position:absolute;inset:0;width:100%;height:100%;min-height:0!important;opacity:0;cursor:pointer}
+.jn-cal input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+
+/* Home: shorter hero, tasks reachable without scrolling, titles readable */
+.home-v2 .hm-hero-in{padding:22px var(--sp-4);gap:var(--sp-2)}
+.home-v2 .hm-hero-head{align-items:center}
+.home-v2 .hm-hero-lead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 24px;align-items:center}
+.home-v2 .hm-focal{grid-column:2;grid-row:1/3;margin:0;padding-left:24px;border-left:1px solid var(--glass-border);gap:12px}
+.home-v2 .hm-focal-num{font-size:40px}
+.home-v2 .hm-focal-copy{gap:0}
+.home-v2 .hm-glass-grid{gap:12px}
+.home-v2 .hm-glass{padding:12px 16px;gap:2px;min-height:0}
+.home-v2 .hm-glass-val{font-size:22px}
+.home-v2 .hm-glass-val.is-text{font-size:15px;line-height:29px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.home-v2 .hm-glass-ribbon{padding:12px 16px}
+.home-v2 .hm-glass-ribbon .ribbon{height:30px}
+.home-v2 .hm-glass-ribbon .ribbon .seg{top:4px;bottom:4px;font-size:12px;line-height:1;padding:0 8px;border-radius:5px}
+.ribbon .seg{background-image:linear-gradient(rgba(0,0,0,.3),rgba(0,0,0,.3))!important;font-size:12px}
+.home-v2 .hm-glass-ribbon .plabels,.home-v2 .hm-glass-ribbon .rticks{margin-top:4px}
+.home-v2 .hm-body{gap:var(--sp-3)}
+.home-v2 .hm-grid,.home-v2 .hm-col{gap:20px}
+.home-v2 .sb-card{padding:16px;gap:10px}
+.home-v2 .list{gap:0}
+.home-v2 .row{padding:8px 4px 8px 10px;gap:12px;min-height:44px;background:transparent;border:0;border-radius:0;border-bottom:1px solid var(--surf-border)}
+.home-v2 .row:last-of-type{border-bottom:0}
+.home-v2 .row.coline{padding-left:16px}
+.home-v2 .row:hover{background:var(--surf-subtle)}
+.home-v2 .row .t{font-size:15px;line-height:1.4}
+.home-v2 .proj-row{padding:10px 12px}
+.home-v2 .hm-stack{gap:6px}
+
+/* Filing buttons in the inbox are always visible, not only on hover */
+.pg-inbox .row .acts{display:flex;opacity:1;position:static;gap:6px}
+.pg-inbox .row .acts .i{width:14px;height:14px}
+
+/* Sidebar: Settings and theme stay in view on laptop screens */
+#sidebar{gap:1px;padding-top:10px;padding-bottom:0}
+#sidebar .slabel{padding-top:7px;padding-bottom:2px}
+#sidebar .sbtn{min-height:28px}
+#sidebar .sb-tools{grid-template-columns:1fr}
+#sidebar .sb-tools .sbtn{min-height:32px}
+#sidebar .sb-foot-grp{position:sticky;bottom:0;z-index:3;background:var(--surf-solid);padding-bottom:12px}
+#sidebar .sb-save{margin:0;padding:2px 8px 0;font-size:12px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Nothing smaller than 12px */
+#sidebar .chev,#sidebar .cochev,.sb-theme button,.check,.cap-hint code,.week7 .wh,.week7 .wl,.week7 .wc,.fd-wv,.fd-kc small,.fd-ring small,.props .pct,.card .pct{font-size:12px}
+.mo-h{text-transform:none;letter-spacing:0}
+.item-pct,.props .pct{color:var(--ink-muted)}
+
+.nt-day.on,.check.on{background:var(--cta);border-color:var(--cta);color:#fff}
+.capture input{text-overflow:ellipsis}
+
+/* Blue means today, red is only for the "now" line and problems */
+.cl-dh.today b,.cl-mc.today .cl-mn{background:var(--cta);color:#fff}
+
+.cl-page .cl-tzh,.cl-page .cl-tz,.cl-page .cl-tz *,.cl-page .cl-hr,.cl-page .cl-sd span,.cl-page .cl-body>div:first-child span{font-size:12px;letter-spacing:-.02em}
+
+@media (max-width:760px){
+  .sb-card .list{border:0!important;box-shadow:none!important;background:none!important;padding:0!important;border-radius:0!important}
+  .page:not(.home-v2) .btn.primary,#drawer .btn.primary,#modal .btn.primary{min-height:44px}
+  .page:not(.home-v2) .btn,.page:not(.home-v2) .tab,.page:not(.home-v2) .fchip,.page:not(.home-v2) .mini,.page:not(.home-v2) .seg button,.page:not(.home-v2) .md-segs button{min-height:44px}
+
+  /* Header: the top bar already shows the page name */
+  .pg-focal{flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:10px 12px;margin-bottom:14px}
+  .pg-focal-main{flex:1 1 auto}
+  .pg-focal-k{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .pg-focal-sub{display:none}
+  .pg-focal-stat{padding:0;border:0}
+  .pg-focal-copy{flex-direction:column;gap:0}
+  .pg-focal-acts{width:auto;margin-left:auto;gap:8px}
+  .pg-focal-acts .btn{flex:0 1 auto}
+
+  /* Rows: tick on the left, title, then details and actions on one line */
+  #view .row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;row-gap:2px;align-items:center;padding:10px 4px 10px 10px;min-height:48px}
+  #view .row>*{order:0}
+  #view .row>:first-child{grid-column:1;grid-row:1}
+  #view .row>.t{grid-column:2/-1;grid-row:1;font-size:15px}
+  #view .row>.prio{grid-column:1;grid-row:2;justify-self:center}
+  #view .row>.meta{grid-column:2;grid-row:2;padding:0;margin:0;justify-content:flex-start;flex-wrap:wrap}
+  #view .row>.acts{grid-column:3;grid-row:2;padding:0;margin:0;display:flex;flex-wrap:nowrap;gap:6px;justify-self:end}
+  #view .row>.meta:last-child:not(:has(~.acts)):not(.row>.acts~.meta){grid-column:2/-1}
+  #view .row>.acts .mini{min-width:44px;justify-content:center;padding:0 10px}
+  #view .row>.acts .mini .lb{display:none}
+  #view .row>.acts .mini.on{color:var(--cta);border-color:color-mix(in srgb,var(--cta) 40%,transparent);background:var(--sel)}
+
+  /* Inbox */
+  #view .pg-inbox .row>.acts{grid-column:1/-1;grid-row:3;justify-self:stretch;margin-top:6px}
+  #view .pg-inbox .row>.acts .mini{flex:1 1 auto;padding:0 4px}
+  #view .pg-inbox .row>.acts .mini .i{display:none}
+
+  /* Day switcher on one line */
+  .jnav{flex-wrap:wrap;gap:6px}
+  .page:not(.home-v2) .jnav .btn{min-height:44px}
+  .page:not(.home-v2) .jnav .jn-ar{width:44px}
+  .jnav>.jn-d{flex:1 1 0;min-width:0;font-size:14px;white-space:nowrap}
+  .jn-cal{width:44px;height:44px}
+
+  /* My Day: hours in one swipeable line */
+  .md-hours{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px 12px;padding:2px 16px}
+  .md-hc{flex:none;min-height:44px}
+
+  /* Tasks */
+  .tkp .kb-bar{flex-wrap:nowrap;gap:8px}
+  .tkp .kb-bar .tabs{flex:1 1 0;min-width:0}
+  .tkp .tab .ct{font-size:12px;color:var(--ink-muted);font-weight:var(--w-med)}
+  .page:not(.home-v2) .tk-new{flex:none;padding:0 14px}
+
+  /* Home */
+  .home-v2 .hm-hero-in{padding:14px 16px 16px;gap:12px}
+  .home-v2 .hm-hero-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center}
+  .home-v2 .hm-hero-lead{display:contents}
+  .home-v2 .hm-date,.home-v2 .hm-greet{grid-column:1/-1}
+  .home-v2 .hm-greet{font-size:22px}
+  .home-v2 .hm-focal{grid-column:1;grid-row:auto;padding:0;border:0;margin-top:6px;flex-wrap:nowrap}
+  .home-v2 .hm-focal-lbl{font-size:15px;line-height:1.35}
+  .home-v2 .hm-hero-acts{width:auto;margin-top:6px}
+  .home-v2 .hm-hero-acts:has(.hm-hero-ghost){grid-column:1/-1;width:100%}
+  .home-v2 .hm-glass-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .home-v2 .hm-glass{padding:10px 12px}
+  .home-v2 .hm-glass:first-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px}
+  .home-v2 .hm-glass:first-child .hm-glass-top{grid-column:1/-1}
+  .home-v2 .hm-glass:first-child .hm-glass-sub{align-self:center}
+  .home-v2 .hm-glass-val.is-text{line-height:1.5}
+  .home-v2 .hm-glass:not(:first-child) .hm-glass-sub{display:none}
+  .home-v2 .hm-glass-k{white-space:nowrap}
+  .home-v2 .hm-body{padding-top:16px;gap:16px}
+  .home-v2 .capture{flex-wrap:nowrap;padding:4px 4px 4px 8px;gap:2px}
+  .home-v2 .capture>span:first-child,.page:not(.home-v2) .capture>span:first-child{display:none}
+  .home-v2 .capture input{flex:1 1 0}
+  .home-v2 .capture .btn{flex:none;padding:0 14px;min-height:44px}
+  .page:not(.home-v2) .capture .btn{padding:0 14px}
+  .home-v2 .capture .dct-cap{width:44px;height:44px}
+
+  /* Check-in reminders: three tidy lines each */
+  .ck-l1{display:grid;grid-template-columns:90px minmax(0,1fr) 54px 54px;gap:8px}
+  .ck-l1>*{order:3;width:100%!important;min-width:0!important}
+  .ck-l1 .ck-sp{display:none}
+  .ck-l1 .ck-name{order:0;grid-column:1/3}
+  .ck-l1 .nt-switch,.ck-l1 .cl-ib{order:1;justify-self:center;align-self:center;margin:0}
+  .ck-l1 .nt-switch{width:38px!important}
+  .ck-l1 .cl-ib{width:44px!important}
+  .ck-l1 select[data-ck=app]{grid-column:3/5}
+  .ck-l1 select,.ck-l1 input[type=time]{padding-left:8px!important;padding-right:6px!important;gap:4px}
+  .nt-switch::after{inset:-11px -4px}
+
+  /* Easy to tap: folded sections, small links, colour dots */
+  #view details>summary:not(.wk-sum){min-height:44px;display:flex;align-items:center;gap:6px}
+  #view .row .meta a.lnk,#view .lane-h>a{display:inline-flex;align-items:center;min-height:40px}
+  .props .sw{width:30px;height:30px}
+  .props .pv:has(.sw){flex-wrap:wrap;gap:10px;height:auto;padding-top:6px;padding-bottom:6px}
+  #modal .capture>span:first-child{display:none}
+
+  /* Claude chat keeps a margin at the screen edges */
+  .page.aiw .ai-main{padding-left:12px;padding-right:12px;box-sizing:border-box}
+
+  h1,.title-input,.page:not(.home-v2) .title-input{font-size:22px}
+}
 </style>
 </head>
 <body>
@@ -5436,9 +5644,9 @@ const prioIcon=p=>p&&PRIO[p]?`<span class="prio ${esc(p)}" title="${esc(PRIO[p][
 /* "Today" / "Tomorrow" / "Fri" / "Dec 20" / "3d overdue", like Things and Todoist */
 function dueText(d){const t=today();if(d===t)return 'Today';if(d===addDays(t,1))return 'Tomorrow';const diff=Math.round((new Date(d+'T00:00:00')-new Date(t+'T00:00:00'))/864e5);if(diff<0)return (-diff)+'d overdue';if(diff<7)return DOW[new Date(d+'T00:00:00').getDay()].slice(0,3);return fmtDate(d)}
 function dueChip(t){if(!t.due)return'';const od=t.status!=='done'&&t.due<today();const soon=!od&&t.due===today();return `<span class="chip due ${od?'overdue':soon?'today':'plain'}" title="${esc(fmtDate(t.due))}">${od?'<svg class=i aria-hidden=true><use href=#i-alert></use></svg> ':''}${esc(t.status==='done'?fmtDate(t.due):dueText(t.due))}${t.at?' '+esc(t.at):''}</span>`}
-function coChip(id){const c=get(id);return c?`<span class="chip co">${coDot(id)}${esc(c.title||'Untitled')}</span>`:''}
+function coChip(id){const c=get(id);return c?`<span class="chip co">${coDot(id)}<span class="ell">${esc(c.title||'Untitled')}</span></span>`:''}
 function projChip(id){const p=get(id);return p?chip((p.emoji||'🌐')+' '+(p.title||'Untitled')):''}
-function ctxChip(it){return it.project&&get(it.project)?`<span class="chip co">${coDot(coIdOf(it))}${esc(get(it.project).title||'Untitled')}</span>`:coChip(coIdOf(it))}
+function ctxChip(it){return it.project&&get(it.project)?`<span class="chip co">${coDot(coIdOf(it))}<span class="ell">${esc(get(it.project).title||'Untitled')}</span></span>`:coChip(coIdOf(it))}
 function progress(pid){const ts=live('task').filter(t=>t.project===pid);const d=ts.filter(t=>t.status==='done').length;return{total:ts.length,done:d,pct:ts.length?Math.round(d/ts.length*100):0}}
 function opts(list,sel,none){return (none!==undefined?`<option value="">${esc(none)}</option>`:'')+list.map(([v,l])=>`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(l)}</option>`).join('')}
 const coOpts=(sel,none='— no company —')=>opts(companies().map(c=>[c.id,c.title||'Untitled']),sel,none);
@@ -5454,7 +5662,7 @@ function taskRow(t,opt={}){
     ${prioIcon(t.priority)}
     ${(()=>{const u=opt.upd&&!done&&Array.isArray(t.updates)&&t.updates.length?tuList(t)[0]:null;
       return u?`<span class="t tw"><span class="tt">${esc(t.title||'Untitled')}</span><span class="tu-ln" title="${esc(u.text)}">${esc(fmtDate(u.date))} · ${esc(u.text)}</span></span>`:`<span class="t">${esc(t.title||'Untitled')}</span>`})()}
-    ${opt.myday||done?'':`<span class="acts">${od?`<button class="mini" data-action="duetoday" data-id="${esc(t.id)}" title="Move due date to today">Today</button>`:''}<button class="mini ${md?'on':''}" data-action="myday" data-id="${esc(t.id)}">${md?'<svg class=i aria-hidden=true><use href=#i-sun></use></svg> In My Day':'<svg class=i aria-hidden=true><use href=#i-sun></use></svg> My Day'}</button></span>`}
+    ${opt.myday||done?'':`<span class="acts">${od?`<button class="mini" data-action="duetoday" data-id="${esc(t.id)}" title="Move due date to today">Today</button>`:''}<button class="mini ${md?'on':''}" data-action="myday" data-id="${esc(t.id)}" aria-pressed="${md}" aria-label="${md?'Remove from My Day':'Add to My Day'}" title="${md?'Remove from My Day':'Add to My Day'}"><svg class=i aria-hidden=true><use href=#i-sun></use></svg> <span class="lb">${md?'In My Day':'My Day'}</span></button></span>`}
     <span class="meta">${t.prompt&&!done?`<button class="mini tp-chip" data-tp="copy" data-id="${esc(t.id)}" title="Copy the Claude prompt for this task">${ICO('sparkle')} Prompt</button>`:''}${t.est?chip(fmtH(+t.est)+' h','plain'):''}${t.status==='doing'?chip('In progress','blue'):''}${opt.noCtx?'':`<span class="hide-m">${ctxChip(t)}</span>`}${dueChip(t)}</span></div>`;
 }
 function addTaskRow(ctx,p='',co='',ph='Add a task… (@company fri p1)',extra=''){
@@ -5522,12 +5730,12 @@ function renderSidebar(){
   const counts={study:stOpenNow().length,personal:live('todo').filter(x=>x.status!=='done'&&x.due&&x.due<=t).length,inbox:live('inbox').length,myday:myDayTasks(t).filter(x=>x.status!=='done').length,tasks:openTasks().filter(x=>x.due&&x.due<t).length};
   const cosOpen=('cos' in sbPrefs.closed)?!sbPrefs.closed.cos:r.startsWith('item-');
   $('#sidebar').innerHTML=`<div class="ws"><span class="logo"><img src="logo.svg" alt=""></span><span>Umair’s Second Brain</span><button class="collapse" data-action="sbtoggle" title="Hide sidebar (Ctrl+\\)" aria-label="Hide sidebar">«</button></div>
-  <div class="sb-tools"><button class="sbtn" data-action="capture" title="Quick capture"><span class="ic"><svg class=i aria-hidden=true><use href=#i-plus></use></svg></span>Capture</button><button class="sbtn sb-ai" data-cp="open" title="Ask Claude"><span class="ic"><svg class=i aria-hidden=true><use href=#i-sparkle></use></svg></span>Ask Claude</button></div>
+  <div class="sb-tools"><button class="sbtn" data-action="capture" title="Quick capture"><span class="ic"><svg class=i aria-hidden=true><use href=#i-plus></use></svg></span>Capture</button></div>
   ${NAV_GROUPS.map(([gk,gl,keys])=>`<div class="slabel tog ${sbOpen('g-'+gk)?'':'closed'}" data-action="sbsec" data-k="g-${gk}"><span class="chev">▾</span>${gl}</div>${!sbOpen('g-'+gk)?'':keys.map(k=>NAV.find(n=>n[0]===k)).filter(Boolean).map(([k,ic,l])=>`<a class="sbtn ${r===k?'on':''}" href="#${k}"><span class="ic">${ic}</span>${l}${counts[k]?`<span class="ct${k==='tasks'?' od':''}">${counts[k]}</span>`:''}</a>`).join('')}`).join('')}
   <div class="slabel tog ${cosOpen?'':'closed'}" data-action="sbsec" data-k="cos"><span class="chev">▾</span>Companies<button data-action="newco" title="Add company" aria-label="Add company"><svg class=i aria-hidden=true><use href=#i-plus></use></svg></button></div>
   ${!cosOpen?'':companies().map(c=>{const ps=projects().filter(p=>p.area===c.id&&p.status!=='done');const op=sbOpen('co-'+c.id);return `<a class="sbtn ${r==='item-'+c.id?'on':''}" href="#item-${esc(c.id)}">${ps.length?`<span class="cochev ${op?'':'closed'}" data-action="sbsec" data-k="co-${esc(c.id)}" title="${op?'Collapse':'Expand'} projects">▾</span>`:'<span class="cochev"></span>'}<span class="ic" style="width:12px">${coDot(c.id)}</span><span class="tx">${esc(c.title||'Untitled')}</span></a>
    ${!op?'':projects().filter(p=>p.area===c.id&&p.status!=='done').sort(byTitle).map(p=>`<a class="sbtn sbsub ${r==='item-'+p.id?'on':''}" href="#item-${esc(p.id)}"><span class="tx">${esc(p.emoji||'🌐')} ${esc(p.title||'Untitled')}</span><span class="ct" title="Open tasks">${openTasks().filter(x=>x.project===p.id).length||''}</span></a>`).join('')}`}).join('')||'<div class="empty" style="padding-left:8px">Add your first company</div>'}
-  <div class="sb-foot-grp">${(()=>{const [k,ic,l]=NAV.find(n=>n[0]==='archive');return `<a class="sbtn ${r===k?'on':''}" href="#${k}"><span class="ic">${ic}</span>${l}</a>`})()}<a class="sbtn ${r==='notifications'?'on':''}" href="#notifications"><span class="ic"><svg class=i aria-hidden=true><use href=#i-bell></use></svg></span>Notifications${ntOnHere()?'':'<span class="ct nt-off-dot" title="Off on this '+ntDev()+'">Off</span>'}</a><button class="sbtn" data-action="backup"><span class="ic"><svg class=i aria-hidden=true><use href=#i-settings></use></svg></span>Settings &amp; data</button>${STANDALONE?`<div class="hint" style="padding:2px 8px 0;font-size:11px;line-height:1.35">${syOn()?syHint():fileState==='ok'?'<svg class=i aria-hidden=true><use href=#i-save></use></svg> Auto-saving to '+esc(fileName):fileState==='needs'?'<svg class=i aria-hidden=true><use href=#i-alert></use></svg> Data file needs reconnecting':'<svg class=i aria-hidden=true><use href=#i-save></use></svg> Saved in browser · link file in Settings'}</div>`:''}${themeSwitch()}</div>`;
+  <div class="sb-foot-grp">${(()=>{const [k,ic,l]=NAV.find(n=>n[0]==='archive');return `<a class="sbtn ${r===k?'on':''}" href="#${k}"><span class="ic">${ic}</span>${l}</a>`})()}<a class="sbtn ${r==='notifications'?'on':''}" href="#notifications"><span class="ic"><svg class=i aria-hidden=true><use href=#i-bell></use></svg></span>Notifications${ntOnHere()?'':'<span class="ct nt-off-dot" title="Off on this '+ntDev()+'">Off</span>'}</a><button class="sbtn" data-action="backup"><span class="ic"><svg class=i aria-hidden=true><use href=#i-settings></use></svg></span>Settings &amp; data</button>${STANDALONE?`<div class="hint sb-save">${syOn()?syHint():fileState==='ok'?'<svg class=i aria-hidden=true><use href=#i-save></use></svg> Auto-saving to '+esc(fileName):fileState==='needs'?'<svg class=i aria-hidden=true><use href=#i-alert></use></svg> Data file needs reconnecting':'<svg class=i aria-hidden=true><use href=#i-save></use></svg> Saved in this browser'}</div>`:''}${themeSwitch()}</div>`;
   requestAnimationFrame(moSlide);
 }
 
@@ -5565,6 +5773,8 @@ async function hmLoad(){
   hm.at=Date.now();hm.day=today();if(state.route==='home')render()}
 function homeMeets(){if((Date.now()-hm.at>10*6e4||hm.day!==today())&&!hm.busy)setTimeout(hmLoad,0);return hm.day===today()?hm.list:[]}
 function syncTod(h){const hr=h===undefined?new Date().getHours():h;document.documentElement.dataset.tod=hr>=5&&hr<12?'morning':hr>=12&&hr<18?'afternoon':'evening'}
+function dayNav(d,ac,inp,extra=''){const now=d===today();
+  return `<div class="jnav"><button class="btn jn-ar" data-action="${ac}" data-n="-1" aria-label="Previous day">${ICO('chev-left')}</button><b class="jn-d" aria-live="polite">${esc(longDate(d))}</b><button class="btn jn-ar" data-action="${ac}" data-n="1" aria-label="Next day">${ICO('chev-right')}</button><span class="jn-cal" title="Pick a date">${ICO('calendar')}<input type="date" id="${inp}" value="${esc(d)}" aria-label="Pick a date"></span>${now?'':`<button class="btn" data-action="${ac}" data-n="0">Today</button>`}${extra}</div>`}
 function pgFocal({icon,title,sub,num,label,meta,act}){
   return `<header class="pg-focal">
    <div class="pg-focal-main">
@@ -5621,7 +5831,7 @@ function homeHeroHtml(o){
       <span class="hm-glass-sub">${inboxCount?'Ready to triage':'Inbox zero'}</span>
      </a>
      <a class="hm-glass" href="#habits">
-      <span class="hm-glass-top"><span class="hm-glass-k"><svg class=i aria-hidden=true><use href=#i-mosque></use></svg> Namaz &amp; Quran</span></span>
+      <span class="hm-glass-top"><span class="hm-glass-k"><svg class=i aria-hidden=true><use href=#i-mosque></use></svg> <span>Namaz<span class="hide-m"> &amp; Quran</span></span></span></span>
       <span class="hm-glass-val">${masjid}/5</span>
       <span class="hm-glass-sub">${qPages}/${qTarget} p · ${qStreak}d streak</span>
      </a>
@@ -5661,7 +5871,6 @@ V.home=()=>{
    ${backupBanner()}
    ${cnBanner()}
    <div class="hm-cap-wrap">${captureBox('cap-home',true)}</div>
-   ${studyHtml?`<section class="sb-card">${studyHtml}</section>`:''}
    <div class="hm-grid">
     <div class="hm-col">
      <section class="sb-card">
@@ -5671,6 +5880,7 @@ V.home=()=>{
      ${pinned.length?`<section class="sb-card"><h2><svg class=i aria-hidden=true><use href=#i-pin></use></svg> Pinned notes</h2><div class="list">${pinned.map(n=>`<div class="row" data-open="${esc(n.id)}"><span><svg class=i aria-hidden=true><use href=#i-note></use></svg></span><span class="t">${esc(n.title||'Untitled')}</span><span class="meta">${chip(n.ntype||'Note',NCOLORS[n.ntype]||'gray')}</span></div>`).join('')}</div></section>`:''}
     </div>
     <div class="hm-col">
+     ${studyHtml?`<section class="sb-card">${studyHtml}</section>`:''}
      <section class="sb-card">
       <h2><svg class=i aria-hidden=true><use href=#i-building></use></svg> Companies today</h2>
       <div class="hm-stack">${companies().map(c=>{const s=st[c.id]||{plan:0,log:0};const tgt=+c.dailyHours||0;const o=open.filter(x=>coIdOf(x)===c.id).length;return `<a class="proj-row" href="#item-${esc(c.id)}"><span class="pe">${coDot(c.id)}</span><span class="pn"><b>${esc(c.title||'Untitled')}</b><span class="pct" style="margin:0">${o} open · ${fmtH(s.log)}${tgt?' / '+fmtH(tgt):''} h logged</span>${tgt?`<div class="bar"><i style="width:${Math.min(100,Math.round(s.log/tgt*100))}%;background:${coColor(c.id)}"></i></div>`:''}</span></a>`}).join('')||'<div class="empty">Add companies to track daily hours.</div>'}</div>
@@ -5708,11 +5918,10 @@ V.myday=()=>{
   const lastBlockEnd=blocks.length?blocks[blocks.length-1].end:'';
   const mdOpenCnt=tasks.filter(x=>x.status!=='done').length;
   return `<div class="page">
-  ${pgFocal({icon:'sun',title:'My Day',sub:'Pick today’s tasks, block your hours, log as you go.',num:String(mdOpenCnt),label:mdOpenCnt===1?'task open':'tasks open',meta:`${fmtH(totLog)} h logged${totPlan?' · '+fmtH(totPlan)+' h planned':''}`,act:`<button class="btn primary" data-action="askq" data-q="Plan my day for ${esc(longDate(d))}: propose time blocks per company and pick the tasks I should do, based on priorities, due dates and each company’s hours target."><svg class=i aria-hidden=true><use href=#i-sparkle></use></svg> Plan this day with Claude</button>`})}
-  <div class="jnav"><button class="btn" data-action="jday" data-n="-1" aria-label="Previous day">←</button><button class="btn" data-action="jday" data-n="0">Today</button><button class="btn" data-action="jday" data-n="1" aria-label="Next day">→</button>
-   <input type="date" class="btn" id="jdate" value="${esc(d)}"><b style="margin-left:6px">${esc(longDate(d))}</b>${isToday?'':chip(d<today()?'Past day':'Planning ahead','yellow')}</div>
+  ${pgFocal({icon:'sun',title:'My Day',sub:'Pick today’s tasks, block your hours, log as you go.',num:String(mdOpenCnt),label:mdOpenCnt===1?'task open':'tasks open',meta:`${fmtH(totLog)} h logged${totPlan?' · '+fmtH(totPlan)+' h planned':''}`,act:`<button class="btn primary" data-action="askq" data-q="Plan my day for ${esc(longDate(d))}: propose time blocks per company and pick the tasks I should do, based on priorities, due dates and each company’s hours target."><svg class=i aria-hidden=true><use href=#i-sparkle></use></svg> <span class="hide-m">Plan this day with Claude</span><span class="only-m">Plan day</span></button>`})}
+  ${dayNav(d,'jday','jdate',isToday?'':chip(d<today()?'Past day':'Planning ahead','yellow'))}
 
-  ${cos.length?`<div class="md-hours">${cos.map(c=>{const s=st[c.id]||{plan:0,log:0};const tgt=+c.dailyHours||0;const ref=tgt||s.plan;const pct=ref?Math.min(100,Math.round(s.log/ref*100)):0;return `<a class="md-hc" href="#item-${esc(c.id)}" title="${esc(c.title||'')}: ${fmtH(s.log)} h logged${tgt?' of a '+fmtH(tgt)+' h target':s.plan?' of '+fmtH(s.plan)+' h planned':''}">${coDot(c.id)}<span>${esc(c.title||'Untitled')}</span><b>${fmtH(s.log)}${ref?`<em>/${fmtH(ref)}</em>`:''} h</b>${ref?`<i style="width:${pct}%;background:${coColor(c.id)}"></i>`:''}</a>`}).join('')}<span class="md-tot">${fmtH(totLog)} h logged${totPlan?' · '+fmtH(totPlan)+' h planned':''}</span></div>`:''}
+  ${cos.length?`<div class="md-hours">${cos.map(c=>{const s=st[c.id]||{plan:0,log:0};const tgt=+c.dailyHours||0;const ref=tgt||s.plan;const pct=ref?Math.min(100,Math.round(s.log/ref*100)):0;return `<a class="md-hc" href="#item-${esc(c.id)}" title="${esc(c.title||'')}: ${fmtH(s.log)} h logged${tgt?' of a '+fmtH(tgt)+' h target':s.plan?' of '+fmtH(s.plan)+' h planned':''}">${coDot(c.id)}<span>${esc(c.title||'Untitled')}</span><b>${fmtH(s.log)}${ref?`<em>/${fmtH(ref)}</em>`:''} h</b>${ref?`<i style="width:${pct}%;background:${coColor(c.id)}"></i>`:''}</a>`}).join('')}</div>`:''}
   <div class="md-segs">${[['tasks','Tasks',tasks.filter(x=>x.status!=='done').length],['blocks','Blocks',blocks.length],['log','Log',(j.log||[]).length],['end','Wrap-up',0]].map(([k,l,n])=>`<button class="${sec(k)}" data-mdtab="${k}">${l}${n?` <span class="count">${n}</span>`:''}</button>`).join('')}</div>
   <div class="md-grid">
    <div class="md-sec ${sec('tasks')}">
@@ -5769,12 +5978,12 @@ V.inbox=()=>{
   const fromClaude=cnQueue();
   const items=live('inbox').filter(i=>!(i.src==='connector'&&i.cnKind==='task')).sort((a,b)=>(b.created||0)-(a.created||0));
   const totalIn=items.length+fromClaude.length;
-  return `<div class="page narrow">${pgFocal({icon:'inbox',title:'Inbox',sub:'Capture fast, review tasks from Claude, and file what matters.',num:String(totalIn),label:totalIn===1?'item to process':'items to process',meta:fromClaude.length?`${fromClaude.length} from Claude · ${items.length} captured`:totalIn?'Ready to triage':'Inbox zero'})}
+  return `<div class="page narrow pg-inbox">${pgFocal({icon:'inbox',title:'Inbox',sub:'Capture fast, review tasks from Claude, and file what matters.',num:String(totalIn),label:totalIn===1?'item to process':'items to process',meta:fromClaude.length?`${fromClaude.length} from Claude · ${items.length} captured`:totalIn?'Ready to triage':'Inbox zero'})}
   ${captureBox('cap-inbox')}
   ${cnReviewCard()}
   <section class="sb-card" style="margin-top:16px"><h2>To process <span class="count">${items.length}</span></h2>
   <div class="list">${items.map(i=>`<div class="row" data-open="${esc(i.id)}"><span>•</span><span class="t">${esc(i.title||'Untitled')}</span>
-    <span class="acts">${['task','note','resource','project'].map(k=>`<button class="mini" data-action="convert" data-id="${esc(i.id)}" data-kind="${k}">→ ${KLABEL[k]}</button>`).join('')}<button class="mini" data-action="del" data-id="${esc(i.id)}" title="Delete">✕</button></span>
+    <span class="acts">${['task','note','resource','project'].map(k=>`<button class="mini" data-action="convert" data-id="${esc(i.id)}" data-kind="${k}" title="Turn into a ${KLABEL[k].toLowerCase()}">${ICO(k==='task'?'check-square':k==='note'?'note':k==='resource'?'library':'globe')}${KLABEL[k]}</button>`).join('')}<button class="mini" data-action="del" data-id="${esc(i.id)}" title="Delete" aria-label="Delete">✕</button></span>
     <span class="meta">${coChip(i.area)}${chip(fmtDate(iso(new Date(i.created||Date.now()))),'plain')}</span></div>`).join('')||(fromClaude.length?'<div class="empty">No other captures waiting.</div>':'<div class="callout"><span class="ci"><svg class=i aria-hidden=true><use href=#i-sparkle></use></svg></span><span>Inbox zero. Nice work.</span></div>')}</div></section></div>`;
 };
 
@@ -5809,11 +6018,11 @@ V.tasks=()=>{
   const odCnt=open.filter(x=>x.due&&x.due<t).length,tdCnt=open.filter(x=>x.due===t||x.myDay===t||x.status==='doing').length;
   if(PHONE()&&!board){const od=odCnt,tdN=tdCnt,upN=open.filter(x=>x.due&&x.due>t).length;
     const wk0=addDays(t,-6);const dn=live('task').filter(x=>x.status==='done'&&coPass(x)&&x.doneAt&&iso(new Date(x.doneAt))>=wk0).length;
-    const tile=(n,l,k,cls='',on=tab===k)=>`<button class="hp-tile ${cls} ${on?'on':''}" data-action="ttab" data-k="${k}"><b>${n}</b><span>${l}</span></button>`;
-    return `<div class="page tkp">${cnBanner()}<div class="hp-tiles tp-tiles">${tile(tdN,'today','today')}${tile(od,'overdue','today',od?'warn':'',false)}${tile(upN,'upcoming','upcoming')}${tile(dn,'done (7d)','done')}</div>
+    const ct={today:tdN+od,upcoming:upN,done:dn};
+    return `<div class="page tkp"><h1 class="vh">Tasks</h1>${cnBanner()}
+    <div class="kb-bar"><div class="tabs">${tabs.map(([k,l])=>`<button class="tab ${tab===k?'on':''}" data-action="ttab" data-k="${k}">${l}${ct[k]?` <span class="ct">${ct[k]}</span>`:''}</button>`).join('')}</div>
+     <button class="btn primary tk-new" data-action="newtask" aria-label="New task">${ICO('plus')}<span class="lb">New</span></button></div>
     ${coFilterBar()}
-    <div class="kb-bar"><div class="tabs">${tabs.map(([k,l])=>`<button class="tab ${tab===k?'on':''}" data-action="ttab" data-k="${k}">${l}</button>`).join('')}</div>
-     <div class="kb-actions"><div class="ai-switch kb-view" role="group" aria-label="View"><button class="on" data-kb="view" data-v="list" aria-pressed="true">${ICO('list')} List</button><button data-kb="view" data-v="board" aria-pressed="false">${ICO('kanban')} Board</button></div><button class="btn primary" style="flex:none" data-action="newtask">${ICO('plus')} New task</button></div></div>
     <div class="list">${body}</div></div>`}
   return `<div class="page ${board?'kb-page':'narrow'}">${pgFocal({icon:'check-square',title:'Tasks',sub:board?'Drag a card to another column to change its status. Click a card to open it.':'Every next action across your companies. Add tasks to My Day to focus on them today.',num:String(open.length),label:open.length===1?'open task':'open tasks',meta:`${odCnt} overdue · ${tdCnt} due today`,act:'<button class="btn primary" data-action="newtask"><svg class=i aria-hidden=true><use href=#i-plus></use></svg> New task</button>'})}
   ${cnBanner()}
@@ -5887,10 +6096,10 @@ function renderItemPage(id){
    <textarea class="title-input" id="pt-${esc(id)}" rows="1" data-field="title" placeholder="${isP?'Project name':'Company name'}" aria-label="${isP?'Project name':'Company name'}">${esc(it.title||'')}</textarea></div>`;
   let props;
   if(isP){const u=safeUrl(it.site);props=`<div class="props">
-    <div class="pk"><svg class=i aria-hidden=true><use href=#i-building></use></svg> Company</div><div class="pv"><select data-field="area">${coOpts(it.area)}</select></div>
-    <div class="pk"><svg class=i aria-hidden=true><use href=#i-status></use></svg> Status</div><div class="pv"><select data-field="status">${opts(Object.entries(PSTATUS).map(([k,v])=>[k,v[0]]),it.status||'planning')}</select></div>
+    <div class="pk"><svg class=i aria-hidden=true><use href=#i-building></use></svg> Company</div><div class="pv"><select data-field="area" aria-label="Company">${coOpts(it.area)}</select></div>
+    <div class="pk"><svg class=i aria-hidden=true><use href=#i-status></use></svg> Status</div><div class="pv"><select data-field="status" aria-label="Status">${opts(Object.entries(PSTATUS).map(([k,v])=>[k,v[0]]),it.status||'planning')}</select></div>
     <div class="pk"><svg class=i aria-hidden=true><use href=#i-link></use></svg> Website</div><div class="pv"><input id="ps-${esc(id)}" data-field="site" value="${esc(it.site||'')}" placeholder="https://…">${u?`<a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">↗</a>`:''}</div>
-    <div class="pk"><svg class=i aria-hidden=true><use href=#i-timer></use></svg> Deadline</div><div class="pv"><input type="date" data-field="deadline" value="${esc(it.deadline||'')}"></div>
+    <div class="pk"><svg class=i aria-hidden=true><use href=#i-timer></use></svg> Deadline</div><div class="pv"><input type="date" aria-label="Deadline" data-field="deadline" value="${esc(it.deadline||'')}"></div>
     <div class="pk"><svg class=i aria-hidden=true><use href=#i-target></use></svg> Goal</div><div class="pv"><input id="pg-${esc(id)}" data-field="goal" value="${esc(it.goal||'')}" placeholder="What does done look like?"></div>
     <div class="pk"><svg class=i aria-hidden=true><use href=#i-gauge></use></svg> Progress</div><div class="pv" style="display:block;padding-top:6px"><div class="bar big" style="margin:0;max-width:420px"><i style="width:${pr.pct}%;background:${coColor(it.area)}"></i></div><div class="pct">${pr.done}/${pr.total} tasks · ${pr.pct}%</div></div></div>`}
   else{const u=safeUrl(it.timesheetUrl);props=`<div class="props">
@@ -5935,7 +6144,7 @@ function renderDrawer(){
   if(!it){d.classList.remove('open');$('#scrim').classList.remove('open');return}
   const k=it.kind;let props='';const co=coIdOf(it);
   const kindSel=`<div class="pk"><svg class=i aria-hidden=true><use href=#i-shape></use></svg> Type</div><div class="pv"><select data-field="kind">${opts(['inbox','task','note','resource','project'].map(x=>[x,KLABEL[x]]),k)}</select></div>`;
-  const coRow=`<div class="pk"><svg class=i aria-hidden=true><use href=#i-building></use></svg> Company</div><div class="pv"><select data-field="area">${coOpts(co)}</select></div>`;
+  const coRow=`<div class="pk"><svg class=i aria-hidden=true><use href=#i-building></use></svg> Company</div><div class="pv"><select data-field="area" aria-label="Company">${coOpts(co)}</select></div>`;
   const prRow=`<div class="pk"><svg class=i aria-hidden=true><use href=#i-globe></use></svg> Project</div><div class="pv"><select data-field="project">${projOpts(it.project,co)}</select></div>`;
   if(k==='task')props=`${coRow}${prRow}
     <div class="pk"><svg class=i aria-hidden=true><use href=#i-status></use></svg> Status</div><div class="pv"><div class="seg" role="group" aria-label="Status">${Object.entries(TSTATUS).map(([k,l])=>`<button class="${(it.status||'todo')===k?'on':''} st-${k}" data-tq="status" data-v="${k}" data-id="${esc(it.id)}">${k==='doing'?'<i class="seg-dot"></i>':k==='done'?'✓ ':''}${l}</button>`).join('')}</div></div>
@@ -6300,18 +6509,18 @@ V.habits=()=>{
   const days7=[...Array(7)].map((_,i)=>addDays(d,i-6));
   const cell=(c,t)=>`<div class="wc" style="${c?'background:'+c:''}">${t||''}</div>`;
   return `<div class="page">${pgFocal({icon:'leaf',title:'Habits',sub:'Namaz first, then Quran and your daily habits.',num:`${masjidToday}/5`,label:'prayers in masjid',meta:`${masjidWeek}/35 this week · ${streak(quranDone)}d Quran streak`})}
-  <div class="jnav"><button class="btn" data-action="hday" data-n="-1" aria-label="Previous day">←</button><button class="btn" data-action="hday" data-n="0">Today</button><button class="btn" data-action="hday" data-n="1" aria-label="Next day">→</button><input type="date" class="btn" id="hdate" value="${esc(d)}"><b style="margin-left:6px">${esc(longDate(d))}</b></div>
-
-  <div class="hcard" style="margin-bottom:16px"><h3><svg class=i aria-hidden=true><use href=#i-mosque></use></svg> Namaz <span class="hs">${masjidToday}/5 in masjid today · ${masjidWeek}/35 this week</span></h3>
-   ${PRAYERS.map(([k,l])=>`<div class="prow"><span class="pn">${l}</span><input type="time" class="numin jt" data-jt="${k}" value="${esc((S.jamaat||{})[k]||'')}" title="${l} jamaat time" aria-label="${l} jamaat time"><div class="seg">${PST.map(([v,t])=>`<button class="${v} ${h.prayers?.[k]===v?'on':''}" data-action="pray" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div></div>`).join('')}
-   <div class="streaks"><span><svg class=i aria-hidden=true><use href=#i-mosque></use></svg> All 5 in masjid: <b>${streak(allMasjid)}</b> day streak</span><span><svg class=i aria-hidden=true><use href=#i-heart></use></svg> All 5 prayed: <b>${streak(allPrayed)}</b> day streak</span><button class="mini" data-action="prayall" style="margin-left:auto">Mark all 5 masjid</button></div></div>
+  ${dayNav(d,'hday','hdate')}
 
   <div class="hgrid">
+  <div class="hcard"><h3><svg class=i aria-hidden=true><use href=#i-mosque></use></svg> Namaz</h3>
+   ${PRAYERS.map(([k,l])=>`<div class="prow"><span class="pn">${l}</span><input type="time" class="numin jt" data-jt="${k}" value="${esc((S.jamaat||{})[k]||'')}" title="${l} jamaat time" aria-label="${l} jamaat time"><div class="seg">${PST.map(([v,t])=>`<button class="${v} ${h.prayers?.[k]===v?'on':''}" data-action="pray" data-k="${k}" data-v="${v}" aria-pressed="${h.prayers?.[k]===v}">${t}</button>`).join('')}</div></div>`).join('')}
+   <div class="streaks"><span><svg class=i aria-hidden=true><use href=#i-mosque></use></svg> All 5 in masjid: <b>${streak(allMasjid)}</b> day streak</span><span><svg class=i aria-hidden=true><use href=#i-heart></use></svg> All 5 prayed: <b>${streak(allPrayed)}</b> day streak</span><button class="mini" data-action="prayall" style="margin-left:auto">Mark all 5 masjid</button></div></div>
+
    <div class="hcard"><h3><svg class=i aria-hidden=true><use href=#i-book-open></use></svg> Quran <span class="hs">${qWeek} pages this week</span></h3>
-    <div class="crow" style="margin:0"><span>Pages today</span><input class="numin" type="number" min="0" id="hq-pages" data-hq="pages" value="${esc(h.quran?.pages||'')}" placeholder="0"><button class="mini" data-action="qadd" data-n="1">+1</button><button class="mini" data-action="qadd" data-n="5">+5</button><button class="mini" data-action="qadd" data-n="20">+1 juz</button></div>
-    <div class="crow"><span>Minutes</span><input class="numin" type="number" min="0" id="hq-min" data-hq="minutes" value="${esc(h.quran?.minutes||'')}" placeholder="0"><span class="hint" style="margin:0">Daily target</span><input class="numin" type="number" min="1" id="hq-target" data-hs="quranTarget" value="${esc(S.quranTarget||'')}" style="width:60px"><span class="hint" style="margin:0">pages</span></div>
+    <div class="crow" style="margin:0"><span>Pages today</span><input class="numin" type="number" min="0" id="hq-pages" aria-label="Pages today" data-hq="pages" value="${esc(h.quran?.pages||'')}" placeholder="0"><button class="mini" data-action="qadd" data-n="1">+1</button><button class="mini" data-action="qadd" data-n="5">+5</button><button class="mini" data-action="qadd" data-n="20">+1 juz</button></div>
+    <div class="crow"><span>Minutes</span><input class="numin" type="number" min="0" id="hq-min" aria-label="Minutes" data-hq="minutes" value="${esc(h.quran?.minutes||'')}" placeholder="0"><span class="hint" style="margin:0">Daily target</span><input class="numin" type="number" min="1" id="hq-target" aria-label="Daily target in pages" data-hs="quranTarget" value="${esc(S.quranTarget||'')}" style="width:60px"><span class="hint" style="margin:0">pages</span></div>
     <div class="bar big" style="margin-top:12px"><i style="width:${Math.min(100,Math.round((+h.quran?.pages||0)/(+S.quranTarget||1)*100))}%;background:var(--p-masjid)"></i></div>
-    <div class="crow" style="margin-top:12px"><span>Khatam progress: page</span><input class="numin" type="number" min="0" max="${QPAGES}" id="hq-pos" data-hs="quranPage" value="${esc(S.quranPage||0)}"><span class="hint" style="margin:0">of ${QPAGES} · ${qPct}%${S.khatams?` · ${S.khatams} khatam${S.khatams>1?'s':''} completed`:''}</span></div>
+    <div class="crow" style="margin-top:12px"><span>Khatam progress: page</span><input class="numin" type="number" min="0" max="${QPAGES}" id="hq-pos" aria-label="Khatam page" data-hs="quranPage" value="${esc(S.quranPage||0)}"><span class="hint" style="margin:0">of ${QPAGES} · ${qPct}%${S.khatams?` · ${S.khatams} khatam${S.khatams>1?'s':''} completed`:''}</span></div>
     <div class="bar"><i style="width:${qPct}%;background:#c9971c"></i></div>
     <div class="crow" style="margin-top:12px"><button class="btn primary" data-action="qread"><svg class=i aria-hidden=true><use href=#i-book-open></use></svg> ${S.qrMark?.n?'Continue · '+esc(S.qrMark.label)+' · page '+S.qrMark.page:'Read page '+Math.min(QPAGES,(+S.quranPage||0)+1)}</button><span class="hint" style="margin:0">${(+h.quran?.listened||0)?`Listened today: ${+h.quran.listened} ayah${+h.quran.listened>1?'s':''} · ${Math.round((+h.quran.lsec||0)/60)} min. `:''}Mushaf page view with Urdu or English on tap, saved on this ${NT_DEV} for offline reading. Stop at any ayah or ruku and continue from there next time.</span></div>
     <div class="streaks"><span><svg class=i aria-hidden=true><use href=#i-book-open></use></svg> Reading streak: <b>${streak(quranDone)}</b> days</span></div></div>
@@ -6323,7 +6532,7 @@ V.habits=()=>{
    <div class="hcard"><h3><svg class=i aria-hidden=true><use href=#i-calendar></use></svg> Last 7 days</h3>
     <div class="week7"><span></span>${days7.map(dd=>`<span class="wh">${esc(DOW[new Date(dd+'T00:00:00').getDay()].slice(0,2))}</span>`).join('')}
      ${PRAYERS.map(([k,l])=>`<span class="wl">${l}</span>${days7.map(dd=>{const v=hGet(dd)?.prayers?.[k];return cell(PCOL[v],v==='masjid'?'<svg class=i aria-hidden=true><use href=#i-mosque></use></svg>':'')}).join('')}`).join('')}
-     <span class="wl"><svg class=i aria-hidden=true><use href=#i-book-open></use></svg> Quran</span>${days7.map(dd=>{const p=+hGet(dd)?.quran?.pages||0;return cell(quranDone(hGet(dd))?'#c9971c':'',p||'')}).join('')}
+     <span class="wl"><svg class=i aria-hidden=true><use href=#i-book-open></use></svg> Quran</span>${days7.map(dd=>{const p=+hGet(dd)?.quran?.pages||0;return cell(quranDone(hGet(dd))?'#8f6508':'',p||'')}).join('')}
      <span class="wl"><svg class=i aria-hidden=true><use href=#i-sun></use></svg> Azkar</span>${days7.map(dd=>{const hh=hGet(dd);const a=azDone(hh,'sabah'),b=azDone(hh,'masa');return cell(a&&b?'#7c5cbf':a||b?'#b9a6e0':'',a&&b?'✓':a?'ص':b?'ش':'')}).join('')}
      ${habits().map(x=>`<span class="wl">${esc(x.title||'')}</span>${days7.map(dd=>cell(hGet(dd)?.checks?.[x.id]?'#1f9e9e':'','')).join('')}`).join('')}</div>
     <div class="hint" style="margin-top:8px"><span style="color:var(--p-masjid)">■</span> masjid <span style="color:var(--p-home)">■</span> home <span style="color:var(--p-qaza)">■</span> qaza <span style="color:var(--p-missed)">■</span> missed</div></div>
@@ -6338,18 +6547,17 @@ V.gym=()=>{
   const hist=[...state.items.values()].filter(x=>x.kind==='habitday'&&gymDone(x)&&x.date!==d).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,12);
   const monthN=[...state.items.values()].filter(x=>x.kind==='habitday'&&gymDone(x)&&x.date.slice(0,7)===d.slice(0,7)).length;
   return `<div class="page narrow">${pgFocal({icon:'dumbbell',title:'Gym',sub:'Your 5-day split: Push → Pull → Legs → Upper → Lower.',num:`${gWeek}/${+S.gymTarget||0}`,label:'sessions this week',meta:`${monthN} this month · Next: ${GYMLABEL[nextSplit(d)]}`})}
-  <div class="jnav"><button class="btn" data-action="hday" data-n="-1" aria-label="Previous day">←</button><button class="btn" data-action="hday" data-n="0">Today</button><button class="btn" data-action="hday" data-n="1" aria-label="Next day">→</button><input type="date" class="btn" id="hdate" value="${esc(d)}"><b style="margin-left:6px">${esc(longDate(d))}</b></div>
+  ${dayNav(d,'hday','hdate')}
   <div class="costrip" style="grid-template-columns:repeat(7,minmax(0,1fr));margin-bottom:14px">${days7.map(dd=>{const x=hGet(dd);const on=gymDone(x);return `<div class="cos" style="border-left-color:${on?'#8e5cc8':'var(--line)'};padding:8px;${dd===d?'outline:2px solid var(--accent);':''}cursor:pointer" data-action="hgo" data-d="${esc(dd)}"><div class="cn" style="font-size:12px">${esc(DOW[new Date(dd+'T00:00:00').getDay()].slice(0,3))}</div><div class="hint" style="margin:2px 0 0">${on?esc(GYMLABEL[x.gym.type]||'Trained'):dd<=today()?'Rest':''}</div></div>`}).join('')}</div>
-  <div class="totals" style="margin:0 2px 14px"><span>This week <b>${gWeek}/${+S.gymTarget||0}</b></span><span>This month <b>${monthN}</b> sessions</span></div>
-   <div class="hcard"><h3><svg class=i aria-hidden=true><use href=#i-dumbbell></use></svg> ${esc(longDate(d).split(",")[0])}’s workout <span class="hs">${gWeek}/${+S.gymTarget||0} sessions this week</span></h3>
+   <div class="hcard"><h3><svg class=i aria-hidden=true><use href=#i-dumbbell></use></svg> ${esc(longDate(d).split(",")[0])}’s workout</h3>
     ${!h.gym?.done?`<div class="callout" style="margin:0 0 10px;align-items:center"><span class="ci"><svg class=i aria-hidden=true><use href=#i-arrow-right></use></svg></span><span style="flex:1">Next in your split: <b>${esc(GYMLABEL[nextSplit(d)])}</b>${lastSplit(d)?` <span class="hint" style="margin:0">(last: ${esc(GYMLABEL[lastSplit(d).gym.type])}, ${esc(fmtDate(lastSplit(d).date))})</span>`:''}</span><button class="btn primary" data-action="gstart" data-t="${esc(nextSplit(d))}">Start ${esc(GYMLABEL[nextSplit(d)])}</button></div>`:''}
     <div class="crow" style="margin:0"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="hg-done" data-hg="done" ${h.gym?.done?'checked':''}> Trained</label>
      <select class="btn" data-hg="type" aria-label="Workout type">${opts(GYMTYPES.map(x=>[x,GYMLABEL[x]]),h.gym?.type||'','Type…')}</select>${h.gym?.type&&routineFor(h.gym.type).length?`<button class="mini" data-action="gload" data-t="${esc(h.gym.type)}" title="Replace the list with your ${esc(GYMLABEL[h.gym.type])} routine">↺ Load routine</button>`:''}
-     <span class="gym-dur"><input class="numin" type="number" min="0" id="hg-dur" data-hg="duration" value="${esc(h.gym?.duration||'')}" placeholder="min"><span class="hint" style="margin:0">min</span></span></div>
+     <span class="gym-dur"><input class="numin" type="number" min="0" id="hg-dur" aria-label="Minutes" data-hg="duration" value="${esc(h.gym?.duration||'')}" placeholder="min"><span class="hint" style="margin:0">min</span></span></div>
     <table class="db gx" style="margin-top:8px"><thead><tr><th>Exercise</th><th style="width:54px">Sets</th><th style="width:54px">Reps</th><th style="width:64px">kg</th><th class="hide-m">Last time</th><th></th></tr></thead><tbody>
-     ${ex.map((r,i)=>{const L=lastFor(r.name,d);return `<tr>${['name','sets','reps','weight'].map(f=>`<td><input id="gx-${f}-${i}" data-gx="${i}" data-gf="${f}" value="${esc(r[f]||'')}" placeholder="${f==='name'?'Exercise':L&&L[f]?esc(L[f]):''}"></td>`).join('')}<td class="hide-m"><span class="hint" style="margin:0;white-space:nowrap">${L?esc([(L.sets||'?')+'×'+(L.reps||'?'),L.weight?L.weight+' kg':''].filter(Boolean).join(' @ ')+' · '+fmtDate(L.date)):'—'}</span></td><td><button class="mini" data-action="gxdel" data-i="${i}" aria-label="Remove">✕</button></td></tr>`}).join('')}</tbody></table>
+     ${ex.map((r,i)=>{const L=lastFor(r.name,d);return `<tr>${['name','sets','reps','weight'].map(f=>`<td><input id="gx-${f}-${i}" data-gx="${i}" data-gf="${f}" aria-label="${f==='name'?'Exercise':f==='weight'?'Weight in kg':f==='sets'?'Sets':'Reps'}" value="${esc(r[f]||'')}" placeholder="${f==='name'?'Exercise':L&&L[f]?esc(L[f]):''}"></td>`).join('')}<td class="hide-m"><span class="hint" style="margin:0;white-space:nowrap">${L?esc([(L.sets||'?')+'×'+(L.reps||'?'),L.weight?L.weight+' kg':''].filter(Boolean).join(' @ ')+' · '+fmtDate(L.date)):'—'}</span></td><td><button class="mini" data-action="gxdel" data-i="${i}" aria-label="Remove">✕</button></td></tr>`}).join('')}</tbody></table>
     <div class="addrow"><span><svg class=i aria-hidden=true><use href=#i-plus></use></svg></span><input id="gx-add" data-enter="gx" placeholder="Add exercise (Enter)"></div>
-    <div class="crow"><span class="hint" style="margin:0">Weekly target</span><input class="numin" type="number" min="0" id="hg-target" data-hs="gymTarget" value="${esc(S.gymTarget||'')}" style="width:60px"><span class="hint" style="margin:0">sessions</span></div>
+    <div class="crow"><span class="hint" style="margin:0">Weekly target</span><input class="numin" type="number" min="0" id="hg-target" aria-label="Weekly gym target" data-hs="gymTarget" value="${esc(S.gymTarget||'')}" style="width:60px"><span class="hint" style="margin:0">sessions</span></div>
     ${recent.length?`<div class="hint" style="margin-top:10px">Recent: ${recent.map(x=>esc(fmtDate(x.date)+' '+(GYMLABEL[x.gym.type]||x.gym.type||'Workout'))).join(' · ')}</div>`:''}
     <details style="margin-top:10px" ${state.routEdit?'open':''}><summary style="cursor:pointer;color:var(--muted);font-size:13px" data-action="routtoggle"><svg class=i aria-hidden=true><use href=#i-pencil></use></svg> Edit my split routines</summary>
      <div class="hint" style="font-size:12.5px">One exercise per line. Changes apply the next time you load a routine.</div>
@@ -6747,7 +6955,7 @@ V.food=()=>{
   const meal=F.meal||mealNow();
   const kOver=T.kcal>kT;const kFocal=kOver?T.kcal-kT:Math.max(0,kT-T.kcal);
   return `<div class="page narrow">${pgFocal({icon:'utensils',title:'Food',sub:'Type what you ate in plain words. Claude works out the calories and nutrients.',num:fN(kFocal),label:kOver?'kcal over target':'kcal left today',meta:`${fN(T.kcal)} of ${fN(kT)} kcal · ${fN(T.protein)} g protein`})}
-  <div class="jnav"><button class="btn" data-action="hday" data-n="-1" aria-label="Previous day">←</button><button class="btn" data-action="hday" data-n="0">Today</button><button class="btn" data-action="hday" data-n="1" aria-label="Next day">→</button><input type="date" class="btn" id="hdate" value="${esc(d)}"><b style="margin-left:6px">${esc(longDate(d))}</b></div>
+  ${dayNav(d,'hday','hdate')}
 
   <section class="fd-card" aria-label="Daily summary"><div class="fd-sum">${foodRing(T.kcal,kT)}
     <div class="fd-macros">${foodMacro('Protein',T.protein,fTarget('proteinTarget'))}${foodMacro('Carbs',T.carbs,fTarget('carbsTarget'))}${foodMacro('Fat',T.fat,fTarget('fatTarget'))}</div></div>
@@ -7346,7 +7554,7 @@ V.interview=()=>{const I=state.iv;const S=ivSess();const jobs=jobsAll();const j=
     <button class="btn" data-iv="prep" ${I.prepBusy?'disabled':''}>${I.prepBusy?'<span class="tp-spin"></span>Preparing…':ICO('sparkle')+(P?'Re-prepare':'Prepare cheat sheet')}</button></div>
    <input class="iv-notes" id="iv-notes" value="${esc(S.notes||'')}" placeholder="Notes (optional): who's interviewing, which round, what they focus on…"></section>
   <section class="iv-card iv-live"><div class="iv-ask"><input id="iv-q" class="iv-in" value="${esc(I.q)}" placeholder="What are they asking? e.g. why leaving current job" autocomplete="off" ${I.busy?'disabled':''}>
-    <button class="btn primary" data-iv="ask" ${I.busy?'disabled':''}>${I.busy?'<span class="tp-spin"></span>':ICO('arrow-right')}</button></div>
+    <button class="btn primary" data-iv="ask" aria-label="Get an answer" ${I.busy?'disabled':''}>${I.busy?'<span class="tp-spin"></span>':ICO('arrow-right')}</button></div>
    <div class="iv-chips">${IV_CHIPS.map((c,i)=>`<button class="fchip" data-iv="chip" data-i="${i}">${esc(c)}</button>`).join('')}</div>
    ${cur?`<div class="iv-cur">${ans(cur)}</div>`:`<p class="iv-empty">Answers show here, large enough to glance at while you talk.</p>`}</section>
   ${prev.length?`<section class="iv-card iv-hist"><div class="iv-sh">Earlier answers<button class="mini" data-iv="clear">Clear</button></div>${prev.map(x=>`<div class="iv-h">${ans(x)}</div>`).join('')}</section>`:''}
