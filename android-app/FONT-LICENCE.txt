@@ -1,2 +1,9 @@
 Amiri Quran font (app/src/main/res/font/amiri_quran.ttf)
 Copyright The Amiri Project Authors, SIL Open Font License 1.1, https://openfontlicense.org
+
+Fonts for the Appearance setting (app/src/main/res/font), unchanged files from Google Fonts, all SIL Open Font License 1.1, https://openfontlicense.org
+inter.ttf: Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
+atkinson.ttf: Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next)
+nunito.ttf: Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
+plex.ttf: Copyright 2017 IBM Corp. with Reserved Font Name "Plex"
+source_serif.ttf: Copyright 2014 The Source Serif 4 Project Authors (https://github.com/adobe-fonts/source-serif)
