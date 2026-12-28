@@ -10,8 +10,8 @@ android {
         applicationId 'io.github.umairxalii.secondbrain.app'   // its own app: installs next to the widget app
         minSdk 31
         targetSdk 35
-        versionCode 9
-        versionName '1.8'
+        versionCode 10
+        versionName '1.9'
     }
     signingConfigs {
         ciRelease {

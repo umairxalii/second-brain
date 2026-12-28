@@ -73,16 +73,13 @@ private fun LazyListScope.solid(key: Any? = null, body: @Composable ColumnScope.
     val nextSub = next?.let { fmtClock(hmOf(it.start)) + " – " + fmtClock(hmOf(it.end)) } ?: nextP?.let { "At " + fmtClock(it.third) } ?: "Add blocks in My Day"
     val nextDest = if (next != null) "calendar" else if (nextP != null) "habits" else "myday"
 
-    Box(Modifier.fillMaxSize().background(C.bg).background(Brush.radialGradient(listOf(tod.ambientA, Color.Transparent), center = Offset(920f, 520f), radius = 1000f))) {
+    Box(Modifier.fillMaxSize().pageBg(520f, 1000f)) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Store.rev
             // 4. FULL-BLEED EDGE-TO-EDGE HERO + 5. LAYERED GLASS OVER HERO ONLY
             item("hero") {
                 Box(
-                    Modifier.fillMaxWidth()
-                        .background(Brush.linearGradient(tod.heroStops, start = Offset(0f, 0f), end = Offset(1100f, 900f)))
-                        .background(Brush.radialGradient(listOf(tod.lightBloom, Color.Transparent), center = Offset(920f, 0f), radius = 820f))
-                        .background(Brush.verticalGradient(listOf(Color(0x3D070A14), Color(0x6B070A14), Color(0x9E070A14))))
+                    Modifier.fillMaxWidth().heroBg(tod)
                 ) {
                     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -95,21 +92,21 @@ private fun LazyListScope.solid(key: Any? = null, body: @Composable ColumnScope.
                         }
                         // The day's count and the one main button share a row
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Text("${open.size}", fontSize = 40.sp, lineHeight = 44.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-1.2).sp, color = C.heroInk, style = TextStyle(fontFeatureSettings = "tnum"))
+                            Text("${open.size}", fontSize = 40.sp, lineHeight = 44.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-1.2).sp, color = C.heroInk, style = tnum())
                             Column(Modifier.weight(1f)) {
                                 Text(if (open.size == 1) "task left today" else "tasks left today", fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium, color = C.heroInk)
-                                Text(focalSub, fontSize = 13.sp, lineHeight = 18.sp, color = C.heroInkMuted, style = TextStyle(fontFeatureSettings = "tnum"))
+                                Text(focalSub, fontSize = 13.sp, lineHeight = 18.sp, color = C.heroInkMuted, style = tnum())
                             }
                             Btn("Open My Day", primary = true) { Nav.go("myday") }
                         }
                         // What is next, then three small counts
                         GlassCard(Modifier.fillMaxWidth(), onClick = { if (next != null && next.meet.isNotEmpty()) openUrl(c, next.meet) else Nav.go(nextDest) }) {
-                            Text("$nextLabel · $nextSub", fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium, color = C.heroInkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontFeatureSettings = "tnum"))
+                            Text("$nextLabel · $nextSub", fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium, color = C.heroInkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis, style = tnum())
                             Text(nextTitle, fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold, color = C.heroInk, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                         @Composable fun RowScope.count(l: String, n: String, to: String, alert: Boolean = false) = GlassCard(Modifier.weight(1f), alert, { Nav.go(to) }) {
                             Text(l, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium, color = C.heroInkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(n, fontSize = 20.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, color = if (alert) Color(0xFFFECACA) else C.heroInk, style = TextStyle(fontFeatureSettings = "tnum"))
+                            Text(n, fontSize = 20.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, color = if (alert) C.heroAlert else C.heroInk, style = tnum())
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             count("Overdue", "$overdueCnt", "tasks", overdueCnt > 0)
@@ -145,7 +142,7 @@ private fun LazyListScope.solid(key: Any? = null, body: @Composable ColumnScope.
         }
     }
 }
-@Composable fun Stat(n: String, l: String, m: Modifier, f: () -> Unit) = CardBox(m, f, 16) { Text(n, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, style = TextStyle(fontFeatureSettings = "tnum")); Hint(l) }
+@Composable fun Stat(n: String, l: String, m: Modifier, f: () -> Unit) = CardBox(m, f, 16) { Text(n, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, style = tnum()); Hint(l) }
 
 @Composable fun MoreScreen() = Page("More") { @Composable fun L(r: String, l: String, i: ImageVector) = Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { Nav.go(r) }.padding(8.dp, 8.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) { Icon(i, null, tint = C.muted); Text(l, Modifier.weight(1f), fontSize = 16.sp, fontWeight = FontWeight.Medium); Icon(Icons.Outlined.ChevronRight, null, tint = C.muted) }
     fun g(t: String, vararg x: Triple<String, String, ImageVector>) { head(t); one { CardBox(pad = 8) { x.forEach { L(it.first, it.second, it.third) } } } }
@@ -153,7 +150,7 @@ private fun LazyListScope.solid(key: Any? = null, body: @Composable ColumnScope.
     g("Work", Triple("projects", "Projects", Icons.Outlined.Language), Triple("companies", "Companies", Icons.Outlined.Business), Triple("notes", "Notes", Icons.Outlined.Description), Triple("resources", "Resources", Icons.Outlined.Bookmarks), Triple("notetaker", "Notetaker", Icons.Outlined.Mic), Triple("jobs", "Jobs", Icons.Outlined.WorkOutline), Triple("interview", "Interview prep", Icons.Outlined.QuestionAnswer))
     g("Claude", Triple("claude", "My Claude", Icons.Outlined.AutoAwesome), Triple("notebooks", "Notebooks", Icons.AutoMirrored.Outlined.MenuBook))
     g("Life", Triple("habits", "Namaz and habits", Icons.Outlined.Spa), Triple("quran:0", "Quran", Icons.AutoMirrored.Outlined.MenuBook), Triple("azkar", "Azkar", Icons.Outlined.WbTwilight), Triple("gym", "Gym", Icons.Outlined.FitnessCenter), Triple("food", "Food", Icons.Outlined.Restaurant), Triple("study", "Study", Icons.Outlined.School))
-    g("App", Triple("reminders", "Reminders", Icons.Outlined.Notifications), Triple("widgets", "Home screen widgets", Icons.Outlined.Widgets), Triple("archive", "Archive", Icons.Outlined.Archive), Triple("settings", "Settings and sync", Icons.Outlined.Settings)) }
+    g("App", Triple("appearance", "Appearance", Icons.Outlined.Palette), Triple("reminders", "Reminders", Icons.Outlined.Notifications), Triple("widgets", "Home screen widgets", Icons.Outlined.Widgets), Triple("archive", "Archive", Icons.Outlined.Archive), Triple("settings", "Settings and sync", Icons.Outlined.Settings)) }
 
 @Composable fun CaptureSheet() { val t = Nav.captureText; var k by rememberSaveable { mutableStateOf("") }; fun close() { VoiceClip.cancel(); Nav.capture = false; Nav.captureText = "" }
     Sheet(::close) {

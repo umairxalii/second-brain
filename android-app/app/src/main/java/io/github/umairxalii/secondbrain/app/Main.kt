@@ -7,12 +7,15 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.SystemBarStyle
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -26,8 +29,10 @@ object Nav {
     val stack = mutableStateListOf("home")
     val route get() = stack.last()
     val tabs = listOf("home", "myday", "tasks", "more")
-    fun go(r: String) { if (r in tabs) { stack.clear(); if (r != "home") stack += "home"; stack += r } else if (route != r) stack += r }
+    fun go(r: String) { if (r == "appearance") look = true else if (r in tabs) { stack.clear(); if (r != "home") stack += "home"; stack += r } else if (route != r) stack += r }
     fun back() { if (stack.size > 1) stack.removeAt(stack.lastIndex) }
+    /** The Appearance sheet opens over the page you are on, with that page blurred behind it. */
+    var look by mutableStateOf(false)
     var capture by mutableStateOf(false); var captureText by mutableStateOf("")
     val snack = SnackbarHostState()
     fun say(m: String, action: String? = null, onAction: (() -> Unit)? = null) {
@@ -48,12 +53,15 @@ class MainActivity : ComponentActivity() {
     override fun onStop() { super.onStop(); appScope.launch { Store.saveNow(); Sync.run() } }
 }
 
-@Composable fun SecondBrain() = AppTheme {
+/** The clock and battery icons follow the app's own light or dark choice, not the phone's. Otherwise they are white on white when the phone is dark and the app is set to Light. */
+@Composable private fun BarIcons() { val a = LocalContext.current as? ComponentActivity; val d = C.dark; LaunchedEffect(a, d) { a?.enableEdgeToEdge(SystemBarStyle.auto(0, 0) { d }, SystemBarStyle.auto(0xE6FFFFFF.toInt(), 0x801B1B1B.toInt()) { d }) } }
+@Composable fun SecondBrain() = AppTheme { BarIcons()
     BackHandler(Nav.stack.size > 1) { Nav.back() }
     val holder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
-    Scaffold(containerColor = C.bg, snackbarHost = { SnackbarHost(Nav.snack) }, bottomBar = { Tabs() }) { pad ->
+    Scaffold(if (Nav.look) Modifier.blur(10.dp) else Modifier, containerColor = C.bg, snackbarHost = { SnackbarHost(Nav.snack) }, bottomBar = { Tabs() }) { pad ->
         Box(Modifier.padding(pad).consumeWindowInsets(pad).imePadding().fillMaxSize()) { holder.SaveableStateProvider(Nav.route) { Screen(Nav.route) } } }
     if (Nav.capture) CaptureSheet()
+    if (Nav.look) LookSheet { Nav.look = false }
 }
 @Composable private fun Tabs() = Column {
     HorizontalDivider(thickness = 1.dp, color = C.line)
