@@ -5,11 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Umair's Second Brain</title>
 <meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0a0b0e" media="(prefers-color-scheme: dark)">
-<script>(function(){try{var t=localStorage.getItem('second-brain-theme');if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m){m.removeAttribute('media');m.content=t==='dark'?'#0a0b0e':'#f7f8fa'}}var h=new Date().getHours();document.documentElement.dataset.tod=h>=5&&h<12?'morning':h>=12&&h<18?'afternoon':'evening'}catch(e){}})()</script>
+<script>(function(){try{var t=localStorage.getItem('second-brain-theme');if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m){m.removeAttribute('media');m.content=t==='dark'?'#0a0b0e':'#f7f8fa'}}var h=new Date().getHours();document.documentElement.dataset.tod=h>=5&&h<12?'morning':h>=12&&h<18?'afternoon':'evening'}catch(e){}})();
+/* Appearance choices are applied before the first paint. Only the chosen font is downloaded. */
+var LK_FONTS={read:'Atkinson+Hyperlegible+Next',round:'Nunito',crisp:'IBM+Plex+Sans',book:'Source+Serif+4'};
+function lkFont(k){if(!LK_FONTS[k]||document.getElementById('lk-f-'+k))return;var l=document.createElement('link');l.id='lk-f-'+k;l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+LK_FONTS[k]+':wght@400;500;600;700&display=swap';document.head.appendChild(l)}
+function lkRead(){var o={};try{var L=JSON.parse(localStorage.getItem('second-brain-look')||'{}');['font','color','bg','hero'].forEach(function(k){if(/^[a-z]{2,12}$/.test(L[k]||''))o[k]=L[k]})}catch(e){}return o}
+function lkSet(L){var r=document.documentElement;['font','color','bg','hero'].forEach(function(k){if(L[k])r.setAttribute('data-lk-'+k,L[k]);else r.removeAttribute('data-lk-'+k)});lkFont(L.font)}
+lkSet(lkRead())</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f5f5f4;--side:#ececea;--text:#171717;--muted:#5c5c5a;--faint:#9a9a97;--line:#e2e2df;
@@ -2038,7 +2044,7 @@ input[type=time].dp-empty:not(:focus)::-webkit-datetime-edit{color:var(--faint)}
 .nt-wrow{display:flex;gap:8px;flex-wrap:wrap}
 /* ===== Obsidian Craft layer (Linear × Raycast · see DESIGN.md): layered obsidian/slate surfaces, crisp 1px hairlines, precision cobalt accent ===== */
 :root{
-  --font-sans:"Geist","Inter",-apple-system,BlinkMacSystemFont,"SF Pro Text",ui-sans-serif,"Segoe UI",Helvetica,Arial,sans-serif;
+  --font-sans:"Inter",-apple-system,BlinkMacSystemFont,"SF Pro Text",ui-sans-serif,"Segoe UI",Helvetica,Arial,sans-serif;
   --mono:"Geist Mono",SFMono-Regular,Menlo,Consolas,monospace;
   color-scheme:light;
   --bg:#f7f8fa;
@@ -5286,6 +5292,95 @@ textarea.title-input{display:block;resize:none;overflow:hidden;field-sizing:cont
 
   h1,.title-input,.page:not(.home-v2) .title-input{font-size:22px}
 }
+/* ==========================================================================
+   APPEARANCE pop-up: font, main colour, background, Home banner.
+   Each choice only swaps shared colour or font values. The same rules draw the small previews (.lk-pv).
+   light-dark(a, b): a in light mode, b in dark mode.
+   ========================================================================== */
+:is(:root,.lk-pv)[data-lk-font="std"]{--font-ui:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+:is(:root,.lk-pv)[data-lk-font="device"]{--font-ui:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+:is(:root,.lk-pv)[data-lk-font="read"]{--font-ui:"Atkinson Hyperlegible Next","Segoe UI",system-ui,sans-serif}
+:is(:root,.lk-pv)[data-lk-font="round"]{--font-ui:"Nunito","Segoe UI",system-ui,sans-serif}
+:is(:root,.lk-pv)[data-lk-font="crisp"]{--font-ui:"IBM Plex Sans","Segoe UI",system-ui,sans-serif}
+:is(:root,.lk-pv)[data-lk-font="book"]{--font-ui:"Source Serif 4",Georgia,"Times New Roman",serif}
+:root[data-lk-font]{--font-sans:var(--font-ui)}
+:root[data-lk-font] body{font-feature-settings:normal}
+
+:is(:root,.lk-pv)[data-lk-color][data-lk-color]{--ring:var(--accent);--sel:color-mix(in srgb,var(--accent) 14%,transparent);--focus-ring:0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparent);--tod-accent:var(--accent);--on-accent:light-dark(#fff,#0b0d12)}
+:is(:root,.lk-pv)[data-lk-color="blue"][data-lk-color]{--accent:light-dark(#2563eb,#3b82f6);--accent-h:light-dark(#1d4ed8,#60a5fa);--cta:#2563eb;--cta-h:#1d4ed8}
+:is(:root,.lk-pv)[data-lk-color="teal"][data-lk-color]{--accent:light-dark(#0f766e,#2dbfae);--accent-h:light-dark(#115e59,#5eead4);--cta:#0f766e;--cta-h:#115e59}
+:is(:root,.lk-pv)[data-lk-color="plum"][data-lk-color]{--accent:light-dark(#8b2f8f,#d98be0);--accent-h:light-dark(#6f2473,#ecb4f0);--cta:#8b2f8f;--cta-h:#6f2473}
+:is(:root,.lk-pv)[data-lk-color="rose"][data-lk-color]{--accent:light-dark(#b8255f,#f27ba5);--accent-h:light-dark(#951b4b,#f9a8c4);--cta:#b8255f;--cta-h:#951b4b}
+:is(:root,.lk-pv)[data-lk-color="copper"][data-lk-color]{--accent:light-dark(#9a4a12,#eda063);--accent-h:light-dark(#7c3a0d,#f6bf93);--cta:#9a4a12;--cta-h:#7c3a0d}
+:is(:root,.lk-pv)[data-lk-color="graphite"][data-lk-color]{--accent:light-dark(#334155,#cbd5e1);--accent-h:light-dark(#1e293b,#e2e8f0);--cta:light-dark(#334155,#52617a);--cta-h:light-dark(#1e293b,#64748b)}
+:root[data-lk-color][data-lk-color] #main .nt-switch.on i{background:#fff}
+
+:is(:root,.lk-pv)[data-lk-bg][data-lk-bg]{--bg:var(--surf-bg);--side:var(--surf-solid);--card:var(--surf-solid);--elevated:light-dark(#fff,var(--surf-hover));--field:light-dark(var(--surf-solid),var(--surf-bg));--secondary:var(--surf-subtle);--tod-ambient-a:transparent;--tod-ambient-b:transparent}
+:is(:root,.lk-pv):is([data-lk-bg="day"],[data-lk-bg="plain"],[data-lk-bg="dots"])[data-lk-bg]{--surf-bg:light-dark(#f6f7f9,#090b10);--surf-solid:light-dark(#fff,#12161f);--surf-subtle:light-dark(#eef1f5,#1a202c);--surf-hover:light-dark(#e6ebf2,#222a3a);--surf-border:light-dark(#dbe0e8,#252d3d);--surf-border-strong:light-dark(#bcc6d4,#384359)}
+:is(:root,.lk-pv)[data-lk-bg="paper"][data-lk-bg]{--surf-bg:light-dark(#f5f0e6,#14110d);--surf-solid:light-dark(#fffdf8,#1d1914);--surf-subtle:light-dark(#f0e9db,#28231b);--surf-hover:light-dark(#e8dfcd,#322b21);--surf-border:light-dark(#dfd5c1,#393126);--surf-border-strong:light-dark(#c2b498,#564a39)}
+:is(:root,.lk-pv)[data-lk-bg="sage"][data-lk-bg]{--surf-bg:light-dark(#edf3ed,#0b110d);--surf-solid:light-dark(#fcfefc,#131b16);--surf-subtle:light-dark(#e4ece4,#1c2720);--surf-hover:light-dark(#d9e4d9,#243229);--surf-border:light-dark(#cedbcf,#2a3a30);--surf-border-strong:light-dark(#a7bba9,#43594c)}
+:is(:root,.lk-pv)[data-lk-bg="pure"][data-lk-bg]{--surf-bg:light-dark(#fff,#000);--surf-solid:light-dark(#fff,#0b0b0d);--surf-subtle:light-dark(#f2f3f5,#17181b);--surf-hover:light-dark(#e7e9ed,#212327);--surf-border:light-dark(#cfd4dc,#2e3138);--surf-border-strong:light-dark(#9aa3b1,#4a4f59)}
+:root:is([data-lk-bg="paper"],[data-lk-bg="sage"])[data-lk-bg]{--red:light-dark(#c01f1f,#ef4444);--ink-muted:light-dark(#4b5768,#94a3b8)}
+:root[data-lk-bg][data-lk-bg] #main,.lk-pv[data-lk-bg]{background-color:var(--surf-bg);background-image:none}
+:root[data-lk-bg="dots"][data-lk-bg] #main,.lk-pv[data-lk-bg="dots"]{background-image:radial-gradient(circle at 1.5px 1.5px,color-mix(in srgb,var(--surf-border-strong) 62%,transparent) 1.1px,transparent 1.6px);background-size:22px 22px}
+.lk-pv[data-lk-bg="day"]{background-image:radial-gradient(130px 90px at 88% 0%,light-dark(rgba(56,130,246,.20),rgba(80,120,246,.34)),transparent 75%),radial-gradient(120px 90px at 6% 100%,light-dark(rgba(245,158,11,.16),rgba(168,85,247,.20)),transparent 75%)}
+
+:is(:root,.lk-pv)[data-lk-hero="plain"][data-lk-hero][data-lk-hero]{--tod-hero-bg:var(--surf-solid);--tod-light-source:none;--hero-scrim:none;--hero-ink:var(--ink-primary);--hero-ink-soft:var(--ink-secondary);--hero-ink-muted:var(--ink-muted);--glass-blur:0px;--glass-bg:var(--surf-bg);--glass-bg-hover:var(--surf-hover);--glass-border:var(--surf-border);--glass-border-hover:var(--surf-border-strong);--glass-shadow:none;--glass-pill-bg:var(--surf-subtle);--glass-pill-hover:var(--surf-hover);--hero-cta-bg:var(--cta);--hero-cta-bg-hover:var(--cta-h);--hero-cta-fg:#fff;--hero-alert-fg:var(--ink-danger);--hero-alert-dot:var(--red)}
+:root[data-lk-hero="plain"] .home-v2 .hm-hero{border-bottom:1px solid var(--surf-border)}
+
+/* The pop-up: everything in one window, the page behind it blurred */
+#modal:has(>.lk){align-items:center;padding:20px;background:rgba(8,11,18,.30);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#modal>.lk{width:min(760px,100%);max-height:100%;overflow-y:auto;padding:18px 22px 18px;border-radius:18px;border:1px solid var(--surf-border);background:var(--surf-solid);color:var(--ink-primary);font-family:var(--font-ui)}
+.lk:focus{outline:0}
+.lk-top{display:flex;align-items:center;justify-content:space-between;margin:0 0 14px}
+.lk-top h2{margin:0;font-size:20px;font-weight:600}
+.lk-r{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:8px 14px;margin:0 0 16px}
+.lk-r>h3{margin:0;font-size:14px;font-weight:600;color:var(--ink-secondary)}
+.lk-two{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px}
+.lk-two>span{display:flex;align-items:center;gap:12px}
+.lk-two h3{margin:0;font-size:14px;font-weight:600;color:var(--ink-secondary)}
+.lk-seg{display:inline-flex;padding:3px;gap:2px;border-radius:11px;background:var(--surf-subtle)}
+.lk-seg .lk-t{min-height:34px;padding:0 14px;border:0;border-radius:8px;background:none;font-size:14px;font-weight:500;color:var(--ink-secondary)}
+.lk-seg .lk-t.on{background:var(--cta);color:#fff;font-weight:600}
+.lk-g{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.lk-t{font:inherit;color:var(--ink-primary);cursor:pointer}
+.lk-t:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lk-g .lk-t{position:relative;display:grid;gap:6px;justify-items:center;align-content:start;min-width:0;padding:6px 4px 7px;border:1px solid transparent;border-radius:12px;background:none;font-size:13px;line-height:1.25;text-align:center}
+.lk-g .lk-t:hover{background:var(--surf-subtle)}
+.lk-g .lk-t.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);font-weight:600}
+.lk-ok{position:absolute;top:-6px;right:-5px;display:none;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--cta);color:#fff;box-shadow:0 0 0 2px var(--surf-solid);font-size:11px;font-weight:700;line-height:1}
+.lk-g .lk-t.on .lk-ok{display:grid}
+.lk-pv{display:block;width:100%;height:52px;border-radius:8px;border:1px solid var(--surf-border);overflow:hidden;color:var(--ink-primary)}
+.lk-pv[data-lk-font]{display:grid;place-items:center;font-family:var(--font-ui);background:var(--surf-bg);font-size:24px;font-weight:600;line-height:1;letter-spacing:normal}
+.lk-pv[data-lk-color]{width:34px;height:34px;border:0;border-radius:50%;background:var(--cta)}
+.lk-pv[data-lk-bg]{padding:11px 10px}
+.lk-card{display:grid;gap:5px;width:78%;padding:7px;border-radius:6px;background:var(--surf-solid);border:1px solid var(--surf-border)}
+.lk-card i{height:4px;border-radius:2px;background:var(--surf-border-strong)}
+.lk-card i+i{width:62%;background:var(--surf-border)}
+.lk-end{display:flex;align-items:center;gap:12px;margin-top:18px;padding-top:14px;border-top:1px solid var(--surf-border)}
+.lk-end p{flex:1;margin:0;color:var(--ink-muted);font-size:13px}
+.sb-thr{display:flex;align-items:center;gap:6px;margin-top:5px}
+.sb-thr .sb-theme{flex:1;margin:0}
+.sb-look{display:grid;place-items:center;flex:none;width:30px;height:30px;padding:0;border-radius:8px;background:none;color:var(--ink-secondary);border:1px solid var(--surf-border);cursor:pointer}
+.sb-look:hover{color:var(--ink-primary);background:var(--surf-hover)}
+.sb-look .i{width:15px;height:15px}
+@media (max-width:760px){
+  #modal:has(>.lk){align-items:flex-end;padding:0}
+  #modal>.lk{padding:0 16px 14px}
+  .lk-top{margin-bottom:8px}
+  .lk-r{grid-template-columns:minmax(0,1fr);gap:6px;margin-bottom:10px}
+  .lk-two{justify-content:space-between;gap:10px 12px}
+  .lk-two{align-items:flex-end}
+  .lk-two>span:not(.lk-seg){display:grid;gap:6px;margin-top:-24px}
+  .lk-seg .lk-t{min-height:44px;padding:0 11px}
+  .lk-g{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .lk-g.lk-c{grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}
+  .lk-c .lk-t{padding:6px 0;font-size:12px}
+  .lk-pv{height:40px}
+  .lk-pv[data-lk-bg]{padding:6px 8px}
+  .lk-end{margin-top:8px;padding-top:10px}
+  .lk-end .btn{min-height:44px}
+}
 </style>
 </head>
 <body>
@@ -5319,6 +5414,7 @@ const CCOL={blue:'#2f80ed',purple:'#8e5cc8',red:'#d44c47',orange:'#e07b2a',green
 const KLABEL={task:'Task',project:'Project',area:'Company',resource:'Resource',note:'Note',inbox:'Inbox',habit:'Habit'};
 const KICON={task:'<svg class=i aria-hidden=true><use href=#i-check-square></use></svg>',project:'<svg class=i aria-hidden=true><use href=#i-globe></use></svg>',area:'<svg class=i aria-hidden=true><use href=#i-building></use></svg>',resource:'<svg class=i aria-hidden=true><use href=#i-library></use></svg>',note:'<svg class=i aria-hidden=true><use href=#i-note></use></svg>',inbox:'<svg class=i aria-hidden=true><use href=#i-inbox></use></svg>',habit:'<svg class=i aria-hidden=true><use href=#i-check-circle></use></svg>'};
 const NAV=[['home','<svg class=i aria-hidden=true><use href=#i-home></use></svg>','Home'],['myday','<svg class=i aria-hidden=true><use href=#i-sun></use></svg>','My Day'],['calendar','<svg class=i aria-hidden=true><use href=#i-calendar></use></svg>','Calendar'],['inbox','<svg class=i aria-hidden=true><use href=#i-inbox></use></svg>','Inbox'],['tasks','<svg class=i aria-hidden=true><use href=#i-check-square></use></svg>','Tasks'],['projects','<svg class=i aria-hidden=true><use href=#i-globe></use></svg>','Projects'],['companies','<svg class=i aria-hidden=true><use href=#i-building></use></svg>','Companies'],['notes','<svg class=i aria-hidden=true><use href=#i-note></use></svg>','Notes'],['resources','<svg class=i aria-hidden=true><use href=#i-library></use></svg>','Resources'],['notetaker','<svg class=i aria-hidden=true><use href=#i-mic></use></svg>','Notetaker'],['jobs','<svg class=i aria-hidden=true><use href=#i-briefcase></use></svg>','Jobs'],['interview','<svg class=i aria-hidden=true><use href=#i-chat></use></svg>','Interview prep'],['claude','<svg class=i aria-hidden=true><use href=#i-sparkle></use></svg>','My Claude'],['notebooks','<svg class=i aria-hidden=true><use href=#i-book-open></use></svg>','Notebooks'],['study','<svg class=i aria-hidden=true><use href=#i-cap></use></svg>','Study'],['habits','<svg class=i aria-hidden=true><use href=#i-leaf></use></svg>','Habits'],['gym','<svg class=i aria-hidden=true><use href=#i-dumbbell></use></svg>','Gym'],['food','<svg class=i aria-hidden=true><use href=#i-utensils></use></svg>','Food'],['archive','<svg class=i aria-hidden=true><use href=#i-archive></use></svg>','Archive']];
+NAV.push(['appearance','<svg class=i aria-hidden=true><use href=#i-palette></use></svg>','Appearance']);
 const NAV_GROUPS=[['today','Today',['home','myday','calendar','inbox','tasks']],['work','Work',['projects','companies','notes','resources','notetaker','jobs','interview']],['claude','Claude',['claude','notebooks']],['life','Life',['study','habits','gym','food']]];
 
 /* ---------- state ---------- */
@@ -5331,7 +5427,7 @@ function setTheme(v){const t=v==='light'||v==='dark'?v:'auto';try{if(t==='auto')
   if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;
   const m=document.querySelector('meta[name="theme-color"]');if(m){const dk=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);m.content=dk?'#0a0b0e':'#f7f8fa'}
   try{window.sbDesktop?.setTheme?.(t)}catch(e){}
-  renderSidebar();if($('#modal').classList.contains('open')&&$('#modal .sb-theme'))openSettings();if(state.route==='more')render()}
+  lkSync();renderSidebar();if($('#modal').classList.contains('open')&&$('#modal .sb-theme'))openSettings();if(state.route==='more')render()}
 try{window.sbDesktop?.setTheme?.(getTheme())}catch(e){}
 function themeSwitch(){const t=getTheme();return `<div class="sb-theme" role="group" aria-label="Appearance">${[['auto','Auto'],['light','Light'],['dark','Dark']].map(([k,l])=>`<button type="button" class="${t===k?'on':''}" data-action="theme" data-k="${k}" aria-pressed="${t===k}">${l}</button>`).join('')}</div>`}
 function applyCollapsed(){document.querySelector('.app').classList.toggle('collapsed',!!sbPrefs.collapsed)}
@@ -5779,7 +5875,7 @@ function renderSidebar(){
   <div class="slabel tog ${cosOpen?'':'closed'}" data-action="sbsec" data-k="cos"><span class="chev">▾</span>Companies<button data-action="newco" title="Add company" aria-label="Add company"><svg class=i aria-hidden=true><use href=#i-plus></use></svg></button></div>
   ${!cosOpen?'':companies().map(c=>{const ps=projects().filter(p=>p.area===c.id&&p.status!=='done');const op=sbOpen('co-'+c.id);return `<a class="sbtn ${r==='item-'+c.id?'on':''}" href="#item-${esc(c.id)}">${ps.length?`<span class="cochev ${op?'':'closed'}" data-action="sbsec" data-k="co-${esc(c.id)}" title="${op?'Collapse':'Expand'} projects">▾</span>`:'<span class="cochev"></span>'}<span class="ic" style="width:12px">${coDot(c.id)}</span><span class="tx">${esc(c.title||'Untitled')}</span></a>
    ${!op?'':projects().filter(p=>p.area===c.id&&p.status!=='done').sort(byTitle).map(p=>`<a class="sbtn sbsub ${r==='item-'+p.id?'on':''}" href="#item-${esc(p.id)}"><span class="tx">${esc(p.emoji||'🌐')} ${esc(p.title||'Untitled')}</span><span class="ct" title="Open tasks">${openTasks().filter(x=>x.project===p.id).length||''}</span></a>`).join('')}`}).join('')||'<div class="empty" style="padding-left:8px">Add your first company</div>'}
-  <div class="sb-foot-grp">${(()=>{const [k,ic,l]=NAV.find(n=>n[0]==='archive');return `<a class="sbtn ${r===k?'on':''}" href="#${k}"><span class="ic">${ic}</span>${l}</a>`})()}<a class="sbtn ${r==='notifications'?'on':''}" href="#notifications"><span class="ic"><svg class=i aria-hidden=true><use href=#i-bell></use></svg></span>Notifications${ntOnHere()?'':'<span class="ct nt-off-dot" title="Off on this '+ntDev()+'">Off</span>'}</a><button class="sbtn" data-action="backup"><span class="ic"><svg class=i aria-hidden=true><use href=#i-settings></use></svg></span>Settings &amp; data</button>${STANDALONE?`<div class="hint sb-save">${syOn()?syHint():fileState==='ok'?'<svg class=i aria-hidden=true><use href=#i-save></use></svg> Auto-saving to '+esc(fileName):fileState==='needs'?'<svg class=i aria-hidden=true><use href=#i-alert></use></svg> Data file needs reconnecting':'<svg class=i aria-hidden=true><use href=#i-save></use></svg> Saved in this browser'}</div>`:''}${themeSwitch()}</div>`;
+  <div class="sb-foot-grp">${(()=>{const [k,ic,l]=NAV.find(n=>n[0]==='archive');return `<a class="sbtn ${r===k?'on':''}" href="#${k}"><span class="ic">${ic}</span>${l}</a>`})()}<a class="sbtn ${r==='notifications'?'on':''}" href="#notifications"><span class="ic"><svg class=i aria-hidden=true><use href=#i-bell></use></svg></span>Notifications${ntOnHere()?'':'<span class="ct nt-off-dot" title="Off on this '+ntDev()+'">Off</span>'}</a><button class="sbtn" data-action="backup"><span class="ic"><svg class=i aria-hidden=true><use href=#i-settings></use></svg></span>Settings &amp; data</button>${STANDALONE?`<div class="hint sb-save">${syOn()?syHint():fileState==='ok'?'<svg class=i aria-hidden=true><use href=#i-save></use></svg> Auto-saving to '+esc(fileName):fileState==='needs'?'<svg class=i aria-hidden=true><use href=#i-alert></use></svg> Data file needs reconnecting':'<svg class=i aria-hidden=true><use href=#i-save></use></svg> Saved in this browser'}</div>`:''}<div class="sb-thr">${themeSwitch()}<button type="button" class="sb-look" data-lk="open" title="Fonts, colours and backgrounds" aria-label="Fonts, colours and backgrounds">${ICO('palette')}</button></div></div>`;
   requestAnimationFrame(moSlide);
 }
 
@@ -8371,6 +8467,32 @@ function ntUpcoming(hours=24,lookbackMs=0){
   return out.filter(x=>x.at>now-lookbackMs&&x.at<end).sort((a,b)=>a.at-b.at)}
 const ntClock=at=>{const w=toW(at);const t=Math.round((w-wDay(w))/6e4);return (wDay(w)===wDay(toW(Date.now()))?'':'Tomorrow ')+fmtClock(t)};
 const ntSw=(on,k,label)=>`<button type="button" class="nt-switch ${on?'on':''}" role="switch" aria-checked="${on}" aria-label="${esc(label)}" data-nt="tog" data-k="${k}"><i></i></button>`;
+/* ---------- Appearance pop-up: font, main colour, background, Home banner. Saved on this device only, like the light/dark choice. ---------- */
+const LOOK_KEY='second-brain-look';
+const LOOKS={font:[['std','Standard'],['device',`This ${ntDev()}`],['read','Easy to read'],['round','Rounded'],['crisp','Crisp'],['book','Book']],
+  color:[['blue','Blue'],['teal','Teal'],['plum','Plum'],['rose','Rose'],['copper','Copper'],['graphite','Graphite']],
+  bg:[['day','Time of day'],['plain','Plain'],['dots','Dot grid'],['paper','Paper'],['sage','Sage'],['pure','Pure']],
+  hero:[['sky','Colour'],['plain','Plain']]};
+const lkCur=k=>{const v=lkRead()[k];return LOOKS[k].some(o=>o[0]===v)?v:LOOKS[k][0][0]};
+function lkPick(k,v){if(!LOOKS[k]||!LOOKS[k].some(o=>o[0]===v))return;const L=lkRead();if(v===LOOKS[k][0][0])delete L[k];else L[k]=v;lkSave(L)}
+function lkSave(L){try{if(Object.keys(L).length)localStorage.setItem(LOOK_KEY,JSON.stringify(L));else localStorage.removeItem(LOOK_KEY)}catch(e){toast('Couldn’t save this choice. It lasts until you close the app.')}lkSet(L);lkSync()}
+/* Marks the chosen options without redrawing, so the keyboard focus stays put */
+function lkSync(){const m=document.querySelector('meta[name="theme-color"]');if(m&&lkRead().bg){m.removeAttribute('media');m.content=getComputedStyle(document.body).backgroundColor}
+  const v=$('#modal>.lk');if(!v)return;const t=getTheme();v.querySelectorAll('.lk-t').forEach(b=>{const on=b.dataset.lk?lkCur(b.dataset.lk)===b.dataset.k:b.dataset.k===t;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  const r=v.querySelector('[data-lk="reset"]');if(r)r.disabled=!Object.keys(lkRead()).length}
+window.addEventListener('storage',e=>{if(e.key===LOOK_KEY){lkSet(lkRead());lkSync()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lk]');if(!b)return;const k=b.dataset.lk;if(k==='open'){openLook();return}if(k!=='reset'){lkPick(k,b.dataset.k);return}
+  const was=lkRead();lkSave({});$('#modal>.lk')?.focus();toast('Back to the standard look',{label:'Undo',fn:()=>lkSave(was)})});
+function openLook(){Object.keys(LK_FONTS).forEach(lkFont);const m=$('#modal');const card='<span class="lk-card"><i></i><i></i></span>';
+  const seg=(attr,l)=>l.map(([k,n])=>`<button type="button" class="lk-t" ${attr} data-k="${k}">${n}</button>`).join('');
+  const row=(k,h,cls,inner)=>`<div class="lk-r"><h3>${h}</h3><div class="lk-g ${cls}" role="group" aria-label="${h}">${LOOKS[k].map(([v,n])=>`<button type="button" class="lk-t" data-lk="${k}" data-k="${v}"><span class="lk-pv" data-lk-${k}="${v}">${inner}</span>${n}<span class="lk-ok" aria-hidden="true">✓</span></button>`).join('')}</div></div>`;
+  closeSidebarOverlay();m.classList.remove('sheet','closing');
+  m.innerHTML=`<div class="pal lk" role="dialog" aria-modal="true" aria-label="Appearance" tabindex="-1"><div class="lk-top"><h2>Appearance</h2><button type="button" class="cl-ib" data-action="close" aria-label="Close">${ICO('x')}</button></div>
+   <div class="lk-r"><h3>Mode</h3><div class="lk-two"><span class="lk-seg" role="group" aria-label="Mode">${seg('data-action="theme"',[['auto','Auto'],['light','Light'],['dark','Dark']])}</span><span><h3>Home banner</h3><span class="lk-seg" role="group" aria-label="Home banner">${seg('data-lk="hero"',LOOKS.hero)}</span></span></div></div>
+   ${row('font','Font','','Aa')}${row('color','Main colour','lk-c','')}${row('bg','Background','',card)}
+   <div class="lk-end"><button type="button" class="btn" data-lk="reset">Reset</button><p>Saved on this ${ntDev()} only.</p><button type="button" class="btn primary" data-action="close">Done</button></div></div>`;
+  m.classList.add('open');lkSync();m.firstElementChild.focus({preventScroll:true})}
+
 V.notifications=()=>{
   const S=nset();const sup=ntSupported();const perm=DESK?'granted':sup?Notification.permission:'unsupported';
   if(sup&&state.nt.sub===undefined)ntSub(false).then(()=>{if(state.route==='notifications')render()});
@@ -8898,7 +9020,7 @@ function openBackup(){const m=$('#modal');const n=[...state.items.values()].filt
    <div class="mem-list">${ML.map(m=>`<div class="mem-it"><input class="mem-in" data-mem="edit" data-id="${esc(m.id)}" value="${esc(m.text)}" aria-label="Memory"><select class="btn mem-sc" data-mem="scope" data-id="${esc(m.id)}" aria-label="Where it applies">${Object.entries(MEM_SC).map(([k,l])=>`<option value="${k}"${m.scope===k?' selected':''}>${l}</option>`).join('')}</select><button class="cl-ib sm" data-mem="del" data-id="${esc(m.id)}" aria-label="Forget this" title="Forget">${ICO('x')}</button></div>`).join('')||'<p class="hint" style="margin:4px 0">Nothing yet.</p>'}</div>
    <div class="crow"><input id="mem-new" class="btn" style="flex:1;min-width:220px;text-align:left;cursor:text" placeholder="e.g. Keep job emails under 150 words"><select id="mem-new-sc" class="btn">${Object.entries(MEM_SC).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select><button class="btn" data-mem="add">${ICO('plus')}Add</button></div><hr class="sep">`;
   const instSec=installEvt?`<b><svg class=i aria-hidden=true><use href=#i-download></use></svg> Install as an app</b><p class="hint" style="font-size:13px">Gives Second Brain its own window and taskbar icon. It updates automatically when the GitHub version changes.</p><div class="crow"><button class="btn primary" data-action="install">Install Second Brain</button></div><hr class="sep">`:'';
-  const appSec=`<b><svg class=i aria-hidden=true><use href=#i-palette></use></svg> Appearance</b><p class="hint" style="font-size:13px">Follow your device setting, or lock Second Brain to Light or Dark mode.</p><div style="max-width:280px;margin:8px 0 4px">${themeSwitch()}</div><hr class="sep">`;
+  const appSec=`<b><svg class=i aria-hidden=true><use href=#i-palette></use></svg> Appearance</b><p class="hint" style="font-size:13px">Light or dark mode, fonts, colours and backgrounds for this ${ntDev()}.</p><div class="crow"><div style="width:240px">${themeSwitch()}</div><button type="button" class="btn" data-lk="open">Change fonts and colours</button></div><hr class="sep">`;
   m.innerHTML=`<div class="pal" style="padding:20px;max-height:84vh;overflow-y:auto"><h2 style="margin-top:0"><svg class=i aria-hidden=true><use href=#i-settings></use></svg> Settings &amp; data</h2>${appSec}${instSec}${dataSec}${aiSec}${instrSec}${mcpSec}${memSec}
   <b>⇅ Backup &amp; restore</b><p class="hint" style="font-size:13px">A one-off copy of everything (${n} items). Use Restore to bring data in from another copy of this app.</p>
   <div class="crow"><button class="btn" data-action="bkdl"><svg class=i aria-hidden=true><use href=#i-download></use></svg> Download backup</button></div>
@@ -10297,7 +10419,7 @@ V.more=()=>{const r=state.route;const t=today();
   return `<div class="page mo"><button class="mo-search" data-action="search">${ICO('search')} Search everything</button>
    ${G.map(([h,l])=>`<div class="mo-h">${h}</div><div class="mo-grp">${l.map(([k,c])=>it(k,c)).join('')}</div>`).join('')}
    ${cos.length?`<div class="mo-h">Companies</div><div class="mo-grp mo-cos">${cos.map(c=>`<a href="#item-${esc(c.id)}" class="ms-co">${coDot(c.id)}<span>${esc(c.title||'Untitled')}</span></a>`).join('')}</div>`:''}
-   <div class="mo-h">App</div><div class="mo-grp"><div class="mo-it" style="cursor:default"><span class="mo-ic blue">${ICO('palette')}</span><span class="mo-lbl">Appearance</span><div style="width:176px">${themeSwitch()}</div></div><a class="mo-it" href="#notifications"><span class="mo-ic yellow">${ICO('bell')}</span><span class="mo-lbl">Notifications</span><span class="mo-chev">${ICO('chev-right')}</span></a><button class="mo-it" data-action="backup"><span class="mo-ic gray">${ICO('settings')}</span><span class="mo-lbl">Settings &amp; data</span><span class="mo-chev">${ICO('chev-right')}</span></button></div></div>`};
+   <div class="mo-h">App</div><div class="mo-grp"><div class="mo-it" style="cursor:default"><span class="mo-ic blue">${ICO('palette')}</span><span class="mo-lbl">Light or dark</span><div style="width:176px">${themeSwitch()}</div></div><button class="mo-it" data-lk="open"><span class="mo-ic blue">${ICO('pencil')}</span><span class="mo-lbl">Fonts, colours and backgrounds</span><span class="mo-chev">${ICO('chev-right')}</span></button><a class="mo-it" href="#notifications"><span class="mo-ic yellow">${ICO('bell')}</span><span class="mo-lbl">Notifications</span><span class="mo-chev">${ICO('chev-right')}</span></a><button class="mo-it" data-action="backup"><span class="mo-ic gray">${ICO('settings')}</span><span class="mo-lbl">Settings &amp; data</span><span class="mo-chev">${ICO('chev-right')}</span></button></div></div>`};
 /* Home on a phone: a short dashboard. Full-bleed hero, layered glass summary, quick capture, today's tasks, namaz, reminders. */
 function homePhone(o){const t=o.t;const pt=live('todo').filter(x=>x.status!=='done'&&x.due&&x.due<=t).sort((a,b)=>((a.due||'')+(a.at||'')).localeCompare((b.due||'')+(b.at||''))).slice(0,4);
   const open=o.mdOpen;const studyHtml=homeStudy();
@@ -10366,7 +10488,7 @@ function render(){if(typeof rec!=='undefined')recReport();ptNoDay();
   {const vb=$('#vfab');if(vb){vb.hidden=hideAi;vb.classList.toggle('solo',state.route==='calendar')}}
   updateCrumb();
 }
-function route(){let h=(location.hash||'').slice(1);if(h==='journal'||h==='areas')h=h==='journal'?'myday':'companies';if(h==='personal')h='calendar';const prev=state.route;state.route=h&&(V[h]||h.startsWith('item-')||h.startsWith('nb-'))?h:'home';if(state.route==='myday'&&prev!=='myday')state.jdate=today();if((state.route==='habits'||state.route==='gym')&&prev!=='habits'&&prev!=='gym')state.hdate=today();if(state.drawer){state.drawer=null;$('#drawer').classList.remove('open');$('#scrim').classList.remove('open')}closeSidebarOverlay();render();if(prev!==state.route)$('#main').scrollTop=0}
+function route(){let h=(location.hash||'').slice(1);if(h==='journal'||h==='areas')h=h==='journal'?'myday':'companies';if(h==='personal')h='calendar';if(h==='appearance'){h=state.route||'home';try{history.replaceState(null,'','#'+h)}catch(e){}setTimeout(openLook,0)}const prev=state.route;state.route=h&&(V[h]||h.startsWith('item-')||h.startsWith('nb-'))?h:'home';if(state.route==='myday'&&prev!=='myday')state.jdate=today();if((state.route==='habits'||state.route==='gym')&&prev!=='habits'&&prev!=='gym')state.hdate=today();if(state.drawer){state.drawer=null;$('#drawer').classList.remove('open');$('#scrim').classList.remove('open')}closeSidebarOverlay();render();if(prev!==state.route)$('#main').scrollTop=0}
 /* ---------- Motion (Animate UI style) ---------- */
 const MO_RM=matchMedia('(prefers-reduced-motion: reduce)');
 const moLast=new Map();let moPop=null;
