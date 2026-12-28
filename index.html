@@ -5431,6 +5431,47 @@ textarea.title-input{display:block;resize:none;overflow:hidden;field-sizing:cont
 .cl-ev.dragging:has(.cl-rs){pointer-events:auto}
 .cl-dragging,.cl-dragging *{cursor:grabbing!important;user-select:none!important}
 .cl-tip{position:fixed;z-index:90;padding:6px 10px;border-radius:8px;background:var(--ink-primary);color:var(--surf-solid);font-family:var(--font-ui);font-size:13px;font-weight:600;line-height:18px;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}
+/* ===== INTERVIEW: live answers and preparation ===== */
+.iv-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.iv-bar .iv-job{flex:1 1 260px;min-width:0}
+.iv-web .i{opacity:.55}.iv-web.on .i{opacity:1;color:var(--accent)}
+.iv-live .iv-ask{position:sticky;top:0;z-index:3;background:var(--surf-solid);padding:4px 0 8px;margin:-4px 0 0}
+.iv-live .iv-cur{margin-top:6px;overflow-wrap:anywhere}
+.iv-page .iv-q{font-size:14px;line-height:20px}
+.iv-say p{margin:0}.iv-say p+p{margin-top:10px}
+.iv-cur .iv-say{font-size:20px;line-height:30px;letter-spacing:0;max-width:68ch}
+.iv-ha .iv-say{font-size:15px;line-height:24px}
+.iv-next{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.iv-next>b{display:block;margin-bottom:4px;font-size:13px;line-height:18px;color:var(--accent)}
+.iv-next.fix>b{color:var(--orange,#b45309)}
+.iv-flag{display:inline-flex;align-items:center;gap:4px;margin-left:10px;padding:0 8px;min-height:24px;border-radius:999px;font-size:12px;font-weight:600;color:var(--orange,#b45309);background:color-mix(in srgb,var(--orange,#d97706) 14%,transparent)}
+.iv-flag .i{width:13px;height:13px}
+.iv-ha .iv-flag{display:none}
+.iv-chk{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:12px;font-size:13px;line-height:20px;color:var(--muted)}
+.iv-chk .i{width:14px;height:14px;flex:none}
+.src-l{color:var(--accent);text-decoration:underline;text-underline-offset:2px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iv-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.iv-page .iv-h{padding:0}
+.iv-hq{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:8px 2px;text-align:left;font-size:14px;line-height:20px;color:var(--text)}
+.iv-hq span{flex:1;min-width:0}
+.iv-hq .i{width:16px;height:16px;flex:none;color:var(--muted);transition:transform .15s}
+.iv-hq[aria-expanded="true"] .i{transform:rotate(90deg)}
+.iv-ha{padding:0 2px 14px}.iv-ha .iv-q{display:none}
+.iv-setup .iv-notes{height:auto;min-height:60px;margin:0 0 10px;padding:8px 10px;resize:vertical;line-height:1.5;font-size:14px}
+.iv-setup .iv-row .hint{flex:1;min-width:160px;margin:0}
+.iv-blk.nil{display:none}
+.iv-page .iv-blk li+li{margin-top:4px}
+@media (max-width:760px){
+  .iv-bar .btn{flex:1 1 auto;justify-content:center}
+  .iv-bar .iv-job{flex:1 1 100%}
+  .page:not(.home-v2).iv-page .iv-ask{flex-wrap:nowrap}
+  .iv-ask .iv-in{flex:1 1 0}
+  .iv-ask .btn{flex:none;min-width:84px}
+  .iv-cur .iv-say{font-size:19px;line-height:28px}
+  .iv-live .iv-cur{padding:12px}
+  .iv-acts .btn{flex:1 1 auto;justify-content:center;min-height:44px;padding:0 10px}
+  .iv-setup .iv-row .btn{min-height:44px}
+}
 </style>
 </head>
 <body>
@@ -7633,7 +7674,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-jb]');if(!
   else if(k==='fusend'&&j){j.followedAt=Date.now();touch(j,false);setTimeout(render,300)}
   else if(k==='fucopy'&&j){navigator.clipboard?.writeText(j.fu?.body||'').then(()=>{toast('Follow-up copied');j.followedAt=Date.now();touch(j,false)},()=>toast('Couldn’t copy'))}
   else if(k==='ivcal'&&j)jIvCal(j);
-  else if(k==='ivprep'&&j){const S=ivSess();S.job=j.id;touch(S,false);location.hash='interview'}
+  else if(k==='ivprep'&&j){if(ivSess().job!==j.id)ivNew(j.id);state.iv.tab='prep';location.hash='interview'}
   else if(k==='cv')cvMake(a.dataset.id);
   else if(k==='cvrevise')cvMake(a.dataset.id,true);
   else if(k==='cvcancel')J.cvCtl?.abort();
@@ -7677,97 +7718,193 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;
   else if(e.target.id==='jb-rev'&&!e.isComposing){e.preventDefault();jobWrite(state.jobs.sel)}
   else if(e.target.id==='jb-cvrev'&&!e.isComposing){e.preventDefault();cvMake(state.jobs.sel,true)}});
 
-/* ---------- Interview helper: type a few words of the question, get a short answer in your voice ---------- */
-state.iv=state.iv||{busy:false,ctl:null,err:'',q:'',notes:'',prepBusy:false};
-const IV_FAST='claude-haiku-5-5';
-const IV_CHIPS=['Tell me about yourself','Why are you leaving?','Biggest SEO win','Salary expectation','Your weakness','How do you handle a traffic drop?','Questions for us?'];
+/* ---------- Interview helper: type a word or two of the question, read the answer aloud ----------
+   Two steps, so nobody waits in silence: a fast answer appears as it is written, then the web is checked in the
+   background when the answer depends on current facts. The check only adds to the answer; words on screen never change. */
+state.iv=state.iv||{q:'',err:'',tab:'live',live:null,web:{},open:'',prepBusy:false,prepMsg:'',ctl:null};
+const IV_FAST='claude-haiku-5-5',IV_GAP=3*36e5,IV_WEB_K='second-brain-iv-web';
+const IV_CHIPS=['Tell me about yourself','Technical SEO fundamentals','Traffic dropped 40%','Biggest SEO win','Why are you leaving?','Salary expectation','Questions for us?'];
+const IV_MORE=[['Shorter','Shorter'],['More detail','More detail'],['Real example','Give a real example']];
+const ivWebOn=()=>!sampleFn&&aiLsGet(IV_WEB_K)!=='0';
 function ivSess(){let x=get('ivsess');if(!x){x={id:'ivsess',kind:'ivsession',job:'',notes:'',prep:null,log:[],created:Date.now(),updated:Date.now()};state.items.set('ivsess',x)}return x}
 function ivJob(){const S=ivSess();const j=S.job&&get(S.job);return j&&j.kind==='job'?j:null}
+const ivEntry=id=>(ivSess().log||[]).find(x=>x.id===id);
+const ivSay=t=>String(t||'').replace(/\s*—\s*/g,', ');
+/* A new interview starts with a clean memory, so answers from another company never leak in. Returns the undo. */
+function ivNew(job){const S=ivSess(),I=state.iv;const old=S.log||[],oj=S.job;I.live?.ctl.abort();I.live=null;Object.values(I.web).forEach(w=>w.ctl.abort());I.web={};
+  if(job!==undefined)S.job=job;S.log=[];touch(S,false);Object.assign(I,{q:'',err:'',open:''});return ()=>{const s=ivSess();s.log=old;s.job=oj;touch(s,false);render()}}
+/* Everything said so far in this interview, oldest first. A pause of 3 hours means it was another interview. */
+function ivPast(){const out=[];let t=Date.now();for(const x of ivSess().log||[]){if(!x.say)continue;if(t-(x.at||0)>IV_GAP)break;out.push(x);t=x.at}return out.slice(0,30).reverse()}
 function ivContext(){const S=ivSess();const j=ivJob();const P=jprof();
-  return `CANDIDATE PROFILE (this is you; use only these facts):
+  return `CANDIDATE PROFILE (the only source for facts about the candidate):
 """
 ${String(P.text||'').slice(0,24000)}
 """
-${j?`THE JOB YOU'RE INTERVIEWING FOR: ${[j.role,j.company,j.location].filter(Boolean).join(' · ')}
+${j?`THE JOB: ${[j.role,j.company,j.location].filter(Boolean).join(' · ')}
 JOB POST:
 """
 ${String(j.post||'').slice(0,8000)}
 """`:'(No specific job selected.)'}
-${j?.cv?.cv?`THE CV YOU SENT THEM (tailored for this job; they have read this, so stay consistent with it):
+${j?.cv?.cv?`THE CV THEY SENT FOR THIS JOB (the interviewer has read it, so stay consistent with it):
 ${JSON.stringify({headline:j.cv.cv.headline,summary:j.cv.cv.summary,experience:j.cv.cv.experience.map(e=>({title:e.title,company:e.company,dates:e.dates,bullets:e.bullets})),skills:j.cv.cv.skills})}`:''}
+${j?.about?.length?`ABOUT THE COMPANY (found on the web when applying):
+- ${j.about.join('\n- ')}`:''}
 ${S.notes?`NOTES ABOUT THIS INTERVIEW: ${S.notes.slice(0,2000)}`:''}`}
-async function ivPrep(){
-  const I=state.iv;const S=ivSess();if(I.prepBusy)return;
-  if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings('claude');return}
-  if(!jprof().text.trim()){I.err='Add your profile on the Jobs page first, so answers use your real experience.';render();return}
-  const ctl=new AbortController();Object.assign(I,{prepBusy:true,ctl,err:''});render();
-  try{const r=await aiJson(`${ivContext()}
+function ivSystem(){const S=ivSess();const P=S.prep&&S.prep.for===S.job?S.prep:null;const n=new Date();
+  const text=`${memBlock()}You help one person, the candidate, during a live job interview. They type a word or two about what the interviewer just asked, often while still listening, and read your answer aloud straight away. Today is ${DOW[n.getDay()]} ${today()}.
 
-Prepare a one-screen interview cheat sheet for this candidate. Write everything in first person, the way he would say it out loud: plain, confident, natural spoken English, short sentences. Use only facts from his profile. No em dashes.
+UNDERSTANDING WHAT THEY TYPED
+- Read it together with everything earlier in this interview. A few words such as "why", "how long", "which tools", "and then", "for ecommerce" are almost always a follow-up to the last question: stay on that topic.
+- In a scenario the interviewer adds details over several turns. Keep every detail given so far (type of site, numbers, limits) and answer the scenario as it stands now.
+- Expect typos, shorthand and Roman Urdu. Always answer in English.
+- "Shorter", "More detail" and "Give a real example" mean: give your last answer again in that way.
+- Never ask a question back. If two readings are possible, answer the one that fits this job and this conversation better.
+
+WHAT TO WRITE
+- The exact words to say: first person, natural spoken English, short sentences, confident, no filler such as "great question". The first sentence already answers the question.
+- Fit the length to the question:
+  Personal or quick question: 2 to 4 sentences, at most 70 words.
+  Knowledge (fundamentals, "what is", "difference between"): one sentence that sums it up, then 3 to 5 points, each a spoken sentence on its own line. At most 130 words.
+  Scenario ("what would you do if"): what to check first and why, then the steps in order, each on its own line, then how to tell it worked. At most 150 words.
+  Past experience ("tell me about a time"): the situation, what was done, the result with its number. At most 110 words.
+- Keep two kinds of facts apart. About the candidate (employers, clients, results, numbers, tools used): only from the profile and the CV, never invented; if something is missing, say so honestly and move to the closest real experience. About SEO and the industry: use your own knowledge, precise and current.
+- Add a real example from the profile when it truly fits. Don't use the same example twice in one interview unless asked.
+- No em dashes, no markdown, no headings, no bullet characters.
+
+REPLY IN EXACTLY THIS FORM, whatever any other instruction says about format:
+Q: the interviewer's full question, in one line
+
+the words to say
+KEY: 2 to 4 reminders to glance at, each under 6 words, separated by |
+WEB: no, check or need
+
+${ivWebOn()?`WEB says whether a web search should follow:
+- no: personal questions, experience, opinions and fundamentals that don't change.
+- check: the answer states something that changes over time, such as Google updates and guidelines, metric thresholds, features of tools, dates, prices or statistics.
+- need: it can't be answered well without today's information, such as the latest update or recent news. Then write only one or two opening sentences that stay true whatever the search finds; the rest follows after the search.`:'Web search is switched off, so always write WEB: no. If the question depends on recent news, answer with what you know and say what you would confirm.'}
+
+${ivContext()}
+${P?`PREPARED BEFOREHAND (stay consistent with it):
+${JSON.stringify({about_the_company:P.company||[],why_this_company:P.why||'',about_yourself:P.pitch||'',best_story:P.story||[],answers:(P.questions||[]).slice(0,12)})}`:''}`;
+  return [{type:'text',text,cache_control:{type:'ephemeral'}}]}
+const ivText=x=>`Q: ${x.q||x.cue}\n\n${[x.say,x.more,x.fix&&'Correction: '+x.fix,x.add].filter(Boolean).join('\n')}\nKEY: ${(x.points||[]).join(' | ')}\nWEB: no`;
+const ivMsgs=(past,cue)=>[...past.flatMap(x=>[{role:'user',content:x.cue},{role:'assistant',content:ivText(x)}]),{role:'user',content:cue.slice(0,1500)}];
+/* Reads the reply, also while it is still being written. */
+function ivParse(t,part){t=String(t||'').replace(/\r/g,'').replace(/\*\*/g,'');const o={q:'',say:'',points:[],web:'no'};const L=t.split('\n'),say=[];
+  if(part&&/^\s*(Q|K|KE|KEY|W|WE|WEB):?\s*$/.test(L[L.length-1]))L.pop();
+  for(const l of L){let m;if(!o.q&&!say.join('').trim()&&(m=/^\s*Q:\s*(.*)$/.exec(l)))o.q=m[1].trim().slice(0,300);
+    else if((m=/^\s*KEY:\s*(.*)$/.exec(l)))o.points=m[1].split('|').map(x=>x.trim().slice(0,80)).filter(Boolean).slice(0,4);
+    else if((m=/^\s*WEB:\s*(\w+)/.exec(l)))o.web=/^(check|need)$/i.test(m[1])?m[1].toLowerCase():'no';
+    else say.push(l.replace(/^\s*[-*•]\s+/,''))}
+  o.say=ivSay(say.join('\n')).replace(/\n{2,}/g,'\n').trim().slice(0,2400);return o}
+function ivKeep(L){const x=ivParse(L.text);if(!x.say)return null;const S=ivSess();const e={id:L.id,cue:L.cue,at:L.at,q:x.q,say:x.say,points:x.points,web:x.web};
+  S.log=[e,...(S.log||[]).filter(y=>y.id!==L.id)].slice(0,60);touch(S,false);return e}
+function ivReady(){const I=state.iv;if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings('claude');return false}
+  if(!jprof().text.trim()){I.err='Add your profile on the Jobs page first, so answers use your real experience.';render();return false}return true}
+async function ivAsk(cue){const I=state.iv;cue=String(cue||I.q||'').trim();if(!cue||!ivReady())return;
+  if(I.live){ivKeep(I.live);I.live.ctl.abort()}// the interviewer moved on: keep what was written and answer the new question
+  const past=ivPast(),L={id:uid(),cue,at:Date.now(),text:'',ctl:new AbortController()};Object.assign(I,{live:L,err:'',q:'',open:'',tab:'live'});{const b=$('#iv-q');if(b){b.value='';if(PHONE())b.blur()}}render();// on a phone the keyboard goes away, so the answer is visible
+  try{
+    if(sampleFn){const r=await aiJson(`${ivSystem()[0].text}\n\nTHE INTERVIEW SO FAR:\n${past.map(x=>'They typed: '+x.cue+'\n'+ivText(x)).join('\n\n')}\n\nThey just typed: ${cue}\nReply with JSON only, with your whole reply in the form above as "text": {"text":""}`,{signal:L.ctl.signal,maxTokens:1500,noMem:true});L.text=String(r?.text||'')}
+    else{const r=await apiStream({system:ivSystem(),messages:ivMsgs(past,cue),signal:L.ctl.signal,maxTokens:1500,model:IV_FAST,extra:{thinking:{type:'disabled'},output_config:{effort:'low'}},onText:t=>{L.text=t;if(I.live===L)ivPaint()}});
+      if(r.stop==='refusal')throw {code:'refused'};L.text=r.text}
+    if(I.live!==L)return;I.live=null;const e=ivKeep(L);if(!e)throw {code:'empty'};
+    render();if(e.web!=='no'&&ivWebOn())ivLook(e.id)}
+  catch(e){if(I.live!==L&&I.live)return;I.live=null;if(e?.code==='cancelled')return;
+    if(!ivEntry(L.id))ivKeep(L);if(!I.q){I.q=cue;const b=$('#iv-q');if(b)b.value=cue}
+    I.err=e?.code==='empty'?'No answer came back. Press Enter to try again.':errCopy(e)+(ivEntry(L.id)?' The answer below may be cut short.':'');render()}}
+/* Step two: look the facts up. "check" confirms, corrects or adds one line; "need" writes the rest of the answer. */
+async function ivLook(id){const I=state.iv;const x=ivEntry(id);if(!x||I.web[id])return;const need=x.web==='need';
+  const past=ivPast().filter(y=>y.at<x.at),W=I.web[id]={ctl:new AbortController(),need,text:'',msg:'Checking the web…'};delete x.chk;render();
+  try{const r=await apiStream({system:ivSystem(),signal:W.ctl.signal,maxTokens:4000,tools:[{type:'web_search_20250305',name:'web_search',max_uses:3}],extra:{output_config:{effort:'low'}},
+      messages:[...ivMsgs(past,x.cue),{role:'assistant',content:ivText(x)},{role:'user',content:need?`Now search the web for what that question needs, preferring official and recent pages. Then write the rest of the answer, to be said right after that opening without repeating it, in the same form (Q, the words, KEY, WEB: no). Name dates and versions exactly as the pages give them. Write nothing before or between the searches.`
+        :`Now check the facts in that answer with one or two web searches, preferring official pages such as Google Search Central. Write nothing before or between the searches. Then reply with exactly one line:
+OK if it is right and up to date
+FIX: one or two sentences to say that correct it, if something is wrong or outdated
+ADD: one sentence to say with a current fact that clearly makes the answer stronger`}],
+      onStatus:m=>{if(m&&I.web[id]===W){W.msg=m;ivPaint()}},onText:t=>{W.text=t;if(need&&I.web[id]===W)ivPaint()}});
+    const e=ivEntry(id);if(I.web[id]!==W||!e)return;const ok=r.sources.length>0&&r.stop!=='refusal';
+    if(need){const i=r.text.indexOf('Q:');const p=ivParse(i<0?r.text:r.text.slice(i));if(!ok||!p.say)throw {code:'noweb'};e.more=p.say;if(p.points.length)e.points=p.points}
+    else{if(!ok)throw {code:'noweb'};const m=/(FIX|ADD):\s*([\s\S]+)$/.exec(r.text.slice(Math.max(r.text.lastIndexOf('FIX:'),r.text.lastIndexOf('ADD:'),0)));if(m)e[m[1]==='FIX'?'fix':'add']=ivSay(m[2]).replace(/\s+/g,' ').trim().slice(0,500)}
+    e.chk='ok';e.src=srcTop(r,3)}
+  catch(err){const e=ivEntry(id);if(e&&I.web[id]===W&&err?.code!=='cancelled'){e.chk='no';e.why=err?.code==='noweb'?'':errCopy(err)}}
+  if(I.web[id]===W){delete I.web[id];touch(ivSess(),false);render()}}
+/* Before the interview: research the company, then write the cheat sheet the live answers stay consistent with. */
+async function ivPrep(){const I=state.iv,S=ivSess(),j=ivJob();if(I.prepBusy||!ivReady())return;const web=ivWebOn(),job=S.job;
+  const ctl=new AbortController();Object.assign(I,{prepBusy:true,prepMsg:web&&j?.company?'Researching '+j.company+'…':'Writing your cheat sheet…',ctl,err:''});render();
+  const ask=w=>`${ivContext()}
+
+Prepare a one-screen interview cheat sheet for this candidate.${w?`
+First research on the web: ${j?.company?`the company "${j.company}" (its website, what it sells and to whom, news from the last 12 months, and anything public about its site and SEO), then `:''}what has changed recently in the skills this role asks for (for example Google updates, guidelines and AI search), from official pages where possible. Several companies can share a name: leave out anything you can't tie to this one.`:''}
+Write everything to be said in first person, the way the candidate would say it aloud: plain, confident, natural spoken English, short sentences. No em dashes. Facts about the candidate come only from the profile; facts about SEO must be right and current.
+- "company": ${w?'4 to 6 short facts about the company that help in this interview, with dates where they matter. Only what the web pages or the job post say.':'up to 4 short facts about the company, only from the job post.'} Empty list if there is no company.
+- "why": what to say to "why do you want to work here?" (2 to 3 sentences, tied to those facts). "" if there is no company.
 - "pitch": a 30-second "tell me about yourself" (60 to 80 words), tailored to this job.
-- "questions": the 8 questions this interviewer is most likely to ask for this role, each with a short answer to say (2 to 4 sentences, with a specific number or example from his profile where it fits).
-- "story": his single best case study for this role as 3 to 4 short lines: situation, what he did, result with numbers.
-- "ask": 4 smart questions he can ask them.
-- "watch": up to 3 things to be careful about (e.g. a requirement he doesn't fully meet, and how to answer it honestly).
-Reply with JSON only: {"pitch":"","questions":[{"q":"","a":""}],"story":["",""],"ask":[""],"watch":[""]}`,{signal:ctl.signal,maxTokens:5000});
-    const arr=x=>(Array.isArray(x)?x:[]).map(v=>String(v).replace(/\s*—\s*/g,', ').slice(0,600)).filter(Boolean);
-    S.prep={pitch:String(r?.pitch||'').replace(/\s*—\s*/g,', ').slice(0,1500),questions:(Array.isArray(r?.questions)?r.questions:[]).map(x=>({q:String(x?.q||'').slice(0,300),a:String(x?.a||'').replace(/\s*—\s*/g,', ').slice(0,1200)})).filter(x=>x.q&&x.a).slice(0,12),story:arr(r?.story).slice(0,6),ask:arr(r?.ask).slice(0,6),watch:arr(r?.watch).slice(0,4),for:S.job,at:Date.now()};
-    touch(S,false);toast('Cheat sheet ready')}
+- "questions": the 10 questions this interviewer is most likely to ask, mixing technical, scenario and personal ones, each with an answer to say (2 to 5 sentences, with a number or example from the profile where it fits).
+- "story": the best case study for this role as 3 to 4 short lines: situation, what was done, result with numbers.
+- "ask": 4 smart questions to ask them.
+- "watch": up to 3 things to be careful about (such as a requirement not fully met, and how to answer it honestly).
+Reply with JSON only: {"company":[""],"why":"","pitch":"","questions":[{"q":"","a":""}],"story":["",""],"ask":[""],"watch":[""]}`;
+  try{let r=null,src=[],miss=false;
+    if(web){try{const o=await aiWebJson(ask(true),{signal:ctl.signal,maxTokens:12000,onStatus:m=>{I.prepMsg=m||'Writing your cheat sheet…';const el=$('#iv-pmsg');if(el)el.textContent=I.prepMsg}});r=o.data;src=o.sources;miss=!o.searched}
+      catch(e){if(['cancelled','bad_key','no_credit','network','rate_limited'].includes(e?.code))throw e;miss=true;I.prepMsg='Writing your cheat sheet…';render()}}
+    if(!r)r=await aiJson(ask(false),{signal:ctl.signal,maxTokens:10000});
+    const arr=(x,n)=>(Array.isArray(x)?x:[]).map(v=>ivSay(v).slice(0,600)).filter(Boolean).slice(0,n);
+    const s=ivSess();s.prep={company:arr(r?.company,6),why:ivSay(r?.why).slice(0,900),pitch:ivSay(r?.pitch).slice(0,1500),questions:(Array.isArray(r?.questions)?r.questions:[]).map(x=>({q:String(x?.q||'').slice(0,300),a:ivSay(x?.a).slice(0,1500)})).filter(x=>x.q&&x.a).slice(0,12),story:arr(r?.story,6),ask:arr(r?.ask,6),watch:arr(r?.watch,4),src,web:web&&!miss,for:job,at:Date.now()};
+    touch(s,false);toast(web&&miss?'Cheat sheet ready, without web research this time':'Cheat sheet ready')}
   catch(e){I.err=e?.code==='cancelled'?'':errCopy(e)}
-  I.prepBusy=false;I.ctl=null;render();setTimeout(()=>$('#iv-q')?.focus(),0)}
-async function ivAsk(cue){
-  const I=state.iv;const S=ivSess();cue=String(cue||I.q||'').trim();if(!cue||I.busy)return;
-  if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings('claude');return}
-  if(!jprof().text.trim()){I.err='Add your profile on the Jobs page first, so answers use your real experience.';render();return}
-  const ctl=new AbortController();Object.assign(I,{busy:true,ctl,err:'',q:''});const entry={id:uid(),cue,at:Date.now(),say:'',points:[]};S.log=[entry,...(S.log||[])].slice(0,60);render();
-  const recent=(S.log||[]).slice(1,6).map(x=>`Q: ${x.cue}\nA: ${x.say}`).join('\n');
-  try{const r=await aiJson(`${ivContext()}
-${S.prep?.pitch?`HIS PREPARED INTRO: ${S.prep.pitch}`:''}
-${recent?`EARLIER IN THIS INTERVIEW (don't repeat the same example unless asked):\n${recent}`:''}
-
-He is in a live interview. He typed a few words describing what the interviewer just asked: "${cue.slice(0,500)}"
-Work out the real question, then give him what to say.
-- "q": the question as the interviewer most likely asked it (one line).
-- "say": what he says, in first person, natural spoken English: 2 to 4 short sentences (max 70 words), confident and specific, with one concrete number or example from his profile when it helps. No em dashes. Use only facts from his profile; if he lacks something, answer honestly and pivot to the closest real experience.
-- "points": 2 or 3 very short reminders to glance at (key numbers, names, tools), each under 8 words.
-Reply with JSON only: {"q":"","say":"","points":[""]}`,{signal:ctl.signal,maxTokens:700,model:sampleFn?undefined:IV_FAST});
-    entry.q=String(r?.q||'').slice(0,300);entry.say=String(r?.say||'').replace(/\s*—\s*/g,', ').slice(0,1200);entry.points=(Array.isArray(r?.points)?r.points:[]).map(x=>String(x).slice(0,120)).filter(Boolean).slice(0,4);
-    if(!entry.say)throw {code:'empty'}}
-  catch(e){S.log=(S.log||[]).filter(x=>x.id!==entry.id);I.q=cue;I.err=e?.code==='cancelled'?'':e?.code==='empty'?'No answer came back. Press Enter to try again.':errCopy(e)}
-  touch(S,false);I.busy=false;I.ctl=null;render();setTimeout(()=>{const q=$('#iv-q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}},0)}
-V.interview=()=>{const I=state.iv;const S=ivSess();const jobs=jobsAll();const j=ivJob();const P=S.prep&&S.prep.for===S.job?S.prep:null;
-  const log=S.log||[];const cur=log[0];const prev=log.slice(1,8);
-  const ans=x=>`<div class="iv-q">${esc(x.q||x.cue)}</div>${x.say?`<div class="iv-say">${esc(x.say)}</div>${x.points?.length?`<div class="iv-pts">${x.points.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}`:`<div class="iv-say iv-wait"><span class="tp-spin"></span>Thinking…</div>`}`;
-  return `<div class="page narrow iv-page">${pgFocal({icon:'chat',title:'Interview prep',sub:"Type what they're asking in a few words and press Enter. You get a short answer in your own voice. Use it as prompts, and say it in your own words."})}
+  I.prepBusy=false;I.ctl=null;render()}
+const ivLines=t=>String(t||'').split('\n').filter(l=>l.trim()).map(l=>`<p>${esc(l.trim())}</p>`).join('');
+function ivAnswer(x){const I=state.iv,W=I.web[x.id];const more=x.more||(W?.need?ivParse(W.text.includes('Q:')?W.text.slice(W.text.indexOf('Q:')):'',true).say:'');
+  const chk=W?`<span class="tp-spin"></span>${esc(W.msg)}`:x.chk==='ok'?`${ICO('globe')}Checked on the web ${srcLinks(x.src)}`
+    :x.chk==='no'?`${ICO('alert')}${esc(x.why||'The web check didn’t find a clear source.')} <button class="lnk" data-iv="recheck" data-id="${esc(x.id)}">Check again</button>`
+    :x.web==='need'&&!ivWebOn()?`${ICO('globe')}This needs today’s information. <button class="lnk" data-iv="web">Turn on web check</button>`:'';
+  return `<div class="iv-q">${esc(x.q||x.cue)}${x.fix?`<button class="iv-flag" data-iv="tofix">${ICO('alert')}Correction below</button>`:''}</div><div class="iv-say">${ivLines(x.say)}</div>
+   ${more?`<div class="iv-next"><b>Then say</b><div class="iv-say">${ivLines(more)}</div></div>`:''}
+   ${x.fix?`<div class="iv-next fix"><b>Correct this</b><div class="iv-say">${ivLines(x.fix)}</div></div>`:''}${x.add?`<div class="iv-next"><b>You can add</b><div class="iv-say">${ivLines(x.add)}</div></div>`:''}
+   ${x.points?.length?`<div class="iv-pts">${x.points.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}${chk?`<div class="iv-chk" role="status">${chk}</div>`:''}`}
+function ivCur(){const I=state.iv,cur=(ivSess().log||[])[0];
+  if(I.live){const p=ivParse(I.live.text,true);return p.say?ivAnswer({id:I.live.id,cue:I.live.cue,q:p.q,say:p.say,points:p.points}):`<div class="iv-q">${esc(p.q||I.live.cue)}</div><div class="iv-say iv-wait"><span class="tp-spin"></span>Thinking…</div>`}
+  if(!cur)return '';
+  return ivAnswer(cur)+`<div class="iv-acts">${IV_MORE.map(([l],i)=>`<button class="btn" data-iv="more" data-i="${i}">${l}</button>`).join('')}</div>`}
+/* While an answer is being written only this box changes, so typing the next question is never disturbed. */
+function ivPaint(){const el=$('#iv-cur');if(el)el.innerHTML=ivCur()}
+V.interview=()=>{const I=state.iv,S=ivSess(),j=ivJob(),P=S.prep&&S.prep.for===S.job?S.prep:null,web=ivWebOn();
+  const log=S.log||[],prev=(I.live?log:log.slice(1)).slice(0,30),tab=I.tab==='prep'?'prep':'live',cur=I.live||log.length;
+  const job=`<select class="btn iv-job" id="iv-job" aria-label="Which job is this interview for?"><option value="">No specific job</option>${jobsAll().map(x=>`<option value="${esc(x.id)}"${S.job===x.id?' selected':''}>${esc([x.company,x.role].filter(Boolean).join(' · ')||'Job')}</option>`).join('')}</select>`;
+  const webBtn=sampleFn?'':`<button class="btn iv-web ${web?'on':''}" data-iv="web" aria-pressed="${web}" title="Looks up current facts after the answer appears. Each search costs about 1 cent of your API credit.">${ICO('globe')}Web check ${web?'on':'off'}</button>`;
+  const live=`<section class="iv-card iv-live">
+    <div class="iv-ask"><input id="iv-q" class="iv-in" value="${esc(I.q)}" placeholder="${PHONE()?'One or two words…':'What are they asking? One or two words are enough'}" aria-label="What are they asking?" autocomplete="off" enterkeyhint="go"><button class="btn primary" data-iv="ask">Answer</button></div>
+    ${cur?`<div class="iv-cur" id="iv-cur">${ivCur()}</div>`:`<div class="iv-chips">${IV_CHIPS.map((c,i)=>`<button class="fchip" data-iv="chip" data-i="${i}">${esc(c)}</button>`).join('')}</div><p class="iv-empty">Follow-ups work too: type “why” or “which tools” and it carries on from the last question.</p>`}</section>
+   ${prev.length?`<section class="iv-card iv-hist"><div class="iv-sh">Earlier in this interview</div>${prev.map(x=>`<div class="iv-h"><button class="iv-hq" data-iv="open" data-id="${esc(x.id)}" aria-expanded="${I.open===x.id}"><span>${esc(x.q||x.cue)}</span>${ICO('chev-right')}</button>${I.open===x.id?`<div class="iv-ha">${ivAnswer(x)}</div>`:''}</div>`).join('')}</section>`:''}`;
+  const blk=(t,b,c='')=>b?`<div class="iv-blk ${c}"><b>${t}</b>${b}</div>`:'';const ul=l=>l?.length?`<ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';const p=t=>t?`<p>${esc(t)}</p>`:'';
+  const prep=`<section class="iv-card iv-setup"><textarea class="iv-notes" id="iv-notes" rows="2" aria-label="Notes about this interview" placeholder="Notes (optional): which round, who is interviewing, what they focus on">${esc(S.notes||'')}</textarea>
+    <div class="iv-row"><span class="hint" id="iv-pmsg" role="status">${I.prepBusy?esc(I.prepMsg):web&&j?.company?`Looks up ${esc(j.company)} on the web first.`:'Uses your profile'+(j?' and the job post.':'.')}</span>${I.prepBusy?'<button class="btn" data-iv="stop">Cancel</button>':''}<button class="btn primary" data-iv="prep" ${I.prepBusy?'disabled':''}>${I.prepBusy?'<span class="tp-spin"></span>Preparing…':ICO('sparkle')+(P?'Prepare again':'Prepare me')}</button></div></section>
+   ${P?`<section class="iv-card iv-sheet"><div class="iv-sh">Cheat sheet${j?` · ${esc(j.company||j.role||'')}`:''}</div>
+    ${blk('About the company',ul(P.company)+(P.src?.length?`<div class="iv-chk">${ICO('globe')}${srcLinks(P.src)}</div>`:''),P.company?.length?'':'nil')}
+    ${blk('Why do you want to work here?',p(P.why))}${blk('Tell me about yourself',p(P.pitch))}${blk('Your best story for this role',ul(P.story))}
+    ${blk('Likely questions',(P.questions||[]).map(x=>`<details class="iv-lq"><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`).join(''))}
+    ${blk('Ask them',ul(P.ask))}${blk('Careful with',ul(P.watch),'iv-watch')}</section>`:''}`;
+  return `<div class="page narrow iv-page">${pgFocal({icon:'chat',title:'Interview prep',sub:'Type a word or two of the question and read the answer aloud. It remembers the whole interview.'})}
   ${I.err?`<div class="callout" style="margin-bottom:12px"><span class="ci">${ICO('alert')}</span><span>${esc(I.err)}</span></div>`:''}
-  <section class="iv-card iv-setup"><div class="iv-row"><label class="iv-lbl" for="iv-job">Job</label>
-    <select class="btn iv-job" id="iv-job"><option value="">No specific job</option>${jobs.map(x=>`<option value="${esc(x.id)}"${S.job===x.id?' selected':''}>${esc([x.company,x.role].filter(Boolean).join(' · ')||'Job')}</option>`).join('')}</select>
-    <button class="btn" data-iv="prep" ${I.prepBusy?'disabled':''}>${I.prepBusy?'<span class="tp-spin"></span>Preparing…':ICO('sparkle')+(P?'Re-prepare':'Prepare cheat sheet')}</button></div>
-   <input class="iv-notes" id="iv-notes" value="${esc(S.notes||'')}" placeholder="Notes (optional): who's interviewing, which round, what they focus on…"></section>
-  <section class="iv-card iv-live"><div class="iv-ask"><input id="iv-q" class="iv-in" value="${esc(I.q)}" placeholder="What are they asking? e.g. why leaving current job" autocomplete="off" ${I.busy?'disabled':''}>
-    <button class="btn primary" data-iv="ask" ${I.busy?'disabled':''}>${I.busy?'<span class="tp-spin"></span>Answering…':'Get answer'}</button></div>
-   <div class="iv-chips">${IV_CHIPS.map((c,i)=>`<button class="fchip" data-iv="chip" data-i="${i}">${esc(c)}</button>`).join('')}</div>
-   ${cur?`<div class="iv-cur">${ans(cur)}</div>`:`<p class="iv-empty">Answers show here, large enough to glance at while you talk.</p>`}</section>
-  ${prev.length?`<section class="iv-card iv-hist"><div class="iv-sh">Earlier answers<button class="mini" data-iv="clear">Clear</button></div>${prev.map(x=>`<div class="iv-h">${ans(x)}</div>`).join('')}</section>`:''}
-  ${P?`<section class="iv-card iv-sheet"><div class="iv-sh">Cheat sheet${j?` · ${esc(j.company||'')}`:''}</div>
-    ${P.pitch?`<div class="iv-blk"><b>Tell me about yourself</b><p>${esc(P.pitch)}</p></div>`:''}
-    ${P.story.length?`<div class="iv-blk"><b>Your best story for this role</b><ul>${P.story.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
-    ${P.questions.length?`<div class="iv-blk"><b>Likely questions</b>${P.questions.map(x=>`<details class="iv-lq"><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`).join('')}</div>`:''}
-    ${P.ask.length?`<div class="iv-blk"><b>Ask them</b><ul>${P.ask.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
-    ${P.watch.length?`<div class="iv-blk iv-watch"><b>Careful with</b><ul>${P.watch.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
-   </section>`:''}
-  </div>`};
-document.addEventListener('click',e=>{const a=e.target.closest('[data-iv]');if(!a)return;const k=a.dataset.iv;
-  if(k==='ask')ivAsk();else if(k==='prep')ivPrep();
-  else if(k==='chip')ivAsk(IV_CHIPS[+a.dataset.i]);
-  else if(k==='clear'){const S=ivSess();S.log=(S.log||[]).slice(0,1);touch(S,false);render()}});
-document.addEventListener('input',e=>{if(e.target.id==='iv-q')state.iv.q=e.target.value});
-document.addEventListener('change',e=>{const t=e.target;const S=ivSess();
-  if(t.id==='iv-job'){S.job=t.value;S.log=[];touch(S,false);render()}
-  else if(t.id==='iv-notes'){S.notes=t.value.trim();touch(S,false)}});
+  <div class="tabs" role="tablist">${[['live','Live'],['prep','Prepare']].map(([k,l])=>`<button class="tab ${tab===k?'on':''}" data-iv="tab" data-k="${k}" role="tab" aria-selected="${tab===k}">${l}</button>`).join('')}</div>
+  <div class="iv-bar">${job}${webBtn}${tab==='live'&&log.length?`<button class="btn" data-iv="new">${ICO('plus')}New interview</button>`:''}</div>
+  ${tab==='live'?live:prep}</div>`};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-iv]');if(!a)return;const k=a.dataset.iv,I=state.iv;const back=()=>{if(!PHONE())$('#iv-q')?.focus()};
+  if(k==='ask'){ivAsk();back()}else if(k==='chip'){ivAsk(IV_CHIPS[+a.dataset.i]);back()}else if(k==='more'){ivAsk(IV_MORE[+a.dataset.i][1]);back()}
+  else if(k==='prep')ivPrep();else if(k==='stop')I.ctl?.abort();
+  else if(k==='tab'){I.tab=a.dataset.k;render();if(I.tab==='live')back()}
+  else if(k==='open'){I.open=I.open===a.dataset.id?'':a.dataset.id;render()}
+  else if(k==='web'){aiLsSet(IV_WEB_K,ivWebOn()?'0':'1');render();const c=(ivSess().log||[])[0];if(ivWebOn()&&c?.web==='need'&&!c.more)ivLook(c.id)}
+  else if(k==='recheck')ivLook(a.dataset.id);
+  else if(k==='tofix')a.closest('.iv-q').parentElement.querySelector('.iv-next.fix')?.scrollIntoView({behavior:'smooth',block:'center'});
+  else if(k==='new'){const undo=ivNew();render();toast('New interview started',{undo});back()}});
+document.addEventListener('input',e=>{if(e.target.id==='iv-q')state.iv.q=e.target.value;else if(e.target.id==='iv-notes'){const S=ivSess();S.notes=e.target.value;touch(S,true)}});
+document.addEventListener('change',e=>{if(e.target.id!=='iv-job')return;const had=(ivSess().log||[]).length,undo=ivNew(e.target.value);render();if(had)toast('New interview started for this job',{undo})});
 document.addEventListener('keydown',e=>{if(e.target.id!=='iv-q')return;
   if(e.key==='Enter'&&!e.isComposing){e.preventDefault();ivAsk()}
   else if(e.key==='Escape'){e.preventDefault();e.target.value='';state.iv.q=''}});
+window.addEventListener('hashchange',()=>{if(location.hash==='#interview'&&state.iv.tab!=='prep'&&!PHONE())setTimeout(()=>$('#iv-q')?.focus(),80)});
 
 /* ---------- Ask Claude ---------- */
 let sampleFn;// undefined = still checking, null = unavailable
@@ -7945,10 +8082,10 @@ const apiHead=(key,betas)=>{const h={'content-type':'application/json','x-api-ke
 function apiErr(status,data){const m=data?.error?.message||'';return {code:status===401||status===403?'bad_key':status===429?'rate_limited':status===529||status>=500?'overloaded':status===400&&/credit/i.test(m)?'no_credit':status===413||/too (long|large)|exceeds?/i.test(m)?'prompt_too_large':'api_error',message:m}}
 function aiSrcHost(u){try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return String(u||'').slice(0,40)}}
 /* Streamed reply: supports live web search, web fetch, remote MCP tools, status updates & source citations. */
-async function apiStream({system,messages,signal,maxTokens=8000,model,tools,mcpServers,betas,onText,onStatus}){
+async function apiStream({system,messages,signal,maxTokens=8000,model,tools,mcpServers,betas,onText,onStatus,extra}){
   const key=getKey();if(!key)throw {code:'no_key'};
   const post=async (tl,ms,bt)=>{
-    const body={model:model||getModel(),max_tokens:maxTokens,stream:true,system,messages};
+    const body={model:model||getModel(),max_tokens:maxTokens,stream:true,system,messages,...(extra||{})};
     if(tl&&tl.length)body.tools=tl;
     if(ms&&ms.length)body.mcp_servers=ms;
     try{return await fetch(API_URL,{method:'POST',signal,headers:apiHead(key,bt),body:JSON.stringify(body)})}
@@ -7966,7 +8103,7 @@ async function apiStream({system,messages,signal,maxTokens=8000,model,tools,mcpS
     }else throw apiErr(r.status,data);
   }
   const rd=r.body.getReader();const dec=new TextDecoder();let buf='',text='',stop='';
-  const sources=[],srcSeen=new Set(),toolsUsed=[],toolSeen=new Set();
+  const sources=[],srcSeen=new Set(),cited=[],toolsUsed=[],toolSeen=new Set();
   const addSrc=(url,title)=>{if(!url||!/^https?:\/\//i.test(url)||srcSeen.has(url)||sources.length>=12)return;srcSeen.add(url);sources.push({url,title:String(title||'').trim().slice(0,120)||aiSrcHost(url)})};
   const addTool=lbl=>{if(lbl&&!toolSeen.has(lbl)){toolSeen.add(lbl);toolsUsed.push(lbl)}};
   try{while(true){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
@@ -7982,11 +8119,20 @@ async function apiStream({system,messages,signal,maxTokens=8000,model,tools,mcpS
         else if(b.type==='text'){if(onStatus)onStatus('')}
       }else if(ev.type==='content_block_delta'&&ev.delta){
         if(ev.delta.type==='text_delta'){if(onStatus)onStatus('');text+=ev.delta.text;if(onText)onText(text)}
-        else if(ev.delta.type==='citations_delta'&&ev.delta.citation?.url)addSrc(ev.delta.citation.url,ev.delta.citation.title);
+        else if(ev.delta.type==='citations_delta'&&ev.delta.citation?.url){const u=ev.delta.citation.url;addSrc(u,ev.delta.citation.title);if(!cited.includes(u))cited.push(u)}
       }else if(ev.type==='message_delta'&&ev.delta&&ev.delta.stop_reason)stop=ev.delta.stop_reason;
       else if(ev.type==='error')throw {code:'api_error',message:(ev.error&&ev.error.message)||''}}}}
   catch(e){if(e&&e.name==='AbortError')throw {code:'cancelled'};throw e}
-  return {text,stop,sources,toolsUsed}}
+  return {text,stop,sources,toolsUsed,cited}}
+/* The pages an answer really used come first; at most n of them. */
+const srcTop=(r,n=3)=>[...r.sources].sort((a,b)=>(r.cited.includes(b.url)?1:0)-(r.cited.includes(a.url)?1:0)).slice(0,n);
+const srcLinks=l=>(l||[]).filter(s=>/^https?:\/\//i.test(s?.url||'')).map(s=>`<a class="src-l" href="${esc(s.url)}" target="_blank" rel="noopener" title="${esc(s.title||'')}">${esc(aiSrcHost(s.url))}</a>`).join('');
+/* One JSON answer that may research on the live web first. Gives back {data,sources,searched}. */
+async function aiWebJson(prompt,{signal,maxTokens=8000,searches=4,reads=2,onStatus}={}){
+  const T=aiBuildTools({web:true});T.tools.forEach(t=>{t.max_uses=t.name==='web_search'?searches:reads;if(t.name==='web_fetch')t.max_content_tokens=8000});
+  const r=await apiStream({system:'Your reply is parsed by a program. Research on the web first when asked to, then reply with only the JSON value requested, no other text.',messages:[{role:'user',content:withMem(prompt)}],signal,maxTokens,tools:T.tools,betas:T.betas,onStatus});
+  if(r.stop==='refusal')throw {code:'refused'};if(r.stop==='max_tokens'||r.stop==='pause_turn')throw {code:'invalid_json',text:r.text};
+  return {data:parseLoose(r.text),sources:srcTop(r,4),searched:r.sources.length>0}}
 
 /* Markdown → HTML (everything is escaped first; only http links are allowed). */
 function mdFull(src){
