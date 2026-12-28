@@ -336,7 +336,6 @@ a.lane-link{display:block;text-decoration:none;color:inherit;padding-bottom:4px}
 .bar.big{height:8px}
 .pct{font-size:var(--fs-xs);color:var(--faint);margin-top:4px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
-.co-card{border-top:4px solid var(--line)}
 .co-card .ae{font-size:var(--fs-3xl);margin-bottom:4px}
 .co-card .an{font-weight:600;margin-bottom:4px}
 .co-card .as{font-size:var(--fs-sm);color:var(--muted)}
@@ -5381,6 +5380,21 @@ textarea.title-input{display:block;resize:none;overflow:hidden;field-sizing:cont
   .lk-end{margin-top:8px;padding-top:10px}
   .lk-end .btn{min-height:44px}
 }
+/* ===== AUDIT FIXES: headers without a number, link names, company cards ===== */
+.rs-host{display:inline-block;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+.page:not(.home-v2) .co-card .an{display:flex;align-items:center;gap:8px}
+.co-card .an .dot{flex:none}
+.iv-ask .btn{width:auto;min-width:112px;padding:0 16px}
+@media (max-width:760px){
+  .props .swatches{flex-wrap:wrap;gap:12px;padding:0 6px}
+  .iv-ask{flex-wrap:wrap}
+  .iv-ask .iv-in{flex:1 1 100%}
+  .iv-ask .btn{flex:1}
+  #view .list:has(>.es:only-child){padding:0;border:0;background:none;box-shadow:none}
+  .pg-focal.bare{position:absolute;width:1px;height:1px;margin:0;padding:0;border:0;overflow:hidden;clip-path:inset(50%)}
+  .rs-host{max-width:19vw}
+}
+@media (max-width:360px){.page:not(.home-v2) table.db td,.page:not(.home-v2) table.db th{padding-left:8px;padding-right:8px}}
 </style>
 </head>
 <body>
@@ -5915,18 +5929,20 @@ function homeMeets(){if((Date.now()-hm.at>10*6e4||hm.day!==today())&&!hm.busy)se
 function syncTod(h){const hr=h===undefined?new Date().getHours():h;document.documentElement.dataset.tod=hr>=5&&hr<12?'morning':hr>=12&&hr<18?'afternoon':'evening'}
 function dayNav(d,ac,inp,extra=''){const now=d===today();
   return `<div class="jnav"><button class="btn jn-ar" data-action="${ac}" data-n="-1" aria-label="Previous day">${ICO('chev-left')}</button><b class="jn-d" aria-live="polite">${esc(longDate(d))}</b><button class="btn jn-ar" data-action="${ac}" data-n="1" aria-label="Next day">${ICO('chev-right')}</button><span class="jn-cal" title="Pick a date">${ICO('calendar')}<input type="date" id="${inp}" value="${esc(d)}" aria-label="Pick a date"></span>${now?'':`<button class="btn" data-action="${ac}" data-n="0">Today</button>`}${extra}</div>`}
-function pgFocal({icon,title,sub,num,label,meta,act}){
-  return `<header class="pg-focal">
+/* "1 task", "2 tasks" */
+const nOf=(n,one,many=one+'s')=>`${n} ${n===1?one:many}`;
+function pgFocal({icon,title,sub,num,label,meta,act}){const stat=num!==undefined;
+  return `<header class="pg-focal${stat||act?'':' bare'}">
    <div class="pg-focal-main">
     <h1 class="pg-focal-k">${icon?ICO(icon):''}<span>${esc(title)}</span></h1>
     ${sub?`<p class="pg-focal-sub">${sub}</p>`:''}
-    <div class="pg-focal-stat">
+    ${stat?`<div class="pg-focal-stat">
      <span class="pg-focal-num">${esc(num)}</span>
      <span class="pg-focal-copy">
       <span class="pg-focal-lbl">${esc(label)}</span>
       ${meta?`<span class="pg-focal-meta">${esc(meta)}</span>`:''}
      </span>
-    </div>
+    </div>`:''}
    </div>
    ${act?`<div class="pg-focal-acts">${act}</div>`:''}
   </header>`;
@@ -6014,7 +6030,7 @@ V.home=()=>{
    <div class="hm-grid">
     <div class="hm-col">
      <section class="sb-card">
-      <h2><svg class=i aria-hidden=true><use href=#i-sun></use></svg> My Day <span class="count">${mdOpen.length} open</span><a class="btn ghost h-act" href="#myday">Plan →</a></h2>
+      <h2><svg class=i aria-hidden=true><use href=#i-sun></use></svg> My Day <span class="count">${mdOpen.length} open</span><a class="btn ghost h-act" href="#myday">Plan my day</a></h2>
       <div class="list">${groupByCo(md,x=>taskRow(x,{noCtx:0,myday:1}))||'<div class="empty">Nothing planned yet. Type below to add a task for today, or open My Day.</div>'}${addTaskRow('home-md','','','Add a task for today…','myday')}</div>
      </section>
      ${pinned.length?`<section class="sb-card"><h2><svg class=i aria-hidden=true><use href=#i-pin></use></svg> Pinned notes</h2><div class="list">${pinned.map(n=>`<div class="row" data-open="${esc(n.id)}"><span><svg class=i aria-hidden=true><use href=#i-note></use></svg></span><span class="t">${esc(n.title||'Untitled')}</span><span class="meta">${chip(n.ntype||'Note',NCOLORS[n.ntype]||'gray')}</span></div>`).join('')}</div></section>`:''}
@@ -6118,7 +6134,7 @@ V.inbox=()=>{
   const fromClaude=cnQueue();
   const items=live('inbox').filter(i=>!(i.src==='connector'&&i.cnKind==='task')).sort((a,b)=>(b.created||0)-(a.created||0));
   const totalIn=items.length+fromClaude.length;
-  return `<div class="page narrow pg-inbox">${pgFocal({icon:'inbox',title:'Inbox',sub:'Capture fast, review tasks from Claude, and file what matters.',num:String(totalIn),label:totalIn===1?'item to process':'items to process',meta:fromClaude.length?`${fromClaude.length} from Claude · ${items.length} captured`:totalIn?'Ready to triage':'Inbox zero'})}
+  return `<div class="page narrow pg-inbox">${pgFocal({icon:'inbox',title:'Inbox',sub:'Capture fast, review tasks from Claude, and file what matters.',num:String(totalIn),label:totalIn===1?'item to process':'items to process',meta:fromClaude.length?`${fromClaude.length} from Claude · ${items.length} captured`:''})}
   ${captureBox('cap-inbox')}
   ${cnReviewCard()}
   <section class="sb-card" style="margin-top:16px"><h2>To process <span class="count">${items.length}</span></h2>
@@ -6175,27 +6191,27 @@ V.tasks=()=>{
 V.projects=()=>{
   const cols=['planning','active','hold','done'];const ps=projects().filter(coPass);
   const actN=ps.filter(p=>(p.status||'planning')==='active').length;
-  return `<div class="page">${pgFocal({icon:'globe',title:'Projects',sub:'Each website or engagement you handle, under the company it belongs to.',num:String(actN),label:actN===1?'active project':'active projects',meta:`${ps.length} total across ${cols.length} stages`,act:`<button class="btn primary" data-action="newproject" data-co="${state.coFilter!=='all'?esc(state.coFilter):''}"><svg class=i aria-hidden=true><use href=#i-plus></use></svg> New project</button>`})}
+  return `<div class="page">${pgFocal({icon:'globe',title:'Projects',sub:'Each website or engagement you handle, under the company it belongs to.',num:String(actN),label:actN===1?'active project':'active projects',meta:ps.length>actN?`${ps.length} in total`:'',act:`<button class="btn primary" data-action="newproject" data-co="${state.coFilter!=='all'?esc(state.coFilter):''}"><svg class=i aria-hidden=true><use href=#i-plus></use></svg> New project</button>`})}
   ${coFilterBar()}
   <div class="board">${cols.map(c=>{const l=ps.filter(p=>(p.status||'planning')===c).sort(byTitle);return `<div><div class="col-h">${chip(PSTATUS[c][0],PSTATUS[c][1])}<span>${l.length}</span></div>
-  ${l.map(p=>{const pr=progress(p.id);const u=safeUrl(p.site);return `<a class="card" href="#item-${esc(p.id)}" style="border-top:3px solid ${coColor(p.area)}"><div class="ct"><span>${esc(p.emoji||'🌐')}</span><span>${esc(p.title||'Untitled')}</span></div>${p.goal?`<div class="goal">${esc(p.goal)}</div>`:''}<div class="cm">${coChip(p.area)}${u?chip(u.replace(/^https:\/\/(www\.)?/,'').replace(/\/$/,''),'plain'):''}${p.deadline?`<span class="chip ${p.deadline<today()&&c!=='done'?'overdue':'plain'}"><svg class=i aria-hidden=true><use href=#i-timer></use></svg> ${esc(fmtDate(p.deadline))}</span>`:''}</div><div class="bar"><i style="width:${pr.pct}%;background:${coColor(p.area)}"></i></div><div class="pct">${pr.done}/${pr.total} tasks · ${pr.pct}%</div></a>`}).join('')||'<div class="empty">—</div>'}</div>`}).join('')}</div></div>`;
+  ${l.map(p=>{const pr=progress(p.id);const u=safeUrl(p.site);return `<a class="card" href="#item-${esc(p.id)}"><div class="ct"><span>${esc(p.emoji||'🌐')}</span><span>${esc(p.title||'Untitled')}</span></div>${p.goal?`<div class="goal">${esc(p.goal)}</div>`:''}<div class="cm">${coChip(p.area)}${u?chip(u.replace(/^https:\/\/(www\.)?/,'').replace(/\/$/,''),'plain'):''}${p.deadline?`<span class="chip ${p.deadline<today()&&c!=='done'?'overdue':'plain'}"><svg class=i aria-hidden=true><use href=#i-timer></use></svg> ${esc(fmtDate(p.deadline))}</span>`:''}</div><div class="bar"><i style="width:${pr.pct}%;background:var(--accent)"></i></div><div class="pct">${pr.done}/${pr.total} tasks · ${pr.pct}%</div></a>`}).join('')||'<div class="empty">—</div>'}</div>`}).join('')}</div></div>`;
 };
 
 V.companies=()=>{const cos=companies();const wkTot=cos.reduce((s,c)=>s+weekHours(c.id),0);
-  return `<div class="page">${pgFocal({icon:'building',title:'Companies',sub:'Every company you work for. Each holds its own SEO projects, tasks, notes, hours target and timesheet.',num:fmtH(wkTot)+' h',label:'logged this week',meta:`${cos.length} ${cos.length===1?'company':'companies'} active`,act:'<button class="btn primary" data-action="newco"><svg class=i aria-hidden=true><use href=#i-plus></use></svg> Add company</button>'})}
+  return `<div class="page">${pgFocal({icon:'building',title:'Companies',sub:'Every company you work for. Each holds its own SEO projects, tasks, notes, hours target and timesheet.',num:fmtH(wkTot)+' h',label:'logged this week',meta:cos.length?`across ${nOf(cos.length,'company','companies')}`:'',act:'<button class="btn primary" data-action="newco"><svg class=i aria-hidden=true><use href=#i-plus></use></svg> Add company</button>'})}
   ${cos.length?'':esBox('No companies yet','Add each company you work for. Its projects, tasks, notes and hours target live under it.','<button class="btn" data-action="newco">Add company</button>')}<div class="cards">${cos.map(c=>{const ps=projects().filter(x=>x.area===c.id&&x.status!=='done');const t=openTasks().filter(x=>coIdOf(x)===c.id).length;
   const wk=weekHours(c.id);
-  return `<a class="card co-card" href="#item-${esc(c.id)}" style="border-top-color:${coColor(c.id)}"><div class="ae">${esc(c.emoji||'🏢')}</div><div class="an">${esc(c.title||'Untitled')}</div><div class="as">${ps.length} active projects · ${t} open tasks · ${fmtH(wk)} h this week</div>
+  return `<a class="card co-card" href="#item-${esc(c.id)}"><div class="ae">${esc(c.emoji||'🏢')}</div><div class="an">${coDot(c.id)}${esc(c.title||'Untitled')}</div><div class="as">${nOf(ps.length,'project')} · ${nOf(t,'open task')} · ${fmtH(wk)} h this week</div>
    <div class="sites">${ps.sort(byTitle).map(p=>`<span>${esc(p.emoji||'🌐')} ${esc(p.title||'Untitled')}</span>`).join('')||'<span style="color:var(--faint)">No projects yet — open to add</span>'}</div></a>`}).join('')}</div></div>`};
 function weekHours(co){const d=new Date();const dow=(d.getDay()+6)%7;let s=0;for(let i=0;i<=dow;i++){const j=jGet(addDays(today(),-i));if(j)s+=dayStats(j)[co]?.log||0}return s}
 
 V.resources=()=>{
   const f=state.resFilter;const list=live('resource').filter(r=>(f==='All'||r.rtype===f)&&coPass(r)).sort(byTitle);
-  return `<div class="page">${pgFocal({icon:'library',title:'Resources',sub:'Sheets, reports, audits, tools and competitor links — filed by company and project.',num:String(list.length),label:list.length===1?'saved resource':'saved resources',meta:f==='All'?'All resource types':`Filtered by ${f}`,act:`<button class="btn primary" data-action="newres" data-co="${state.coFilter!=='all'?esc(state.coFilter):''}"><svg class=i aria-hidden=true><use href=#i-plus></use></svg> Add resource</button>`})}
+  return `<div class="page">${pgFocal({icon:'library',title:'Resources',sub:'Sheets, reports, audits, tools and competitor links, by company and project.',num:String(list.length),label:list.length===1?'saved resource':'saved resources',act:`<button class="btn primary" data-action="newres" data-co="${state.coFilter!=='all'?esc(state.coFilter):''}"><svg class=i aria-hidden=true><use href=#i-plus></use></svg> Add resource</button>`})}
   ${coFilterBar()}
   <div class="filters">${['All',...RTYPES].map(x=>`<button class="fchip ${f===x?'on':''}" data-action="rfilter" data-k="${esc(x)}">${esc(x)}</button>`).join('')}</div>
   <table class="db"><thead><tr><th>Name</th><th>Type</th><th class="hide-m">Company / project</th><th class="hide-m">Tags</th><th>Link</th></tr></thead><tbody>
-  ${list.map(r=>{const u=safeUrl(r.url);return `<tr class="click" data-open="${esc(r.id)}"><td class="tt">${esc(r.title||'Untitled')}</td><td>${r.rtype?chip(r.rtype,RCOLORS[r.rtype]||'gray'):''}</td><td class="hide-m">${ctxChip(r)}</td><td class="hide-m">${String(r.tags||'').split(',').map(s=>s.trim()).filter(Boolean).map(s=>chip(s)).join(' ')}</td><td>${u?`<a class="lnk" href="${esc(u)}" target="_blank" rel="noopener" data-stop="1">Open ↗</a>`:''}</td></tr>`}).join('')||`<tr><td colspan="5">${esBox('No resources here yet','Sheets, reports, audits, tools and competitor links, filed by company and project.')}</td></tr>`}
+  ${list.map(r=>{const u=safeUrl(r.url);return `<tr class="click" data-open="${esc(r.id)}"><td class="tt">${esc(r.title||'Untitled')}</td><td>${r.rtype?chip(r.rtype,RCOLORS[r.rtype]||'gray'):''}</td><td class="hide-m">${ctxChip(r)}</td><td class="hide-m">${String(r.tags||'').split(',').map(s=>s.trim()).filter(Boolean).map(s=>chip(s)).join(' ')}</td><td>${u?`<a class="lnk rs-host" href="${esc(u)}" target="_blank" rel="noopener" data-stop="1" title="${esc(u)}" aria-label="Open ${esc(r.title||'the link')} on ${esc(aiSrcHost(u))}">${esc(aiSrcHost(u))}</a>`:''}</td></tr>`}).join('')||`<tr><td colspan="5">${esBox('No resources here yet','Sheets, reports, audits, tools and competitor links, filed by company and project.')}</td></tr>`}
   </tbody></table></div>`;
 };
 
@@ -6203,21 +6219,21 @@ const mdPlain=t=>String(t||'').slice(0,900).replace(/```[^\n]*\n?/g,'').replace(
 V.notes=()=>{
   const f=state.noteFilter;const list=live('note').filter(n=>(f==='All'||n.ntype===f)&&coPass(n)).sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||(b.updated||0)-(a.updated||0));
   const pinN=list.filter(n=>n.pinned).length;
-  return `<div class="page">${pgFocal({icon:'note',title:'Notes',sub:'Client calls, meeting notes, audit findings and ideas — distill the best bits into reports and proposals.',num:String(list.length),label:list.length===1?'note':'notes',meta:`${pinN} pinned${f==='All'?'':' · '+f}`,act:`<button class="btn primary" data-action="newnote" data-co="${state.coFilter!=='all'?esc(state.coFilter):''}"><svg class=i aria-hidden=true><use href=#i-plus></use></svg> New note</button>`})}
+  return `<div class="page">${pgFocal({icon:'note',title:'Notes',sub:'Client calls, meeting notes, audit findings and ideas.',num:String(list.length),label:list.length===1?'note':'notes',meta:pinN?`${pinN} pinned`:'',act:`<button class="btn primary" data-action="newnote" data-co="${state.coFilter!=='all'?esc(state.coFilter):''}"><svg class=i aria-hidden=true><use href=#i-plus></use></svg> New note</button>`})}
   ${coFilterBar()}
   <div class="filters">${['All',...NTYPES].map(x=>`<button class="fchip ${f===x?'on':''}" data-action="nfilter" data-k="${esc(x)}">${esc(x)}</button>`).join('')}</div>
-  <div class="cards">${list.map(n=>`<div class="card note-card" data-open="${esc(n.id)}" style="border-top:3px solid ${coColor(coIdOf(n))}"><div class="ct">${n.pinned?'<span><svg class=i aria-hidden=true><use href=#i-pin></use></svg></span>':''}<span>${esc(n.title||'Untitled')}</span></div><div class="cm">${chip(n.ntype||'Note',NCOLORS[n.ntype]||'gray')}${ctxChip(n)}</div><div class="snip">${esc(mdPlain(n.body).slice(0,220))}</div><div class="pct">Edited ${esc(fmtDate(iso(new Date(n.updated||Date.now()))))}</div></div>`).join('')||esBox('No notes here yet','Client calls, meeting notes, audit findings and ideas.')}</div></div>`;
+  <div class="cards">${list.map(n=>`<div class="card note-card" data-open="${esc(n.id)}"><div class="ct">${n.pinned?'<span><svg class=i aria-hidden=true><use href=#i-pin></use></svg></span>':''}<span>${esc(n.title||'Untitled')}</span></div><div class="cm">${chip(n.ntype||'Note',NCOLORS[n.ntype]||'gray')}${ctxChip(n)}</div><div class="snip">${esc(mdPlain(n.body).slice(0,220))}</div><div class="pct">Edited ${esc(fmtDate(iso(new Date(n.updated||Date.now()))).replace(/^(Today|Yesterday)$/,x=>x.toLowerCase()))}</div></div>`).join('')||esBox('No notes here yet','Client calls, meeting notes, audit findings and ideas.')}</div></div>`;
 };
 
 V.archive=()=>{
   const arch=[...state.items.values()].filter(i=>i.archived&&KLABEL[i.kind]).sort((a,b)=>(b.updated||0)-(a.updated||0));
   const doneP=projects().filter(p=>p.status==='done').sort(byTitle);
   const totA=doneP.length+arch.length;
-  return `<div class="page narrow">${pgFocal({icon:'archive',title:'Archive',sub:'Finished projects and anything inactive — including companies you’ve stopped working with. Restore any time.',num:String(totA),label:totA===1?'archived item':'archived items',meta:`${doneP.length} completed projects · ${arch.length} archived`})}
+  return `<div class="page narrow">${pgFocal({icon:'archive',title:'Archive',sub:'Finished projects and anything you’ve put away. Restore any time.',num:String(totA),label:totA===1?'item in the archive':'items in the archive'})}
   <h2><svg class=i aria-hidden=true><use href=#i-check-circle></use></svg> Completed projects <span class="count">${doneP.length}</span></h2>
   <div>${doneP.map(projRow).join('')||esBox('No completed projects','Mark a project done on its page and it moves here.')}</div>
-  <h2><svg class=i aria-hidden=true><use href=#i-archive></use></svg> Archived items <span class="count">${arch.length}</span></h2>
-  <div class="list">${arch.map(i=>`<div class="row" ${i.kind==='project'||i.kind==='area'?`data-go="item-${esc(i.id)}"`:`data-open="${esc(i.id)}"`}><span>${KICON[i.kind]}</span><span class="t">${esc(i.title||'Untitled')}</span><span class="meta">${chip(KLABEL[i.kind])}<button class="mini" data-action="restore" data-id="${esc(i.id)}">Restore</button><button class="mini" data-action="del" data-id="${esc(i.id)}">Delete</button></span></div>`).join('')||esBox('Archive is empty','Archived tasks, notes, resources and companies can be restored from here.')}</div></div>`;
+  <h2><svg class=i aria-hidden=true><use href=#i-archive></use></svg> Other archived items <span class="count">${arch.length}</span></h2>
+  <div class="list">${arch.map(i=>`<div class="row" ${i.kind==='project'||i.kind==='area'?`data-go="item-${esc(i.id)}"`:`data-open="${esc(i.id)}"`}><span>${KICON[i.kind]}</span><span class="t">${esc(i.title||'Untitled')}</span><span class="meta">${chip(KLABEL[i.kind])}<button class="mini" data-action="restore" data-id="${esc(i.id)}">Restore</button><button class="mini" data-action="del" data-id="${esc(i.id)}">Delete</button></span></div>`).join('')||esBox(doneP.length?'Nothing else archived':'Nothing archived yet','Archived tasks, notes, resources and companies can be restored from here.')}</div></div>`;
 };
 
 /* project & company pages */
@@ -6238,25 +6254,24 @@ function renderItemPage(id){
   if(isP){const u=safeUrl(it.site);props=`<div class="props">
     <div class="pk"><svg class=i aria-hidden=true><use href=#i-building></use></svg> Company</div><div class="pv"><select data-field="area" aria-label="Company">${coOpts(it.area)}</select></div>
     <div class="pk"><svg class=i aria-hidden=true><use href=#i-status></use></svg> Status</div><div class="pv"><select data-field="status" aria-label="Status">${opts(Object.entries(PSTATUS).map(([k,v])=>[k,v[0]]),it.status||'planning')}</select></div>
-    <div class="pk"><svg class=i aria-hidden=true><use href=#i-link></use></svg> Website</div><div class="pv"><input id="ps-${esc(id)}" data-field="site" value="${esc(it.site||'')}" placeholder="https://…">${u?`<a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">↗</a>`:''}</div>
+    <div class="pk"><svg class=i aria-hidden=true><use href=#i-link></use></svg> Website</div><div class="pv"><input id="ps-${esc(id)}" data-field="site" value="${esc(it.site||'')}" placeholder="https://…">${u?`<a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">Open website</a>`:''}</div>
     <div class="pk"><svg class=i aria-hidden=true><use href=#i-timer></use></svg> Deadline</div><div class="pv"><input type="date" aria-label="Deadline" data-field="deadline" value="${esc(it.deadline||'')}"></div>
     <div class="pk"><svg class=i aria-hidden=true><use href=#i-target></use></svg> Goal</div><div class="pv"><input id="pg-${esc(id)}" data-field="goal" value="${esc(it.goal||'')}" placeholder="What does done look like?"></div>
     <div class="pk"><svg class=i aria-hidden=true><use href=#i-gauge></use></svg> Progress</div><div class="pv" style="display:block;padding-top:6px"><div class="bar big" style="margin:0;max-width:420px"><i style="width:${pr.pct}%;background:${coColor(it.area)}"></i></div><div class="pct">${pr.done}/${pr.total} tasks · ${pr.pct}%</div></div></div>`}
   else{const u=safeUrl(it.timesheetUrl);props=`<div class="props">
-    <div class="pk"><svg class=i aria-hidden=true><use href=#i-palette></use></svg> Color</div><div class="pv"><div class="swatches">${Object.entries(CCOL).map(([k,v])=>`<button class="sw ${it.color===k?'on':''}" style="background:${v}" data-action="color" data-id="${esc(id)}" data-k="${k}" aria-label="${k}"></button>`).join('')}</div></div>
+    <div class="pk"><svg class=i aria-hidden=true><use href=#i-palette></use></svg> Colour</div><div class="pv"><div class="swatches" role="group" aria-label="Company colour">${Object.entries(CCOL).map(([k,v])=>`<button class="sw ${it.color===k?'on':''}" style="background:${v}" data-action="color" data-id="${esc(id)}" data-k="${k}" aria-label="${k}" aria-pressed="${it.color===k}"></button>`).join('')}</div></div>
     <div class="pk"><svg class=i aria-hidden=true><use href=#i-briefcase></use></svg> My role</div><div class="pv"><input id="pr-${esc(id)}" data-field="role" value="${esc(it.role||'')}" placeholder="e.g. SEO Specialist"></div>
     <div class="pk"><svg class=i aria-hidden=true><use href=#i-hourglass></use></svg> Daily hours target</div><div class="pv"><input id="ph-${esc(id)}" type="number" min="0" step="0.5" data-field="dailyHours" value="${esc(it.dailyHours||'')}" placeholder="e.g. 8" style="max-width:120px"></div>
-    <div class="pk"><svg class=i aria-hidden=true><use href=#i-receipt></use></svg> Timesheet link</div><div class="pv"><input id="pts-${esc(id)}" data-field="timesheetUrl" value="${esc(it.timesheetUrl||'')}" placeholder="https://…">${u?`<a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">↗</a>`:''}</div>
-    <div class="pk"><svg class=i aria-hidden=true><use href=#i-chart></use></svg> This week</div><div class="pv" style="padding-left:6px">${fmtH(weekHours(id))} h logged</div></div>`}
+    <div class="pk"><svg class=i aria-hidden=true><use href=#i-receipt></use></svg> Timesheet link</div><div class="pv"><input id="pts-${esc(id)}" data-field="timesheetUrl" value="${esc(it.timesheetUrl||'')}" placeholder="https://…">${u?`<a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">Open timesheet</a>`:''}</div></div>`}
   const projList=!isP?`<h2><svg class=i aria-hidden=true><use href=#i-globe></use></svg> Projects<button class="btn ghost h-act" data-action="newproject" data-co="${esc(id)}"><svg class=i aria-hidden=true><use href=#i-plus></use></svg> New project</button></h2><div>${projects().filter(p=>p.area===id).sort((a,b)=>(a.status==='done')-(b.status==='done')||byTitle(a,b)).map(p=>projRow(p)).join('')||'<div class="empty">No projects yet. Add each website or engagement you handle here.</div>'}</div>`:'';
   return `<div class="page narrow">${head}${props}
    <div class="tu-h dsc-h">${ICO('note')}<b>${isP?'Brief':'About'}</b><span class="tu-sub">${isP?'Plan, access details, client rules, decisions':'Who you work with, how they like things, recurring duties'}</span></div>
-   <textarea class="body-area dsc brief" id="pb-${esc(id)}" data-field="body" placeholder="${isP?'Brief, plan, access details, client rules, decisions…':'Who you work with, how they like things, recurring duties…'}">${esc(it.body||'')}</textarea></div>
+   <textarea class="body-area dsc brief" id="pb-${esc(id)}" data-field="body" aria-label="${isP?'Brief':'About'}">${esc(it.body||'')}</textarea></div>
    ${isP?pmSection(it):''}
    ${projList}
    ${(()=>{const t=today();const wk=addDays(t,6);const ro=x=>taskRow(x,{noCtx:isP,noCo:1,upd:1});const od=open.filter(x=>x.due&&x.due<t),dw=open.filter(x=>x.due&&x.due>=t&&x.due<=wk),nx=open.filter(x=>!od.includes(x)&&!dw.includes(x));
      const nextDue=open.filter(x=>x.due&&x.due>=t).map(x=>x.due).sort()[0];const all=live('task').filter(x=>(isP?x.project===id:coIdOf(x)===id));const lastT=Math.max(0,...all.map(x=>Math.max(x.updated||0,x.doneAt||0)),...notes.map(n=>n.updated||0));const ago=lastT?Math.floor((Date.now()-lastT)/864e5):null;
-     const tgt=isP?0:(+it.dailyHours||0)*5;const kpis=isP?'':`<div class="kpis"><div class="kpi"><b>${fmtH(weekHours(id))} h</b><span>${tgt?'of '+fmtH(tgt)+' h this week':'logged this week'}</span>${tgt?`<div class="bar"><i style="width:${Math.min(100,Math.round(weekHours(id)/tgt*100))}%;background:${coColor(id)}"></i></div>`:''}</div><div class="kpi ${od.length?'warn':''}"><b>${open.length}</b><span>open${od.length?' · '+od.length+' overdue':''}</span></div><div class="kpi"><b>${nextDue?esc(fmtDate(nextDue)):'—'}</b><span>next deadline</span></div><div class="kpi ${ago!==null&&ago>=7?'warn':''}"><b>${ago===null?'—':ago===0?'today':ago+' d'}</b><span>last touch</span></div></div>`;
+     const tgt=isP?0:(+it.dailyHours||0)*5;const kpis=isP?'':`<div class="kpis"><div class="kpi"><b>${fmtH(weekHours(id))} h</b><span>${tgt?'of '+fmtH(tgt)+' h this week':'logged this week'}</span>${tgt?`<div class="bar"><i style="width:${Math.min(100,Math.round(weekHours(id)/tgt*100))}%;background:${coColor(id)}"></i></div>`:''}</div><div class="kpi ${od.length?'warn':''}"><b>${open.length}</b><span>open${od.length?' · '+od.length+' overdue':''}</span></div><div class="kpi"><b>${nextDue?esc(fmtDate(nextDue)):'—'}</b><span>next deadline</span></div><div class="kpi ${ago!==null&&ago>=7?'warn':''}"><b>${ago===null?'—':ago===0?'Today':ago===1?'Yesterday':ago+' days ago'}</b><span>last change</span></div></div>`;
      const g=(l,rows,cls='')=>rows.length?`<div class="group-h ${cls}">${l} · ${rows.length}</div>${rows.sort(sortTasks).map(ro).join('')}`:'';
      return `<h2><svg class=i aria-hidden=true><use href=#i-check-square></use></svg> Tasks <span class="count">${open.length} open</span></h2>${kpis}
    <div class="list">${g('Overdue',od,'red')}${g('Due this week',dw)}${g(od.length||dw.length?'Next':'Open',nx)}${addTaskRow('pg-'+id,isP?id:'',isP?it.area||'':id)}</div>`})()}
@@ -6264,7 +6279,7 @@ function renderItemPage(id){
    <h2><svg class=i aria-hidden=true><use href=#i-note></use></svg> Notes <span class="count">${notes.length}</span><button class="btn ghost h-act" data-action="newnote" data-${isP?'project':'co'}="${esc(id)}"><svg class=i aria-hidden=true><use href=#i-plus></use></svg> New</button></h2>
    <div class="list">${notes.map(n=>`<div class="row" data-open="${esc(n.id)}"><span>${n.pinned?'<svg class=i aria-hidden=true><use href=#i-pin></use></svg>':'<svg class=i aria-hidden=true><use href=#i-note></use></svg>'}</span><span class="t">${esc(n.title||'Untitled')}</span><span class="meta">${chip(n.ntype||'Note',NCOLORS[n.ntype]||'gray')}</span></div>`).join('')||'<div class="empty">No notes yet.</div>'}</div>
    <h2><svg class=i aria-hidden=true><use href=#i-library></use></svg> Resources <span class="count">${res.length}</span><button class="btn ghost h-act" data-action="newres" data-${isP?'project':'co'}="${esc(id)}"><svg class=i aria-hidden=true><use href=#i-plus></use></svg> New</button></h2>
-   <div class="list">${res.map(r=>{const u=safeUrl(r.url);return `<div class="row" data-open="${esc(r.id)}"><span><svg class=i aria-hidden=true><use href=#i-library></use></svg></span><span class="t">${esc(r.title||'Untitled')}</span><span class="meta">${r.rtype?chip(r.rtype,RCOLORS[r.rtype]||'gray'):''}${u?`<a class="lnk" href="${esc(u)}" target="_blank" rel="noopener" data-stop="1">Open ↗</a>`:''}</span></div>`}).join('')||'<div class="empty">No resources yet.</div>'}</div>
+   <div class="list">${res.map(r=>{const u=safeUrl(r.url);return `<div class="row" data-open="${esc(r.id)}"><span><svg class=i aria-hidden=true><use href=#i-library></use></svg></span><span class="t">${esc(r.title||'Untitled')}</span><span class="meta">${r.rtype?chip(r.rtype,RCOLORS[r.rtype]||'gray'):''}${u?`<a class="lnk rs-host" href="${esc(u)}" target="_blank" rel="noopener" data-stop="1" title="${esc(u)}" aria-label="Open ${esc(r.title||'the link')} on ${esc(aiSrcHost(u))}">${esc(aiSrcHost(u))}</a>`:''}</span></div>`}).join('')||'<div class="empty">No resources yet.</div>'}</div>
    <hr class="sep"><div style="display:flex;gap:8px"><button class="btn" data-action="archive" data-id="${esc(id)}">${it.archived?'Restore from archive':'Archive '+(isP?'project':'company')}</button>${delBtn(id)}</div>
   </div>`;
 }
@@ -6297,7 +6312,7 @@ function renderDrawer(){
     <div class="pk"><svg class=i aria-hidden=true><use href=#i-pin></use></svg> Pinned</div><div class="pv"><label style="display:flex;gap:8px;align-items:center;padding:0 6px"><input type="checkbox" data-field="pinned" ${it.pinned?'checked':''} style="width:auto">Show on Home</label></div>`;
   else if(k==='resource'){const u=safeUrl(it.url);props=`${coRow}${prRow}
     <div class="pk"><svg class=i aria-hidden=true><use href=#i-tag></use></svg> Type</div><div class="pv"><select data-field="rtype">${opts(RTYPES.map(x=>[x,x]),it.rtype||'Link')}</select></div>
-    <div class="pk"><svg class=i aria-hidden=true><use href=#i-link></use></svg> URL</div><div class="pv"><input id="dr-url" data-field="url" value="${esc(it.url||'')}" placeholder="https://…">${u?`<a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">↗</a>`:''}</div>
+    <div class="pk"><svg class=i aria-hidden=true><use href=#i-link></use></svg> URL</div><div class="pv"><input id="dr-url" data-field="url" value="${esc(it.url||'')}" placeholder="https://…">${u?`<a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">Open link</a>`:''}</div>
     <div class="pk">#️⃣ Tags</div><div class="pv"><input id="dr-tags" data-field="tags" value="${esc(it.tags||'')}" placeholder="comma, separated"></div>`}
   else if(k==='inbox')props=`${kindSel}${coRow}<div class="pk"></div><div class="pv" style="flex-wrap:wrap">${['task','note','resource','project'].map(x=>`<button class="mini" data-action="convert" data-id="${esc(it.id)}" data-kind="${x}">→ ${KLABEL[x]}</button>`).join('')}</div>`;
   d.innerHTML=`<div class="dr-top"><span class="chip">${KICON[k]||''} ${esc(KLABEL[k]||k)}</span>${co?coChip(co):''}${it.archived?chip('Archived','orange'):''}<span style="margin-left:auto;display:flex;gap:4px"><button class="btn ghost" data-action="archive" data-id="${esc(it.id)}">${it.archived?'Restore':'Archive'}</button>${delBtn(it.id)}<button class="btn ghost" data-action="close" aria-label="Close">✕</button></span></div>
@@ -6708,7 +6723,7 @@ V.gym=()=>{
   <div class="list">${hist.map(x=>`<div class="row" data-action="hgo" data-d="${esc(x.date)}"><span><svg class=i aria-hidden=true><use href=#i-dumbbell></use></svg></span><span class="t"><b>${esc(GYMLABEL[x.gym.type]||x.gym.type||'Workout')}</b> <span class="hint" style="margin:0">${esc((x.gym.exercises||[]).filter(e=>e.weight||e.reps).slice(0,4).map(e=>e.name+(e.weight?' '+e.weight+'kg':'')).join(' · '))}</span></span><span class="meta">${x.gym.duration?chip(x.gym.duration+' min','plain'):''}${chip(fmtDate(x.date),'plain')}</span></div>`).join('')||'<div class="empty">Past workouts will show here.</div>'}</div></div>`;
 };
 function homeHabitsCard(){const h=hGet(today());const S=hset();
-  return `<h2><svg class=i aria-hidden=true><use href=#i-leaf></use></svg> Habits &amp; gym today<a class="btn ghost h-act" href="#habits">Open →</a></h2>
+  return `<h2><svg class=i aria-hidden=true><use href=#i-leaf></use></svg> Habits &amp; gym today<a class="btn ghost h-act" href="#habits">Open Habits</a></h2>
   <a class="proj-row" href="#habits"><span class="pe"><svg class=i aria-hidden=true><use href=#i-mosque></use></svg></span><span class="pn"><b>Namaz</b><span style="display:flex;gap:4px;margin-top:4px">${PRAYERS.map(([k,l])=>`<span class="chip" style="${h?.prayers?.[k]?'background:'+PCOL[h.prayers[k]]+';color:#fff':''}">${l}</span>`).join('')}</span></span></a>
   <a class="proj-row" href="#habits"><span class="pe"><svg class=i aria-hidden=true><use href=#i-book-open></use></svg></span><span class="pn"><b>Quran: ${+h?.quran?.pages||0}/${+S.quranTarget||0} pages</b></span><span class="chip plain"><svg class=i aria-hidden=true><use href=#i-flame></use></svg> ${streak(quranDone)}</span></a>
   <a class="proj-row" href="#gym"><span class="pe"><svg class=i aria-hidden=true><use href=#i-dumbbell></use></svg></span><span class="pn"><b>Gym: ${gymDone(h)?'done ✓':'not yet'}</b></span><span class="chip plain">${sumDays(weekStart(today()),addDays(weekStart(today()),6),x=>gymDone(x)?1:0)}/${+S.gymTarget||0} this week</span></a>`}
@@ -6869,7 +6884,7 @@ async function qrSave(kind){const Q=state.qr;const S=hset();if(Q.dl&&Q.dl.busy)r
   const urls=[];list.forEach(a=>{urls.push(qrFileUrl(a.surah.number,a.numberInSurah,'ar'));if(S.qrUr!==false)urls.push(qrFileUrl(a.surah.number,a.numberInSurah,'ur'))});
   Q.dl={busy:true,done:0,total:urls.length,label,msg:''};qrPlayUI();let fail=0;const tok=Q.dlTok=(Q.dlTok||0)+1;
   const work=async()=>{while(urls.length){if(Q.dlTok!==tok)return;const u=urls.shift();try{if(!(await qrAudHas(u))){const o=await qrAudGet(u);if(o.startsWith('blob:'))URL.revokeObjectURL(o)}}catch(e){fail++}Q.dl.done++;const el=document.querySelector('.qr-dlp');if(el)el.textContent=`Saving ${label}… ${Q.dl.done} / ${Q.dl.total}`}};
-  await Promise.all([work(),work(),work()]);if(Q.dlTok!==tok)return;Q.dl={busy:false,done:Q.dl.done,total:Q.dl.total,label,msg:fail?`${fail} files didn’t save`:''};qrPlayUI();toast(fail?`${label}: saved with ${fail} missing files`:`${label} saved for offline listening`);qrStorage()}
+  await Promise.all([work(),work(),work()]);if(Q.dlTok!==tok)return;Q.dl={busy:false,done:Q.dl.done,total:Q.dl.total,label,msg:fail?`${nOf(fail,'file')} didn’t save`:''};qrPlayUI();toast(fail?`${label}: saved with ${fail} missing files`:`${label} saved for offline listening`);qrStorage()}
 async function qrStorage(){try{const e=await navigator.storage.estimate();const mb=Math.round(((e.usageDetails&&e.usageDetails.caches)||e.usage||0)/1048576);if(state.qr.mb!==mb){state.qr.mb=mb;if(document.querySelector('.qr-popts'))qrPlayUI()}}catch(e){}}
 async function qrClearAudio(){try{await caches.delete(QR_AC)}catch(e){}state.qr.mb=0;toast('Saved audio removed');qrPlayUI()}
 function qrSpeakStop(){QR_SPK++;try{speechSynthesis.cancel()}catch(e){}}
@@ -7082,9 +7097,9 @@ async function foodLog(){
   }catch(e){F.err=e?.code==='cancelled'?'':e?.code==='no_food'?'Couldn’t find any food in that. Try naming the dish and amount, like “2 roti, daal”.':errCopy(e)}
   F.busy=false;F.ctl=null;if(state.route==='food'){render();$('#fd-text')?.focus()}
 }
-function foodRing(eaten,target){const r=60,c=2*Math.PI*r,p=Math.min(1,eaten/(target||1));const over=eaten>target;const left=Math.abs(target-eaten);
+function foodRing(eaten,target){const r=60,c=2*Math.PI*r,p=Math.min(1,eaten/(target||1));const over=eaten>target;
   return `<div class="fd-ring ${over?'over':''}" role="img" aria-label="${fN(eaten)} of ${fN(target)} calories"><svg viewBox="0 0 140 140"><circle class="tr" cx="70" cy="70" r="${r}"/><circle class="pg" cx="70" cy="70" r="${r}" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c*(1-p)).toFixed(1)}"${eaten?'':' style="opacity:0"'}/></svg>
-   <div class="c"><b>${fN(left)}</b><span>${over?'kcal over':'kcal left'}</span></div></div>`}
+   <div class="c"><b>${fN(eaten)}</b><span>eaten of ${fN(target)}</span></div></div>`}
 function foodMacro(label,val,target){const over=val>target*1.05;return `<div class="fd-m"><div class="t"><b>${label}</b><span><em>${fN(val)}</em> / ${fN(target)} g</span></div><div class="fd-bar ${over?'over':''}"><i style="width:${Math.min(100,Math.round(val/(target||1)*100))}%"></i></div></div>`}
 V.food=()=>{
   const d=hdate();const h=hGet(d);const T=foodTotals(h);const F=state.food;const S=hset();
@@ -7094,12 +7109,12 @@ V.food=()=>{
   const recent=foodRecent();state.foodRecent=recent;
   const meal=F.meal||mealNow();
   const kOver=T.kcal>kT;const kFocal=kOver?T.kcal-kT:Math.max(0,kT-T.kcal);
-  return `<div class="page narrow">${pgFocal({icon:'utensils',title:'Food',sub:'Type what you ate in plain words. Claude works out the calories and nutrients.',num:fN(kFocal),label:kOver?'kcal over target':'kcal left today',meta:`${fN(T.kcal)} of ${fN(kT)} kcal · ${fN(T.protein)} g protein`})}
+  return `<div class="page narrow">${pgFocal({icon:'utensils',title:'Food',sub:'Type what you ate in plain words. Claude works out the calories and nutrients.',num:fN(kFocal),label:(kOver?'kcal over target':'kcal left')+(d===today()?' today':'')})}
   ${dayNav(d,'hday','hdate')}
 
   <section class="fd-card" aria-label="Daily summary"><div class="fd-sum">${foodRing(T.kcal,kT)}
     <div class="fd-macros">${foodMacro('Protein',T.protein,fTarget('proteinTarget'))}${foodMacro('Carbs',T.carbs,fTarget('carbsTarget'))}${foodMacro('Fat',T.fat,fTarget('fatTarget'))}</div></div>
-    <div class="fd-sub"><span>Eaten <b>${fN(T.kcal)}</b> of ${fN(kT)} kcal</span><span>Fibre <b>${fN(T.fiber)} g</b></span><span>Sugar <b>${fN(T.sugar)} g</b></span><span>Sodium <b>${fN(T.sodium)} mg</b></span></div></section>
+    <div class="fd-sub"><span>Fibre <b>${fN(T.fiber)} g</b></span><span>Sugar <b>${fN(T.sugar)} g</b></span><span>Sodium <b>${fN(T.sodium)} mg</b></span></div></section>
 
   <section class="fd-card"><h3>Log food</h3>
     <div class="fd-comp"><select class="btn" id="fd-meal" aria-label="Meal">${opts(MEALS,meal)}</select>
@@ -7117,7 +7132,7 @@ V.food=()=>{
       :`<div class="fd-empty"><b>Nothing logged ${d===today()?'today':'on this day'}</b>Type a meal above, like “anda paratha and chai” or “chicken biryani 1 plate, raita”.</div>`}</div></section>
 
   <div class="fd-low">
-   <section class="fd-card"><h3>This week <span class="hs">${avg?`avg ${fN(avg)} kcal/day`:''}</span></h3>
+   <section class="fd-card"><h3>This week <span class="hs">${logged.length>1?`avg ${fN(avg)} kcal/day`:''}</span></h3>
     <div class="fd-wk"><div class="fd-tl" style="bottom:${(40+96*kT/wMax).toFixed(1)}px" title="Target ${fN(kT)} kcal"></div>${wk.map(x=>`<button class="fd-wd ${x.d===d?'on':''} ${x.k>kT?'over':''}" data-action="hgo" data-d="${esc(x.d)}" aria-label="${esc(longDate(x.d))}: ${fN(x.k)} kcal"><span class="fd-wb"><i style="height:${(x.k/wMax*100).toFixed(1)}%"></i></span><span class="fd-wl">${esc(DOW[new Date(x.d+'T00:00:00').getDay()].slice(0,2))}</span><span class="fd-wv">${x.k?fN(x.k):'–'}</span></button>`).join('')}</div>
     <p class="hint" style="margin-top:10px">Dashed line is your calorie target.</p></section>
    <section class="fd-card"><h3>Daily targets</h3>
@@ -7550,7 +7565,7 @@ V.jobs=()=>{const J=state.jobs;const P=jprof();const all=jobsAll();const sel=J.s
     ${(sel.answers||[]).length?`<div class="jb-ans"><div class="jb-sh">Form answers</div>${sel.answers.map((x,i)=>`<div class="jb-qa"><div class="jb-q">${esc(x.q)}</div><div class="jb-a">${esc(x.a)}</div><button class="mini" data-jb="copya" data-id="${esc(sel.id)}" data-i="${i}">Copy</button></div>`).join('')}</div>`:''}
     <details class="jb-post"><summary>Job post</summary><div>${esc(sel.post||'')}</div></details>
    </section>`:'';
-  return `<div class="page narrow jb-page">${pgFocal({icon:'briefcase',title:'Jobs',sub:'Paste a job post. Claude writes a personalised email from your profile, ready to send from Gmail, and can tailor your CV to the job.',num:String(all.length),label:all.length===1?'application':'applications',meta:`${cnt('applied')+cnt('interview')} active · ${cnt('draft')} drafts`})}
+  return `<div class="page narrow jb-page">${pgFocal({icon:'briefcase',title:'Jobs',sub:'Paste a job post. Claude writes a personalised email from your profile, ready to send from Gmail, and can tailor your CV to the job.',num:String(all.length),label:all.length===1?'application':'applications',meta:[['draft','drafted'],['applied','waiting'],['interview','interviewing'],['offer','offered'],['rejected','rejected'],['noreply','no reply'],['skipped','skipped']].map(([k,l])=>cnt(k)?cnt(k)+' '+l:'').filter(Boolean).join(' · ')})}
   ${J.err?`<div class="callout" style="margin-bottom:14px"><span class="ci">${ICO('alert')}</span><span>${esc(J.err)}</span></div>`:''}
   <div class="tabs jb-tabs" role="tablist"><button class="tab ${J.tab!=='track'?'on':''}" data-jb="tab" data-k="apply" role="tab" aria-selected="${J.tab!=='track'}">Apply</button><button class="tab ${J.tab==='track'?'on':''}" data-jb="tab" data-k="track" role="tab" aria-selected="${J.tab==='track'}">Tracker <span class="count">${all.length}</span></button></div>
   ${J.tab==='track'?jTracker(all):`${sel?`<div class="jb-newbar"><span class="hint">${all.length} application${all.length===1?'':'s'} so far. Paste another job post to start a new one.</span><button class="btn" data-jb="new">${ICO('plus')}New application</button></div>`:`<section class="jb-card">
@@ -7687,14 +7702,14 @@ Reply with JSON only: {"q":"","say":"","points":[""]}`,{signal:ctl.signal,maxTok
 V.interview=()=>{const I=state.iv;const S=ivSess();const jobs=jobsAll();const j=ivJob();const P=S.prep&&S.prep.for===S.job?S.prep:null;
   const log=S.log||[];const cur=log[0];const prev=log.slice(1,8);
   const ans=x=>`<div class="iv-q">${esc(x.q||x.cue)}</div>${x.say?`<div class="iv-say">${esc(x.say)}</div>${x.points?.length?`<div class="iv-pts">${x.points.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}`:`<div class="iv-say iv-wait"><span class="tp-spin"></span>Thinking…</div>`}`;
-  return `<div class="page narrow iv-page">${pgFocal({icon:'chat',title:'Interview prep',sub:"Type what they're asking in a few words and press Enter. You get a short answer in your own voice. Use it as prompts, and say it in your own words.",num:String(log.length),label:log.length===1?'prompt answered':'prompts answered',meta:j?[j.company,j.role].filter(Boolean).join(' · '):'General interview session'})}
+  return `<div class="page narrow iv-page">${pgFocal({icon:'chat',title:'Interview prep',sub:"Type what they're asking in a few words and press Enter. You get a short answer in your own voice. Use it as prompts, and say it in your own words."})}
   ${I.err?`<div class="callout" style="margin-bottom:12px"><span class="ci">${ICO('alert')}</span><span>${esc(I.err)}</span></div>`:''}
   <section class="iv-card iv-setup"><div class="iv-row"><label class="iv-lbl" for="iv-job">Job</label>
     <select class="btn iv-job" id="iv-job"><option value="">No specific job</option>${jobs.map(x=>`<option value="${esc(x.id)}"${S.job===x.id?' selected':''}>${esc([x.company,x.role].filter(Boolean).join(' · ')||'Job')}</option>`).join('')}</select>
     <button class="btn" data-iv="prep" ${I.prepBusy?'disabled':''}>${I.prepBusy?'<span class="tp-spin"></span>Preparing…':ICO('sparkle')+(P?'Re-prepare':'Prepare cheat sheet')}</button></div>
    <input class="iv-notes" id="iv-notes" value="${esc(S.notes||'')}" placeholder="Notes (optional): who's interviewing, which round, what they focus on…"></section>
   <section class="iv-card iv-live"><div class="iv-ask"><input id="iv-q" class="iv-in" value="${esc(I.q)}" placeholder="What are they asking? e.g. why leaving current job" autocomplete="off" ${I.busy?'disabled':''}>
-    <button class="btn primary" data-iv="ask" aria-label="Get an answer" ${I.busy?'disabled':''}>${I.busy?'<span class="tp-spin"></span>':ICO('arrow-right')}</button></div>
+    <button class="btn primary" data-iv="ask" ${I.busy?'disabled':''}>${I.busy?'<span class="tp-spin"></span>Answering…':'Get answer'}</button></div>
    <div class="iv-chips">${IV_CHIPS.map((c,i)=>`<button class="fchip" data-iv="chip" data-i="${i}">${esc(c)}</button>`).join('')}</div>
    ${cur?`<div class="iv-cur">${ans(cur)}</div>`:`<p class="iv-empty">Answers show here, large enough to glance at while you talk.</p>`}</section>
   ${prev.length?`<section class="iv-card iv-hist"><div class="iv-sh">Earlier answers<button class="mini" data-iv="clear">Clear</button></div>${prev.map(x=>`<div class="iv-h">${ans(x)}</div>`).join('')}</section>`:''}
@@ -8512,8 +8527,8 @@ V.notifications=()=>{
     :on&&DESK?{t:'On for this '+ntDev()+'',d:'Reminders come from the Second Brain app, even with its window closed (it keeps running in the tray).',ic:'bell',cls:'on'}
     :on?{t:'On for this '+ntDev()+'',d:`Reminders pop up even when the app is closed.${state.nt.synced?' Schedule updated '+(Date.now()-state.nt.synced<9e4?'just now':Math.round((Date.now()-state.nt.synced)/6e4)+' min ago')+'.':''}`,ic:'bell',cls:'on'}
     :{t:'Off on this '+ntDev()+'',d:'Turn them on to get namaz, office and meeting reminders here.',ic:'bell-off',cls:'off'};
-  const up=on?ntUpcoming(24).slice(0,8):[];
-  return `<div class="page narrow">${pgFocal({icon:'bell',title:'Notifications',sub:`Namaz, check-in and meeting reminders on this ${ntDev()}, even when the app is closed.`,num:on?'On':'Off',label:`reminders on this ${ntDev()}`,meta:on?`${up.length} scheduled in next 24 h`:'Turn on below to enable alerts'})}
+  const upAll=on?ntUpcoming(24):[],up=upAll.slice(0,8);
+  return `<div class="page narrow">${pgFocal({icon:'bell',title:'Notifications',sub:`Namaz, check-in and meeting reminders on this ${ntDev()}, even when the app is closed.`,...(on?{num:String(upAll.length),label:(upAll.length===1?'reminder':'reminders')+' in the next 24 hours'}:{})})}
   <section class="nt-card nt-status ${status.cls}"><span class="nt-st-ic">${ICO(status.ic)}</span><div class="nt-st-t"><b>${status.t}</b><span>${status.d}</span></div>
    <div class="nt-st-a">${!sup||perm==='denied'?'':on?`<button class="btn" data-nt="test" ${busy?'disabled':''}>${busy==='test'?'Sending…':'Send a test'}</button>${DESK&&DESK.meeting?`<button class="btn" data-nt="preview" title="Shows the meeting pop-up for a pretend meeting that starts in a minute">${ICO('video')} Preview meeting</button>`:''}${DESK&&DESK.previewRecord?`<button class="btn" data-nt="previewrec" title="Shows the auto-notetaker ‘Record this meeting?’ pop-up">${ICO('mic')} Preview record</button>`:''}<button class="btn ghost" data-nt="off" ${busy?'disabled':''}>Turn off</button>`:`<button class="btn primary" data-nt="on" ${busy?'disabled':''}>${ICO('bell')} ${busy==='on'?'Turning on…':'Turn on notifications'}</button>`}</div></section>
   ${state.nt.err==='setup'?`<div class="callout" style="margin-bottom:16px"><span class="ci">${ICO('alert')}</span><span><b>The reminder service isn’t set up yet.</b> In Cloudflare, bind a KV namespace named <code>PUSH</code> to the sign-in helper Worker, add a Cron Trigger <code>* * * * *</code>, and deploy the latest Worker code. Then click Turn on again.</span></div>`
@@ -9063,12 +9078,12 @@ async function downloadBackup(){
 }
 async function restoreBackup(){
   const r=restorePending;if(!r)return;const st=$('#bk-status');let n=0,fail=0;
-  if(STANDALONE){mergeIn(r.items,r.deleted);restorePending=null;await dumpNow();render();openSettings();toast(`Restored ${r.items.length} items`);return}
+  if(STANDALONE){mergeIn(r.items,r.deleted);restorePending=null;await dumpNow();render();openSettings();toast(`Restored ${nOf(r.items.length,'item')}`);return}
   for(const it of r.items){if(!it||typeof it.id!=='string'||!/^[\w\-.~:@+]{1,190}$/.test(it.id)||!it.kind)continue;
     const obj={...it,updated:Math.max(Date.now(),it.updated||0)};state.items.set(obj.id,obj);
     try{await store.save(obj);n++}catch(e){fail++;if(e&&(e.code==='quota_exceeded'||e.code==='revoked'||e.code==='invalid_argument'))break}
     if(st)st.textContent=`Restored ${n} of ${r.items.length}…`;if(n%20===0)await new Promise(res=>setTimeout(res,300))}
-  restorePending=null;render();if(st)st.textContent=`Done: ${n} items restored${fail?`, ${fail} failed`:''}.`;toast(`Restored ${n} items`);
+  restorePending=null;render();if(st)st.textContent=`Done: ${nOf(n,'item')} restored${fail?`, ${fail} failed`:''}.`;toast(`Restored ${nOf(n,'item')}`);
 }
 document.addEventListener('click',e=>{const a=e.target.closest('[data-action]');if(!a)return;
   const ac=a.dataset.action;
@@ -9866,7 +9881,7 @@ V.notetaker=()=>{
   const noKey=!aiReady()&&sampleFn!==undefined&&(DESK||!NO_REC())?`<div class="callout" style="margin:0 0 14px"><span class="ci">${ICO('key')}</span><span>Recording works now. To turn meetings into notes and action points, add your Claude key in <a class="lnk" href="#claude">My Claude</a>.</span></div>`:'';
   const busy=rec.on||rec.finishing;
   const mtCnt=live('note').filter(n=>n.src==='notetaker'||n.mtState).length;
-  return `<div class="page narrow">${pgFocal({icon:'mic',title:'Notetaker',sub:'Every meeting is saved with its notes and action points. Open one and pick what goes into your tasks.',num:rec.on?'Live':String(mtCnt),label:rec.on?'recording in progress':mtCnt===1?'meeting note':'meeting notes',meta:rec.on?`${rec.segs.length} transcribed segments`:'Ready to record a meeting'})}
+  return `<div class="page narrow">${pgFocal({icon:'mic',title:'Notetaker',sub:'Every meeting is saved with its notes and action points. Open one and pick what goes into your tasks.',num:rec.on?'Live':String(mtCnt),label:rec.on?'recording in progress':mtCnt===1?'meeting note':'meeting notes',meta:rec.on?nOf(rec.segs.length,'transcribed segment'):''})}
   ${noKey}${busy?notetakerCard():S.cur&&get(S.cur)?mtDetail(S.cur):`${notetakerCard()}<div class="nt-notes">${meetingView()}</div>${mtList()}`}</div>`;
 };
 /* ===== Personal: home chores, errands, bills, family, kept apart from company work =====
@@ -10383,7 +10398,7 @@ function stRow(it){const t=today(),done=it.status==='done',n=Date.now(),soon=stS
   return `<div class="row st-row ${done?'done':''}" data-st="edit" data-id="${esc(it.id)}"><button class="check ${done?'on':''}" data-st="done" data-id="${esc(it.id)}" aria-label="${done?'Mark not done':'Mark done'}">✓</button><span class="t tw"><span class="tt">${esc(stName(it))}</span><span class="tu-ln">${soon&&!done?esc(stDate(it.open))+' → '+esc(stDue(it)):K[0]+' · due '+esc(stDue(it))}</span></span><span class="meta">${chipTx}</span></div>`}
 /* Home: what is open right now */
 function homeStudy(){const l=stOpenNow();if(!l.length)return '';
-  return `<h2>${ICO('cap')} Study <span class="count">${l.length} open</span><a class="btn ghost h-act" href="#study">All →</a></h2><div class="list">${l.slice(0,5).map(stRow).join('')}</div>`}
+  return `<h2>${ICO('cap')} Study <span class="count">${l.length} open</span><a class="btn ghost h-act" href="#study">Open Study</a></h2><div class="list">${l.slice(0,5).map(stRow).join('')}</div>`}
 V.study=()=>{const S=nset().study,n=Date.now(),all=stAll();
   const open=stOpenNow(),soon=all.filter(x=>x.status!=='done'&&stStart(x)>n).sort((a,b)=>stStart(a)-stStart(b)||stEnd(a)-stEnd(b)),past=all.filter(x=>x.status!=='done'&&stEnd(x)<n).reverse(),done=all.filter(x=>x.status==='done').sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
   if(ntSupported()&&state.nt.sub===undefined)ntSub(false).then(()=>{if(state.route==='study')render()}).catch(()=>{});
@@ -10430,13 +10445,13 @@ function homePhone(o){const t=o.t;const pt=live('todo').filter(x=>x.status!=='do
    ${cnBanner()}
    <div class="hm-cap-wrap">${captureBox('cap-home',true)}</div>
    <section class="sb-card">
-    <h2>${ICO('sun')} Today’s tasks <span class="count">${open.length}</span><a class="h-act lnk" href="#myday">All →</a></h2>
+    <h2>${ICO('sun')} Today’s tasks <span class="count">${open.length}</span><a class="h-act lnk" href="#myday">Open My Day</a></h2>
     <div class="list">${open.slice(0,5).map(x=>taskRow(x,{myday:1})).join('')||'<div class="empty">Nothing planned yet. Tap My Day to plan the day.</div>'}</div>
    </section>
    ${studyHtml?`<section class="sb-card">${studyHtml}</section>`:''}
    <section class="sb-card hm-habits">${homeHabitsCard()}</section>
    <section class="sb-card">
-    <h2>${ICO('bell')} Reminders <span class="count">${pt.length}</span><a class="h-act lnk" href="#calendar">Calendar →</a></h2>
+    <h2>${ICO('bell')} Reminders <span class="count">${pt.length}</span><a class="h-act lnk" href="#calendar">Open Calendar</a></h2>
     <div class="list">${pt.map(it=>{const late=it.due<t;return `<div class="row pt-row" data-pt="edit" data-id="${esc(it.id)}"><button class="check" data-pt="done" data-id="${esc(it.id)}" aria-label="Mark done">✓</button><span class="t">${esc(it.title||'Untitled')}</span><span class="meta">${it.at||late?`<span class="chip ${late?'red':'plain'}">${late?fmtDate(it.due):fmtClock(ptMin(it.at))}</span>`:''}</span></div>`}).join('')||'<div class="empty">Nothing personal due today.</div>'}</div>
    </section>
   </div></div>`}
