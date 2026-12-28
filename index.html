@@ -4278,31 +4278,6 @@ h2{font-size:14.5px;font-weight:600;letter-spacing:-.014em}
   .home-v2 .hm-glass{
     min-height:var(--sp-6);
   }
-  .home-v2 .row .check{
-    min-width:var(--sp-6);
-    min-height:var(--sp-6);
-    width:var(--sp-6);
-    height:var(--sp-6);
-    background:transparent;
-    border-color:transparent;
-    position:relative;
-  }
-  .home-v2 .row .check::before{
-    content:"";
-    position:absolute;
-    width:24px;
-    height:24px;
-    border-radius:var(--rad-sm);
-    border:1.5px solid var(--surf-border-strong);
-  }
-  .home-v2 .row .check.on::before{
-    background:var(--tod-accent);
-    border-color:var(--tod-accent);
-  }
-  .home-v2 .row .check.on{
-    color:#ffffff;
-    z-index:1;
-  }
   .home-v2 .capture{
     flex-wrap:wrap;
     padding:var(--sp-1);
@@ -5018,6 +4993,36 @@ b,strong,h1,h2,h3,h4,th{
     min-width:44px;
     min-height:44px;
   }
+}
+/* Fixes after the visual redesign */
+/* The prayer you marked is highlighted again when Light or Dark is chosen by hand */
+:root .prow .seg button.on.masjid{background-color:#1f7f48;border-color:#1f7f48;color:#fff}
+:root .prow .seg button.on.home{background-color:#2563eb;border-color:#2563eb;color:#fff}
+:root .prow .seg button.on.qaza{background-color:#b45309;border-color:#b45309;color:#fff}
+:root .prow .seg button.on.missed{background-color:#c62828;border-color:#c62828;color:#fff}
+/* Home: task names get the room they need instead of being cut to one letter */
+.home-v2 .row>.t:not(.tw){white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.home-v2 .row .meta{flex-wrap:nowrap}
+.home-v2 .hm-col .row .hide-m{display:none}
+/* Home: a normal round tick; an in-progress task no longer shows a large blue square on phones */
+.home-v2 .row .check{width:20px;height:20px;min-width:20px;min-height:20px;border-radius:50%;position:relative}
+/* Long project and company names wrap instead of being cut */
+textarea.title-input{display:block;resize:none;overflow:hidden;field-sizing:content;min-height:0;font-family:inherit}
+@media (max-width:760px){
+  .home-v2 .row .check{width:22px;height:22px;min-width:22px;min-height:22px}
+  .check::after{inset:-11px}
+  /* Gym: exercise name on its own line, numbers labelled under it */
+  .gx,.gx tbody{display:block}
+  .gx thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .gx tr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px 8px;padding:8px 10px 12px;border-bottom:1px solid var(--surf-border)}
+  .gx tr:last-child{border-bottom:0}
+  .page:not(.home-v2) table.gx td{padding:0;border:0}
+  .page:not(.home-v2) .gx td.hide-m{display:none}
+  .gx td:first-child{grid-column:1/6;font-weight:600}
+  .gx td:last-child{grid-column:6;grid-row:1;justify-self:end}
+  .gx td:nth-child(n+2):nth-child(-n+4){grid-column:span 2;display:flex;align-items:center;gap:4px;border:1px solid var(--surf-border)!important;border-radius:var(--rad-sm);padding:0 4px 0 10px!important}
+  .gx td:nth-child(n+2):nth-child(-n+4)::before{font-size:12px;color:var(--ink-muted)}
+  .gx td:nth-child(2)::before{content:"Sets"}.gx td:nth-child(3)::before{content:"Reps"}.gx td:nth-child(4)::before{content:"kg"}
 }
 /* Final polish: prevent sidebar truncation/wrap & keep active filter chip subordinate to primary CTA */
 #sidebar .ws{font-size:var(--t-label);white-space:nowrap}
@@ -5845,13 +5850,14 @@ V.resources=()=>{
   </tbody></table></div>`;
 };
 
+const mdPlain=t=>String(t||'').slice(0,900).replace(/```[^\n]*\n?/g,'').replace(/^\s{0,3}#{1,6}\s+/gm,'').replace(/^\s*[-*+]\s+(\[[ xX]\]\s*)?/gm,'• ').replace(/^\s*>\s?/gm,'').replace(/(\*\*|__)(.+?)\1/g,'$2').replace(/`([^`]+)`/g,'$1').replace(/!?\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/\n{2,}/g,'\n').trim();
 V.notes=()=>{
   const f=state.noteFilter;const list=live('note').filter(n=>(f==='All'||n.ntype===f)&&coPass(n)).sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||(b.updated||0)-(a.updated||0));
   const pinN=list.filter(n=>n.pinned).length;
   return `<div class="page">${pgFocal({icon:'note',title:'Notes',sub:'Client calls, meeting notes, audit findings and ideas — distill the best bits into reports and proposals.',num:String(list.length),label:list.length===1?'note':'notes',meta:`${pinN} pinned${f==='All'?'':' · '+f}`,act:`<button class="btn primary" data-action="newnote" data-co="${state.coFilter!=='all'?esc(state.coFilter):''}"><svg class=i aria-hidden=true><use href=#i-plus></use></svg> New note</button>`})}
   ${coFilterBar()}
   <div class="filters">${['All',...NTYPES].map(x=>`<button class="fchip ${f===x?'on':''}" data-action="nfilter" data-k="${esc(x)}">${esc(x)}</button>`).join('')}</div>
-  <div class="cards">${list.map(n=>`<div class="card note-card" data-open="${esc(n.id)}" style="border-top:3px solid ${coColor(coIdOf(n))}"><div class="ct">${n.pinned?'<span><svg class=i aria-hidden=true><use href=#i-pin></use></svg></span>':''}<span>${esc(n.title||'Untitled')}</span></div><div class="cm">${chip(n.ntype||'Note',NCOLORS[n.ntype]||'gray')}${ctxChip(n)}</div><div class="snip">${esc(String(n.body||'').slice(0,220))}</div><div class="pct">Edited ${esc(fmtDate(iso(new Date(n.updated||Date.now()))))}</div></div>`).join('')||esBox('No notes here yet','Client calls, meeting notes, audit findings and ideas.')}</div></div>`;
+  <div class="cards">${list.map(n=>`<div class="card note-card" data-open="${esc(n.id)}" style="border-top:3px solid ${coColor(coIdOf(n))}"><div class="ct">${n.pinned?'<span><svg class=i aria-hidden=true><use href=#i-pin></use></svg></span>':''}<span>${esc(n.title||'Untitled')}</span></div><div class="cm">${chip(n.ntype||'Note',NCOLORS[n.ntype]||'gray')}${ctxChip(n)}</div><div class="snip">${esc(mdPlain(n.body).slice(0,220))}</div><div class="pct">Edited ${esc(fmtDate(iso(new Date(n.updated||Date.now()))))}</div></div>`).join('')||esBox('No notes here yet','Client calls, meeting notes, audit findings and ideas.')}</div></div>`;
 };
 
 V.archive=()=>{
@@ -5878,7 +5884,7 @@ function renderItemPage(id){
   const res=live('resource').filter(inScope).sort(byTitle);
   const pr=progress(id);
   const head=`<div data-item="${esc(id)}"><div class="ph-head"><input class="emoji-input" id="pe-${esc(id)}" data-field="emoji" value="${esc(it.emoji||(isP?'🌐':'🏢'))}" maxlength="4" aria-label="Icon">
-   <input class="title-input" id="pt-${esc(id)}" data-field="title" value="${esc(it.title||'')}" placeholder="${isP?'Project name':'Company name'}"></div>`;
+   <textarea class="title-input" id="pt-${esc(id)}" rows="1" data-field="title" placeholder="${isP?'Project name':'Company name'}" aria-label="${isP?'Project name':'Company name'}">${esc(it.title||'')}</textarea></div>`;
   let props;
   if(isP){const u=safeUrl(it.site);props=`<div class="props">
     <div class="pk"><svg class=i aria-hidden=true><use href=#i-building></use></svg> Company</div><div class="pv"><select data-field="area">${coOpts(it.area)}</select></div>
@@ -6151,6 +6157,7 @@ document.addEventListener('keydown',e=>{
     if(el.dataset.enter==='jlog'){const j=jEntry();const co=$('#jadd-co')?.value||'';j.log=[...j.log,{what:v,co,proj:'',hours:''}];touch(j,false);el.value='';render();document.getElementById('jh-'+(j.log.length-1))?.focus();return}
   }
   if(e.key==='Enter'&&el.classList.contains('dr-title')){e.preventDefault();$('#dr-body')?.focus()}
+  if(e.key==='Enter'&&el.classList.contains('title-input')){e.preventDefault();el.blur()}
 });
 
 /* copy log */
