@@ -5076,6 +5076,10 @@ textarea.title-input{display:block;resize:none;overflow:hidden;field-sizing:cont
   .hgrid .prow .seg button{flex:1 1 0;padding:0 4px;min-height:32px;justify-content:center;text-align:center}
   .hgrid .prow .seg .i{display:none}
 }
+/* Habits cards: one even gap. Namaz and Quran sit side by side only when all four prayer buttons fit; otherwise each gets the full width */
+.page:not(.home-v2) .hgrid>.hcard{margin-bottom:0}
+.hgrid{container-type:inline-size}
+@container (max-width:930px){.hgrid>.hcard:nth-child(-n+2){grid-column:1/-1}}
 
 /* Day switcher */
 .jnav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 16px}
