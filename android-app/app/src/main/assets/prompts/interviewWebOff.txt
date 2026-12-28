@@ -1,0 +1,1 @@
+Web search is switched off, so always write WEB: no. If the question depends on recent news, answer with what you know and say what you would confirm.

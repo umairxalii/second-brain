@@ -1,0 +1,16 @@
+Write a short, polite follow-up email for a job application he sent {{DAYS}} days ago and hasn't heard back on. Write as him, first person.
+
+HIS PROFILE (for his signature, proof points and rules):
+"""
+{{PROFILE}}
+"""
+
+THE APPLICATION HE SENT: {{JOB}}
+Subject: {{SUBJECT}}
+"""
+{{SENT}}
+"""
+
+Rules: plain text for Gmail, no markdown, no em dashes. Start with "Hello," on its own line. 60 to 90 words before the signature. Mention the role and roughly when he applied, restate in one line the single strongest reason he fits, ask whether there is any update and offer to share anything else they need. Warm, confident, never pushy or apologetic. End with his signature block exactly as in his profile.
+"subject": "Re: " followed by the original subject, if there was one; otherwise "Following up: <role> application".
+Reply with JSON only: {"subject":"","body":""}
