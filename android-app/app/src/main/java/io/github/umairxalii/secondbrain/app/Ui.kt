@@ -26,7 +26,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -41,6 +45,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
@@ -65,7 +71,7 @@ object Tod {
     }
 }
 
-/** Reusable design tokens: WCAG AA solid surfaces, 4-step type scale (56/24/16/13sp), 8pt grid, hero glass. */
+/** Reusable design tokens: WCAG AA solid surfaces, type scale (24 page / 18 section / 16 text / 13 details; nothing smaller), 8pt grid, hero glass. */
 object C {
     private var prefs: android.content.SharedPreferences? = null
     var mode by mutableStateOf(""); private set // "" = auto, "light", "dark"
@@ -77,10 +83,16 @@ object C {
     val soft get() = if (dark) Color(0xFF1A202C) else Color(0xFFEEF1F5)
     val elevated get() = if (dark) Color(0xFF222A3A) else Color.White
     val text get() = if (dark) Color(0xFFF1F5F9) else Color(0xFF0F172A)
-    val muted get() = if (dark) Color(0xFF94A3B8) else Color(0xFF526075)
+    val muted get() = if (dark) Color(0xFF94A3B8) else Color(0xFF475569)
     val line get() = if (dark) Color(0xFF252D3D) else Color(0xFFDBE0E8)
     val lineStrong get() = if (dark) Color(0xFF384359) else Color(0xFFBCC6D4)
     val accent get() = if (dark) Color(0xFF60A5FA) else Color(0xFF2563EB)
+    /** Main buttons, and anything else with white text on blue: the same blue in both themes, so the white stays readable. */
+    val cta = Color(0xFF2563EB)
+    /** Text on a filled status colour: white on the deep light-theme colours, near-black on the pale dark-theme ones. */
+    val onFill get() = if (dark) Color(0xFF0B0F17) else Color.White
+    /** Outline of an empty tick box: at least 3:1 against the card. */
+    val tickLine get() = if (dark) Color(0xFF6B7A90) else Color(0xFF7B8AA0)
     val red get() = if (dark) Color(0xFFFCA5A5) else Color(0xFFB91C1C)
     val orange get() = if (dark) Color(0xFFFCD34D) else Color(0xFFB45309)
     val green get() = if (dark) Color(0xFF4ADE80) else Color(0xFF15803D)
@@ -98,7 +110,7 @@ object C {
     val sysDark = isSystemInDarkTheme()
     val d = when (C.mode) { "dark" -> true; "light" -> false; else -> sysDark }
     SideEffect { C.dark = d }; if (C.dark != d) C.dark = d
-    val s = (if (d) darkColorScheme() else lightColorScheme()).copy(primary = C.text, onPrimary = C.card, background = C.bg, onBackground = C.text, surface = C.card, onSurface = C.text, onSurfaceVariant = C.muted, surfaceContainer = C.card, surfaceContainerHigh = C.elevated, surfaceContainerLow = C.card, surfaceContainerHighest = C.soft, outline = C.line, outlineVariant = C.line, secondaryContainer = C.soft, onSecondaryContainer = C.text)
+    val s = (if (d) darkColorScheme() else lightColorScheme()).copy(primary = C.accent, onPrimary = C.onFill, inversePrimary = if (d) Color(0xFF1D4ED8) else Color(0xFF93C5FD), inverseSurface = if (d) C.text else Color(0xFF1E293B), inverseOnSurface = if (d) C.card else Color.White, background = C.bg, onBackground = C.text, surface = C.card, onSurface = C.text, onSurfaceVariant = C.muted, surfaceContainer = C.card, surfaceContainerHigh = C.elevated, surfaceContainerLow = C.card, surfaceContainerHighest = C.soft, outline = C.line, outlineVariant = C.line, secondaryContainer = C.soft, onSecondaryContainer = C.text)
     MaterialTheme(s) { CompositionLocalProvider(LocalContentColor provides C.text, content = content) } }
 
 @Composable fun Page(title: String, sub: String = "", state: LazyListState = rememberLazyListState(), actions: @Composable RowScope.() -> Unit = {}, content: LazyListScope.() -> Unit) { Store.rev
@@ -114,33 +126,31 @@ object C {
     }
 }
 fun LazyListScope.one(key: Any? = null, c: @Composable LazyItemScope.() -> Unit) = item(key, content = c)
-fun LazyListScope.head(t: String, n: Int? = null) = item { Text(buildAnnotatedString { append(t); if (n != null) withStyle(SpanStyle(C.muted, fontWeight = FontWeight.Normal, fontSize = 13.sp)) { append("  $n") } }, Modifier.padding(top = 8.dp, start = 4.dp), fontSize = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp, style = TextStyle(fontFeatureSettings = "tnum")) }
+fun LazyListScope.head(t: String, n: Int? = null) = item { SecTitle(t, n) }
+@Composable fun SecTitle(t: String, n: Int? = null) = Text(buildAnnotatedString { append(t); if (n != null) withStyle(SpanStyle(C.muted, fontWeight = FontWeight.Normal, fontSize = 13.sp)) { append("  $n") } }, Modifier.padding(top = 8.dp, start = 4.dp), fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.2).sp, style = TextStyle(fontFeatureSettings = "tnum"))
 fun LazyListScope.rows(l: List<JSONObject>, empty: String, row: @Composable (JSONObject) -> Unit) { if (l.isEmpty()) item { Empty(empty) } else items(l.size, { l[it].id.ifEmpty { it } }) { row(l[it]) } }
 @Composable fun CardBox(m: Modifier = Modifier, onClick: (() -> Unit)? = null, pad: Int = 16, c: @Composable ColumnScope.() -> Unit) = Column(m.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(C.card).border(1.dp, C.line, RoundedCornerShape(16.dp)).let { if (onClick != null) it.clickable(onClick = onClick) else it }.padding(pad.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = c)
-/** Solid focal header: 56sp focal stat (>= 3x body), 16sp label, 13sp muted meta. */
-@Composable fun FocalHeader(num: String, label: String, meta: String = "", act: (@Composable () -> Unit)? = null) = CardBox(pad = 16) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text(num, fontSize = 56.sp, lineHeight = 60.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-1.5).sp, color = C.text, style = TextStyle(fontFeatureSettings = "tnum"), maxLines = 1)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(label, fontSize = 16.sp, fontWeight = FontWeight.Medium, color = C.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            if (meta.isNotEmpty()) Hint(meta)
-        }
+/** Slim page header: one short row with the page's main number, what it counts, and the details in grey. Long or enlarged text wraps to a second line instead of being cut. */
+@OptIn(ExperimentalLayoutApi::class) @Composable fun FocalHeader(num: String, label: String, meta: String = "", act: (@Composable () -> Unit)? = null) = Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    FlowRow(Modifier.fillMaxWidth().testTag("focal").semantics(mergeDescendants = true) {}, Arrangement.spacedBy(12.dp)) {
+        Text(buildAnnotatedString { withStyle(SpanStyle(fontSize = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp)) { append(num) }; append("  $label") }, Modifier.align(Alignment.CenterVertically), fontSize = 16.sp, lineHeight = 28.sp, fontWeight = FontWeight.Medium, color = C.text, style = TextStyle(fontFeatureSettings = "tnum"))
+        if (meta.isNotEmpty()) Hint(meta, Modifier.align(Alignment.CenterVertically))
     }
-    if (act != null) { Spacer(Modifier.height(4.dp)); act() }
+    act?.invoke()
 }
 /** Frosted layered glass panel — used ONLY over the Home full-bleed hero. */
-@Composable fun GlassCard(m: Modifier = Modifier, alert: Boolean = false, onClick: (() -> Unit)? = null, c: @Composable ColumnScope.() -> Unit) = Column(m.clip(RoundedCornerShape(16.dp)).background(C.glassBg).border(1.dp, if (alert) Color(0x8CF87171) else C.glassBorder, RoundedCornerShape(16.dp)).let { if (onClick != null) it.clickable(onClick = onClick) else it }.heightIn(min = 96.dp).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = c)
+@Composable fun GlassCard(m: Modifier = Modifier, alert: Boolean = false, onClick: (() -> Unit)? = null, c: @Composable ColumnScope.() -> Unit) = Column(m.clip(RoundedCornerShape(16.dp)).background(C.glassBg).border(1.dp, if (alert) Color(0x8CF87171) else C.glassBorder, RoundedCornerShape(16.dp)).let { if (onClick != null) it.clickable(onClick = onClick) else it }.heightIn(min = 56.dp).padding(12.dp, 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp), content = c)
 @Composable fun Hint(t: String, m: Modifier = Modifier, color: Color = C.muted) = Text(t, m, color = color, fontSize = 13.sp, lineHeight = 18.sp, style = TextStyle(fontFeatureSettings = "tnum"))
 @Composable fun Bold(t: String, m: Modifier = Modifier) = Text(t, m, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 24.sp)
 @Composable fun Empty(t: String) = Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(C.soft).border(1.dp, C.line, RoundedCornerShape(8.dp)).padding(16.dp)) { Text(t, color = C.muted, fontSize = 16.sp, lineHeight = 24.sp) }
 @Composable fun Err(t: String) { if (t.isNotEmpty()) Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(C.red.copy(alpha = .12f)).border(1.dp, C.red.copy(alpha = .32f), RoundedCornerShape(8.dp)).padding(16.dp)) { Text(t, color = C.red, fontSize = 16.sp, lineHeight = 24.sp) } }
 @Composable fun IconBtn(i: ImageVector, d: String, tint: Color = C.text, on: Boolean = true, f: () -> Unit) = IconButton(f, Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp), enabled = on) { Icon(i, d, tint = tint) }
-@Composable fun Btn(t: String, m: Modifier = Modifier, primary: Boolean = false, on: Boolean = true, danger: Boolean = false, f: () -> Unit) = Button(f, m.heightIn(min = 48.dp), on, RoundedCornerShape(if (primary) 999.dp else 8.dp), ButtonDefaults.buttonColors(if (primary) C.text else C.soft, if (primary) C.card else if (danger) C.red else C.text), border = if (primary) null else BorderStroke(1.dp, C.line), contentPadding = PaddingValues(if (primary) 24.dp else 16.dp, 8.dp)) { Text(t, fontSize = 16.sp, fontWeight = if (primary) FontWeight.SemiBold else FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+@Composable fun Btn(t: String, m: Modifier = Modifier, primary: Boolean = false, on: Boolean = true, danger: Boolean = false, f: () -> Unit) = Button(f, m.heightIn(min = 48.dp), on, RoundedCornerShape(10.dp), ButtonDefaults.buttonColors(if (primary) C.cta else C.soft, if (primary) Color.White else if (danger) C.red else C.text), border = if (primary) null else BorderStroke(1.dp, C.line), contentPadding = PaddingValues(if (primary) 20.dp else 16.dp, 8.dp)) { Text(t, fontSize = 16.sp, fontWeight = if (primary) FontWeight.SemiBold else FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis) }
 @OptIn(ExperimentalLayoutApi::class) @Composable fun Wrap(m: Modifier = Modifier, c: @Composable FlowRowScope.() -> Unit) = FlowRow(m, Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp), content = c)
 @Composable fun Chip(t: String, color: Color = C.muted) { if (t.isNotEmpty()) Text(t, Modifier.clip(RoundedCornerShape(8.dp)).background(color.copy(alpha = .14f)).padding(8.dp, 4.dp), color = color, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontFeatureSettings = "tnum")) }
-@Composable fun Choice(t: String, on: Boolean, f: () -> Unit) = Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(8.dp)).background(if (on) C.elevated else C.card).border(1.dp, if (on) C.lineStrong else C.line, RoundedCornerShape(8.dp)).clickable(onClick = f).padding(16.dp, 8.dp), contentAlignment = Alignment.Center) { Text(t, color = if (on) C.text else C.muted, fontSize = 13.sp, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium, maxLines = 2) }
+@Composable fun Choice(t: String, on: Boolean, f: () -> Unit) = Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(8.dp)).background(if (on) C.accent.copy(alpha = .14f) else C.card).border(1.dp, if (on) C.accent else C.line, RoundedCornerShape(8.dp)).clickable(onClick = f).padding(16.dp, 8.dp), contentAlignment = Alignment.Center) { Text(t, color = if (on) C.text else C.muted, fontSize = 13.sp, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium, maxLines = 2) }
 @Composable fun Choices(l: List<Pair<String, String>>, v: String, f: (String) -> Unit) = Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) { l.forEach { (k, t) -> Choice(t, k == v) { f(k) } } }
-@Composable fun Tick(on: Boolean, label: String, color: Color = C.text, f: () -> Unit) = Box(Modifier.size(48.dp).clip(CircleShape).clickable(onClick = f).semantics { contentDescription = label }, Alignment.Center) { Box(Modifier.size(24.dp).clip(RoundedCornerShape(8.dp)).background(if (on) color else Color.Transparent).border(1.5.dp, if (on) color else C.lineStrong, RoundedCornerShape(8.dp)), Alignment.Center) { if (on) Icon(Icons.Outlined.Check, null, Modifier.size(16.dp), if (color == C.text) C.card else Color.White) } }
+@Composable fun Tick(on: Boolean, label: String, color: Color = C.cta, f: () -> Unit) = Box(Modifier.size(48.dp).clip(CircleShape).clickable(onClick = f).semantics { contentDescription = label }, Alignment.Center) { Box(Modifier.size(24.dp).clip(RoundedCornerShape(8.dp)).background(if (on) color else Color.Transparent).border(1.5.dp, if (on) color else C.tickLine, RoundedCornerShape(8.dp)), Alignment.Center) { if (on) Icon(Icons.Outlined.Check, null, Modifier.size(16.dp), if (color == C.cta) Color.White else C.onFill) } }
 @Composable fun Dot(c: Color) = Box(Modifier.size(8.dp).clip(CircleShape).background(c))
 @Composable fun Bar(v: Float, c: Color = C.accent) = Box(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(C.soft)) { Box(Modifier.fillMaxWidth(v.coerceIn(0f, 1f)).fillMaxHeight().background(c)) }
 @Composable fun Line(title: String, sub: String = "", color: Color? = null, icon: ImageVector? = null, end: @Composable RowScope.() -> Unit = {}, f: (() -> Unit)? = null) = CardBox(onClick = f, pad = 16) { Row(Modifier.heightIn(min = 32.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) { if (color != null) Dot(color); if (icon != null) Icon(icon, null, tint = C.muted); Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) { Text(title.ifEmpty { "Untitled" }, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis); if (sub.isNotEmpty()) Hint(sub) }; end() } }
@@ -155,7 +165,7 @@ fun LazyListScope.rows(l: List<JSONObject>, empty: String, row: @Composable (JSO
     LaunchedEffect(v) { if (!foc && !edited) t = v }; LaunchedEffect(t) { if (edited) { delay(600); s(t); edited = false } }
     DisposableEffect(id) { onDispose { if (edited) s(t) } }; Input(t, { t = it; edited = true }, label, m, lines, number, focus = { foc = it }) }
 @Composable fun AddBox(label: String, button: String = "Add", busy: Boolean = false, f: (String) -> Unit) { var t by rememberState(""); fun go() { if (t.isNotBlank() && !busy) { f(t.trim()); t = "" } }
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { Input(t, { t = it }, label, Modifier.weight(1f), done = ::go); Btn(button, primary = true, on = t.isNotBlank() && !busy, f = ::go) } }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { Input(t, { t = it }, label, Modifier.weight(1f), done = ::go); Btn(button, Modifier.padding(top = 8.dp), true, t.isNotBlank() && !busy, f = ::go) } }
 @Composable fun rememberState(v: String) = androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(v) }
 @Composable fun Pick(label: String, v: String, l: List<Pair<String, String>>, m: Modifier = Modifier, f: (String) -> Unit) { var o by remember { mutableStateOf(false) }; Box(m) { Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(8.dp)).background(C.soft).border(1.dp, C.line, RoundedCornerShape(8.dp)).clickable { o = true }.padding(16.dp, 8.dp), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Hint(label); Text(l.find { it.first == v }?.second ?: v.ifEmpty { "None" }, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }; Icon(Icons.Outlined.ExpandMore, null, tint = C.muted) }
     DropdownMenu(o, { o = false }) { l.forEach { (k, t) -> DropdownMenuItem({ Text(t, fontSize = 16.sp, fontWeight = if (k == v) FontWeight.SemiBold else FontWeight.Normal) }, { o = false; f(k) }) } } } }
@@ -171,16 +181,24 @@ fun projChoices(co: String) = listOf("" to "None") + live("project").filter { (c
 fun copy(c: android.content.Context, t: String) { c.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("Second Brain", t)); Nav.say("Copied") }
 fun mail(c: android.content.Context, to: String, sub: String, body: String) { runCatching { c.startActivity(android.content.Intent(android.content.Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:" + android.net.Uri.encode(to) + "?subject=" + android.net.Uri.encode(sub) + "&body=" + android.net.Uri.encode(body)))) }.onFailure { Nav.say("No email app found") } }
 
-@Composable fun TaskLine(t: JSONObject, day: Boolean = true) { Store.rev; val done = t.s("status") == "done"; val due = t.s("due"); val co = coOf(t)
-    CardBox(onClick = { Nav.go("item:" + t.id) }, pad = 8) { Row(verticalAlignment = Alignment.CenterVertically) { Tick(done, if (done) "Mark not done" else "Mark done") { val snap = JSONObject(t.toString()); toggleTask(t); if (!done) Nav.say("Done", "Undo") { Store.restore(snap) } }
-        Column(Modifier.weight(1f).padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) { Text(t.title.ifEmpty { "Untitled" }, fontSize = 16.sp, lineHeight = 24.sp, color = if (done) C.muted else C.text, textDecoration = if (done) TextDecoration.LineThrough else null, maxLines = 3, overflow = TextOverflow.Ellipsis)
-            val sub = listOf(nameOf(co), nameOf(t.s("project")), if (t.s("status") == "doing") "In progress" else "", t.s("est").let { if (it.isEmpty()) "" else "${it}h" }).filter { it.isNotEmpty() }.joinToString(" · ")
-            if (sub.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) { if (co.isNotEmpty()) Dot(C.co(co)); Hint(sub) }
-            if (!done && (t.s("priority") == "high" || due.isNotEmpty())) Row(Modifier.padding(top = 4.dp), Arrangement.spacedBy(8.dp)) { if (t.s("priority") == "high") Chip("High", C.red); if (due.isNotEmpty()) Chip(fmtDate(due) + if (t.s("at").isNotEmpty()) " " + fmtClock(t.s("at")) else "", if (due < today()) C.red else if (due == today()) C.orange else C.muted) } }
-        if (day && !done) { val inn = t.s("myDay") == today(); IconBtn(Icons.Outlined.WbSunny, if (inn) "Remove from My Day" else "Add to My Day", if (inn) C.orange else C.muted) { setField(t, "myDay", if (inn) "" else today()); Nav.say(if (inn) "Removed from My Day" else "Added to My Day") } } } } }
+/** Takes only [h] of the row's height but keeps its full tap area. */
+private fun Modifier.slim(h: Dp) = layout { m, c -> val p = m.measure(c.copy(minHeight = 0, maxHeight = Constraints.Infinity)); val hh = h.roundToPx(); layout(p.width, hh) { p.place(0, (hh - p.height) / 2) } }
+/** The to-do row used everywhere: tick and name on the first line, details and button on the second. Put the most important detail first: a long line is cut at its end. */
+@Composable fun TickRow(title: String, done: Boolean, details: List<Pair<String, Color>>, dot: Color? = null, tick: () -> Unit, end: (@Composable () -> Unit)? = null, open: () -> Unit) { val d = details.filter { it.first.isNotBlank() }; val tight = LocalConfiguration.current.screenWidthDp < 370 || LocalDensity.current.fontScale > 1.15f // small phone or large text: wrap rather than cut
+    CardBox(Modifier.testTag("tickrow"), open, 0) { Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) { Tick(done, if (done) "Mark not done" else "Mark done", f = tick)
+        Column(Modifier.weight(1f).padding(top = 12.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Row { Text(title.ifEmpty { "Untitled" }, Modifier.weight(1f).padding(end = 8.dp), fontSize = 16.sp, lineHeight = 24.sp, color = if (done) C.muted else C.text, textDecoration = if (done) TextDecoration.LineThrough else null, maxLines = 2, overflow = TextOverflow.Ellipsis); if (d.isEmpty() && end != null) Box(Modifier.slim(24.dp)) { end() } }
+            if (d.isNotEmpty()) Row(Modifier.heightIn(min = 24.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { if (dot != null) Dot(dot)
+                Text(buildAnnotatedString { d.forEachIndexed { i, (s, c) -> if (i > 0) append(" · "); withStyle(SpanStyle(c, fontWeight = if (c == C.muted) FontWeight.Normal else FontWeight.Medium)) { append(if (tight) s.replace(' ', '\u00a0') else s) } } }, Modifier.weight(1f).padding(end = 8.dp), C.muted, 13.sp, lineHeight = 18.sp, maxLines = if (tight) 2 else 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontFeatureSettings = "tnum"))
+                if (end != null) Box(Modifier.slim(24.dp)) { end() } } } } } }
+fun dueColor(d: String) = if (d < today()) C.red else if (d == today()) C.orange else C.muted
+@Composable fun TaskLine(t: JSONObject, day: Boolean = true) { Store.rev; val done = t.s("status") == "done"; val due = t.s("due"); val co = coOf(t); val inn = t.s("myDay") == today()
+    TickRow(t.title, done, listOf((if (done || due.isEmpty()) "" else (fmtDate(due) + " " + fmtClock(t.s("at"))).trim()) to dueColor(due), (if (!done && t.s("priority") == "high") "High" else "") to C.red, (if (t.s("status") == "doing") "In progress" else "") to C.accent, t.s("est").let { if (it.isEmpty()) "" else "$it h" } to C.muted, nameOf(co) to C.muted, nameOf(t.s("project")) to C.muted), if (co.isEmpty()) null else C.co(co),
+        tick = { val snap = JSONObject(t.toString()); toggleTask(t); if (!done) Nav.say("Done", "Undo") { Store.restore(snap) } },
+        end = if (day && !done) ({ IconBtn(Icons.Outlined.WbSunny, if (inn) "Remove from My Day" else "Add to My Day", if (inn) C.orange else C.muted) { setField(t, "myDay", if (inn) "" else today()); Nav.say(if (inn) "Removed from My Day" else "Added to My Day") } }) else null) { Nav.go("item:" + t.id) } }
 
 /** Claude's Markdown: headings, lists, bold, code, tables (as rows). */
-@Composable fun Markdown(src: String) { val parts = remember(src) { src.split("```") }; Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { parts.forEachIndexed { i, p -> if (i % 2 == 1) { val c = LocalContext.current; val code = p.substringAfter("\n", p).trimEnd(); Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(C.soft).padding(10.dp)) { Text("Copy", Modifier.align(Alignment.End).clickable { copy(c, code) }.padding(4.dp), C.accent, 12.sp); Text(code, Modifier.horizontalScroll(rememberScrollState()), fontFamily = FontFamily.Monospace, fontSize = 13.sp) } }
+@Composable fun Markdown(src: String) { val parts = remember(src) { src.split("```") }; Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { parts.forEachIndexed { i, p -> if (i % 2 == 1) { val c = LocalContext.current; val code = p.substringAfter("\n", p).trimEnd(); Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(C.soft).padding(10.dp)) { Text("Copy", Modifier.align(Alignment.End).clickable { copy(c, code) }.padding(4.dp), C.accent, 13.sp); Text(code, Modifier.horizontalScroll(rememberScrollState()), fontFamily = FontFamily.Monospace, fontSize = 13.sp) } }
     else p.trim('\n').lines().forEach { l -> if (l.isBlank()) return@forEach; val h = Regex("^(#{1,6})\\s+(.*)").find(l); val li = Regex("^(\\s*)([-*•]|\\d+[.)])\\s+(.*)").find(l)
         when { h != null -> Text(inline(h.groupValues[2]), fontWeight = FontWeight.Bold, fontSize = 17.sp); li != null -> Row(Modifier.padding(start = (li.groupValues[1].length * 6).dp)) { Text(if (li.groupValues[2][0].isDigit()) li.groupValues[2] + " " else "•  ", fontSize = 15.sp); Text(inline(li.groupValues[3]), fontSize = 15.sp, lineHeight = 22.sp) }
             Regex("^\\|?[\\s:|-]+\\|[\\s:|-]*$").matches(l) || Regex("^-{3,}$").matches(l.trim()) -> HorizontalDivider(color = C.line); l.trim().startsWith("|") -> Text(inline(l.trim().trim('|').split("|").joinToString("   ·   ") { it.trim() }), fontSize = 14.sp); else -> Text(inline(l.removePrefix("> ")), fontSize = 15.sp, lineHeight = 22.sp) } } } } }

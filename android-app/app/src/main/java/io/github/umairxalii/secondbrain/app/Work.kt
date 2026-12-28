@@ -84,60 +84,37 @@ private fun LazyListScope.solid(key: Any? = null, body: @Composable ColumnScope.
                         .background(Brush.radialGradient(listOf(tod.lightBloom, Color.Transparent), center = Offset(920f, 0f), radius = 820f))
                         .background(Brush.verticalGradient(listOf(Color(0x3D070A14), Color(0x6B070A14), Color(0x9E070A14))))
                 ) {
-                    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
-                        // Greeting, Date, Top actions & 56sp Focal Count directly on the hero
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text(longDate(t), fontSize = 13.sp, fontWeight = FontWeight.Medium, color = C.heroInkMuted)
-                                    Text("$greet, Umair", fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.Medium, letterSpacing = (-0.4).sp, color = C.heroInkSoft, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                }
-                                IconBtn(Icons.Outlined.Search, "Search", C.heroInk) { Nav.go("search") }
-                                IconBtn(Icons.Outlined.AutoAwesome, "Ask Claude", C.heroInk) { Nav.go("claude") }
+                    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(longDate(t), fontSize = 13.sp, fontWeight = FontWeight.Medium, color = C.heroInkMuted)
+                                Text("$greet, Umair", fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.Medium, letterSpacing = (-0.4).sp, color = C.heroInkSoft, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
-                            Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                                Text("${open.size}", fontSize = 56.sp, lineHeight = 60.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-1.8).sp, color = C.heroInk, style = TextStyle(fontFeatureSettings = "tnum"))
-                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text(if (open.size == 1) "task left today" else "tasks left today", fontSize = 16.sp, fontWeight = FontWeight.Medium, color = C.heroInk)
-                                    Text(focalSub, fontSize = 13.sp, color = C.heroInkMuted, style = TextStyle(fontFeatureSettings = "tnum"))
-                                }
-                            }
-                            // Strictly ONE primary button on Home
-                            Button(
-                                onClick = { Nav.go("myday") },
-                                modifier = Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 48.dp),
-                                shape = RoundedCornerShape(999.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color(0xFF0F172A)),
-                                contentPadding = PaddingValues(24.dp, 8.dp)
-                            ) { Text("Open My Day", fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
+                            IconBtn(Icons.Outlined.Search, "Search", C.heroInk) { Nav.go("search") }
+                            IconBtn(Icons.Outlined.AutoAwesome, "Ask Claude", C.heroInk) { Nav.go("claude") }
                         }
-
-                        // Layered frosted glass summary cards floating over the hero
-                        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                                GlassCard(Modifier.weight(1f), onClick = { if (next != null && next.meet.isNotEmpty()) openUrl(c, next.meet) else Nav.go(nextDest) }) {
-                                    Text(nextLabel, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = C.heroInkMuted, maxLines = 1)
-                                    Text(nextTitle, fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold, color = C.heroInk, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                    Text(nextSub, fontSize = 13.sp, color = C.heroInkMuted, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(fontFeatureSettings = "tnum"))
-                                }
-                                GlassCard(Modifier.weight(1f), alert = overdueCnt > 0, onClick = { Nav.go("tasks") }) {
-                                    Text("Overdue", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = C.heroInkMuted)
-                                    Text("$overdueCnt", fontSize = 24.sp, fontWeight = FontWeight.SemiBold, color = if (overdueCnt > 0) Color(0xFFFECACA) else C.heroInk, style = TextStyle(fontFeatureSettings = "tnum"))
-                                    Text(if (overdueCnt > 0) "Needs attention" else "All caught up", fontSize = 13.sp, color = C.heroInkMuted)
-                                }
+                        // The day's count and the one main button share a row
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Text("${open.size}", fontSize = 40.sp, lineHeight = 44.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-1.2).sp, color = C.heroInk, style = TextStyle(fontFeatureSettings = "tnum"))
+                            Column(Modifier.weight(1f)) {
+                                Text(if (open.size == 1) "task left today" else "tasks left today", fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium, color = C.heroInk)
+                                Text(focalSub, fontSize = 13.sp, lineHeight = 18.sp, color = C.heroInkMuted, style = TextStyle(fontFeatureSettings = "tnum"))
                             }
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                                GlassCard(Modifier.weight(1f), onClick = { Nav.go("inbox") }) {
-                                    Text("Inbox", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = C.heroInkMuted)
-                                    Text("$inboxCnt", fontSize = 24.sp, fontWeight = FontWeight.SemiBold, color = C.heroInk, style = TextStyle(fontFeatureSettings = "tnum"))
-                                    Text(if (inboxCnt > 0) "Ready to triage" else "Inbox zero", fontSize = 13.sp, color = C.heroInkMuted)
-                                }
-                                GlassCard(Modifier.weight(1f), onClick = { Nav.go("habits") }) {
-                                    Text("Namaz & Quran", fontSize = 13.sp, fontWeight = FontWeight.Medium, color = C.heroInkMuted, maxLines = 1)
-                                    Text("$masjid/5", fontSize = 24.sp, fontWeight = FontWeight.SemiBold, color = C.heroInk, style = TextStyle(fontFeatureSettings = "tnum"))
-                                    Text("$qPages/$qTarget p · ${streak(::quranDone)}d streak", fontSize = 13.sp, color = C.heroInkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontFeatureSettings = "tnum"))
-                                }
-                            }
+                            Btn("Open My Day", primary = true) { Nav.go("myday") }
+                        }
+                        // What is next, then three small counts
+                        GlassCard(Modifier.fillMaxWidth(), onClick = { if (next != null && next.meet.isNotEmpty()) openUrl(c, next.meet) else Nav.go(nextDest) }) {
+                            Text("$nextLabel · $nextSub", fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium, color = C.heroInkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(fontFeatureSettings = "tnum"))
+                            Text(nextTitle, fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold, color = C.heroInk, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        }
+                        @Composable fun RowScope.count(l: String, n: String, to: String, alert: Boolean = false) = GlassCard(Modifier.weight(1f), alert, { Nav.go(to) }) {
+                            Text(l, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium, color = C.heroInkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(n, fontSize = 20.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, color = if (alert) Color(0xFFFECACA) else C.heroInk, style = TextStyle(fontFeatureSettings = "tnum"))
+                        }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            count("Overdue", "$overdueCnt", "tasks", overdueCnt > 0)
+                            count("Inbox", "$inboxCnt", "inbox")
+                            count("Namaz", "$masjid/5", "habits")
                         }
                     }
                 }
@@ -150,19 +127,19 @@ private fun LazyListScope.solid(key: Any? = null, body: @Composable ColumnScope.
             if (cnQueue().isNotEmpty()) solid("cn") { FromClaudeBanner() }
             if (next != null && next.meet.isNotEmpty()) solid("meet") { CardBox(onClick = { Nav.go("calendar") }) { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { Column(Modifier.weight(1f)) { Hint(if (next.start <= now) "Happening now" else "Next meeting"); Bold(next.title); Hint(fmtClock(hmOf(next.start)) + " – " + fmtClock(hmOf(next.end))) }; Btn("Join") { openUrl(c, next.meet) } } } }
             if (nextP != null) solid("jamaat") { CardBox { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { Column(Modifier.weight(1f)) { Bold("${nextP.second} jamaat"); Hint("at " + fmtClock(nextP.third)) }; Btn("Masjid") { hEdit(t) { o("prayers").put(nextP.first, "masjid") } }; Btn("Home") { hEdit(t) { o("prayers").put(nextP.first, "home") } } } } }
-            solid("md-h") { Text("My Day  ${open.size}", fontSize = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp, style = TextStyle(fontFeatureSettings = "tnum")) }
+            solid("md-h") { SecTitle("My Day", open.size) }
             if (open.isEmpty()) solid("md-e") { Empty("Nothing planned. Tap the sun on any task to add it here.") }
             else items(open.take(8).size, { open[it].id.ifEmpty { "md-$it" } }) { Box(Modifier.padding(horizontal = 16.dp)) { TaskLine(open[it]) } }
             if (open.size > 8) solid("md-all") { Btn("See all ${open.size}") { Nav.go("myday") } }
             val todo = live("todo").filter { it.s("status") != "done" && it.s("due").isNotEmpty() && it.s("due") <= t }.sortedBy { it.s("due") + it.s("at") }
-            if (todo.isNotEmpty()) { solid("pt-h") { Text("Personal  ${todo.size}", fontSize = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp) }; items(todo.size, { todo[it].id.ifEmpty { "pt-$it" } }) { Box(Modifier.padding(horizontal = 16.dp)) { TodoLine(todo[it]) } } }
+            if (todo.isNotEmpty()) { solid("pt-h") { SecTitle("Personal", todo.size) }; items(todo.size, { todo[it].id.ifEmpty { "pt-$it" } }) { Box(Modifier.padding(horizontal = 16.dp)) { TodoLine(todo[it]) } } }
             val st = studyOpen()
-            if (st.isNotEmpty()) { solid("st-h") { Text("Study  ${st.size}", fontSize = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp) }; items(st.take(5).size, { st[it].id.ifEmpty { "st-$it" } }) { Box(Modifier.padding(horizontal = 16.dp)) { StudyLine(st[it]) } } }
+            if (st.isNotEmpty()) { solid("st-h") { SecTitle("Study", st.size) }; items(st.take(5).size, { st[it].id.ifEmpty { "st-$it" } }) { Box(Modifier.padding(horizontal = 16.dp)) { StudyLine(st[it]) } } }
             val pin = live("note").filter { it.b("pinned") }
-            if (pin.isNotEmpty()) { solid("pn-h") { Text("Pinned notes", fontSize = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp) }; items(pin.size, { pin[it].id.ifEmpty { "pn-$it" } }) { Box(Modifier.padding(horizontal = 16.dp)) { Line(pin[it].title, f = { Nav.go("item:" + pin[it].id) }) } } }
+            if (pin.isNotEmpty()) { solid("pn-h") { SecTitle("Pinned notes") }; items(pin.size, { pin[it].id.ifEmpty { "pn-$it" } }) { Box(Modifier.padding(horizontal = 16.dp)) { Line(pin[it].title, f = { Nav.go("item:" + pin[it].id) }) } } }
             val rv = Store.get("review-" + isoWeek())?.optJSONObject("checks"); val done = reviewItems().count { rv?.b(it.first) == true }
             if (dow(nowDT().toLocalDate()) in listOf(5, 6, 0) || done > 0) {
-                solid("rv-h") { Text("Weekly review  $done", fontSize = 24.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp) }
+                solid("rv-h") { SecTitle("Weekly review", done) }
                 solid("rv-b") { CardBox(pad = 8) { reviewItems().forEach { (k, l) -> val on = rv?.b(k) == true; Row(verticalAlignment = Alignment.CenterVertically) { Tick(on, l) { val x = fixed("review-" + isoWeek(), "review", "week" to isoWeek()); x.put("checks", x.o("checks").put(k, !on)); Store.touch(x) }; Text(l, fontSize = 16.sp) } } } }
             }
         }
@@ -330,7 +307,8 @@ private fun LazyListScope.solid(key: Any? = null, body: @Composable ColumnScope.
         one("z") { Wrap(Modifier.padding(top = 12.dp)) { Btn(if (it.b("archived")) "Restore" else "Archive") { val snap = JSONObject(it.toString()); val a = !it.b("archived"); set("archived", a); if (a) { Nav.back(); Nav.say("Archived", "Undo") { Store.restore(snap) } } }; Delete { val snap = JSONObject(it.toString()); Nav.back(); Store.remove(id); Nav.say("Deleted", "Undo") { Store.restore(snap) } } } } } }
 
 // ---------- Personal ----------
-@Composable fun TodoLine(t: JSONObject, edit: () -> Unit = { Nav.go("personal") }) { Store.rev; val done = t.s("status") == "done"; Line(t.title, listOf(PT_LISTS[t.s("list")] ?: "Home", listOf(fmtDate(t.s("due")), fmtClock(t.s("at"))).filter { it.isNotEmpty() }.joinToString(" "), if (t.s("rep").isEmpty()) "" else repLabel(t.s("rep"))).filter { it.isNotEmpty() }.joinToString(" · "), end = { if (!done && t.s("due").isNotEmpty() && t.s("due") < today()) Chip("Late", C.red); Tick(done, if (done) "Mark not done" else "Mark done") { Nav.say(todoDone(t)) } }, f = edit) }
+@Composable fun TodoLine(t: JSONObject, edit: () -> Unit = { Nav.go("personal") }) { Store.rev; val done = t.s("status") == "done"; val due = t.s("due"); val c = if (done || due.isEmpty()) C.muted else dueColor(due)
+    TickRow(t.title, done, listOf((if (!done && due.isNotEmpty() && due < today()) "Late" else "") to C.red, (fmtDate(due) + " " + fmtClock(t.s("at"))).trim() to c, (PT_LISTS[t.s("list")] ?: "Home") to C.muted, (if (t.s("rep").isEmpty()) "" else repLabel(t.s("rep"))) to C.muted), tick = { Nav.say(todoDone(t)) }, open = edit) }
 @Composable fun PersonalScreen() { Store.rev; var f by rememberSaveable { mutableStateOf("") }; var ed by rememberSaveable { mutableStateOf("") }; Page("Personal", "Home, errands, bills and family, kept apart from work.") { one { AddBox("Pay electricity bill fri 6pm") { addTodo(it) } }; one { Choices(listOf("" to "All") + PT_LISTS.toList(), f) { f = it } }
         val l = live("todo").filter { f.isEmpty() || it.s("list") == f }; val o = l.filter { it.s("status") != "done" }.sortedBy { it.s("due").ifEmpty { "9999" } + it.s("at").ifEmpty { "99" } }; val t = today(); val now = o.filter { it.s("due").isNotEmpty() && it.s("due") <= t }; val later = o.filter { it.s("due") > t }; val no = o.filter { it.s("due").isEmpty() }
         head("Today", now.size); rows(now, "Nothing due today.") { x -> TodoLine(x) { ed = x.id } }; if (later.isNotEmpty()) { head("Coming up", later.size); rows(later, "") { x -> TodoLine(x) { ed = x.id } } }; if (no.isNotEmpty()) { head("No date", no.size); rows(no, "") { x -> TodoLine(x) { ed = x.id } } }; val dn = l.filter { it.s("status") == "done" }.sortedByDescending { it.l("doneAt") }.take(20); if (dn.isNotEmpty()) { head("Done"); rows(dn, "") { x -> TodoLine(x) { ed = x.id } } } }
