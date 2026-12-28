@@ -64,6 +64,8 @@ val PRIO = linkedMapOf("high" to "High", "med" to "Medium", "low" to "Low")
 val TSTATUS = linkedMapOf("todo" to "To do", "doing" to "In progress", "done" to "Done")
 val RTYPES = listOf("Doc", "Sheet", "Report", "Audit", "Tool", "Competitor", "Link")
 val NTYPES = listOf("Note", "Meeting", "Client call", "Idea", "Audit finding", "Reference")
+/** "1 task", "2 tasks" */
+fun nOf(n: Int, one: String, many: String = one + "s") = "$n ${if (n == 1) one else many}"
 val KLABEL = linkedMapOf("task" to "Task", "project" to "Project", "area" to "Company", "resource" to "Resource", "note" to "Note", "inbox" to "Inbox", "habit" to "Habit")
 val PRAYERS = listOf("fajr" to "Fajr", "dhuhr" to "Dhuhr", "asr" to "Asr", "maghrib" to "Maghrib", "isha" to "Isha")
 val PST = listOf("masjid" to "Masjid", "home" to "Home", "qaza" to "Qaza", "missed" to "Missed")

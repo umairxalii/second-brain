@@ -143,7 +143,7 @@ object Chat {
     }
 }
 
-@Composable fun NeedKey() { Store.rev; Sync.last; if (!Claude.ready) CardBox(onClick = { Nav.go("settings") }) { Bold("Claude isn’t connected yet"); Hint("Your key arrives by itself once sync is connected, or add it in Settings.") } }
+@Composable fun NeedKey() { Store.rev; Sync.last; if (!Claude.ready) CardBox(onClick = { Nav.go("settings:claude") }) { Bold("Claude isn’t connected yet"); Hint("Your key arrives by itself once sync is connected, or add it in Settings.") } }
 
 @Composable fun ClaudeScreen() {
     Store.rev; Claude.mcpRev
@@ -387,7 +387,7 @@ fun jobStatus(j: JSONObject, s: String) { j.put("status", s); val n = System.cur
     if (e == null) { Pick("Calendar", cal, w.map { (m, c) -> m + "|" + c.id to "${c.s("name")} ($m)" }) { cal = it }; Input(g, { g = it }, "Guests, by email"); if (guests.isNotEmpty()) Hint("Google will email an invitation to ${guests.size} guest${if (guests.size == 1) "" else "s"}."); Switchy("Add a Google Meet link", on = meet) { meet = it }; Input(desc, { desc = it }, "Description", lines = 2) } else if (e.people.isNotEmpty()) Hint("Google will tell the guests about the change.")
     if (b <= a) Hint("The end is before the start.", color = C.red); Err(err); if (busy) Spin("Saving…") else Btn("Save", Modifier.fillMaxWidth(), true, t.isNotBlank() && b > a && cal.isNotEmpty()) { busy = true; appScope.launch { try { Cal.saveEvent(e, cal.substringBefore("|"), cal.substringAfter("|"), t.trim(), atMs(d, a), atMs(d, b), loc, desc, guests, meet); close(); Nav.say("Saved to Google Calendar") } catch (x: Exception) { err = Claude.message(x) } finally { busy = false } } } }
 
-// ---------- Reminders and settings ----------
+// ---------- Reminders ----------
 @Composable fun RemindersScreen() { Store.rev; val c = LocalContext.current; var on by remember { mutableStateOf(Reminders.enabled) }; var no by remember { mutableStateOf(false) }; val ask = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { ok -> no = !ok; if (ok) { Reminders.enabled = true; on = true } }
     fun turn(v: Boolean) { if (v && android.os.Build.VERSION.SDK_INT >= 33 && c.checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED) ask.launch("android.permission.POST_NOTIFICATIONS") else { Reminders.enabled = v; on = v } }
     Page("Reminders") { val s = nset(); fun set(g: String, k: String, v: Any) = nsetEdit { o(g).put(k, v) }
@@ -396,43 +396,3 @@ fun jobStatus(j: JSONObject, s: String) { j.put("status", s); val n = System.cur
         one { CardBox { Switchy("Meetings", on = s.o("meet").b("on")) { set("meet", "on", it) }; Pick("How early", s.o("meet").n("lead").toInt().toString(), listOf(0, 1, 2, 3, 5, 10, 15).map { "$it" to if (it == 0) "Only when it starts" else "$it minutes before" }) { set("meet", "lead", it.toInt()) }; Switchy("Also when it starts", on = s.o("meet").b("start")) { set("meet", "start", it) } } }
         one { CardBox { Switchy("Study", "Once a day while a quiz or assignment is open.", s.o("study").b("on")) { set("study", "on", it) }; TimeBox("Time", s.o("study").s("at"), clear = false) { set("study", "at", it) } } }; one { CardBox { Switchy("Work check-ins", "Your sign-in and sign-out messages. Edit them on the PC.", s.o("office").b("on")) { set("office", "on", it) }; s.list("checks").forEach { Hint("${fmtClock(it.s("at"))} · ${it.s("name")} · ${it.s("msg")}") } } }
         if (on) { val p = Reminders.plan(); head("Next"); if (p.isEmpty()) one { Empty("Nothing in the next 3 days.") }; p.take(8).forEach { r -> one(r.id) { Line(r.title, fmtDate(dayOf(r.at)) + " " + fmtClock(hmOf(r.at)) + " · " + r.body) } } } } }
-@Composable fun SettingsScreen() { Store.rev; Claude.mcpRev; val c = LocalContext.current; var code by remember { mutableStateOf("") }; var key by remember { mutableStateOf("") }; var busy by remember { mutableStateOf(false) }; var err by remember { mutableStateOf("") }; var on by remember { mutableStateOf(Sync.on) }; var r by remember { mutableIntStateOf(0) }; var addMcp by remember { mutableStateOf(false) }; val save = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/json")) { u -> if (u != null) runCatching { c.contentResolver.openOutputStream(u)!!.use { it.write(Store.backup().toByteArray()) } }.onSuccess { Nav.say("Backup saved") }.onFailure { Nav.say("Couldn’t save the backup") } }
-    Page("Settings and sync") { r
-        one { CardBox { Bold("Appearance"); Choices(listOf("" to "Auto", "light" to "Light", "dark" to "Dark"), C.mode) { C.saveTheme(it) }; Btn("Change fonts and colours") { Nav.look = true } } }
-        one { CardBox { Bold("Sync"); if (on) { Hint(if (Sync.busy) "Syncing…" else if (Sync.error.isNotEmpty()) Sync.error else if (Sync.last > 0) "Up to date at ${fmtClock(hmOf(Sync.last))} · ${Store.items.size} items" else "Connected", color = if (Sync.error.isNotEmpty()) C.red else C.muted); Wrap { Btn("Sync now", primary = true, on = !Sync.busy) { appScope.launch { Sync.run() } }; Delete("Disconnect this phone") { Sync.disconnect(); on = false } }; Hint("Disconnecting keeps what’s on this phone and on your PC.") }
-            else { Hint("On your PC, open Settings, find Sync between devices and copy the sync code. Everything is encrypted before it leaves this phone."); Input(code, { code = it }, "Sync code", secret = true); if (busy) Spin("Checking the code and downloading…") else Btn("Connect", Modifier.fillMaxWidth(), true, code.isNotBlank()) { busy = true; err = ""; appScope.launch { try { err = Sync.connect(code); on = Sync.on; if (on) { code = ""; if (err.isEmpty()) Nav.say("Connected · ${Store.items.size} items") } } catch (e: Exception) { err = "Couldn’t connect. Try again." } finally { busy = false } } }; Err(err) } } }
-        one { CardBox { Bold("Claude"); Hint(if (Claude.ready) "Your API key is on this phone." else "Your key arrives with sync, or paste one here. It’s stored only on this phone."); Pick("Model", Claude.model, Claude.MODELS.let { l -> if (l.any { it.first == Claude.model }) l else l + (Claude.model to Claude.model) }) { Secrets["am"] = it; r++ }; Input(key, { key = it }, "API key", secret = true); Wrap { Btn("Save key", on = key.isNotBlank()) { Secrets["ak"] = key.trim(); key = ""; r++; Nav.say("Key saved") }; if (Claude.ready) Delete("Remove key") { Secrets["ak"] = ""; r++ } }
-            HorizontalDivider(color = C.line)
-            Bold("Custom instructions")
-            Hint("Followed in every Claude reply (synced with PC).")
-            Saved("cmem-instr", Claude.customInstructions(), "How should Claude talk and work with you?", lines = 4) { Claude.saveCustomInstructions(it) }
-            HorizontalDivider(color = C.line)
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Bold("External MCP connectors"); Hint("Connect remote HTTPS MCP servers (GitHub, Notion, Linear…).") }; Btn("Add") { addMcp = true } }
-            val mcps = Claude.mcpList()
-            mcps.forEach { s ->
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Switch(!s.has("on") || s.b("on"), { v -> Claude.saveMcpList(mcps.map { if (it.id == s.id) JSONObject(it.toString()).put("on", v) else it }) })
-                    Column(Modifier.weight(1f)) { Bold(s.s("name").ifEmpty { "MCP" }); Hint(s.s("url")) }
-                    IconBtn(Icons.Outlined.Close, "Remove connector", C.muted) { Claude.saveMcpList(mcps.filter { it.id != s.id }) }
-                }
-            }
-            val mem = Store.get("cmem")?.list("list").orEmpty(); if (mem.isNotEmpty()) { HorizontalDivider(color = C.line); Bold("What Claude remembers"); mem.forEach { m -> Row(verticalAlignment = Alignment.CenterVertically) { Hint(m.s("text"), Modifier.weight(1f), C.text); IconBtn(Icons.Outlined.Close, "Forget", C.muted) { Store.edit("cmem") { put("list", ja(list("list").filter { it.id != m.id })) } } } } } } }
-        one { CardBox { Bold("Backup"); Hint("Saves your notes, tasks and habits to a file, in the same format the PC app uses."); Btn("Save a backup") { save.launch("second-brain-backup-${today()}.json") }; if (Store.damaged) Err("The saved data couldn’t be read when the app opened. A copy was kept; connect sync to bring everything back.") } }; one { Line("Reminders", "Namaz, meetings, to-dos and study", icon = Icons.Outlined.Notifications) { Nav.go("reminders") } }; one { if (Update.found != null) UpdateCard() else CardBox { Row(verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Bold("App version ${Update.current}"); Hint("New versions show up here and on Home.") }; Btn("Check for updates") { appScope.launch { Nav.say(Update.check(true)) } } } } } }
-    if (addMcp) Sheet({ addMcp = false }) {
-        var name by remember { mutableStateOf("") }; var url by remember { mutableStateOf("") }; var token by remember { mutableStateOf("") }; var mErr by remember { mutableStateOf("") }
-        Text("Add MCP connector", fontSize = 20.sp, fontWeight = FontWeight.Bold)
-        Hint("Stored encrypted on this phone only.")
-        Input(name, { name = it }, "Name (e.g. Notion, Linear)")
-        Input(url, { url = it; mErr = "" }, "Server URL (https://…)")
-        Input(token, { token = it }, "Bearer token (optional)", secret = true)
-        Err(mErr)
-        Btn("Save connector", Modifier.fillMaxWidth(), true, name.isNotBlank() && url.isNotBlank()) {
-            val u = url.trim()
-            if (!u.startsWith("https://", true)) { mErr = "URL must start with https://" }
-            else {
-                Claude.saveMcpList(Claude.mcpList() + jo("id" to uid(), "name" to name.trim().take(40), "url" to u, "token" to token.trim(), "on" to true))
-                addMcp = false; Nav.say("MCP connector added")
-            }
-        }
-    }
-}
