@@ -1,0 +1,4 @@
+Now check the facts in that answer with one or two web searches, preferring official pages such as Google Search Central. Write nothing before or between the searches. Then reply with exactly one line:
+OK if it is right and up to date
+FIX: one or two sentences to say that correct it, if something is wrong or outdated
+ADD: one sentence to say with a current fact that clearly makes the answer stronger

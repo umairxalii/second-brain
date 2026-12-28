@@ -19,8 +19,14 @@ data class StreamResult(
     val text: String,
     val stopReason: String,
     val sources: List<JSONObject> = emptyList(),
-    val toolsUsed: List<String> = emptyList()
-)
+    val toolsUsed: List<String> = emptyList(),
+    val cited: List<String> = emptyList()
+) {
+    /** The pages the answer really used come first; at most [n] of them. */
+    fun top(n: Int) = sources.sortedByDescending { it.s("url") in cited }.take(n)
+}
+
+class WebAnswer(val data: JSONObject, val sources: List<JSONObject>, val searched: Boolean)
 
 data class ToolSpec(
     val tools: List<JSONObject>,
@@ -45,6 +51,7 @@ object Claude {
         webOn = prefs.getBoolean("web", true)
         brainDefault = prefs.getBoolean("brain", true)
         mcpOn = prefs.getBoolean("mcp", true)
+        Iv.init(prefs); Hire.init(prefs)
     }
     fun setWeb(on: Boolean) { webOn = on; if (::ctx.isInitialized) prefs.edit().putBoolean("web", on).apply() }
     fun saveBrainDefault(on: Boolean) { brainDefault = on; if (::ctx.isInitialized) prefs.edit().putBoolean("brain", on).apply() }
@@ -99,6 +106,8 @@ object Claude {
         maxTokens: Int = 8000,
         model: String = this.model,
         spec: ToolSpec? = null,
+        extra: JSONObject? = null, // more request settings, such as effort
+        cache: Boolean = false, // the same long instructions are sent again soon: cheaper and faster
         onStatus: suspend (String) -> Unit = {},
         onText: suspend (String) -> Unit = {}
     ): StreamResult {
@@ -106,7 +115,8 @@ object Claude {
         val key = Secrets["ak"]
         return withContext(Dispatchers.IO) {
             suspend fun execute(s: ToolSpec?): StreamResult {
-                val payload = jo("model" to model, "max_tokens" to maxTokens, "stream" to true, "system" to system).put("messages", messages)
+                val payload = jo("model" to model, "max_tokens" to maxTokens, "stream" to true, "system" to if (cache) ja(listOf(jo("type" to "text", "text" to system, "cache_control" to jo("type" to "ephemeral")))) else system).put("messages", messages)
+                extra?.let { x -> x.keys().forEach { k -> payload.put(k, x.get(k)) } }
                 if (s != null && s.tools.isNotEmpty()) payload.put("tools", ja(s.tools))
                 if (s != null && s.mcpServers.isNotEmpty()) payload.put("mcp_servers", ja(s.mcpServers))
                 val headers = LinkedHashMap<String, String>().apply {
@@ -131,7 +141,7 @@ object Claude {
                         throw problem(c.responseCode, errBody)
                     }
                     val sb = StringBuilder(); var why = ""; var last = 0L
-                    val sources = ArrayList<JSONObject>(); val srcSeen = HashSet<String>()
+                    val sources = ArrayList<JSONObject>(); val cited = LinkedHashSet<String>(); val srcSeen = HashSet<String>()
                     val toolsUsed = ArrayList<String>(); val toolSeen = HashSet<String>()
                     fun addSrc(u: String, ti: String) {
                         if (!u.startsWith("http://", true) && !u.startsWith("https://", true)) return
@@ -182,7 +192,7 @@ object Claude {
                                             }
                                         }
                                         "citations_delta" -> {
-                                            val ci = d.o("citation"); if (ci.s("url").isNotEmpty()) addSrc(ci.s("url"), ci.s("title"))
+                                            val ci = d.o("citation"); if (ci.s("url").isNotEmpty()) { addSrc(ci.s("url"), ci.s("title")); cited += ci.s("url") }
                                         }
                                     }
                                 }
@@ -191,7 +201,7 @@ object Claude {
                             }
                         }
                     }
-                    return StreamResult(sb.toString(), why, sources, toolsUsed)
+                    return StreamResult(sb.toString(), why, sources, toolsUsed, cited.toList())
                 } catch (e: IOException) {
                     ensureActive(); throw ApiError("network", "Couldn’t reach Claude. Check your internet connection.")
                 } finally { stop.dispose(); c.disconnect() }
@@ -202,7 +212,7 @@ object Claude {
 
     /** Streams a reply. Returns the text and why it stopped. */
     suspend fun stream(system: String, messages: JSONArray, maxTokens: Int = 8000, model: String = this.model, onText: suspend (String) -> Unit = {}): Pair<String, String> {
-        val r = streamEx(system, messages, maxTokens, model, null, {}, onText)
+        val r = streamEx(system, messages, maxTokens, model, onText = onText)
         return r.text to r.stopReason
     }
 
@@ -215,6 +225,16 @@ object Claude {
     suspend fun json(prompt: String, maxTokens: Int = 8000, model: String = this.model): JSONObject {
         val (t, why) = stream("Your reply is parsed by a program. Reply with only the JSON value requested, no other text.", ja(listOf(jo("role" to "user", "content" to memory() + prompt))), maxTokens, model)
         if (why == "max_tokens") throw ApiError("invalid_json", "Claude’s answer was cut off. Try again."); return loose(t).let { it as? JSONObject ?: jo("items" to null).put("items", it) } }
+    /** One JSON answer that may research on the live web first. */
+    suspend fun webJson(prompt: String, maxTokens: Int, onStatus: suspend (String) -> Unit = {}): WebAnswer {
+        val b = buildTools(web = true); b.tools.forEach { t -> val search = t.s("name") == "web_search"; t.put("max_uses", if (search) 4 else 2); if (!search) t.put("max_content_tokens", 8000) }
+        val r = streamEx("Your reply is parsed by a program. Research on the web first when asked to, then reply with only the JSON value requested, no other text.", ja(listOf(jo("role" to "user", "content" to memory() + prompt))), maxTokens, spec = b, onStatus = onStatus)
+        if (r.stopReason == "refusal") throw ApiError("refused", "Claude declined this one. Try other words.")
+        if (r.stopReason == "max_tokens" || r.stopReason == "pause_turn") throw ApiError("invalid_json", "Claude’s answer was cut off. Try again.")
+        return WebAnswer(loose(r.text) as? JSONObject ?: throw ApiError("invalid_json", "Claude’s answer couldn’t be read. Try again."), r.top(4), r.sources.isNotEmpty())
+    }
+    /** Problems that trying again without the web won't fix. */
+    fun fatal(e: Exception) = e is ApiError && e.code in setOf("no_key", "bad_key", "credit", "network", "rate")
     private val SCOPE = mapOf("all" to "Everywhere", "jobs" to "Job emails", "interview" to "Interviews")
     fun customInstructions(): String = Store.get("cmem")?.s("instr")?.trim() ?: ""
     fun saveCustomInstructions(text: String) { val m = fixed("cmem", "cmemory"); m.put("instr", text.trim().take(4000)); Store.touch(m) }

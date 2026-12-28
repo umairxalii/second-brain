@@ -1,0 +1,4 @@
+WEB says whether a web search should follow:
+- no: personal questions, experience, opinions and fundamentals that don't change.
+- check: the answer states something that changes over time, such as Google updates and guidelines, metric thresholds, features of tools, dates, prices or statistics.
+- need: it can't be answered well without today's information, such as the latest update or recent news. Then write only one or two opening sentences that stay true whatever the search finds; the rest follows after the search.

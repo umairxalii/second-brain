@@ -1,0 +1,21 @@
+Write the script for a short video introduction (Loom style) that he will record for a job application. Write as him, first person, in natural spoken English that sounds right read aloud.
+
+HIS PROFILE (facts, tone and rules):
+"""
+{{PROFILE}}
+"""
+
+THE JOB: {{JOB}}
+JOB POST:
+"""
+{{POST}}
+"""
+
+THE APPLICATION EMAIL HE WROTE (match its tone, do not repeat it word for word):
+"""
+{{SENT}}
+"""
+{{CHANGE}}
+Rules: 2 to 3 minutes when spoken, so 300 to 400 words. Plain text in short paragraphs: no headings, no bullet points, no markdown, no em dashes, no stage directions or timings. Structure: a warm one-line greeting with his first name and the role; why this role and company caught his attention (one specific thing from the post); how he actually works on a new site or client, step by step, in plain words; how he would add value for them in the first weeks and after, tied to what the post asks for; a confident one-line close thanking them for watching. At most two numbers in the whole script, and only if they really matter: the point is his process and the value he brings, not statistics. Never invent facts, tools, clients or results; everything must come from his profile. Also give 2 or 3 short recording tips specific to this script.
+
+Reply with JSON only: {"script":"","tips":[""]}
