@@ -5361,6 +5361,34 @@ textarea.title-input{display:block;resize:none;overflow:hidden;field-sizing:cont
 .lk-end p{flex:1;margin:0;color:var(--ink-muted);font-size:13px}
 .sb-thr{display:flex;align-items:center;gap:6px;margin-top:5px}
 .sb-thr .sb-theme{flex:1;margin:0}
+/* ===== SETTINGS IN SECTIONS: compact pop-up, bottom sheet on phones ===== */
+#modal:has(>.st){align-items:center;padding:20px;background:rgba(8,11,18,.30);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#modal>.st{display:grid;grid-template:auto minmax(0,1fr)/196px minmax(0,1fr);width:min(840px,100%);height:min(620px,100%);overflow:hidden;border-radius:18px;border:1px solid var(--surf-border);background:var(--surf-solid);color:var(--ink-primary);font-family:var(--font-ui)}
+#modal>.st:focus{outline:none}
+.st-top{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:16px 18px 14px 22px;border-bottom:1px solid var(--surf-border)}
+.st-top h2{margin:0;font-size:20px;font-weight:600}
+.st-nav{display:flex;flex-direction:column;gap:2px;padding:12px;border-right:1px solid var(--surf-border);overflow-y:auto}
+.st-nav button{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 12px;border:0;border-radius:10px;background:none;color:var(--ink-secondary);font:inherit;font-size:14px;font-weight:500;text-align:left;cursor:pointer}
+.st-nav button .i{width:17px;height:17px;flex:none}
+.st-nav button:hover{background:var(--surf-subtle)}
+.st-nav button.on{background:var(--surf-subtle);color:var(--ink-primary);font-weight:600}
+.st-nav button.on .i{color:var(--accent)}
+.st-nav button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.st-body{padding:20px 22px;overflow-y:auto;overscroll-behavior:contain}
+.st-body section>b,.st-body section>div>b{display:block}
+.st-body section>hr.sep:last-child,.st-body section>div:last-child>hr.sep:last-child{display:none}
+.st-body .callout .lnk{margin-left:auto;padding:0;border:0;background:none;color:var(--ink-primary);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;white-space:nowrap;cursor:pointer}
+.st-docs{display:flex;gap:18px;margin:0;font-size:13px}
+@media (max-width:760px){
+  #modal:has(>.st){align-items:flex-end;padding:0}
+  #modal>.st{display:flex;flex-direction:column;height:86vh;overflow:hidden!important;padding-bottom:0!important}
+  .st-top{padding:4px 12px 10px 16px;border-bottom:0}
+  .st-nav{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 16px 14px;border-right:0;border-bottom:1px solid var(--surf-border);overflow:visible}
+  .st-nav button{min-height:44px;padding:0 6px;justify-content:center;border:1px solid var(--surf-border)}
+  .st-nav button .i{display:none}
+  .st-nav button.on{border-color:var(--accent)}
+  .st-body{flex:1;min-height:0;padding:16px 16px calc(env(safe-area-inset-bottom) + 20px)}
+}
 .sb-look{display:grid;place-items:center;flex:none;width:30px;height:30px;padding:0;border-radius:8px;background:none;color:var(--ink-secondary);border:1px solid var(--surf-border);cursor:pointer}
 .sb-look:hover{color:var(--ink-primary);background:var(--surf-hover)}
 .sb-look .i{width:15px;height:15px}
@@ -5706,7 +5734,7 @@ function cnReviewCard(){const q=cnQueue();if(!q.length)return '';
    </div><div class="cn-acts"><button class="btn primary" data-cn="approve" data-id="${esc(i.id)}">Add</button><button class="btn ghost" data-cn="dismiss" data-id="${esc(i.id)}" title="Dismiss" aria-label="Dismiss">${ICO('x')}</button></div></div>`).join('')}</div></section>`}
 function cnSec(){
   const head=`<b>${ICO('link')} Client connectors</b><p class="hint" style="font-size:13px">Lets Claude in a client’s Claude account send tasks and notes here. Tasks land in Inbox → From Claude to review (duplicates skipped automatically). Create a link for a company, then in that Claude account open Settings → Connectors → Add → Add custom connector, and paste it. It can only add, never read your data.</p>`;
-  if(!syOn())return head+`<div class="callout" style="margin:6px 0 10px">Turn on sync above first: connectors deliver through it.</div><hr class="sep">`;
+  if(!syOn())return head+`<div class="callout" style="margin:6px 0 10px">Turn on sync first: connectors deliver through it. <button type="button" class="lnk" data-st-t="sync">Go to sync</button></div><hr class="sep">`;
   const L=cnList();const cos=companies();
   return head+(cn.err?`<div class="callout" style="margin:6px 0 10px">${ICO('alert')} ${esc(cn.err)}</div>`:'')+
    L.map(l=>`<div class="crow" style="align-items:center">${coChip(l.area)||chip('Company deleted','plain')}<span class="hint" style="margin:0;font-family:var(--mono);font-size:12px">…${esc(l.secret.slice(-6))}</span><span style="flex:1"></span><button class="btn" data-cn="copy" data-id="${esc(l.id)}">${ICO('clipboard')}Copy link</button><button class="btn danger" data-cn="del" data-id="${esc(l.id)}">Remove</button></div>`).join('')+
@@ -7070,7 +7098,7 @@ function foodClean(x){const o={id:uid(),name:String(x?.name||'').trim().slice(0,
   NUTR.forEach(k=>{const n=+x?.[k];o[k]=isFinite(n)&&n>0?Math.round(Math.min(n,k==='sodium'?20000:5000)):0});return o}
 async function foodLog(){
   const F=state.food;const text=(F.text||'').trim();if(!text||F.busy)return;
-  if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings();return}
+  if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings('claude');return}
   const d=hdate(),meal=F.meal||mealNow();const ctl=new AbortController();
   Object.assign(F,{busy:true,ctl,err:''});render();
   try{
@@ -7151,7 +7179,7 @@ function jEdited(j){if(!j.aiBody||!j.sentBody)return false;const a=jWords(j.aiBo
   const removed=[...bag.values()].reduce((s,n)=>s+n,0);return (changed+removed)/Math.max(a.length,b.length)>0.08}
 function jMarkSent(j){j.sentBody=j.body||'';j.sentAt=Date.now();if(jEdited(j)&&!j.learned)j.learn='ready';touch(j,false)}
 async function jLearn(id){const j=get(id);const J=state.jobs;if(!j||J.learnBusy)return;
-  if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings();return}
+  if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings('claude');return}
   J.learnBusy=id;J.err='';render();
   try{const r=await aiJson(`Umair asked Claude to draft a job application email, then edited it before sending. Compare the two and work out his lasting preferences, so future drafts need fewer edits.
 
@@ -7224,7 +7252,7 @@ function jClean(r){const o={};['company','role','location','pay','applyHow','to'
   o.answers=(Array.isArray(r?.answers)?r.answers:[]).map(x=>({q:String(x?.q||'').slice(0,500),a:String(x?.a||'').replace(/\s*—\s*/g,', ').slice(0,3000)})).filter(x=>x.a).slice(0,15);return o}
 async function jobWrite(reviseId){
   const J=state.jobs;if(J.busy)return;
-  if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings();return}
+  if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings('claude');return}
   if(!jprof().text.trim()){J.showProfile=true;J.err='Paste your profile first (CV, case studies, rules), so the email sounds like you and uses your real results.';render();return}
   const prev=reviseId?get(reviseId):null;const post=prev?prev.post:J.post.trim();const qs=prev?(prev.qs||''):J.qs.trim();const ask=J.rev.trim();
   if(!post){J.err='Paste the job post first.';render();return}
@@ -7369,7 +7397,7 @@ async function cvSave(j){const J=state.jobs;if(!j?.cv||J.cvSaving)return;J.cvSav
   catch(e){J.err='Couldn’t save the PDF. Try again.'}
   J.cvSaving=false;render()}
 async function cvMake(id,revise){const j=get(id);const J=state.jobs;if(!j||J.cvBusy)return;
-  if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings();return}
+  if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings('claude');return}
   if(!jprof().text.trim()){J.showProfile=true;J.err='Paste your CV into your profile first (below), so Claude has your real CV to tailor.';render();return}
   const ask=revise?String(J.cvRev||'').trim():'';if(revise&&!ask){document.getElementById('jb-cvrev')?.focus();return}
   const ctl=new AbortController();J.cvBusy=id;J.cvCtl=ctl;J.err='';render();
@@ -7429,7 +7457,7 @@ function jTracker(all){const J=state.jobs;const f=JT_F.find(x=>x[0]===J.jf)||JT_
    :`<div class="jt-empty">${all.length?'Nothing here.':'Applications you write on the Apply tab show up here, so you can track replies.'}</div>`}</div>`}
 /* Follow-up email for a job that went quiet */
 async function jFollow(id){const j=get(id);const J=state.jobs;if(!j||J.fuBusy)return;
-  if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings();return}
+  if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings('claude');return}
   J.fuBusy=id;J.err='';render();
   try{const r=await aiJson(`Write a short, polite follow-up email for a job application he sent ${jDays(j.appliedAt)} days ago and hasn't heard back on. Write as him, first person.
 
@@ -7463,7 +7491,7 @@ function jFuCard(sel){const J=state.jobs;const st=sel.status||'draft';if(!sel.fu
 /* Video introduction (Loom) script: 2 to 3 minutes spoken, about how he works and the value he adds, few numbers */
 const jWc=t=>(String(t||'').trim().match(/\S+/g)||[]).length;
 async function jScript(id,ask){const j=get(id);const J=state.jobs;if(!j||J.vsBusy)return;
-  if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings();return}
+  if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings('claude');return}
   if(!jprof().text.trim()){J.showProfile=true;J.err='Paste your profile first, so the script sounds like you.';render();return}
   J.vsBusy=id;J.err='';render();
   try{const r=await aiJson(`Write the script for a short video introduction (Loom style) that he will record for a job application. Write as him, first person, in natural spoken English that sounds right read aloud.
@@ -7647,7 +7675,7 @@ ${JSON.stringify({headline:j.cv.cv.headline,summary:j.cv.cv.summary,experience:j
 ${S.notes?`NOTES ABOUT THIS INTERVIEW: ${S.notes.slice(0,2000)}`:''}`}
 async function ivPrep(){
   const I=state.iv;const S=ivSess();if(I.prepBusy)return;
-  if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings();return}
+  if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings('claude');return}
   if(!jprof().text.trim()){I.err='Add your profile on the Jobs page first, so answers use your real experience.';render();return}
   const ctl=new AbortController();Object.assign(I,{prepBusy:true,ctl,err:''});render();
   try{const r=await aiJson(`${ivContext()}
@@ -7666,7 +7694,7 @@ Reply with JSON only: {"pitch":"","questions":[{"q":"","a":""}],"story":["",""],
   I.prepBusy=false;I.ctl=null;render();setTimeout(()=>$('#iv-q')?.focus(),0)}
 async function ivAsk(cue){
   const I=state.iv;const S=ivSess();cue=String(cue||I.q||'').trim();if(!cue||I.busy)return;
-  if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings();return}
+  if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings('claude');return}
   if(!jprof().text.trim()){I.err='Add your profile on the Jobs page first, so answers use your real experience.';render();return}
   const ctl=new AbortController();Object.assign(I,{busy:true,ctl,err:'',q:''});const entry={id:uid(),cue,at:Date.now(),say:'',points:[]};S.log=[entry,...(S.log||[])].slice(0,60);render();
   const recent=(S.log||[]).slice(1,6).map(x=>`Q: ${x.cue}\nA: ${x.say}`).join('\n');
@@ -8042,7 +8070,7 @@ async function aiMessages(c){const turns=(c.turns||[]).slice(-16);let budget=20e
   return out}
 async function aiSend(text,opt={}){
   const A=state.ai;text=String(text||'').trim();const files=A.files;if((!text&&!files.length)||A.busy||A.reading)return;
-  if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings();return}
+  if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings('claude');return}
   let c=opt.convo||(opt.nb?null:aiCur());
   if(!c)c=create({kind:'convo',title:aiTitle(text||(files[0]&&files[0].name)),turns:[],nb:opt.nb||'',brain:opt.nb?undefined:aiBrainOn(null),nbs:opt.nb?undefined:[...aiNbIds(null)]});
   if(!c.nb)A.cur=c.id;
@@ -8188,8 +8216,8 @@ document.addEventListener('click',e=>{
     if(k==='mcp'){aiLsSet(AI_MCP_K,aiMcpOn()?'0':'1');render();return}
     if(k==='kbpop'){state.ai.kbPop=!state.ai.kbPop;render();return}
     if(k==='kbclose'){state.ai.kbPop=false;render();return}
-    if(k==='mcpsettings'){state.ai.kbPop=false;openBackup();setTimeout(()=>$('#mcp-sec')?.scrollIntoView({behavior:'smooth',block:'center'}),60);return}
-    if(k==='instrsettings'){state.ai.kbPop=false;openBackup();setTimeout(()=>$('#instr-sec')?.scrollIntoView({behavior:'smooth',block:'center'}),60);return}
+    if(k==='mcpsettings'){state.ai.kbPop=false;openSettings('connect');setTimeout(()=>$('#mcp-sec')?.scrollIntoView({behavior:'instant',block:'start'}),60);return}
+    if(k==='instrsettings'){state.ai.kbPop=false;openSettings('claude');setTimeout(()=>$('#instr-sec')?.scrollIntoView({behavior:'instant',block:'start'}),60);return}
   }
   if(state.ai.kbPop&&!e.target.closest('.ai-pop')&&!e.target.closest('[data-aitog="kbpop"]')){state.ai.kbPop=false;render()}
   const a=e.target.closest('[data-copycode]');if(!a)return;const code=a.closest('.md-code')?.querySelector('code')?.textContent||'';navigator.clipboard?.writeText(code).then(()=>{a.textContent='Copied';setTimeout(()=>{a.textContent='Copy'},1200)},()=>toast('Couldn’t copy'))});
@@ -8677,11 +8705,11 @@ function renderPanel(){
   el.classList.add('open');$('#fab').style.display='none';
   const b=$('#cp-body');b.scrollTop=b.scrollHeight;const ta=$('#cp-input');if(ta){ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,200)+'px'}
 }
-function cpOpen(){if(!aiReady()&&sampleFn!==undefined){toast('Add your Claude API key in Settings first');openSettings();return}state.cp.open=true;renderPanel();setTimeout(()=>$('#cp-input')?.focus(),60)}
+function cpOpen(){if(!aiReady()&&sampleFn!==undefined){toast('Add your Claude API key in Settings first');openSettings('claude');return}state.cp.open=true;renderPanel();setTimeout(()=>$('#cp-input')?.focus(),60)}
 function cpClose(){state.cp.open=false;renderPanel();$('#fab')?.focus()}
 async function cpSend(text){
   const P=state.cp;text=String(text||'').trim();if(!text||P.busy)return;
-  if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings();return}
+  if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings('claude');return}
   const c=cpCtx();const k=c.key;let d=cpDoc(k);d.turns=[...(d.turns||[]),{role:'user',content:text.slice(0,20000),at:Date.now()}];touch(d,false);
   const ctl=new AbortController();Object.assign(P,{busy:true,busyKey:k,ctl,err:'',errKey:'',draft:''});renderPanel();
   const hist=d.turns.slice(-16).map(x=>({role:x.role,content:String(x.content||'').trim()||'(empty)'}));let add=null;
@@ -8807,7 +8835,7 @@ function meetingView(){
 async function mtProcess(id){
   const note=get(id);if(!note)return;const txt=mtTranscript(note).trim();const S=state.mt;
   if(!txt){toast('This meeting has no transcript');return}
-  if(!aiReady()){if(!note.mt)note.mtState='pending';touch(note,false);render();toast('Meeting saved. Add your Claude API key in Settings to make the notes');openSettings();return}
+  if(!aiReady()){if(!note.mt)note.mtState='pending';touch(note,false);render();toast('Meeting saved. Add your Claude API key in Settings to make the notes');openSettings('claude');return}
   if(S.busyId)return;S.busyId=id;S.err='';note.mtErr='';const ctl=new AbortController();S.ctl=ctl;render();
   const m={proj:note.project||'',co:note.area||'',ctx:note.ctx||null};
   const t=today();
@@ -8890,7 +8918,7 @@ function tpContext(t){
     meeting:src?{title:src.title,notesAndTranscript:String(src.body||'').slice(0,60000)}:undefined}}
 async function genTaskPrompt(id){
   const t=get(id);if(!t||state.tp.busy)return;
-  if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings();return}
+  if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings('claude');return}
   const ctl=new AbortController();state.tp={busy:id,err:'',ctl};renderDrawer();
   const prompt=`Write a ready-to-paste prompt that Umair will give to Claude to get one of his work tasks done. Umair handles SEO for several companies and their clients.
 ${TP_RULES}
@@ -8999,9 +9027,14 @@ document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest(
 /* ---------- backup & restore ---------- */
 let restorePending=null;
 function backupData(){return JSON.stringify({app:'umair-second-brain',version:1,exportedAt:new Date().toISOString(),items:[...state.items.values()]},null,1)}
-function openSettings(){openBackup()}
-function openBackup(){const m=$('#modal');const n=[...state.items.values()].filter(i=>KLABEL[i.kind]||i.kind==='journal').length;const key=getKey();
-  const dataSec=STANDALONE?sySec()+cnSec()+`<b><svg class=i aria-hidden=true><use href=#i-save></use></svg> Data file</b><p class="hint" style="font-size:13px">Everything auto-saves to one file on your PC. Put it in a Google Drive or OneDrive folder and it syncs to your other PCs too.</p>
+/* Settings: one compact pop-up with five sections. All sections stay in the page, so half-typed text survives a switch. */
+const ST_TABS=[['general','General','palette'],['sync','Sync','repeat'],['claude','Claude','sparkle'],['memory','Memory','bulb'],['connect','Connections','link']];
+let stTab='general';
+function openSettings(tab){if(tab)stTab=tab;openBackup(!!tab)}
+function stShow(k){stTab=k;const v=$('#modal>.st');if(!v)return;v.querySelectorAll('[data-st-p]').forEach(x=>{x.hidden=x.dataset.stP!==k});v.querySelectorAll('[data-st-t]').forEach(b=>{const on=b.dataset.stT===k;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});v.querySelector('.st-body').scrollTop=0}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-st-t]');if(b)stShow(b.dataset.stT)});
+function openBackup(keep){const m=$('#modal');const old=$('#modal.open>.st');if(!old&&keep!==true)stTab='general';const top=old&&keep!==true?old.querySelector('.st-body').scrollTop:0;const n=[...state.items.values()].filter(i=>KLABEL[i.kind]||i.kind==='journal').length;const key=getKey();
+  const fileSec=STANDALONE?`<b><svg class=i aria-hidden=true><use href=#i-save></use></svg> Data file</b><p class="hint" style="font-size:13px">Everything auto-saves to one file on your PC. Put it in a Google Drive or OneDrive folder and it syncs to your other PCs too.</p>
    <div class="callout" style="margin:6px 0 10px">${fileState==='ok'?'<svg class=i aria-hidden=true><use href=#i-check-circle></use></svg> Auto-saving to <b>'+esc(fileName)+'</b>':fileState==='needs'?'<svg class=i aria-hidden=true><use href=#i-alert></use></svg> <b>'+esc(fileName)+'</b> needs permission again':'Not linked yet, so data is only in this browser.'}</div>
    <div class="crow">${fileState==='needs'?'<button class="btn primary" data-action="fhreconnect">Reconnect</button>':''}<button class="btn ${fileState==='none'?'primary':''}" data-action="fhcreate">Create new data file</button><button class="btn" data-action="fhopen">Open existing data file</button></div><hr class="sep">`:'';
   const aiSec=STANDALONE||!sampleFn?`<b><svg class=i aria-hidden=true><use href=#i-sparkle></use></svg> Claude API key</b><p class="hint" style="font-size:13px">Lets “My Claude” work from this PC no matter which Claude account you’re signed into. Get a key at console.anthropic.com → API Keys. Billed per use on that Console account, separately from Claude subscriptions. The key is stored only in this browser on this PC, never in your data file or backups${syOn()&&syKeyOn()?', and copied to your other devices (encrypted) by Sync':''}.</p>
@@ -9021,14 +9054,17 @@ function openBackup(){const m=$('#modal');const n=[...state.items.values()].filt
    <div class="crow"><input id="mem-new" class="btn" style="flex:1;min-width:220px;text-align:left;cursor:text" placeholder="e.g. Keep job emails under 150 words"><select id="mem-new-sc" class="btn">${Object.entries(MEM_SC).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select><button class="btn" data-mem="add">${ICO('plus')}Add</button></div><hr class="sep">`;
   const instSec=installEvt?`<b><svg class=i aria-hidden=true><use href=#i-download></use></svg> Install as an app</b><p class="hint" style="font-size:13px">Gives Second Brain its own window and taskbar icon. It updates automatically when the GitHub version changes.</p><div class="crow"><button class="btn primary" data-action="install">Install Second Brain</button></div><hr class="sep">`:'';
   const appSec=`<b><svg class=i aria-hidden=true><use href=#i-palette></use></svg> Appearance</b><p class="hint" style="font-size:13px">Light or dark mode, fonts, colours and backgrounds for this ${ntDev()}.</p><div class="crow"><div style="width:240px">${themeSwitch()}</div><button type="button" class="btn" data-lk="open">Change fonts and colours</button></div><hr class="sep">`;
-  m.innerHTML=`<div class="pal" style="padding:20px;max-height:84vh;overflow-y:auto"><h2 style="margin-top:0"><svg class=i aria-hidden=true><use href=#i-settings></use></svg> Settings &amp; data</h2>${appSec}${instSec}${dataSec}${aiSec}${instrSec}${mcpSec}${memSec}
-  <b>⇅ Backup &amp; restore</b><p class="hint" style="font-size:13px">A one-off copy of everything (${n} items). Use Restore to bring data in from another copy of this app.</p>
-  <div class="crow"><button class="btn" data-action="bkdl"><svg class=i aria-hidden=true><use href=#i-download></use></svg> Download backup</button></div>
-  <label class="drop" style="padding:12px;margin-top:10px"><input type="file" id="bk-file" accept=".json,application/json" hidden>${restorePending?`<svg class=i aria-hidden=true><use href=#i-file></use></svg> ${restorePending.items.length} items ready from ${esc(restorePending.name)}`:'Restore: choose a backup or data file'}</label>
-  ${restorePending?`<div class="crow"><button class="btn primary" data-action="bkrestore">Restore ${restorePending.items.length} items</button></div>`:''}
-  <div id="bk-status" class="hint"></div>
-  <hr class="sep"><p class="hint" style="font-size:13px;margin:0">Design system: colours, type, components and writing rules · <a class="lnk" href="design.html" target="_blank" rel="noopener">Open</a> · <a class="lnk" href="privacy.html" target="_blank" rel="noopener">Privacy policy</a></p>
-  <div style="text-align:right;margin-top:14px"><button class="btn" data-action="close">Close</button></div></div>`;m.classList.add('open');syQr()}
+  const bkSec=`<b><svg class=i aria-hidden=true><use href=#i-download></use></svg> Backup and restore</b><p class="hint" style="font-size:13px">A one-off copy of everything (${n} ${n===1?'item':'items'}). Use Restore to bring data in from another copy of this app.</p>
+  <div class="crow"><button class="btn" data-action="bkdl">Download backup</button></div>
+  <label class="drop" style="padding:12px;margin-top:10px"><input type="file" id="bk-file" accept=".json,application/json" hidden>${restorePending?`<svg class=i aria-hidden=true><use href=#i-file></use></svg> ${restorePending.items.length} ${restorePending.items.length===1?'item':'items'} ready from ${esc(restorePending.name)}`:'Restore: choose a backup or data file'}</label>
+  ${restorePending?`<div class="crow"><button class="btn primary" data-action="bkrestore">Restore ${restorePending.items.length} ${restorePending.items.length===1?'item':'items'}</button></div>`:''}
+  <div id="bk-status" class="hint"></div><hr class="sep">`;
+  const docSec=`<p class="hint st-docs"><a class="lnk" href="privacy.html" target="_blank" rel="noopener">Privacy policy</a><a class="lnk" href="design.html" target="_blank" rel="noopener">Design system</a></p>`;
+  const parts={general:appSec+instSec+bkSec+docSec,sync:(STANDALONE?sySec():'')+fileSec,claude:aiSec+instrSec,memory:memSec,connect:(STANDALONE?cnSec():'')+mcpSec};
+  closeSidebarOverlay();m.classList.remove('sheet','closing');
+  m.innerHTML=`<div class="pal st" role="dialog" aria-modal="true" aria-label="Settings and data" tabindex="-1"><div class="st-top"><h2>Settings &amp; data</h2><button type="button" class="cl-ib" data-action="close" aria-label="Close">${ICO('x')}</button></div>
+  <nav class="st-nav" aria-label="Settings sections">${ST_TABS.map(([k,l,ic])=>`<button type="button" data-st-t="${k}">${ICO(ic)}<span>${l}</span></button>`).join('')}</nav>
+  <div class="st-body">${ST_TABS.map(([k])=>`<section data-st-p="${k}" hidden>${parts[k]}</section>`).join('')}</div></div>`;m.classList.add('open');stShow(stTab);m.querySelector('.st-body').scrollTop=top;if(!old)m.firstElementChild.focus({preventScroll:true});syQr()}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-mem]');if(!a||a.tagName==='INPUT'||a.tagName==='SELECT')return;const k=a.dataset.mem;const M=cmem();
   if(k==='add'){const t=$('#mem-new');if(memAdd(t?.value,$('#mem-new-sc')?.value,'settings')){openBackup();toast('Claude will remember that');setTimeout(()=>$('#mem-new')?.focus(),0)}else t?.focus()}
   else if(k==='del'){M.list=M.list.filter(m=>m.id!==a.dataset.id);touch(M,false);openBackup();toast('Forgotten')}
@@ -10123,7 +10159,7 @@ function vcMicPick(){const L=vc.mics||[];if(L.length<2)return '';const cur=vc.mi
   return `<label class="vc-mic">${ICO('mic')}<span>Mic</span><select id="vc-micsel" aria-label="Microphone">${L.map(m=>`<option value="${esc(m.id)}" ${m.id===cur?'selected':''}>${esc(m.name)}</option>`).join('')}</select></label>`}
 async function vcStart(o={}){
   if(vc.st==='rec'||vc.st==='start')return;
-  if(!aiReady()&&sampleFn!==undefined){toast('Add your Claude API key in Settings first');openSettings();return}
+  if(!aiReady()&&sampleFn!==undefined){toast('Add your Claude API key in Settings first');openSettings('claude');return}
   vcSayStop();if(dct.st)dctCancel();if(o.follow)vcRemember();else vc.hist=[];vcCancel();Object.assign(vc,{text:'',reply:'',acts:[],sel:{},done:{},err:'',peak:0,spoke:false});
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder||!CAL_WORKER){vc.st='type';vc.err='Voice recording doesn’t work in this browser. Type what you want instead, or use Chrome or the desktop app.';vcOpen();return}
   vc.st='start';vcOpen();
@@ -10168,7 +10204,7 @@ async function vcTranscribe(blob){
     vc.text=text;vc.spoke=true;vcAnalyse()}
   catch(e){if(vc.st!=='hear')return;vc.st='type';vc.err=(e&&e.message&&!/fetch|network/i.test(e.message))?e.message:'Couldn’t reach the speech service. Check your internet, or type it.';vcPaint()}}
 async function vcAnalyse(){const ta=$('#vc-text');if(ta){if(ta.value!==vc.text)vc.spoke=false;vc.text=ta.value}const text=String(vc.text||'').trim();if(!text){toast('Say or type something first');return}
-  if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings();return}
+  if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings('claude');return}
   if(vc.ctl){try{vc.ctl.abort()}catch(e){}}const ctl=new AbortController();Object.assign(vc,{st:'think',err:'',reply:'',acts:[],sel:{},done:{},ctl});vcPaint();
   try{const res=await aiJson([{role:'user',content:vcRules()},...(vc.hist||[]),{role:'user',content:text}],{cache:false,signal:ctl.signal,maxTokens:8000});if(vc.ctl!==ctl)return;
     const noCal=!writableCals().length;
