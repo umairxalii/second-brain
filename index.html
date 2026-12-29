@@ -7412,7 +7412,7 @@ async function cvMaster(signal){const P=jprof();const st=jcvStore();const h='v3:
   m.gaps=gaps;
   if(!m.name||!m.experience.length)throw {code:'no_cv'};
   st.master=m;st.src=h;touch(st,false);return m}
-function cvPrompt(m,post,prev,ask){const P=jprof();
+function cvPrompt(m,post,prev,ask,role){const P=jprof();
   return `You tailor a CV to one job. The person is applying for the job below. Reshape HIS REAL CV so the hiring manager immediately sees him as a strong fit.
 
 HIS CV (structured, the only source of truth for what goes on the page):
@@ -7423,7 +7423,8 @@ HIS FULL PROFILE (extra real facts and proof points you may use; follow any rule
 ${P.text.slice(0,20000)}
 """
 
-JOB POST:
+JOB POST:${role?`
+(role as saved in the app, may be imprecise: ${cvStr(role,120)})`:''}
 """
 ${String(post).slice(0,15000)}
 """
@@ -7436,7 +7437,12 @@ Apply the change request; keep everything else as it was unless the request says
 `:''}
 How to tailor:
 - First work out what the role really is (e.g. GEO / AEO / AI search, technical SEO, SEO analyst, SEO manager or lead, local SEO, e-commerce SEO, content SEO), its industry, and the skills and keywords an ATS and the hiring manager will look for.
-- "headline": the line under his name, matching this role in the post's own wording, but only if it truthfully describes him (e.g. "SEO Manager | GEO & AI Search").
+- "headline": the line under his name. It is ONE job title: the best title for this application. Decide it by analysing the post (its title, duties and seniority) against his real experience:
+  - Normally use the post's own job title, cleaned up: no company, location, "remote", contract type, salary or job code. A post for an "SEO and AEO Specialist" gives "SEO and AEO Specialist".
+  - If the post's title is vague, internal or doesn't match its duties, use the standard title for what the job really is. If his real experience doesn't support the title (another profession, or a much more senior level), use the closest title that is true for him.
+  - Keep his current title only when it is itself the best match for this post.
+  - Never put his current title next to the new one, and never join titles or keywords with "|", "•" or similar.
+- The summary must agree with the headline: don't open it with a different job title. Don't claim years in a job title he hasn't held; give his years in the field instead. The titles inside "experience" stay his real ones.
 - "summary": rewrite it for this role (55 to 75 words). Lead with what this job cares most about. Mention matching industry experience he really has (e.g. e-commerce, local services, arts and culture, hosting) when the employer is in a similar industry.
 - "experience": one entry per job in his CV, same order, with "i" = its index. "title" must be one of that job's "titles". Keep EVERY bullet of that job (same count as his CV): reorder them so the most relevant come first and reword them using the job post's terms where truthful (e.g. call his AI Overview / LLM work "GEO" or "AEO" if the post uses those words; for a manager role, bring out leading, planning, reporting and coordinating). Never drop or merge bullets. Each bullet under 32 words.
 - "skills": every skill on his CV (same count or more), most relevant first, each under 7 words, using the post's terms for skills he really has. You may add a skill the post asks for only if his profile shows he has it.
@@ -7445,7 +7451,7 @@ How to tailor:
 
 Also return:
 - "keywords": the 8 to 14 most important skills/keywords from the post, each with "have": true if his CV or profile shows it, false if not.
-- "changes": 3 to 6 short notes on what you changed and why (e.g. "Led with GEO and AI Overview work, the post's main ask").
+- "changes": 3 to 6 short notes on what you changed and why. The first one says which title you put under his name and why (e.g. "Led with GEO and AI Overview work, the post's main ask").
 - "fit": one honest sentence on how well he fits and the biggest gap, if any.
 
 Reply with JSON only: {"headline":"","summary":"","experience":[{"i":0,"title":"","bullets":[""]}],"skills":[""],"keywords":[{"k":"","have":true}],"changes":[""],"fit":""}`}
@@ -7455,10 +7461,17 @@ const cvWords=t=>new Set(String(t).toLowerCase().match(/[a-z][a-z0-9+#.]{2,}/g)|
 function cvTopUp(out,orig,all){const miss=all?orig.length:orig.length-out.length;if(miss<=0)return out;const got=out.map(cvWords);
   const score=o=>{const w=cvWords(o);if(!w.size)return 1;return Math.max(0,...got.map(g=>{let n=0;w.forEach(x=>{if(g.has(x))n++});return n/w.size}))};
   const add=orig.map(o=>[score(o),o]).sort((a,b)=>a[0]-b[0]).slice(0,miss).filter(x=>x[0]<.6).map(x=>x[1]);return [...out,...add]}
-function cvBuild(m,r){const ex=Array.isArray(r?.experience)?r.experience:[];
+/* One title under his name: if Claude still joins two ("SEO Manager | SEO and AEO Specialist"), keep the one closest to the job's role */
+function cvOneTitle(h,m,role){const parts=h.split(/\s*[|\u2022\u00b7]\s*/).filter(Boolean);if(parts.length<2)return parts[0]||'';
+  const want=cvWords(role||'');const held=new Set([m.headline,...m.experience.flatMap(e=>e.titles)].map(x=>String(x||'').toLowerCase()));
+  const score=p=>{const w=cvWords(p);let n=0;w.forEach(x=>{if(want.has(x))n++});return n/Math.max(1,new Set([...w,...want]).size)-(held.has(p.toLowerCase())?.01:0)};
+  return parts.reduce((a,b)=>score(b)>score(a)?b:a)}
+function cvBuild(m,r,role,revise){const ex=Array.isArray(r?.experience)?r.experience:[];
   const exp=m.experience.map((e,i)=>{const t=ex.find(x=>+x?.i===i)||ex[i]||{};const title=e.titles.find(x=>x.toLowerCase()===cvStr(t.title,120).toLowerCase())||e.title;
     return {...e,title,bullets:cvTopUp(cvList(t.bullets,14,420),e.bullets)}});
-  const cv={name:m.name,headline:cvStr(r?.headline,120)||m.headline,contact:m.contact,summary:cvStr(r?.summary,900)||m.summary,experience:exp,
+  const head=cvStr(r?.headline,120);
+  /* a change request may ask for any wording, so only a fresh CV is held to one title */
+  const cv={name:m.name,headline:(revise?head:cvOneTitle(head,m,role))||m.headline,contact:m.contact,summary:cvStr(r?.summary,900)||m.summary,experience:exp,
     skills:cvTopUp(cvList(r?.skills,30,120),m.skills,true),certs:m.certs,education:m.education,extra:m.extra};
   /* every number on the page must exist in his CV or profile */
   const known=(JSON.stringify(m)+' '+jprof().text).replace(/,/g,'');const nums=t=>(String(t).replace(/,/g,'').match(/\d+(?:\.\d+)?/g)||[]);
@@ -7509,8 +7522,8 @@ async function cvMake(id,revise){const j=get(id);const J=state.jobs;if(!j||J.cvB
   const ask=revise?String(J.cvRev||'').trim():'';if(revise&&!ask){document.getElementById('jb-cvrev')?.focus();return}
   const ctl=new AbortController();J.cvBusy=id;J.cvCtl=ctl;J.err='';render();
   try{const m=await cvMaster(ctl.signal);
-    const r=await aiJson(cvPrompt(m,j.post||'',revise?j.cv?.cv:null,ask),{signal:ctl.signal,maxTokens:5000});
-    const out=cvBuild(m,r);if(revise&&j.cv)out.keywords=out.keywords.length?out.keywords:j.cv.keywords;
+    const r=await aiJson(cvPrompt(m,j.post||'',revise?j.cv?.cv:null,ask,j.role),{signal:ctl.signal,maxTokens:5000});
+    const out=cvBuild(m,r,j.role,revise);if(revise&&j.cv)out.keywords=out.keywords.length?out.keywords:j.cv.keywords;
     j.cv=out;touch(j,false);J.cvRev='';toast(revise?'CV updated':'Tailored CV ready')}
   catch(e){J.err=e?.code==='cancelled'?'':e?.code==='no_cv'?'Couldn’t find a CV in your profile. Paste your full CV (name, contact line, summary, experience, skills, education) into your profile below.':errCopy(e)}
   J.cvBusy=false;J.cvCtl=null;render()}
