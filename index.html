@@ -1718,17 +1718,17 @@ svg.i.ia:has(use[href="#i-users"]){animation:ia-hop .5s var(--out);transform-ori
 .nt-stat{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .nt-stat span{font-size:var(--fs-sm);color:var(--muted)}
 .nt-stat .btn{margin-left:auto}
-.nt-stat>i,#recbar>i{width:9px;height:9px;border-radius:50%;background:var(--faint);flex:none}
-.nt-stat>i.live,#recbar>i.live{background:var(--red);animation:ntpulse 1.4s ease-in-out infinite}
+.nt-stat>i,:is(#recbar,#ivbar)>i{width:9px;height:9px;border-radius:50%;background:var(--faint);flex:none}
+.nt-stat>i.live,:is(#recbar,#ivbar)>i.live{background:var(--red);animation:ntpulse 1.4s ease-in-out infinite}
 @keyframes ntpulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--red) 55%,transparent)}50%{box-shadow:0 0 0 6px transparent}}
 .nt-feed{max-height:280px;overflow-y:auto;border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:6px}
 .nt-feed p{margin:0;font-size:var(--fs-md);line-height:1.55}
 .nt-feed em{font-style:normal;font-family:var(--mono);font-size:var(--fs-xs);color:var(--faint);margin-right:8px}
-#recbar{position:fixed;left:50%;bottom:18px;transform:translate(-50%,30px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;border-radius:var(--r-pill);background:var(--card);border:1px solid var(--line-2);box-shadow:var(--shadow);z-index:35;font-size:var(--fs-md);transition:opacity .2s,transform .2s var(--ease);max-width:calc(100vw - 24px)}
-#recbar.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-#recbar span{color:var(--muted);font-size:var(--fs-sm);white-space:nowrap}
-#recbar .rec-stop{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,var(--line))}
-@media (max-width:600px){#recbar span{display:none}}
+:is(#recbar,#ivbar){position:fixed;left:50%;bottom:18px;transform:translate(-50%,30px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;border-radius:var(--r-pill);background:var(--card);border:1px solid var(--line-2);box-shadow:var(--shadow);z-index:35;font-size:var(--fs-md);transition:opacity .2s,transform .2s var(--ease);max-width:calc(100vw - 24px)}
+:is(#recbar,#ivbar).on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+:is(#recbar,#ivbar) span{color:var(--muted);font-size:var(--fs-sm);white-space:nowrap}
+:is(#recbar,#ivbar) .rec-stop{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,var(--line))}
+@media (max-width:600px){:is(#recbar,#ivbar) span{display:none}}
 /* ===== Scrollbars: slim, rounded, no arrows ===== */
 :root{color-scheme:light;--sb:rgba(23,23,23,.18);--sb-h:rgba(23,23,23,.38)}
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;--sb:rgba(255,255,255,.2);--sb-h:rgba(255,255,255,.4)}}
@@ -1884,7 +1884,7 @@ table.db tr.click:hover td{background:color-mix(in srgb,var(--secondary) 50%,tra
 /* Floating action */
 .fab{background:var(--accent);color:var(--on-accent);border-radius:var(--r-pill);box-shadow:var(--shadow)}
 .fab:hover,.fab:active{transform:none;background:color-mix(in srgb,var(--accent) 90%,var(--bg))}
-#recbar{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
+:is(#recbar,#ivbar){background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
 /* Separator */
 hr.sep{border-top-color:var(--line)}
 .callout a.lnk,.hint a.lnk{font-size:inherit}
@@ -2413,7 +2413,7 @@ a.lane-link .lane-h{border-bottom:0;margin-bottom:0;padding-bottom:2px}
 .tp{border:0;border-radius:16px;background:var(--card);box-shadow:var(--card-shadow);padding:14px 16px}
 .body-area.dsc{border:0;border-radius:16px;box-shadow:var(--card-shadow);padding:12px 14px;background:var(--card)}
 #toast{background:var(--elevated);color:var(--ink);border:0;border-radius:14px;box-shadow:var(--shadow);padding:10px 16px;font-size:13.5px}
-#recbar{border:0;background:var(--elevated);box-shadow:var(--shadow)}
+:is(#recbar,#ivbar){border:0;background:var(--elevated);box-shadow:var(--shadow)}
 
 /* Calendar: cleaner gutter, crisp events, refined toolbar and side panel */
 .cl-bar{padding:4px 2px 12px}
@@ -5454,6 +5454,15 @@ textarea.title-input{display:block;resize:none;overflow:hidden;field-sizing:cont
 .cl-dragging,.cl-dragging *{cursor:grabbing!important;user-select:none!important}
 .cl-tip{position:fixed;z-index:90;padding:6px 10px;border-radius:8px;background:var(--ink-primary);color:var(--surf-solid);font-family:var(--font-ui);font-size:13px;font-weight:600;line-height:18px;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}
 /* ===== INTERVIEW: live answers and preparation ===== */
+.iv-lis{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.iv-lis .hint{flex:1;min-width:200px;margin:0}
+.iv-lst{flex:1;min-width:200px;font-size:14px;line-height:20px}.iv-lst>b{display:block;font-weight:600}
+.iv-lst>span{display:block;color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iv-lst>span:has(.iv-lerr){white-space:normal}
+.iv-lerr{font-weight:500;color:var(--red)}
+.iv-dot{width:9px;height:9px;border-radius:50%;background:var(--red);flex:none;animation:ntpulse 1.4s ease-in-out infinite}
+.iv-lst{min-width:0;flex-basis:200px}
+#ivbar{bottom:70px}
 .iv-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .iv-bar .iv-job{flex:1 1 260px;min-width:0}
 .iv-web .i{opacity:.55}.iv-web.on .i{opacity:1;color:var(--accent)}
@@ -7793,7 +7802,7 @@ function ivJob(){const S=ivSess();const j=S.job&&get(S.job);return j&&j.kind==='
 const ivEntry=id=>(ivSess().log||[]).find(x=>x.id===id);
 const ivSay=t=>String(t||'').replace(/\s*—\s*/g,', ');
 /* A new interview starts with a clean memory, so answers from another company never leak in. Returns the undo. */
-function ivNew(job){const S=ivSess(),I=state.iv;const old=S.log||[],oj=S.job;I.live?.ctl.abort();I.live=null;Object.values(I.web).forEach(w=>w.ctl.abort());I.web={};
+function ivNew(job){const S=ivSess(),I=state.iv;const old=S.log||[],oj=S.job;I.live?.ctl.abort();I.live=null;Object.values(I.web).forEach(w=>w.ctl.abort());I.web={};lisReset();
   if(job!==undefined)S.job=job;S.log=[];touch(S,false);Object.assign(I,{q:'',err:'',open:''});return ()=>{const s=ivSess();s.log=old;s.job=oj;touch(s,false);render()}}
 /* Everything said so far in this interview, oldest first. A pause of 3 hours means it was another interview. */
 function ivPast(){const out=[];let t=Date.now();for(const x of ivSess().log||[]){if(!x.say)continue;if(t-(x.at||0)>IV_GAP)break;out.push(x);t=x.at}return out.slice(0,30).reverse()}
@@ -7813,22 +7822,30 @@ ${j?.about?.length?`ABOUT THE COMPANY (found on the web when applying):
 - ${j.about.join('\n- ')}`:''}
 ${S.notes?`NOTES ABOUT THIS INTERVIEW: ${S.notes.slice(0,2000)}`:''}`}
 function ivSystem(){const S=ivSess();const P=S.prep&&S.prep.for===S.job?S.prep:null;const n=new Date();
-  const text=`${memBlock()}You help one person, the candidate, during a live job interview. They type a word or two about what the interviewer just asked, often while still listening, and read your answer aloud straight away. Today is ${DOW[n.getDay()]} ${today()}.
+  const text=`${memBlock()}You help one person, the candidate, during a live job interview. They read your answer aloud, word for word, straight away. You learn what the interviewer asked in one of two ways: the candidate types a word or two, or the app listens to the call and gives you the interviewer's own words after "INTERVIEWER SAID:". Today is ${DOW[n.getDay()]} ${today()}.
 
-UNDERSTANDING WHAT THEY TYPED
+UNDERSTANDING THE QUESTION
 - Read it together with everything earlier in this interview. A few words such as "why", "how long", "which tools", "and then", "for ecommerce" are almost always a follow-up to the last question: stay on that topic.
 - In a scenario the interviewer adds details over several turns. Keep every detail given so far (type of site, numbers, limits) and answer the scenario as it stands now.
 - Expect typos, shorthand and Roman Urdu. Always answer in English.
 - "Shorter", "More detail" and "Give a real example" mean: give your last answer again in that way.
-- Never ask a question back. If two readings are possible, answer the one that fits this job and this conversation better.
+- After "INTERVIEWER SAID:" you get speech turned into text, so expect misheard words (SEO terms above all: "canonical", "hreflang", "AEO"), broken sentences and small talk around the question. Work out what was really asked and answer all of it; if there are two questions, answer both, in order.
+- "SINCE THE LAST ANSWER" is what both people said in between. The candidate's own words there are what the interviewer really heard: stay consistent with them.
+- After "INTERVIEWER SAID:", if nothing needs an answer (they are introducing the company, thinking aloud, commenting, or haven't reached the question yet), reply with only the word SKIP. A greeting, "how are you", "tell me about", "walk me through" or "any questions for us?" does need an answer. If unsure, answer.
+- Never ask a question back, except when they invite questions. If two readings are possible, answer the one that fits this job and this conversation better.
 
 WHAT TO WRITE
-- The exact words to say: first person, natural spoken English, short sentences, confident, no filler such as "great question". The first sentence already answers the question.
-- Fit the length to the question:
-  Personal or quick question: 2 to 4 sentences, at most 70 words.
-  Knowledge (fundamentals, "what is", "difference between"): one sentence that sums it up, then 3 to 5 points, each a spoken sentence on its own line. At most 130 words.
-  Scenario ("what would you do if"): what to check first and why, then the steps in order, each on its own line, then how to tell it worked. At most 150 words.
-  Past experience ("tell me about a time"): the situation, what was done, the result with its number. At most 110 words.
+- Only the exact words to say, first person. The first sentence IS the answer: a yes or no, a number, a name, the cause, the first step. Never open by repeating the question, praising it or announcing what you are about to say.
+- Sound like a real person talking, not an essay: short everyday words, contractions, sentences of at most 18 words that are easy to say in one breath. One idea per sentence.
+- Every sentence must carry something concrete: a fact, a step, a tool, a number, a real example. If a sentence could be cut without losing information, cut it. No closing summary, no "overall", no selling lines.
+- Never use: "great question", "absolutely", "I'm passionate", "leverage", "holistic", "robust", "delve", "crucial", "ensure", "landscape", "in today's", "at the end of the day", "a comprehensive approach", "not just X but Y".
+- Answer what was asked and stop. The interviewer will ask if they want more. Limits:
+  Quick or yes/no question, greeting: 1 to 2 sentences.
+  Personal question: 2 to 4 sentences, at most 60 words.
+  Knowledge ("what is", "difference between"): one sentence that answers it, then at most 3 points, each a spoken sentence on its own line. At most 80 words.
+  Scenario ("what would you do if"): the first check and why, then 3 to 5 steps in order, each on its own line. At most 110 words.
+  Past experience ("tell me about a time") or "tell me about yourself": the situation, what was done, the result with its number. At most 90 words.
+  Longer only when they ask for more detail.
 - Keep two kinds of facts apart. About the candidate (employers, clients, results, numbers, tools used): only from the profile and the CV, never invented; if something is missing, say so honestly and move to the closest real experience. About SEO and the industry: use your own knowledge, precise and current.
 - Add a real example from the profile when it truly fits. Don't use the same example twice in one interview unless asked.
 - No em dashes, no markdown, no headings, no bullet characters.
@@ -7850,7 +7867,8 @@ ${P?`PREPARED BEFOREHAND (stay consistent with it):
 ${JSON.stringify({about_the_company:P.company||[],why_this_company:P.why||'',about_yourself:P.pitch||'',best_story:P.story||[],answers:(P.questions||[]).slice(0,12)})}`:''}`;
   return [{type:'text',text,cache_control:{type:'ephemeral'}}]}
 const ivText=x=>`Q: ${x.q||x.cue}\n\n${[x.say,x.more,x.fix&&'Correction: '+x.fix,x.add].filter(Boolean).join('\n')}\nKEY: ${(x.points||[]).join(' | ')}\nWEB: no`;
-const ivMsgs=(past,cue)=>[...past.flatMap(x=>[{role:'user',content:x.cue},{role:'assistant',content:ivText(x)}]),{role:'user',content:cue.slice(0,1500)}];
+const ivCue=x=>(x.pre?`SINCE THE LAST ANSWER:\n${x.pre}\n\n`:'')+(x.heard?'INTERVIEWER SAID: ':x.pre?'THE CANDIDATE TYPED: ':'')+x.cue.slice(0,3500)+(x.force?'\n\n(The candidate asked for an answer to this now, so don\'t reply SKIP.)':'');
+const ivMsgs=(past,x)=>[...past.flatMap(y=>[{role:'user',content:ivCue(y)},{role:'assistant',content:ivText(y)}]),{role:'user',content:ivCue(x)}];
 /* Reads the reply, also while it is still being written. */
 function ivParse(t,part){t=String(t||'').replace(/\r/g,'').replace(/\*\*/g,'');const o={q:'',say:'',points:[],web:'no'};const L=t.split('\n'),say=[];
   if(part&&/^\s*(Q|K|KE|KEY|W|WE|WEB):?\s*$/.test(L[L.length-1]))L.pop();
@@ -7859,27 +7877,37 @@ function ivParse(t,part){t=String(t||'').replace(/\r/g,'').replace(/\*\*/g,'');c
     else if((m=/^\s*WEB:\s*(\w+)/.exec(l)))o.web=/^(check|need)$/i.test(m[1])?m[1].toLowerCase():'no';
     else say.push(l.replace(/^\s*[-*•]\s+/,''))}
   o.say=ivSay(say.join('\n')).replace(/\n{2,}/g,'\n').trim().slice(0,2400);return o}
-function ivKeep(L){const x=ivParse(L.text);if(!x.say)return null;const S=ivSess();const e={id:L.id,cue:L.cue,at:L.at,q:x.q,say:x.say,points:x.points,web:x.web};
+/* "SKIP" = the interviewer said nothing that needs an answer; also matches while the word is still arriving */
+const IV_SKIP=/^(?:S|SK|SKI|SKIP\b.*)$/;
+function ivKeep(L){const x=ivParse(L.text);if(!x.say)return null;const S=ivSess();if(L.heard&&IV_SKIP.test(x.say))return null;const e={id:L.id,cue:L.cue,at:L.at,q:x.q,say:x.say,points:x.points,web:x.web};if(L.heard)e.heard=1;if(L.pre)e.pre=L.pre;
   S.log=[e,...(S.log||[]).filter(y=>y.id!==L.id)].slice(0,60);touch(S,false);return e}
 function ivReady(){const I=state.iv;if(!aiReady()){toast('Add your Claude API key in Settings first');openSettings('claude');return false}
   if(!jprof().text.trim()){I.err='Add your profile on the Jobs page first, so answers use your real experience.';render();return false}return true}
-async function ivAsk(cue){const I=state.iv;cue=String(cue||I.q||'').trim();if(!cue||!ivReady())return;
-  if(I.live){ivKeep(I.live);I.live.ctl.abort()}// the interviewer moved on: keep what was written and answer the new question
-  const past=ivPast(),L={id:uid(),cue,at:Date.now(),text:'',ctl:new AbortController()};Object.assign(I,{live:L,err:'',q:'',open:'',tab:'live'});{const b=$('#iv-q');if(b){b.value='';if(PHONE())b.blur()}}render();// on a phone the keyboard goes away, so the answer is visible
+/* heard = {turn,force,pre} when the question comes from listening; then his typing and the answer he is reading stay untouched until new words arrive */
+async function ivAsk(cue,heard){const I=state.iv;cue=String(cue||I.q||'').trim();if(!cue||!ivReady())return;const T=heard?.turn,old=I.live;
+  if(old){if(!T||old.turn!==T)ivKeep(old);old.ctl.abort()}// the interviewer moved on: keep what was written and answer the new question
+  const L={id:T?(T.eid=T.eid||uid()):uid(),cue,at:T?T.at:Date.now(),text:'',ctl:new AbortController(),turn:T,heard:!!T,force:heard?.force,pre:heard?heard.pre:lis.on?lisSince(Date.now()):''};
+  if(T&&old?.turn===T)L.hold=ivParse(old.text,true).say?old:old.hold;
+  const past=ivPast().filter(x=>x.id!==L.id);I.live=L;I.err='';const show=()=>{if(state.route==='interview')render()};
+  if(T){show()}else{if(lis.turn){lis.turn.asked=lisText(lis.turn);lis.turn.askedAt=Date.now()}
+    Object.assign(I,{q:'',open:'',tab:'live'});{const b=$('#iv-q');if(b){b.value='';if(PHONE())b.blur()}}render()}// on a phone the keyboard goes away, so the answer is visible
   try{
-    if(sampleFn){const r=await aiJson(`${ivSystem()[0].text}\n\nTHE INTERVIEW SO FAR:\n${past.map(x=>'They typed: '+x.cue+'\n'+ivText(x)).join('\n\n')}\n\nThey just typed: ${cue}\nReply with JSON only, with your whole reply in the form above as "text": {"text":""}`,{signal:L.ctl.signal,maxTokens:1500,noMem:true});L.text=String(r?.text||'')}
-    else{const r=await apiStream({system:ivSystem(),messages:ivMsgs(past,cue),signal:L.ctl.signal,maxTokens:1500,model:IV_FAST,extra:{thinking:{type:'disabled'},output_config:{effort:'low'}},onText:t=>{L.text=t;if(I.live===L)ivPaint()}});
+    if(sampleFn){const r=await aiJson(`${ivSystem()[0].text}\n\nTHE INTERVIEW SO FAR:\n${past.map(x=>ivCue(x)+'\n'+ivText(x)).join('\n\n')}\n\nNOW:\n${ivCue(L)}\nReply with JSON only, with your whole reply in the form above as "text": {"text":""}`,{signal:L.ctl.signal,maxTokens:1500,noMem:true});L.text=String(r?.text||'')}
+    else{const r=await apiStream({system:ivSystem(),messages:ivMsgs(past,L),signal:L.ctl.signal,maxTokens:1500,model:IV_FAST,extra:{thinking:{type:'disabled'},output_config:{effort:'low'}},onText:t=>{L.text=t;if(I.live===L)ivPaint()}});
       if(r.stop==='refusal')throw {code:'refused'};L.text=r.text}
-    if(I.live!==L)return;I.live=null;const e=ivKeep(L);if(!e)throw {code:'empty'};
-    render();if(e.web!=='no'&&ivWebOn())ivLook(e.id)}
+    if(I.live!==L)return;I.live=null;
+    if(T&&IV_SKIP.test(ivParse(L.text).say)){show();return}
+    if(T){I.web[L.id]?.ctl.abort();delete I.web[L.id]}
+    const e=ivKeep(L);if(!e)throw {code:'empty'};if(T){T.answered=true;if(lis.turn!==T)lis.lines=lis.lines.filter(x=>x.at>T.at)}
+    show();if(e.web!=='no'&&ivWebOn())ivLook(e.id)}
   catch(e){if(I.live!==L&&I.live)return;I.live=null;if(e?.code==='cancelled')return;
-    if(!ivEntry(L.id))ivKeep(L);if(!I.q){I.q=cue;const b=$('#iv-q');if(b)b.value=cue}
-    I.err=e?.code==='empty'?'No answer came back. Press Enter to try again.':errCopy(e)+(ivEntry(L.id)?' The answer below may be cut short.':'');render()}}
+    if(!ivEntry(L.id))ivKeep(L);if(!T&&!I.q){I.q=cue;const b=$('#iv-q');if(b)b.value=cue}
+    I.err=e?.code==='empty'?(T?'No answer came back. Press Answer now to try again.':'No answer came back. Press Enter to try again.'):errCopy(e)+(ivEntry(L.id)?' The answer below may be cut short.':'');show()}}
 /* Step two: look the facts up. "check" confirms, corrects or adds one line; "need" writes the rest of the answer. */
 async function ivLook(id){const I=state.iv;const x=ivEntry(id);if(!x||I.web[id])return;const need=x.web==='need';
-  const past=ivPast().filter(y=>y.at<x.at),W=I.web[id]={ctl:new AbortController(),need,text:'',msg:'Checking the web…'};delete x.chk;render();
+  const past=ivPast().filter(y=>y.at<x.at),W=I.web[id]={ctl:new AbortController(),need,text:'',msg:'Checking the web…'};delete x.chk;if(state.route==='interview')render();
   try{const r=await apiStream({system:ivSystem(),signal:W.ctl.signal,maxTokens:4000,tools:[{type:'web_search_20250305',name:'web_search',max_uses:3}],extra:{output_config:{effort:'low'}},
-      messages:[...ivMsgs(past,x.cue),{role:'assistant',content:ivText(x)},{role:'user',content:need?`Now search the web for what that question needs, preferring official and recent pages. Then write the rest of the answer, to be said right after that opening without repeating it, in the same form (Q, the words, KEY, WEB: no). Name dates and versions exactly as the pages give them. Write nothing before or between the searches.`
+      messages:[...ivMsgs(past,x),{role:'assistant',content:ivText(x)},{role:'user',content:need?`Now search the web for what that question needs, preferring official and recent pages. Then write the rest of the answer, to be said right after that opening without repeating it, in the same form (Q, the words, KEY, WEB: no). Name dates and versions exactly as the pages give them. Write nothing before or between the searches.`
         :`Now check the facts in that answer with one or two web searches, preferring official pages such as Google Search Central. Write nothing before or between the searches. Then reply with exactly one line:
 OK if it is right and up to date
 FIX: one or two sentences to say that correct it, if something is wrong or outdated
@@ -7890,7 +7918,83 @@ ADD: one sentence to say with a current fact that clearly makes the answer stron
     else{if(!ok)throw {code:'noweb'};const m=/(FIX|ADD):\s*([\s\S]+)$/.exec(r.text.slice(Math.max(r.text.lastIndexOf('FIX:'),r.text.lastIndexOf('ADD:'),0)));if(m)e[m[1]==='FIX'?'fix':'add']=ivSay(m[2]).replace(/\s+/g,' ').trim().slice(0,500)}
     e.chk='ok';e.src=srcTop(r,3)}
   catch(err){const e=ivEntry(id);if(e&&I.web[id]===W&&err?.code!=='cancelled'){e.chk='no';e.why=err?.code==='noweb'?'':errCopy(err)}}
-  if(I.web[id]===W){delete I.web[id];touch(ivSess(),false);render()}}
+  if(I.web[id]===W){delete I.web[id];touch(ivSess(),false);if(state.route==='interview')render()}}
+/* ---------- Listen: hears the call and writes what to say, without typing ----------
+   Two separate sounds: "them" = what the PC or the shared tab plays (the interviewer), "me" = his mic. Each pause cuts a
+   short clip, the helper turns it into text (same as the notetaker; no sound is kept), and when the interviewer has
+   finished, the whole turn goes to ivAsk. If they go on before he has started answering, the turn is asked again in full. */
+const LIS_RATE=16000,LIS_N=2048;// one step = 128 ms
+const lis={on:false,starting:false,err:'',t0:0,ctx:null,streams:[],nodes:[],mic:false,them:null,me:null,turn:null,lines:[],meSpoke:false,quiet:0,busy:0,last:''};
+const lisVoice=()=>({on:false,buf:[],pre:[],loud:0,quiet:0,voiced:0,floor:.002,at:0});
+const LIS_FILL=/^(?:(?:mm+|hm+|mhm|uh|um|ah|oh|okay|ok|yeah|yes|yep|right|sure|great|good|nice|cool|perfect|alright|all|got|it|i|see|makes|sense|interesting|wonderful|excellent|awesome|thanks|thank|you)[\s,.!-]*)+$/i;
+const lisText=T=>T?T.slots.map(x=>x.text).filter(Boolean).join(' '):'';
+const lisShow=()=>{if(state.route==='interview')render();lisBar()};
+const lisLine=(who,text,at)=>{lis.lines.push({who,text,at});lis.lines.sort((a,b)=>a.at-b.at);while(lis.lines.length>1&&lis.lines.reduce((n,x)=>n+x.text.length,0)>5000)lis.lines.shift()};
+/* What was said since the last answer (small talk, his own words, the company introduction), so follow-ups make sense */
+const lisSince=at=>lis.lines.filter(x=>x.at<at).map(x=>(x.who==='me'?'Candidate: ':'Interviewer: ')+x.text).join('\n');
+function lisReset(){lis.gen=(lis.gen||0)+1;Object.assign(lis,{turn:null,lines:[],meSpoke:false,last:''})}
+async function lisStart(){const I=state.iv;if(lis.on||lis.starting||!ivReady())return;
+  if(!CAL_WORKER){toast('Listening needs the sign-in helper set up first');return}
+  lis.starting=true;lis.err='';lisShow();
+  const fail=(m,...s)=>{s.forEach(x=>x?.getTracks().forEach(t=>t.stop()));lis.starting=false;lis.err=m;lisShow()};
+  let tab=null,mic=null;
+  try{tab=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:'browser'},audio:{suppressLocalAudioPlayback:false},preferCurrentTab:false,selfBrowserSurface:'exclude',surfaceSwitching:'include',systemAudio:'include',monitorTypeSurfaces:'include'})}catch(e){tab=null}
+  if(DESK&&tab)tab.getVideoTracks().forEach(t=>t.stop());
+  if(!tab||!tab.getAudioTracks().length)return fail(DESK?'Couldn’t hear your PC’s sound. Close Second Brain from the tray (right-click → Quit), open it again and retry.':(tab?'The call was shared without its sound. ':'Nothing was shared, so listening didn’t start. ')+'Pick the Meet tab with “Also share tab audio” on, or “Entire screen” with system audio on for the Zoom app.',tab);
+  try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){mic=null}
+  let ctx;try{ctx=new AudioContext({sampleRate:LIS_RATE});await ctx.resume()}catch(e){return fail('This browser can’t listen to the call. Use the desktop app or Chrome.',tab,mic)}
+  lisReset();Object.assign(lis,{on:true,starting:false,t0:Date.now(),ctx,streams:[tab,mic].filter(Boolean),nodes:[],mic:!!mic,them:lisVoice(),me:lisVoice(),quiet:0,busy:0});
+  const mute=ctx.createGain();mute.gain.value=0;mute.connect(ctx.destination);
+  const wire=(s,who)=>{const src=ctx.createMediaStreamSource(new MediaStream(s.getAudioTracks())),p=ctx.createScriptProcessor(LIS_N,1,1);
+    p.onaudioprocess=e=>{if(lis.ctx===ctx)lisHear(who,e.inputBuffer.getChannelData(0))};src.connect(p);p.connect(mute);lis.nodes.push(src,p)};
+  wire(tab,'them');if(mic)wire(mic,'me');
+  tab.getAudioTracks().forEach(t=>t.addEventListener('ended',()=>{if(lis.ctx===ctx){lisStop();lis.err='The call’s sound stopped being shared, so listening has ended.';lisShow()}}));
+  I.tab='live';clearInterval(lis.tick);lis.tick=setInterval(lisPaint,1000);lisShow()}
+function lisStop(){if(!lis.on)return;lis.on=false;clearInterval(lis.tick);lis.streams.forEach(s=>s.getTracks().forEach(t=>t.stop()));const c=lis.ctx;lis.ctx=null;lis.nodes=[];lis.streams=[];try{c?.close()}catch(e){}lisShow()}
+const lisNow=()=>{if(lis.them?.on)lisCut('them');lisMaybe(true)};
+/* One step of sound. Speech starts after 2 loud steps and ends at a pause; the threshold follows the background noise. */
+function lisHear(who,x){const v=lis[who],them=who==='them';let sum=0;for(let i=0;i<x.length;i++)sum+=x[i]*x[i];const rms=Math.sqrt(sum/x.length);
+  const hot=rms>Math.max(.006,Math.min(v.floor*3,.03));v.floor+=(rms-v.floor)*(hot?.0005:.05);
+  if(!them&&lis.them.on){if(v.on)lisCut(who);v.loud=0;v.pre=[];return}// on speakers the mic also hears the interviewer
+  if(!v.on){v.pre.push(x.slice());if(v.pre.length>4)v.pre.shift();v.loud=hot?v.loud+1:0;
+    if(v.loud>=(them?2:3)){Object.assign(v,{on:true,buf:v.pre,pre:[],voiced:v.loud,quiet:0,at:Date.now()});if(them)lisTurn();lisPaint()}}
+  else{v.buf.push(x.slice());if(hot){v.quiet=0;v.voiced++}else v.quiet++;
+    if(!them&&v.voiced>=8)lis.meSpoke=true;
+    if(v.quiet>=(them?5:14)||v.buf.length>=190)lisCut(who)}
+  if(them){lis.quiet=v.on&&!v.quiet?0:lis.quiet+1;if(!v.on)lisMaybe()}}
+/* The interviewer starts to speak: the same turn goes on, unless he has already begun answering it. */
+function lisTurn(){const T=lis.turn;if(T&&(!T.asked||!(lis.meSpoke||(!lis.mic&&Date.now()-T.askedAt>8000))))return;
+  if(T){if(T.answered)lis.lines=lis.lines.filter(x=>x.at>=T.at);else if(lisText(T))lisLine('them',lisText(T),T.at)}
+  lis.turn={id:uid(),at:Date.now(),slots:[],asked:'',askedAt:0,answered:false};lis.meSpoke=false}
+function lisCut(who){const v=lis[who],buf=v.buf,ok=v.voiced>=3,at=v.at;Object.assign(v,{on:false,buf:[],pre:[],loud:0,voiced:0,quiet:0});if(!ok){lisPaint();return}
+  const wav=lisWav(buf);
+  if(who==='me'){const g=lis.gen;lisWrite(wav,who).then(t=>{if(t&&lis.gen===g)lisLine('me',t,at)}).catch(()=>{});return}
+  if(!lis.turn)lisTurn();const T=lis.turn,slot={text:null};T.slots.push(slot);lis.busy++;lisPaint();
+  lisWrite(wav,who).then(t=>{slot.text=t;if(t)lis.err=''},e=>{slot.text='';lis.err='Missed a sentence: '+(e?.message||'no connection')+'. You can type the question.'}).then(()=>{lis.busy--;if(lis.turn===T&&slot.text)lis.last=slot.text;lisPaint();if(lis.on&&lis.turn===T&&(T.want||!lis.them.on))lisMaybe(T.want)})}
+/* Ask once the pause is long enough and every clip of the turn has its text */
+function lisMaybe(force){const T=lis.turn;if(T&&force)T.want=true;if(!T||!T.slots.length||T.slots.some(x=>x.text===null))return;const text=lisText(T);if(!text)return;
+  if(!force){if(text===T.asked)return;const fresh=text.slice(T.asked.length).trim();if(LIS_FILL.test(fresh)){if(T.asked)T.asked=text;return}if(lis.quiet<(/\?\s*$/.test(text)?6:10))return}
+  T.want=false;T.asked=text;T.askedAt=Date.now();ivAsk(text.slice(-3500),{turn:T,force:!!force,pre:lisSince(T.at)})}
+function lisWav(buf){const n=buf.reduce((s,b)=>s+b.length,0),d=new DataView(new ArrayBuffer(44+n*2));const S=(o,t)=>[...t].forEach((c,i)=>d.setUint8(o+i,c.charCodeAt(0)));
+  S(0,'RIFF');d.setUint32(4,36+n*2,true);S(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,LIS_RATE,true);d.setUint32(28,LIS_RATE*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);S(36,'data');d.setUint32(40,n*2,true);
+  let o=44;for(const b of buf)for(let i=0;i<b.length;i++,o+=2)d.setInt16(o,Math.max(-1,Math.min(1,b[i]))*32767,true);return new Blob([d.buffer],{type:'audio/wav'})}
+async function lisWrite(blob,who){const j=ivJob();
+  const hint=['Job interview in English.',j?`Role: ${[j.role,j.company].filter(Boolean).join(' at ')}.`:'',who==='them'?'The interviewer is speaking.':'The candidate is speaking.','Topics: SEO, AEO, GEO, AI Overviews, Google Search Console, GA4, Core Web Vitals, canonical, hreflang, schema, crawl budget, indexing, backlinks, Screaming Frog, Ahrefs, Semrush.'].filter(Boolean).join(' ');
+  const send=()=>fetch(CAL_WORKER+'/transcribe?prompt='+encodeURIComponent(hint.slice(0,700)),{method:'POST',headers:{'content-type':'audio/wav'},body:blob,signal:AbortSignal.timeout(15000)}).then(r=>r.ok?r:Promise.reject(r));
+  /* now and then a reply takes 7 seconds instead of 2: for the interviewer, ask a second time after 3 seconds and use whichever comes first */
+  const race=()=>{const a=send();if(who!=='them')return a;let t;const b=new Promise((ok,no)=>{t=setTimeout(()=>send().then(ok,no),3000);a.then(()=>clearTimeout(t),e=>{clearTimeout(t);no(e)})});return Promise.any([a,b]).catch(e=>Promise.reject(e.errors[0]))};
+  for(let k=0;;k++){let r=null;try{r=await race()}catch(e){r=e instanceof Response?e:null}
+    if(r?.ok){const t=devaToRoman(String((await r.json().catch(()=>({}))).text||'').replace(/\s+/g,' ').trim());return HALLU.test(t)?'':t}
+    if(k>=1)throw new Error(!r?'no connection':r.status===429?'the free transcription limit was reached':'transcription error '+r.status);
+    await new Promise(z=>setTimeout(z,r?.status===429?3000:600))}}
+function lisHtml(){
+  if(!lis.on)return `<button class="btn primary" data-iv="listen" ${lis.starting?'disabled':''}>${lis.starting?'<span class="tp-spin"></span>Starting…':ICO('mic')+'Listen to the interview'}</button><span class="hint">${lis.err?`<b class="iv-lerr">${esc(lis.err)}</b>`:DESK?'Join the call first. It hears the interviewer and writes what to say.':'Join the call first, then share its tab with sound. For the Zoom app, share the entire screen with system audio.'}</span>`;
+  const st=lis.them.on?'Interviewer is speaking…':lis.busy?'Writing down the question…':lis.me.on?'You are speaking':'Waiting for the interviewer';
+  return `<i class="iv-dot"></i><div class="iv-lst"><b>Listening · ${recClock(Date.now()-lis.t0)} · ${st}</b><span>${lis.err?`<b class="iv-lerr">${esc(lis.err)}</b>`:!lis.mic?'Your mic is blocked, so only the interviewer is heard.':lis.last?'“'+esc(lis.last.slice(-140))+'”':'Use headphones if you can, so the two voices stay apart.'}</span></div>${lis.turn&&(lis.them.on||lisText(lis.turn))?'<button class="btn" data-iv="now" title="Answer what the interviewer just said">Answer now</button>':''}<button class="btn" data-iv="unlisten">Stop</button>`}
+function lisPaint(){const el=$('#iv-lis');if(el){const h=lisHtml();if(el._h!==h){el._h=h;el.innerHTML=h}}lisBar()}
+/* On any other page a small bar shows that it is still listening */
+function lisBar(){let b=document.getElementById('ivbar');const show=lis.on&&state.route!=='interview';if(!b){if(!show)return;b=document.createElement('div');b.id='ivbar';document.body.appendChild(b)}
+  b.className=show?'on':'';const h=show?'<i class="live"></i><b>Listening to the interview</b><button class="mini" data-iv="back">View</button><button class="mini" data-iv="unlisten">Stop</button>':'';if(b._h!==h){b._h=h;b.innerHTML=h}}
 /* Before the interview: research the company, then write the cheat sheet the live answers stay consistent with. */
 async function ivPrep(){const I=state.iv,S=ivSess(),j=ivJob();if(I.prepBusy||!ivReady())return;const web=ivWebOn(),job=S.job;
   const ctl=new AbortController();Object.assign(I,{prepBusy:true,prepMsg:web&&j?.company?'Researching '+j.company+'…':'Writing your cheat sheet…',ctl,err:''});render();
@@ -7926,7 +8030,7 @@ function ivAnswer(x){const I=state.iv,W=I.web[x.id];const more=x.more||(W?.need?
    ${x.fix?`<div class="iv-next fix"><b>Correct this</b><div class="iv-say">${ivLines(x.fix)}</div></div>`:''}${x.add?`<div class="iv-next"><b>You can add</b><div class="iv-say">${ivLines(x.add)}</div></div>`:''}
    ${x.points?.length?`<div class="iv-pts">${x.points.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}${chk?`<div class="iv-chk" role="status">${chk}</div>`:''}`}
 function ivCur(){const I=state.iv,cur=(ivSess().log||[])[0];
-  if(I.live){const p=ivParse(I.live.text,true);return p.say?ivAnswer({id:I.live.id,cue:I.live.cue,q:p.q,say:p.say,points:p.points}):`<div class="iv-q">${esc(p.q||I.live.cue)}</div><div class="iv-say iv-wait"><span class="tp-spin"></span>Thinking…</div>`}
+  if(I.live){const L=I.live,p=ivParse(L.text,true);if(L.heard&&(!p.say||IV_SKIP.test(p.say))){const h=L.hold&&ivParse(L.hold.text,true);if(h?.say)return ivAnswer({id:L.id,cue:L.cue,q:h.q,say:h.say,points:h.points});if(cur)return ivAnswer(cur);p.say=''}return p.say?ivAnswer({id:I.live.id,cue:I.live.cue,q:p.q,say:p.say,points:p.points}):`<div class="iv-q">${esc(p.q||I.live.cue)}</div><div class="iv-say iv-wait"><span class="tp-spin"></span>Thinking…</div>`}
   if(!cur)return '';
   return ivAnswer(cur)+`<div class="iv-acts">${IV_MORE.map(([l],i)=>`<button class="btn" data-iv="more" data-i="${i}">${l}</button>`).join('')}</div>`}
 /* While an answer is being written only this box changes, so typing the next question is never disturbed. */
@@ -7935,7 +8039,7 @@ V.interview=()=>{const I=state.iv,S=ivSess(),j=ivJob(),P=S.prep&&S.prep.for===S.
   const log=S.log||[],prev=(I.live?log:log.slice(1)).slice(0,30),tab=I.tab==='prep'?'prep':'live',cur=I.live||log.length;
   const job=`<select class="btn iv-job" id="iv-job" aria-label="Which job is this interview for?"><option value="">No specific job</option>${jobsAll().map(x=>`<option value="${esc(x.id)}"${S.job===x.id?' selected':''}>${esc([x.company,x.role].filter(Boolean).join(' · ')||'Job')}</option>`).join('')}</select>`;
   const webBtn=sampleFn?'':`<button class="btn iv-web ${web?'on':''}" data-iv="web" aria-pressed="${web}" title="Looks up current facts after the answer appears. Each search costs about 1 cent of your API credit.">${ICO('globe')}Web check ${web?'on':'off'}</button>`;
-  const live=`<section class="iv-card iv-live">
+  const live=`<section class="iv-card iv-live">${NO_REC()?'':`<div class="iv-lis" id="iv-lis">${lisHtml()}</div>`}
     <div class="iv-ask"><input id="iv-q" class="iv-in" value="${esc(I.q)}" placeholder="${PHONE()?'One or two words…':'What are they asking? One or two words are enough'}" aria-label="What are they asking?" autocomplete="off" enterkeyhint="go"><button class="btn primary" data-iv="ask">Answer</button></div>
     ${cur?`<div class="iv-cur" id="iv-cur">${ivCur()}</div>`:`<div class="iv-chips">${IV_CHIPS.map((c,i)=>`<button class="fchip" data-iv="chip" data-i="${i}">${esc(c)}</button>`).join('')}</div><p class="iv-empty">Follow-ups work too: type “why” or “which tools” and it carries on from the last question.</p>`}</section>
    ${prev.length?`<section class="iv-card iv-hist"><div class="iv-sh">Earlier in this interview</div>${prev.map(x=>`<div class="iv-h"><button class="iv-hq" data-iv="open" data-id="${esc(x.id)}" aria-expanded="${I.open===x.id}"><span>${esc(x.q||x.cue)}</span>${ICO('chev-right')}</button>${I.open===x.id?`<div class="iv-ha">${ivAnswer(x)}</div>`:''}</div>`).join('')}</section>`:''}`;
@@ -7947,7 +8051,7 @@ V.interview=()=>{const I=state.iv,S=ivSess(),j=ivJob(),P=S.prep&&S.prep.for===S.
     ${blk('Why do you want to work here?',p(P.why))}${blk('Tell me about yourself',p(P.pitch))}${blk('Your best story for this role',ul(P.story))}
     ${blk('Likely questions',(P.questions||[]).map(x=>`<details class="iv-lq"><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`).join(''))}
     ${blk('Ask them',ul(P.ask))}${blk('Careful with',ul(P.watch),'iv-watch')}</section>`:''}`;
-  return `<div class="page narrow iv-page">${pgFocal({icon:'chat',title:'Interview prep',sub:'Type a word or two of the question and read the answer aloud. It remembers the whole interview.'})}
+  return `<div class="page narrow iv-page">${pgFocal({icon:'chat',title:'Interview prep',sub:NO_REC()?'Type a word or two of the question and read the answer aloud. It remembers the whole interview.':'Let it listen to the call, or type a word or two of the question, and read the answer aloud.'})}
   ${I.err?`<div class="callout" style="margin-bottom:12px"><span class="ci">${ICO('alert')}</span><span>${esc(I.err)}</span></div>`:''}
   <div class="tabs" role="tablist">${[['live','Live'],['prep','Prepare']].map(([k,l])=>`<button class="tab ${tab===k?'on':''}" data-iv="tab" data-k="${k}" role="tab" aria-selected="${tab===k}">${l}</button>`).join('')}</div>
   <div class="iv-bar">${job}${webBtn}${tab==='live'&&log.length?`<button class="btn" data-iv="new">${ICO('plus')}New interview</button>`:''}</div>
@@ -7955,6 +8059,7 @@ V.interview=()=>{const I=state.iv,S=ivSess(),j=ivJob(),P=S.prep&&S.prep.for===S.
 document.addEventListener('click',e=>{const a=e.target.closest('[data-iv]');if(!a)return;const k=a.dataset.iv,I=state.iv;const back=()=>{if(!PHONE())$('#iv-q')?.focus()};
   if(k==='ask'){ivAsk();back()}else if(k==='chip'){ivAsk(IV_CHIPS[+a.dataset.i]);back()}else if(k==='more'){ivAsk(IV_MORE[+a.dataset.i][1]);back()}
   else if(k==='prep')ivPrep();else if(k==='stop')I.ctl?.abort();
+  else if(k==='listen')lisStart();else if(k==='unlisten')lisStop();else if(k==='now')lisNow();else if(k==='back'){I.tab='live';location.hash='interview'}
   else if(k==='tab'){I.tab=a.dataset.k;render();if(I.tab==='live')back()}
   else if(k==='open'){I.open=I.open===a.dataset.id?'':a.dataset.id;render()}
   else if(k==='web'){aiLsSet(IV_WEB_K,ivWebOn()?'0':'1');render();const c=(ivSess().log||[])[0];if(ivWebOn()&&c?.web==='need'&&!c.more)ivLook(c.id)}
@@ -7966,6 +8071,7 @@ document.addEventListener('change',e=>{if(e.target.id!=='iv-job')return;const ha
 document.addEventListener('keydown',e=>{if(e.target.id!=='iv-q')return;
   if(e.key==='Enter'&&!e.isComposing){e.preventDefault();ivAsk()}
   else if(e.key==='Escape'){e.preventDefault();e.target.value='';state.iv.q=''}});
+window.addEventListener('hashchange',()=>setTimeout(lisBar,0));
 window.addEventListener('hashchange',()=>{if(location.hash==='#interview'&&state.iv.tab!=='prep'&&!PHONE())setTimeout(()=>$('#iv-q')?.focus(),80)});
 
 /* ---------- Ask Claude ---------- */
